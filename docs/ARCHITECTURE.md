@@ -693,7 +693,10 @@ for member.
   `Sl:CliLocked`, the seam `/bl lock`, `/bl unlock` and the launcher's *Locked* entry reach.
   `HeaderButtons` reads a mark's art and words once, so `NS.Util.ApplyMasterFrame` repaints this one
   through the window's `paintLockMark` (`B:PaintLockMark`) every time the master chrome is applied:
-  at build, on the *Lock frame* row's `onChange`, after either verb, on a profile switch. The session
+  at build, on the *Lock frame* row's `onChange`, after either verb, on a profile switch. The art
+  swaps through the mark's own `SetArt` (WidgetsHeader minor 3, RV124A-BL), which refits and crops it
+  and keeps `GetArt` in step; only a mark without `SetArt`, or one whose `SetArt` cannot resolve the
+  name, has its texture set by hand. The session
   window and the export modal are secondary windows and carry no lock (the lock still covers them).
   The addon builds no `DragHandle`, so the drag strip's marks do not apply. Degraded, with no
   `HeaderButtons`, each window keeps its close alone, 6 px in, and the lock is the checkbox's, the
