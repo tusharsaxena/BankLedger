@@ -102,7 +102,8 @@ local function lockFace(locked)
   return "unlock", NS.L["Lock the windows"], "U"
 end
 
---- The art path for a lock state, or nil with no Media library.
+--- The art path for a lock state, or nil with no Media library: what a mark without SetArt
+--- (WidgetsHeader below 3, or a SetArt that cannot resolve the name) draws by hand.
 local function lockArt(locked)
   if not NS.Icon then return nil end
   if locked then return NS.Icon("lock") end
@@ -118,11 +119,15 @@ end
 
 --- Repaint the lock mark for `locked`: its art (or its glyph, where the art is absent) and its
 --- tooltip, which the library reads on each hover. A tooltip already up on the mark is redrawn.
+--- The art swaps through the mark's own SetArt (WidgetsHeader 3, RV124A-BL), which refits and crops
+--- it and keeps GetArt true; the hand-written texture is only for a mark that has no SetArt or
+--- whose SetArt cannot resolve the name.
 function B:PaintLockMark(btn, locked)
   if not btn then return end
-  local _, tip, glyph = lockFace(locked)
+  local icon, tip, glyph = lockFace(locked)
   btn.__tip = tip
-  local path = lockArt(locked)
+  local swapped = type(btn.SetArt) == "function" and btn:SetArt(icon)
+  local path = not swapped and lockArt(locked)
   if btn.icon and path then btn.icon:SetTexture(path) end
   if btn.label then btn.label:SetText(glyph) end
   local gt = GameTooltip

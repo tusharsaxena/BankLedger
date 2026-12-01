@@ -440,7 +440,8 @@ function W.BesideTooltip(owner, text, rgb)
   besideTip(owner, function(tip) tip:AddLine(text, rgb[1], rgb[2], rgb[3]) end)
 end
 
-local function hideTooltip() if GameTooltip then GameTooltip:Hide() end end
+--- The one leave every widget runs: hide the tip only while the widget still owns it (RV124A-BL).
+local function hideTooltip(self) NS.Util.TipHide(self) end
 
 -- ── KPI card ───────────────────────────────────────────────────────────────────
 -- A bordered panel: gold headline over a gray caption. Every card shares one base headline font;

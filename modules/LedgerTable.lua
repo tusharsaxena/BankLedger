@@ -616,6 +616,7 @@ function LT:BuildRow()
       tip:AddLine("Shift-click to link \194\183 right-click for options", mr, mg, mb)
       tip:Show()
       NS.Util.TipBeside(tip, self2, NS.Util.TipWindowGroup())
+      NS.Util.TipFollow(tip, self2)   -- an uncached item's lines arrive after Show (RV124A-BL)
     elseif e.kind == C.Kind.MONEY then
       -- A gold movement has no item to hover, so build the tooltip by hand rather than leave the
       -- row silent: the amount is the one thing the Qty cell can truncate.
@@ -627,7 +628,7 @@ function LT:BuildRow()
       NS.Util.TipBeside(tip, self2, NS.Util.TipWindowGroup())
     end
   end)
-  row:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+  row:SetScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
 
   -- A header left-click toggles collapse. Data rows: shift-left-click links the item to chat;
   -- right-click opens the row action menu.
@@ -769,7 +770,7 @@ function LT:MakeHeaderButton(col)
     tip:Show()
     NS.Util.TipBeside(tip, self2, NS.Util.TipWindowGroup())   -- a column header is a body element (AD-92-BL)
   end)
-  btn:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+  btn:SetScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
   btn:SetScript("OnClick", function() LT:SetSort(col.key) end)
   return btn
 end

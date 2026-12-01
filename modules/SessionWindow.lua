@@ -403,6 +403,7 @@ function SW:BuildRow()
       tip:SetHyperlink(e.itemLink)
       tip:Show()
       NS.Util.TipBeside(tip, self2, frame)
+      NS.Util.TipFollow(tip, self2)   -- an uncached item's lines arrive after Show (RV124A-BL)
     elseif e.kind == C.Kind.MONEY then
       local tip = NS.Util.TipOwn(self2)
       NS.LedgerTable.AddMoneyTooltip(e)   -- the History table's lines, in the skin's colors
@@ -410,7 +411,7 @@ function SW:BuildRow()
       NS.Util.TipBeside(tip, self2, frame)
     end
   end)
-  row:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+  row:SetScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
 
   self:LayoutRowCells(row)
   return row
@@ -470,7 +471,7 @@ function SW:BuildHeaderCells()
         tip:Show()
         NS.Util.TipBeside(tip, self2, frame)   -- a column header is a body element (AD-92-BL)
       end)
-      cell:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+      cell:SetScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
       header.cells[col.key] = cell
     end
     cell:ClearAllPoints()
@@ -506,7 +507,7 @@ local function buildStrip(f, titleBar)
     tip:Show()
     NS.Util.TipAttached(tip, self2)   -- chrome: the strip, above it (AD-92-BL)
   end)
-  strip:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+  strip:HookScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
   f.simStrip = strip
 end
 
