@@ -67,9 +67,9 @@ the bodies reach the module through that file-local upvalue and through `NS`, ne
 receiver. The receiver is still load-bearing, because every call site is a colon call through the
 namespace (`NS.Browser:Show()`, `NS.Schema:Set(path, v)`) -- roughly 900 of them across the addon
 and the suites -- so deleting it would shift every argument one place to the left at all of them.
-Each of those 12 files therefore carries a `files[...]` stanza (15 such stanzas today, as later files
-of the same shape took one each; the other three of `.luacheckrc`'s 18, `tests/`,
-`core/CompatClient.lua` and `modules/Probe.lua`, declare globals rather than ignore) naming that one file and that one
+Each of those 12 files therefore carries a `files[...]` stanza (16 such stanzas today, as later files
+of the same shape took one each, most recently `modules/Probe.lua`; the other two of `.luacheckrc`'s
+18, `tests/` and `core/CompatClient.lua`, declare globals only) naming that one file and that one
 variable, with a comment saying which convention forces it. Re-measured 2026-09-14 with those
 stanzas stripped: still 119 `212/self` findings across the same 12 of the 61 linted files, and
 nothing else.
