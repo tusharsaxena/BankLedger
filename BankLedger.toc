@@ -61,7 +61,7 @@ core\Namespace.lua
 core\CoreSetup.lua
 # The LibKa0s-DebugLog seam. After Constants (FONT_MONO, resolved from the Media seam) and after CoreSetup
 # (NS.LIBKA0S_MISSING). Everything else it touches is reached through a closure, so it no
-# longer has to sit after modules/Browser.lua the way modules/DebugLog.lua did.
+# longer has to sit after modules/Browser.lua the way the retired in-addon debug log did.
 core\DebugLogSetup.lua
 # The LibKa0s-Lifecycle seam (slash-commands-§7). Beside core/BankLedger.lua, which defines the
 # NS.StandDown / NS.StandUp bodies the latch calls -- each is resolved through NS at CALL time, so
