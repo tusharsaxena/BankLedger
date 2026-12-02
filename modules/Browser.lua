@@ -266,9 +266,7 @@ local function makeBarButton(parent, text, width, onClick, tooltip)
       NS.Util.TipAttached(tip, self2)   -- chrome: a filter-bar control, above it (AD-92-BL)
     end
   end)
-  b:SetScript("OnLeave", function()
-    if GameTooltip then GameTooltip:Hide() end
-  end)
+  b:SetScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
   b:SetScript("OnClick", onClick)
   NS.Skin.Button(b)
   return b
@@ -772,7 +770,7 @@ local function buildModeStrip(kind, text)
     tip:Show()
     NS.Util.TipAttached(tip, self2)   -- chrome: the strip, above it (AD-92-BL)
   end)
-  strip:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+  strip:HookScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
   return strip
 end
 

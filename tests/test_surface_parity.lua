@@ -282,6 +282,11 @@ test("LibKa0s-Options degraded: the stub carries the live surface the addon reac
     "AceGUI", "BuildLandingPage", "LSMValues", "PADDING_X", "PatchAlwaysShowScrollbar",
     "CLASS_COLOR_NOTE", "FONT_FLAGS", "FONT_FLAGS_SORT", "MASTER_GROUP",
     "VISIBILITY_SORT", "VISIBILITY_VALUES", "Drawer",
+    -- Options minor 39 (LibKa0s v1.124.0, OptionsIconChooser.lua) attaches the icon chooser row and
+    -- its shared lease to every instance. This addon has no icon-pick setting and calls none of
+    -- them, so the degraded stub does not mirror them.
+    "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
+    "IconChooserIsStoodDown",
   }
   local degraded, dm = loadDegraded()
   assertTrue(dm.LibStub("LibKa0s-Options-1.0", true) == nil, "the degraded arm still has the library")

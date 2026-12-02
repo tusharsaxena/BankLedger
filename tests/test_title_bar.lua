@@ -296,6 +296,42 @@ test("title bar: the lock mark repaints when the lock moves by a verb or by the 
   assertEqual(select(3, lockState(ns)), "Unlock the windows")
 end)
 
+test("title bar: the lock mark swaps its face through the mark's own SetArt, so GetArt follows the lock",
+  function()
+    -- red under: PaintLockMark writing btn.icon:SetTexture by hand (WidgetsHeader 3's doc forbids
+    -- it), which leaves the mark's recorded art at the name it was built with (RV124A-BL).
+    local ns = fresh()
+    ns.Schema:Set("settings.locked", false)
+    ns.Browser:Show()
+    local lock = lockState(ns)
+    assertEqual(lock:GetArt(), "unlock", "the mark was not built with the unlock art")
+    ns.Slash:OnSlash("lock")
+    assertEqual(lock:GetArt(), "lock", "GetArt did not follow the lock")
+    assertEqual(select(2, lockState(ns)), ns.Icon("lock"), "the drawn texture is not the lock art")
+    ns.Slash:OnSlash("unlock")
+    assertEqual(lock:GetArt(), "unlock", "GetArt did not follow the unlock")
+    assertEqual(select(2, lockState(ns)), ns.Icon("unlock"), "the drawn texture is not the unlock art")
+  end)
+
+test("title bar: a lock mark without SetArt (WidgetsHeader below 3) still repaints its art and glyph", function()
+  local ns = fresh()
+  local drawn, label = {}, {}
+  local btn = {
+    icon = { SetTexture = function(_, path) drawn[#drawn + 1] = path end },
+    label = { SetText = function(_, text) label[#label + 1] = text end },
+  }
+  ns.Browser:PaintLockMark(btn, true)
+  assertEqual(drawn[1], ns.Icon("lock"), "the degraded mark did not draw the lock art")
+  assertEqual(label[1], "L")
+  assertEqual(btn.__tip, "Unlock the windows")
+  ns.Browser:PaintLockMark(btn, false)
+  assertEqual(drawn[2], ns.Icon("unlock"), "the degraded mark did not draw the unlock art")
+  assertEqual(label[2], "U")
+  local refused = { icon = btn.icon, SetArt = function() return false end }
+  ns.Browser:PaintLockMark(refused, true)
+  assertEqual(drawn[3], ns.Icon("lock"), "a SetArt that answered false left the art unpainted")
+end)
+
 test("title bar: each window's settings mark opens this addon's settings, and the window stays up",
   function()
     local ns = fresh()

@@ -139,8 +139,9 @@ no Lua code `require`s them:
 - **`git`, over the tracked set** — the kit's `tests/_kit/test_prose.lua` (`localization-§5`) and
   `tests/_kit/test_layout_cap.lua` (`layout-§1`, from kit revision 25) each run `git ls-files -z`,
   as do the kit's display-glyph guard (`tests/_kit/glyphs.lua`'s `tracked`, adopted by `tests/test_glyphs.lua`)
-  and this repo's own `tests/test_lintconfig.lua` (`trackedLua`). All four fail rather than skip when git is
-  absent.
+  and this repo's own `tests/test_lintconfig.lua` (`trackedLua`), and so does the kit's TOC-comment path gate
+  (`tests/_kit/toc_paths.lua`, wired as `test_toc_paths`, kit revision 68). All five fail rather than skip when
+  git is absent.
 - **`ls`** — `tests/test_harness.lua`'s `suiteFilesOnDisk` runs `ls tests/test_*.lua` to prove the suite list and the
   files on disk agree in both directions, and `tests/test_register.lua`'s `glob` lists with `ls -1`.
 - **`find`** — `tests/_kit/vendor_sync.lua`'s `localNames` runs `find . -type f` to list a vendored directory

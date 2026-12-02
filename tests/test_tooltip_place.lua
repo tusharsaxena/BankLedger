@@ -266,7 +266,8 @@ test("tooltips: with geometry it cannot read, a helper attaches above the elemen
       assertEqual(seen.anchor, "ANCHOR_NONE")
       for _, place in ipairs({ ns.Util.TipBeside, ns.Util.TipAttached }) do
         seen.point = nil
-        assertEqual(place(tip, el), nil, "an unreadable placement answered a side")
+        -- "attached" is LibKa0s-Tooltip-1.0's PlaceOr answer for its relative fallback (RV124A-BL).
+        assertEqual(place(tip, el), "attached", "an unreadable placement answered a side")
         assertTrue(seen.point == "BOTTOM" and seen.rel == el and seen.relPoint == "TOP",
           "the fallback is not above the element")
       end
@@ -274,6 +275,189 @@ test("tooltips: with geometry it cannot read, a helper attaches above the elemen
     seen.restore()
     if not ok then error(err, 0) end
   end)
+
+-- ── The library's wrappers (Tooltip minor 2, RV124A-BL) ─────────────────────────
+-- PlaceOr is the place-or-attach-above rule the helpers wrote themselves, HideFor the leave that
+-- hides only a tooltip its own element still owns, FollowGrowth the re-place of an item tooltip
+-- whose data arrives after Show. Each degrades to the old path where the library lacks it.
+
+test("tooltips: both helpers place through the library's PlaceOr, so Replace re-runs the whole chain",
+  function()
+    -- red under: Util calling PlaceBeside / PlaceAttached itself, remembered as those placers.
+    local ns, m = fresh()
+    local scr = dofile("tests/_kit/mock_screen.lua")(m, { width = 1920, height = 1080 })
+    local ok, err = pcall(function()
+      local win = scr.frame{ left = 400, bottom = 300, width = 300, height = 400 }
+      local row = scr.frame{ left = 400, bottom = 580, width = 300, height = 20, parent = win }
+      local tip = scr.tooltip{ width = 250, height = 90 }
+      ns.Util.TipOwn(row, tip)
+      assertEqual(ns.Util.TipBeside(tip, row, win), "right")
+      local last = rawget(tip, "__ka0sTip")
+      assertEqual(last and last.kind, "PlaceOr", "TipBeside did not place through PlaceOr")
+      assertEqual(last.b, "body", "TipBeside is not the body kind")
+      assertTrue(last.c == win, "TipBeside did not pass the window group")
+      local btn = scr.frame{ left = 800, bottom = 500, width = 60, height = 20 }
+      ns.Util.TipOwn(btn, tip)
+      assertEqual(ns.Util.TipAttached(tip, btn), "above")
+      last = rawget(tip, "__ka0sTip")
+      assertEqual(last.kind, "PlaceOr", "TipAttached did not place through PlaceOr")
+      assertEqual(last.b, "chrome", "TipAttached is not the chrome kind")
+    end)
+    scr.restore()
+    if not ok then error(err, 0) end
+  end)
+
+test("tooltips: without PlaceOr (Tooltip minor 1) the helpers keep the old placers and the fallback", function()
+  local ns, m = fresh()
+  local seen = spy(m)
+  local Tip = m.LibStub("LibKa0s-Tooltip-1.0")
+  local realOr = Tip.PlaceOr
+  Tip.PlaceOr = nil
+  local ok, err = pcall(function()
+    local el = m.CreateFrame("Frame", nil, m.UIParent)
+    local tip = ns.Util.TipOwn(el)
+    assertEqual(ns.Util.TipBeside(tip, el, "group"), "right")
+    assertEqual(seen.places[1].how, "beside")
+    assertEqual(ns.Util.TipAttached(tip, el), "above")
+    assertEqual(seen.places[2].how, "attached")
+    Tip.PlaceBeside = function() return nil end
+    Tip.PlaceAttached = function() return nil end
+    seen.point = nil
+    assertEqual(ns.Util.TipBeside(tip, el), "attached")
+    assertTrue(seen.point == "BOTTOM" and seen.rel == el, "the degraded fallback is not above the element")
+  end)
+  Tip.PlaceOr = realOr
+  seen.restore()
+  if not ok then error(err, 0) end
+end)
+
+-- Every element that hides a tooltip on leave, one per site family.
+local function leaveSites(ns, m)
+  ns.Browser:Show()
+  ns.SessionWindow:Show()
+  local win = ns.Browser:GetWindow()
+  local W = ns.InsightsWidgets
+  local parent = m.CreateFrame("Frame", nil, win)
+  local card = W.MakeCard(parent); card._tip, card._caption = "card body", "Card"
+  local bar = W.MakeBar(parent); bar._tip = "bar tip"
+  local stack = W.MakeStackedBar(parent); stack.segs[1]._tip = "seg tip"
+  local list = W.MakeListRow(parent); list._tip = "list tip"
+  local row = ns.LedgerTable:BuildRow()
+  row.item = { kind = "row", entry = entry() }
+  local srow = ns.SessionWindow:BuildRow()
+  srow.entry = entry()
+  local _, cell = next(ns.SessionWindow.headerFrame.cells)
+  return {
+    ["History row"] = row,
+    ["History header"] = ns.LedgerTable:MakeHeaderButton(ns.LedgerTable:Column("item")),
+    ["session row"] = srow,
+    ["session header"] = cell,
+    ["session strip"] = ns.SessionWindow:GetWindow().simStrip,
+    ["ledger strip"] = win.testStrip,
+    ["filter-bar Export"] = ns.Browser._exportBtn,
+    ["Insights card"] = card, ["Insights bar"] = bar, ["Insights segment"] = stack.segs[1],
+    ["Insights list row"] = list,
+  }
+end
+
+test("tooltips: a leave hides the tooltip only while the element still owns it (HideFor)", function()
+  -- red under: the unconditional GameTooltip:Hide() every OnLeave ran, which hid a tooltip another
+  -- element or addon had taken over since.
+  local ns, m = fresh()
+  for name, el in pairs(leaveSites(ns, m)) do
+    local seen = spy(m)
+    local ok, err = pcall(function()
+      el:__fire("OnEnter")
+      assertTrue(seen.owner == el, name .. ": the hover did not own the tooltip")
+      seen.owner = {}   -- someone else takes the tooltip over
+      el:__fire("OnLeave")
+      assertTrue(not seen.hidden, name .. ": the leave hid a tooltip it no longer owns")
+    end)
+    seen.restore()
+    if not ok then error(err, 0) end
+  end
+end)
+
+test("tooltips: without HideFor (Tooltip minor 1) a leave hides the tooltip as before", function()
+  local ns, m = fresh()
+  local Tip = m.LibStub("LibKa0s-Tooltip-1.0")
+  local realHide = Tip.HideFor
+  Tip.HideFor = nil
+  local seen = spy(m)
+  local ok, err = pcall(function()
+    local row = ns.LedgerTable:BuildRow()
+    row.item = { kind = "row", entry = entry() }
+    ns.Browser:Show()
+    row:__fire("OnEnter")
+    seen.owner = {}
+    row:__fire("OnLeave")
+    assertTrue(seen.hidden, "the degraded leave did not hide the tooltip")
+  end)
+  Tip.HideFor = realHide
+  seen.restore()
+  if not ok then error(err, 0) end
+end)
+
+-- The spy, able to be hooked and shown, so FollowGrowth takes it.
+local function growSpy(m)
+  local seen = spy(m)
+  seen.hooks = {}
+  m.GameTooltip.HookScript = function(_, script, fn)
+    seen.hooks[script] = seen.hooks[script] or {}
+    table.insert(seen.hooks[script], fn)
+  end
+  m.GameTooltip.IsShown = function() return seen.shown and not seen.hidden end
+  seen.grow = function()
+    for _, fn in ipairs(seen.hooks.OnSizeChanged or {}) do fn(m.GameTooltip) end
+  end
+  return seen
+end
+
+test("tooltips: an item row's tooltip is placed again when it grows after Show (FollowGrowth)", function()
+  -- red under: one TipBeside after Show and nothing after, so an uncached item's late lines grew the
+  -- tooltip past the screen's bottom edge from a top clamped with the short height.
+  local ns, m = fresh()
+  ns.Browser:Show()
+  ns.SessionWindow:Show()
+  local row = ns.LedgerTable:BuildRow()
+  row.item = { kind = "row", entry = entry() }
+  local srow = ns.SessionWindow:BuildRow()
+  srow.entry = entry()
+  local groups = { [row] = ns.Browser:GetWindow(), [srow] = ns.SessionWindow:GetWindow() }
+  for el, group in pairs(groups) do
+    local seen = growSpy(m)
+    local ok, err = pcall(function()
+      el:__fire("OnEnter")
+      assertEqual(#seen.places, 1, "the item tooltip was not placed once on Show")
+      seen.grow()
+      assertEqual(#seen.places, 2, "the item tooltip was not placed again when it grew")
+      assertTrue(seen.places[2].el == el and seen.places[2].group == group,
+        "the re-place is not beside the element's window")
+      m.__fireTimers()
+      assertEqual(#seen.places, 3, "the next-frame pass did not place the item tooltip again")
+      seen.owner = {}
+      seen.grow()
+      assertEqual(#seen.places, 3, "a tooltip taken over by another owner was still re-placed")
+    end)
+    seen.restore()
+    if not ok then error(err, 0) end
+  end
+end)
+
+test("tooltips: a money row's tooltip, whose lines are all there at Show, does not follow growth", function()
+  local ns, m = fresh()
+  ns.Browser:Show()
+  local row = ns.LedgerTable:BuildRow()
+  row.item = { kind = "row", entry = entry({ kind = "MONEY", itemLink = false, quantity = 12345 }) }
+  local seen = growSpy(m)
+  local ok, err = pcall(function()
+    row:__fire("OnEnter")
+    seen.grow()
+    assertEqual(#seen.places, 1, "the money tooltip was placed again")
+  end)
+  seen.restore()
+  if not ok then error(err, 0) end
+end)
 
 -- ── The window group ────────────────────────────────────────────────────────────
 

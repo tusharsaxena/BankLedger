@@ -1861,7 +1861,7 @@ Total.
 - skin dropdown: Character: Current paints the selected color, off plain and class rows, on every skin
 - skin dropdown: a selected character row trades its class color for the selected color
 
-### test_title_bar.lua (9)
+### test_title_bar.lua (11)
 
 - title bar: every control on each of this addon's windows shows its tooltip above it, in gtip.title
 - title bar: every window's close rests in icon.tint and lights close.hot, under Ka0s Default and Obsidian
@@ -1869,11 +1869,13 @@ Total.
 - title bar: the ledger window's lock mark draws lock or unlock and says what a click does
 - title bar: clicking the lock mark toggles settings.locked through Sl:CliLocked and repaints it
 - title bar: the lock mark repaints when the lock moves by a verb or by the Lock frame row
+- title bar: the lock mark swaps its face through the mark's own SetArt, so GetArt follows the lock
+- title bar: a lock mark without SetArt (WidgetsHeader below 3) still repaints its art and glyph
 - title bar: each window's settings mark opens this addon's settings, and the window stays up
 - title bar: every window's settings mark rests in icon.tint and lights text.link, under Ka0s Default and Obsidian
 - title bar degraded: with no HeaderButtons each window keeps its close alone, 6 px in, no settings mark
 
-### test_tooltip_place.lua (12)
+### test_tooltip_place.lua (18)
 
 - tooltips: a History row's item tooltip opens beside the ledger window, not off its corner
 - tooltips: a History column header is a body element, placed beside the ledger window
@@ -1884,6 +1886,12 @@ Total.
 - tooltips: Util.TipBeside opens right of the window when it fits, left when it does not, top level with the row
 - tooltips: Util.TipAttached centers the tip 2 px above its control
 - tooltips: with geometry it cannot read, a helper attaches above the element, never at the cursor
+- tooltips: both helpers place through the library's PlaceOr, so Replace re-runs the whole chain
+- tooltips: without PlaceOr (Tooltip minor 1) the helpers keep the old placers and the fallback
+- tooltips: a leave hides the tooltip only while the element still owns it (HideFor)
+- tooltips: without HideFor (Tooltip minor 1) a leave hides the tooltip as before
+- tooltips: an item row's tooltip is placed again when it grows after Show (FollowGrowth)
+- tooltips: a money row's tooltip, whose lines are all there at Show, does not follow growth
 - tooltips: one window-group lookup, the ledger window, serves the table and Insights
 - tooltips: the source guard reads the whole repo, XML includes and Bindings.xml too
 - tooltips: the addon's own code anchors no tooltip at the cursor or a corner, and reads no cursor
@@ -2142,6 +2150,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -2217,8 +2230,8 @@ Total.
 | test_skinsetup.lua | 15 |
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
-| test_title_bar.lua | 9 |
-| test_tooltip_place.lua | 12 |
+| test_title_bar.lua | 11 |
+| test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
 | test_skin_tools.lua | 10 |
@@ -2233,5 +2246,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 95 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1870** |
+| **Total** | **1880** |

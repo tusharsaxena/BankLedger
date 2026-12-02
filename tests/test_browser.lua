@@ -943,9 +943,12 @@ test("Browser: hovering the strip shows the test-mode tooltip, and leaving hides
   local seen = showSpyingOnStrip(ns, m)
   local strip = ns.Browser:GetWindow().testStrip
   assertTrue(seen.mouse == true, "the strip's mouse was not enabled, so it can never be hovered")
-  local lines, hidden = {}, false
+  local lines, hidden, owner = {}, false, nil
   m.GameTooltip = {
-    SetOwner = function() end, Show = function() end,
+    SetOwner = function(_, f) owner = f end, Show = function() end,
+    -- RV124A-BL: the leave hides only a tooltip the strip still owns (HideFor), so the recorder
+    -- answers who owns it.
+    IsOwned = function(_, f) return f == owner end,
     -- AD-92-BL: the strip is placed after Show (above it), so the recorder takes points too.
     ClearAllPoints = function() end, SetPoint = function() end,
     Hide = function() hidden = true end,

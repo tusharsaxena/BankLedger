@@ -52,7 +52,7 @@ for a warning it did not have, and the first handler to drop its event argument 
 green.
 
 Removing the two lines reported **119** findings, every one of them `212/self`, in 12 of the 60
-files linted at the time (61 once `M4c-06` itself added `tests/test_lintconfig.lua`; 88 today). Eighteen
+files linted at the time (61 once `M4c-06` itself added `tests/test_lintconfig.lua`; 136 today). Eighteen
 further suppressions were sitting inline, one per file --
 `local addonName, NS = ...   -- luacheck: ignore addonName`, over a folder name the file never read.
 All eighteen were fixed at source rather than moved somewhere narrower: seventeen files now open
@@ -67,8 +67,9 @@ the bodies reach the module through that file-local upvalue and through `NS`, ne
 receiver. The receiver is still load-bearing, because every call site is a colon call through the
 namespace (`NS.Browser:Show()`, `NS.Schema:Set(path, v)`) -- roughly 900 of them across the addon
 and the suites -- so deleting it would shift every argument one place to the left at all of them.
-Each of those 12 files therefore carries a `files[...]` stanza (16 stanzas today: later files of the
-same shape, most recently `modules/Probe.lua`, took one each) naming that one file and that one
+Each of those 12 files therefore carries a `files[...]` stanza (16 such stanzas today, as later files
+of the same shape took one each, most recently `modules/Probe.lua`; the other two of `.luacheckrc`'s
+18, `tests/` and `core/CompatClient.lua`, declare globals only) naming that one file and that one
 variable, with a comment saying which convention forces it. Re-measured 2026-09-14 with those
 stanzas stripped: still 119 `212/self` findings across the same 12 of the 61 linted files, and
 nothing else.
@@ -286,6 +287,9 @@ tests/
                            --   tests/skin_facts.lua's facts (kit revision 50)
     skin_switch.lua        --   the probe-skin switch test, wired as test_skin_switch with
                            --   tests/skin_facts.lua's surfaces (kit revision 50)
+    toc_paths.lua          --   the TOC-comment path gate (toc-file-§5): every core/modules/settings path
+                           --   a root TOC comment names resolves to a tracked file; wired as
+                           --   test_toc_paths (kit revision 68)
     README.md
   run.lua                  -- the load list, the lifecycle kick, the suite list and the per-case
                            --   skin picker takedown (below) — nothing else
@@ -513,7 +517,9 @@ lua tests/run.lua --list > docs/test-cases.md
 
 Its `## Totals` table counts only the cases that run (kit revision 38): a declared skip is listed by
 name in its group and counted on a separate `| Skipped | N |` row, never in **Total**. The badge
-tracks **Total**, so it reads `<Total>/<Total>` while the skip (today the diagnostics contract's
-declared opt-out) stands apart.
+tracks **Total**, so it reads `<Total>/<Total>` while the skips stand apart: today the diagnostics
+contract's declared opt-out, plus the two WoW Forever-only `SimWorld` cases on the Retail profile
+(under `KA0S_KIT_CLIENT=forever` it is the opt-out plus 23 Retail-only cases, the Warband Bank's among
+them, 24 in all; `docs/test-cases.md` is generated on the Retail profile).
 
 There is no CI. This is deliberately local and hand-run.

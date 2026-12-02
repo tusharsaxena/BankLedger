@@ -527,15 +527,25 @@ time, plus `Util.TipWindowGroup()`, the one lookup of the ledger window that the
 every Insights widget pass as the group. `Util.TipOwn(el)` owns the game tooltip at `ANCHOR_NONE`. The caller adds the lines and shows
 the tooltip, so its size is known, and then calls one of two placers:
 
-- `Util.TipBeside(tip, el, window)` is the body rule (`PlaceBeside`). The tooltip opens right of the
-  element's window when it fits and otherwise left of it, top level with the element, and never
-  covers the window. It also sets the comparison side, so an item's Shift-compare follows it.
-- `Util.TipAttached(tip, el)` is the chrome rule (`PlaceAttached`). The tooltip is centered above the
-  control and flips below only when there is no room above.
+- `Util.TipBeside(tip, el, window)` is the body rule (`PlaceOr(tip, el, "body", window)`, which runs
+  `PlaceBeside`). The tooltip opens right of the element's window when it fits and otherwise left of
+  it, top level with the element, and never covers the window. It also sets the comparison side, so
+  an item's Shift-compare follows it.
+- `Util.TipAttached(tip, el)` is the chrome rule (`PlaceOr(tip, el, "chrome")`, which runs
+  `PlaceAttached`). The tooltip is centered above the control and flips below only when there is no
+  room above.
 
-When the geometry cannot be read, or the library is absent, both placers attach the tooltip above the
-element by a relative point (`BOTTOM` on its `TOP`, 2 px). No tooltip follows the cursor or opens off a
-corner. `tests/test_tooltip_place.lua` pins each surface, and a source guard in it reads every TOC-listed
+Both placers go through the library's `PlaceOr` (Tooltip minor 2, RV124A-BL), so a later `Replace`
+re-runs the whole chain. When the geometry cannot be read the tooltip is attached above the element
+by a relative point (`BOTTOM` on its `TOP`, 2 px) and the placer answers `"attached"`. Without
+`PlaceOr` (Tooltip minor 1, or no library) `core/Util.lua` runs the same rule by hand. No tooltip
+follows the cursor or opens off a corner.
+
+Two more helpers finish the tooltip's life. `Util.TipFollow(tip, el)` (the library's `FollowGrowth`)
+runs after an item row's placement in the History table and the session window, so an uncached item
+whose lines arrive after `Show` is placed again as it grows and stays on screen. Every `OnLeave` the
+addon writes calls `Util.TipHide(el)` (the library's `HideFor`), which hides the game tooltip only
+while that element still owns it; without the library it hides unconditionally, as before. `tests/test_tooltip_place.lua` pins each surface, and a source guard in it reads every TOC-listed
 `.lua` plus every `.lua` and `.xml` git knows of outside `libs/` and `tests/` (so an XML include or
 `Bindings.xml` is covered too) and rejects any
 `ANCHOR_*` other than `ANCHOR_NONE`, any `GetCursorPosition` and any `GameTooltip:SetOwner` outside
@@ -683,7 +693,10 @@ for member.
   `Sl:CliLocked`, the seam `/bl lock`, `/bl unlock` and the launcher's *Locked* entry reach.
   `HeaderButtons` reads a mark's art and words once, so `NS.Util.ApplyMasterFrame` repaints this one
   through the window's `paintLockMark` (`B:PaintLockMark`) every time the master chrome is applied:
-  at build, on the *Lock frame* row's `onChange`, after either verb, on a profile switch. The session
+  at build, on the *Lock frame* row's `onChange`, after either verb, on a profile switch. The art
+  swaps through the mark's own `SetArt` (WidgetsHeader minor 3, RV124A-BL), which refits and crops it
+  and keeps `GetArt` in step; only a mark without `SetArt`, or one whose `SetArt` cannot resolve the
+  name, has its texture set by hand. The session
   window and the export modal are secondary windows and carry no lock (the lock still covers them).
   The addon builds no `DragHandle`, so the drag strip's marks do not apply. Degraded, with no
   `HeaderButtons`, each window keeps its close alone, 6 px in, and the lock is the checkbox's, the

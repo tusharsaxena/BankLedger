@@ -20,10 +20,10 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | SLASH-1 – 11 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin` |
 | PANEL-1 – 34 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
-| STATE-1 – 11 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock` |
+| STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 8 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 71 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color |
+| LEDG-1 – 73 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 18 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open |
@@ -433,6 +433,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   `/reload` while locked → the padlock is still closed and the windows still do not drag. **Fail:** a
   verb that answers unknown, toggles, or acts while disabled. Result:
 
+- **STATE-12. The lock mark's face swaps through the library (RV124A-BL, WidgetsHeader 3 SetArt).** With
+  the ledger window open, click the padlock on its title bar several times, and use `/bl lock` and
+  `/bl unlock` → the padlock closes and opens each time, at the same size and position as before
+  (no larger, smaller or stretched art), and its tooltip says what a click will do. Switch the skin
+  (`/bl skin`) and toggle again → the same. **Fail:** a padlock that does not change face, art that
+  changes size or crop, or a Lua error. Added 2026-12-01. Result:
 ## COMBAT
 
 - **COMBAT-1. No panel in combat.** Pull a training dummy, `/bl config` → a gray "cannot open settings
@@ -822,6 +828,21 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   below the strip. **Fail:** a tooltip under the button, under the cursor or off a corner, or lost
   lines. Added 2026-11-18. Result:
 
+- **LEDG-72. An item tooltip that fills in late stays on screen (RV124A-BL, Tooltip minor 2 FollowGrowth).**
+  `/reload` (so item data is not cached yet), `/bl show` and drag the ledger window to the bottom of the
+  screen. Hover an item row near the window's bottom edge whose item you have not looked at this
+  session → the tooltip opens beside the window, and when its lines arrive and it grows it is placed
+  again: its bottom stays on the screen and it moves to the other side of the window if it no longer
+  fits where it opened. Do the same on a session window row (`/bl session`). **Fail:** a tooltip whose
+  bottom runs off the screen after it fills in, or one that ends up over the window. Added 2026-12-01.
+  Result:
+- **LEDG-73. A leave hides only the tooltip its element owns (RV124A-BL, Tooltip minor 2 HideFor).**
+  `/bl show`. Sweep the pointer quickly down several History rows, then across the filter bar's buttons
+  and the Insights cards and bars → each tooltip shows for the element under the pointer, and the
+  tooltip of the element you moved onto is never blanked by the leave of the one you left. Leave the
+  window entirely → the tooltip hides. **Fail:** a tooltip that flickers off as the pointer moves
+  from one element to the next, a tooltip left up after the pointer leaves the window, or a Lua error.
+  Added 2026-12-01. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -2104,3 +2125,9 @@ each `Result:` line as `PASS (owner, 2026-11-25)`: FOREVER-20 to FOREVER-23.
 
 The Item Search run (IS-BL-01, 2026-11-25; Ka0sAddonsCommonTasks `docs/2026-11-25-ITEM_SEARCH/`) removed the vendor buy
 price, so FOREVER-20 to FOREVER-23 were retired with it after they passed.
+
+Added by the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`,
+item RV124A-BL), awaiting the owner: LEDG-72 (an item tooltip that fills in late is placed again,
+FollowGrowth), LEDG-73 (a leave hides only the tooltip its element owns, HideFor) and STATE-12 (the
+lock mark's face swaps through WidgetsHeader 3's SetArt). The PlaceOr adoption changes no placement,
+so LEDG-68, LEDG-69, SESS-18 and INS keep their pass marks.

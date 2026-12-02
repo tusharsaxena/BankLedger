@@ -388,28 +388,37 @@ function Util.ResetWindowPositions()
   if NS.SessionWindow and NS.SessionWindow.ResetWindow then NS.SessionWindow:ResetWindow() end
 end
 
--- ── Tooltip placement (AD-92-BL, LibKa0s#92) ───────────────────────────────────────
--- Every tooltip this addon places itself goes through these three (standalone-windows, *Tooltip
+-- ── Tooltip placement (AD-92-BL, LibKa0s#92; RV124A-BL) ──────────────────────────
+-- Every tooltip this addon places itself goes through these helpers (standalone-windows, *Tooltip
 -- placement*; the classification per surface is docs/ARCHITECTURE.md's ## Tooltip placement):
--- owned at ANCHOR_NONE, filled and shown by the caller, then placed by LibKa0s-Tooltip-1.0, read at
--- call time. A BODY element (a row, a column header, an Insights card, bar or swatch) opens beside
--- its window, right when it fits and otherwise left, top level with the element (PlaceBeside, which
--- also sets the comparison side for an item's Shift-compare). A CHROME element (a filter-bar button,
--- a mode strip) is attached above its control, centered (PlaceAttached). When nothing can be read,
--- or the library is absent, the tooltip is attached above the element by a relative point, as the
--- library's own sites do: never the cursor, never a corner.
+-- owned at ANCHOR_NONE, filled and shown by the caller, then placed by LibKa0s-Tooltip-1.0's PlaceOr
+-- (minor 2), read at call time. A BODY element (a row, a column header, an Insights card, bar or
+-- swatch) opens beside its window, right when it fits and otherwise left, top level with the element
+-- (PlaceOr's "body" kind: PlaceBeside, which also sets the comparison side for an item's
+-- Shift-compare). A CHROME element (a filter-bar button, a mode strip) is attached above its control,
+-- centered (the "chrome" kind: PlaceAttached). When nothing can be read the tooltip is attached above
+-- the element by a relative point and the answer is "attached": never the cursor, never a corner.
+-- A Tooltip minor 1 (no PlaceOr, HideFor or FollowGrowth) or no library keeps the same rule by hand.
 
 local function tipLib()
   return LibStub and LibStub("LibKa0s-Tooltip-1.0", true) or nil
 end
 
-local function attachAbove(tip, el)
-  local Tip = tipLib()
-  local placed = Tip and Tip.PlaceAttached and Tip.PlaceAttached(tip, el)
-  if placed then return placed end
+--- The rule without PlaceOr: `kind` "body" beside `group`, else (and when that cannot place)
+--- attached above `el`, else BOTTOM on `el`'s TOP by a relative point ("attached").
+local function placeByHand(Tip, tip, el, kind, group)
+  local side = kind == "body" and Tip and Tip.PlaceBeside and Tip.PlaceBeside(tip, el, group)
+  side = side or (Tip and Tip.PlaceAttached and Tip.PlaceAttached(tip, el))
+  if side then return side end
   tip:ClearAllPoints()
   tip:SetPoint("BOTTOM", el, "TOP", 0, (Tip and Tip.TIP_GAP) or 2)
-  return nil
+  return "attached"
+end
+
+local function placeOr(tip, el, kind, group)
+  local Tip = tipLib()
+  if Tip and type(Tip.PlaceOr) == "function" then return Tip.PlaceOr(tip, el, kind, group) end
+  return placeByHand(Tip, tip, el, kind, group)
 end
 
 --- Own `tip` (GameTooltip by default) for `el` at ANCHOR_NONE. Answers the tooltip, or nil when
@@ -423,13 +432,10 @@ function Util.TipOwn(el, tip)
 end
 
 --- The body rule on a shown tooltip: beside `group` (the element's window; nil lets the library
---- find it). Answers where it went ("right", "left", "above", "below"), or nil when only the
+--- find it). Answers where it went ("right", "left", "above", "below"), or "attached" when only the
 --- relative fallback above the element could run.
 function Util.TipBeside(tip, el, group)
-  local Tip = tipLib()
-  local side = Tip and Tip.PlaceBeside and Tip.PlaceBeside(tip, el, group)
-  if side then return side end
-  return attachAbove(tip, el)
+  return placeOr(tip, el, "body", group)
 end
 
 --- The window group a body element's tooltip opens beside: the ledger window (nil before it is
@@ -441,9 +447,30 @@ function Util.TipWindowGroup()
 end
 
 --- The chrome rule on a shown tooltip: centered above `el`, below only without room above.
---- Answers "above" or "below", or nil when only the relative fallback could run.
+--- Answers "above" or "below", or "attached" when only the relative fallback could run.
 function Util.TipAttached(tip, el)
-  return attachAbove(tip, el)
+  return placeOr(tip, el, "chrome")
+end
+
+--- Keep a placed `tip` placed for `el` while it grows: an item tooltip whose data arrives after Show
+--- is placed again (FollowGrowth, Tooltip minor 2), so it neither runs off the screen's bottom edge
+--- nor keeps a side it no longer fits. Answers true when it now follows; false without the library.
+function Util.TipFollow(tip, el)
+  local Tip = tipLib()
+  if tip and Tip and type(Tip.FollowGrowth) == "function" then return Tip.FollowGrowth(tip, el) end
+  return false
+end
+
+--- The leave every hovered element runs: hide GameTooltip only while `el` still owns it (HideFor,
+--- Tooltip minor 2), so a tooltip another element or addon has taken over since stays up. Without
+--- the library it hides unconditionally, as before. Answers true when it hid the tooltip.
+function Util.TipHide(el)
+  local tip = GameTooltip
+  if not tip then return false end
+  local Tip = tipLib()
+  if Tip and type(Tip.HideFor) == "function" then return Tip.HideFor(tip, el) end
+  tip:Hide()
+  return true
 end
 
 -- ── Secret-safe chat printer ────────────────────────────────────────────────────

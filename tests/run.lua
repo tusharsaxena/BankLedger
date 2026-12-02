@@ -49,6 +49,9 @@ local SUITES = {
   { name = "test_skin_values", dir = "tests/_kit/" },
   { name = "test_skin_switch", dir = "tests/_kit/" },
   { name = "test_client_globals", dir = "tests/_kit/" },
+  -- Kit revision 68's TOC-comment path gate (toc-file-§5): every core/modules/settings path a
+  -- comment line of a root TOC names resolves to a tracked file.
+  { name = "test_toc_paths", dir = "tests/_kit/" },
 }
 
 -- The vendored library, every file of libs/LibKa0s/LibKa0s.xml in XML order. DERIVED FROM THE XML
