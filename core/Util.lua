@@ -325,7 +325,14 @@ end
 --- A dropdown and not a boolean, because a boolean can only ever answer two of the four. An
 --- UNKNOWN stored string answers TRUE: a value nobody recognizes is a reason to show the addon and
 --- let the player fix it, never a reason to hide every window with no way back.
-function Util.VisibilityAllows()
+---
+--- `inCombat` is the combat state when the caller knows it better than the client can say: the
+--- combat edge passes it (BLS-2), because InCombatLockdown() still reads FALSE inside
+--- PLAYER_REGEN_DISABLED's handler (events-frames-taint-§2, "The combat-start edge"), so a query
+--- there left `Only out of combat` windows up through the fight and never showed `Only in combat`
+--- ones at the pull. nil queries InCombatLockdown(), right for every caller off the edge (a
+--- settings change, a window's own Show).
+function Util.VisibilityAllows(inCombat)
   -- THE STAND-DOWN'S FIRST RUNG (slash-commands-§7). Held shut AT THE SOURCE rather than by
   -- imperatively hiding the frames and hoping: a hidden frame comes back on a combat transition, a
   -- target swap or a settings change, and the addon would then be visibly running while it claims
@@ -338,7 +345,8 @@ function Util.VisibilityAllows()
   local mode = g.visibility or "always"
   if mode == "never" then return false end
   if mode == "always" then return true end
-  local inCombat = (InCombatLockdown and InCombatLockdown()) and true or false
+  if inCombat == nil then inCombat = Util._edgeCombat end
+  if inCombat == nil then inCombat = (InCombatLockdown and InCombatLockdown()) and true or false end
   if mode == "inCombat" then return inCombat end
   if mode == "outOfCombat" then return not inCombat end
   return true
@@ -346,8 +354,8 @@ end
 
 --- Which guard VisibilityAllows answered no by, for a refusal's trace line (debug-logging-§8: the
 --- line names the guard): `stood down`, or `visibility <mode>`. nil when the display is allowed.
-function Util.VisibilityRefusal()
-  if Util.VisibilityAllows() then return nil end
+function Util.VisibilityRefusal(inCombat)
+  if Util.VisibilityAllows(inCombat) then return nil end
   if NS.IsStoodDown and NS.IsStoodDown() then return "stood down" end
   local g = (NS.db and NS.db.profile and NS.db.profile.settings) or {}
   return "visibility " .. tostring(g.visibility or "always")
@@ -360,8 +368,12 @@ end
 ---
 --- Answers how many windows the pass hid and how many it re-showed, for the combat edge's
 --- `[Combat]` line (core/BankLedger.lua). Counting costs two integers, so it is not gated.
-function Util.ApplyVisibility()
-  local allowed = Util.VisibilityAllows()
+--- `inCombat` is VisibilityAllows' optional edge state: the combat edge passes it, nil queries.
+--- It is held in Util._edgeCombat for the length of the pass, because each owner's own Show asks
+--- VisibilityAllows again, with no argument, and would otherwise refuse the re-show at the pull.
+function Util.ApplyVisibility(inCombat)
+  Util._edgeCombat = inCombat
+  local allowed = Util.VisibilityAllows(inCombat)
   local hidden = NS.State.hiddenByVisibility
   local hid, shown = 0, 0
   for _, key in ipairs(VISIBILITY_OWNERS) do
@@ -377,6 +389,7 @@ function Util.ApplyVisibility()
       shown = shown + 1
     end
   end
+  Util._edgeCombat = nil
   return hid, shown
 end
 

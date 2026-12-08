@@ -21,7 +21,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | PANEL-1 – 34 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
-| COMBAT-1 – 8 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat |
+| COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
 | LEDG-1 – 73 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
@@ -462,6 +462,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   back to Always. Result: pass (owner-marked 2026-10-10)
 - **COMBAT-8. Diagnostics in combat.** In combat, `/bl diagnostics` → no Lua error, and the identity
   header's `combat:` line reads `InCombatLockdown=true`. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-9. The visibility rule acts at the pull, not a beat later (BLS-2).** Set General
+  visibility to Only out of combat with the ledger and the session window open (open the bank so the
+  session window is up), pull a training dummy and do nothing else → both windows hide at the pull
+  itself, not on the next event. Leave combat → both come back. Set Only in combat, pull again → the
+  ledger window shows at the pull. Set it back to Always. Wrong: a window up through the fight under
+  Only out of combat, or none at the pull under Only in combat. Added 2026-12-08. Result:
 
 ## CAPT
 
