@@ -4,8 +4,10 @@
 -- ClientKey()). WoW Forever has the nine classic classes, so its row has no Evoker (a Warlock takes
 -- the slot), and its zones are the classic capitals with the uiMapIDs the Forever client answers
 -- (SkillMaster/defaults/Trainers_Forever.lua's precedent). Retail's dataset is pinned row for row
--- below: the port moved no Retail byte, and FB2-BL-01 (LibKa0s#104) moved only the four crowd
--- characters' names, now the library's seeded crowd rather than the ledger's own list. Every case
+-- below. The pin moved for FB2-BL-01 (LibKa0s#104: the crowd characters' names, now the library's
+-- seeded crowd) and once more for TS-1, TS-6 and TS-10 of docs/test-sim/2026-12-09/ together:
+-- real per-client items (modules/SampleItems.lua), two gold rows near the cap, Retail's heirloom
+-- and artifact rows, and every class the client has. Every case
 -- runs on both kit profiles (`KA0S_KIT_CLIENT=forever lua tests/run.lua`).
 
 local T = _G.BL_TEST
@@ -36,9 +38,10 @@ test("test mode: the seeds are a per-client table picked once by the sample key"
   assertEqual(NS.SAMPLE_CLIENT, FOREVER and "forever" or "retail")
 end)
 
-test("test mode: Retail's seed row is the pre-port data, Evoker and the modern capitals included", function()
+test("test mode: Retail's seed row has its thirteen classes and the modern capitals (TS-10)", function()
   local r = LT.TEST_SEEDS_BY_CLIENT.retail
-  assertEqual(table.concat(r.classes, ","), "MAGE,PALADIN,ROGUE,PRIEST,DRUID,WARRIOR,SHAMAN,EVOKER")
+  assertEqual(table.concat(r.classes, ","),
+    "MAGE,PALADIN,ROGUE,PRIEST,DRUID,WARRIOR,SHAMAN,EVOKER,HUNTER,WARLOCK,DEATHKNIGHT,MONK,DEMONHUNTER")
   local zones = {}
   for _, z in ipairs(r.zones) do zones[#zones + 1] = z.name .. "=" .. z.mapID end
   assertEqual(table.concat(zones, ","),
@@ -54,7 +57,7 @@ test("test mode: WoW Forever's seed row has only the classic classes, no Evoker"
     assertTrue(FOREVER_CLASSES[e[1]], e[1] .. " is weighted but not a WoW Forever class")
   end
   assertTrue(not set(f.classes).EVOKER, "an Evoker on WoW Forever")
-  assertEqual(#f.classes, #LT.TEST_SEEDS_BY_CLIENT.retail.classes, "the same eight characters on both")
+  assertEqual(#f.classes, 9, "every one of the classic nine (TS-10)")
 end)
 
 test("test mode: WoW Forever's zones are the classic capitals, none of Retail's", function()
@@ -117,12 +120,108 @@ local function fingerprint(rows)
   return h
 end
 
-test("test mode: Retail's dataset is pinned, row for row (the crowd's names since FB2-BL-01)", function()
+test("test mode: Retail's dataset is pinned, row for row (re-pinned for TS-1, TS-6 and TS-10)", function()
   local rows = LT:BuildTestData()
-  assertEqual(#rows, 271)
-  assertEqual(fingerprint(rows), 931075551)
-end, (FOREVER and "Retail-only: pins Retail's pre-port dataset" or nil))
+  assertEqual(#rows, 275)
+  assertEqual(fingerprint(rows), 2061485401)
+end, (FOREVER and "Retail-only: pins Retail's dataset" or nil))
+
+test("test mode: WoW Forever's dataset is pinned, row for row (TS-1, TS-6 and TS-10)", function()
+  local rows = LT:BuildTestData()
+  assertEqual(#rows, 273)
+  assertEqual(fingerprint(rows), 1434586036)
+end, (not FOREVER and "Forever-only: pins WoW Forever's dataset" or nil))
 
 test("test mode: WoW Forever's dataset is deterministic across runs", function()
   assertEqual(fingerprint(LT:BuildTestData()), fingerprint(LT:BuildTestData()))
+end)
+
+-- ── TS-1, TS-6, TS-10 (docs/test-sim/2026-12-09/) ────────────────────────────────────────────
+
+-- TS-1: every item a sample row names is a real item of the running client, read from that client's
+-- DB2 into modules/SampleItems.lua, and the export's Wowhead column links that very item.
+-- red under: a synthetic 190000 + i id, a Retail-only id on WoW Forever, or a row whose name, type or
+-- quality is not its table row's.
+test("test mode: every row's item id is its client's own, and the export names it (TS-1)", function()
+  local SI = NS.SampleItems
+  assertTrue(type(SI) == "table" and type(SI.ByID) == "function", "NS.SampleItems")
+  local items = 0
+  for _, x in ipairs(LT:BuildTestData()) do
+    if x.kind == "ITEM" then
+      items = items + 1
+      local row = SI.ByID(x.itemID)
+      assertTrue(row ~= nil, tostring(x.itemID) .. " (" .. tostring(x.itemName) .. ") is not this client's sample item")
+      assertEqual(x.itemName, row.name, x.itemID .. "'s name")
+      assertEqual(x.itemType, row.itemType, x.itemID .. "'s type")
+      assertEqual(x.itemSubType, row.itemSubType, x.itemID .. "'s subtype")
+      assertEqual(x.quality, row.quality, x.itemID .. "'s quality")
+      assertEqual(NS.Util.WowheadURL(x):match("/item=(%d+)"), tostring(x.itemID), "the Wowhead link")
+    end
+  end
+  assertTrue(items > 200, "the item rows")
+end)
+
+-- TS-1: the two tables are each their client's: shape, unique ids per client, the quality pools in
+-- full, and on Retail the heirloom and the artifact the non-skin quality colors need.
+-- red under: a client missing a pool, a duplicated id, or no quality 6 and 7 row on Retail.
+test("test mode: the sample item tables carry every quality pool, per client (TS-1)", function()
+  for client, items in pairs(NS.SampleItems.BY_CLIENT) do
+    local seen = {}
+    for q = 0, 5 do
+      assertTrue(type(items[q]) == "table" and #items[q] >= 2, client .. " quality " .. q .. "'s pool")
+      for _, r in ipairs(items[q]) do
+        assertTrue(type(r[1]) == "number" and r[1] < 190000 or r[1] > 200000, client .. " " .. tostring(r[1]))
+        assertTrue(not seen[r[1]], client .. ": " .. r[1] .. " twice")
+        seen[r[1]] = true
+        assertTrue(type(r[2]) == "string" and r[2] ~= "", client .. " " .. r[1] .. "'s name")
+      end
+    end
+    local extra = {}
+    for _, r in ipairs(items.extra) do extra[r[5]] = true end
+    assertEqual(extra[6] == true and extra[7] == true, client == "retail",
+      client .. ": an artifact and an heirloom on Retail, none on WoW Forever")
+    for _, id in ipairs(NS.SampleItems.FALLBACK_BY_CLIENT[client]) do
+      assertTrue(seen[id], client .. " fallback " .. id .. " is not in its table")
+    end
+  end
+  assertTrue(NS.SampleItems.items == NS.SampleItems.BY_CLIENT[NS.SAMPLE_CLIENT], "the table in force")
+end)
+
+-- TS-1: test mode draws the Retail heirloom and artifact once each, so the q.6 and q.7 colors draw.
+-- red under: no quality 6 or 7 row in the Retail sample.
+test("test mode: the Retail sample draws an artifact and an heirloom row (TS-1)", function()
+  local seen = {}
+  for _, x in ipairs(LT:BuildTestData()) do
+    if x.kind == "ITEM" then seen[x.quality] = true end
+  end
+  assertEqual(seen[6] == true and seen[7] == true, not FOREVER, "quality 6 and 7 rows on Retail only")
+end)
+
+-- TS-6: a gold amount wider than the 92 px Qty cell, so the truncation and the money tooltip that
+-- undoes it can be judged in test mode. Near each client's own gold cap: Retail's 9,999,999 g,
+-- WoW Forever's classic 214,748 g.
+-- red under: every test-mode gold amount under 1,000,000 g on Retail (100,000 g on WoW Forever).
+test("test mode: the sample holds a gold amount wider than the Qty column (TS-6)", function()
+  local most = 0
+  for _, x in ipairs(LT:BuildTestData()) do
+    if x.kind == "MONEY" and x.quantity > most then most = x.quantity end
+  end
+  local floor = (FOREVER and 100000 or 1000000) * 10000
+  local cap = (FOREVER and 2147483647 or 9999999 * 10000)
+  assertTrue(most >= floor, "the largest sample gold amount is " .. most .. " copper")
+  assertTrue(most <= cap, "a sample gold amount over the client's cap: " .. most)
+end)
+
+-- TS-10: every class the client has, so every class color and icon draws in test mode.
+-- red under: a class of the client missing from the sample (the Hunter, protagonist 1, was).
+test("test mode: every class the client has appears (TS-10)", function()
+  local want = FOREVER and FOREVER_CLASSES or {
+    WARRIOR = true, PALADIN = true, HUNTER = true, ROGUE = true, PRIEST = true, DEATHKNIGHT = true,
+    SHAMAN = true, MAGE = true, WARLOCK = true, MONK = true, DRUID = true, DEMONHUNTER = true,
+    EVOKER = true,
+  }
+  local seen = {}
+  for _, x in ipairs(LT:BuildTestData()) do seen[x.classFile] = true end
+  for cls in pairs(want) do assertTrue(seen[cls], cls .. " is missing from the sample") end
+  for cls in pairs(seen) do assertTrue(want[cls], cls .. " is not a class of this client") end
 end)

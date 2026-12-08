@@ -18,22 +18,31 @@ local C = NS.Constants
 -- NOT math.random) keeps the data byte-identical every run so the headless tests stay stable. A
 -- coverage seed pass first guarantees every store, both directions, every quality and every
 -- character appear and that the range spans >14 days regardless of how the dice fall.
+--
+-- EVERY ITEM IS REAL (TS-1 of docs/test-sim/2026-12-09/). A row's item comes from the running
+-- client's own table in modules/SampleItems.lua, read from that client's DB2: its id, its name, its
+-- type and subtype, and its quality, so the Wowhead column links that very item and WoW Forever
+-- never draws Retail content. The item is picked from the pool of the row's drawn quality, so a
+-- Linen Cloth is never epic. Two fixed gold rows near the client's gold cap (TS-6) and, on Retail,
+-- an heirloom and an artifact row (TS-1) are appended after the drawn rows and draw nothing.
 
 -- THE SEEDS ARE PER CLIENT (BL-09; clients-§5): one row per client, picked ONCE at load by the
--- sample key core/SimSetup.lua seeded from ClientKey() (NS.SAMPLE_CLIENT). Retail's row is the
--- pre-port data, unchanged, so its dataset is byte-identical (tests/test_testmode_client.lua pins
--- it). WoW Forever has the nine classic classes, so its row has no Evoker: a Warlock takes the slot
--- and the weight, keeping eight characters and the same draw shape. Its zones are the classic
+-- sample key core/SimSetup.lua seeded from ClientKey() (NS.SAMPLE_CLIENT). Each row holds every
+-- class its client has (TS-10): Retail's thirteen, WoW Forever's classic nine, so every class color
+-- and icon draws. The eight "mains" keep their weights; the rest sit on the long tail.
+-- tests/test_testmode_client.lua pins the Retail dataset byte for byte. Its zones are the classic
 -- capitals with the uiMapIDs the Forever client answers (1453-1458, SkillMaster's
 -- defaults/Trainers_Forever.lua precedent), weighted as Retail's are. A class the five shared
 -- protagonists lack draws its character from the library's seeded crowd (THE SAMPLE CHARACTERS below).
 local TEST_SEEDS_BY_CLIENT = {
   retail = {
-    classes = { "MAGE", "PALADIN", "ROGUE", "PRIEST", "DRUID", "WARRIOR", "SHAMAN", "EVOKER" },
+    classes = { "MAGE", "PALADIN", "ROGUE", "PRIEST", "DRUID", "WARRIOR", "SHAMAN", "EVOKER",
+                "HUNTER", "WARLOCK", "DEATHKNIGHT", "MONK", "DEMONHUNTER" },
     -- A few "mains" do most of the banking.
     classWeights = {
       { "MAGE", 16 }, { "PALADIN", 13 }, { "ROGUE", 11 }, { "PRIEST", 9 },
       { "DRUID", 8 }, { "WARRIOR", 8 }, { "SHAMAN", 6 }, { "EVOKER", 5 },
+      { "HUNTER", 4 }, { "WARLOCK", 3 }, { "DEATHKNIGHT", 3 }, { "MONK", 3 }, { "DEMONHUNTER", 3 },
     },
     zones = {
       { name = "Valdrakken",       mapID = 2112 },
@@ -45,10 +54,12 @@ local TEST_SEEDS_BY_CLIENT = {
     },
   },
   forever = {
-    classes = { "MAGE", "PALADIN", "ROGUE", "PRIEST", "DRUID", "WARRIOR", "SHAMAN", "WARLOCK" },
+    classes = { "MAGE", "PALADIN", "ROGUE", "PRIEST", "DRUID", "WARRIOR", "SHAMAN", "WARLOCK",
+                "HUNTER" },
     classWeights = {
       { "MAGE", 16 }, { "PALADIN", 13 }, { "ROGUE", 11 }, { "PRIEST", 9 },
       { "DRUID", 8 }, { "WARRIOR", 8 }, { "SHAMAN", 6 }, { "WARLOCK", 5 },
+      { "HUNTER", 4 },
     },
     zones = {
       { name = "Ironforge",        mapID = 1455 },
@@ -78,19 +89,6 @@ local TEST_STORE_W = WARBAND and {
 }
 local TEST_COVER_STORES = WARBAND and { "BANK", "WARBAND_BANK", "GUILD_BANK" } or { "BANK", "GUILD_BANK" }
 local TEST_GOLD_ALT = WARBAND and "WARBAND_BANK" or "GUILD_BANK"
-local TEST_TYPE_W = {
-  { "Tradegoods", 30 }, { "Consumable", 22 }, { "Armor", 16 }, { "Weapon", 12 },
-  { "Recipe", 8 }, { "Gem", 7 }, { "Miscellaneous", 5 },
-}
-local TEST_SUBTYPES = {
-  Tradegoods    = { "Cloth", "Herb", "Metal & Stone", "Leather", "Elemental" },
-  Consumable    = { "Potion", "Flask", "Food & Drink", "Bandage" },
-  Armor         = { "Cloth", "Leather", "Mail", "Plate" },
-  Weapon        = { "Swords", "Daggers", "Staves", "Bows" },
-  Recipe        = { "Tailoring", "Alchemy", "Blacksmithing" },
-  Gem           = { "Cut Gem", "Uncut Gem" },
-  Miscellaneous = { "Junk", "Other" },
-}
 local TEST_QUALITY_W = { { 0, 7 }, { 1, 16 }, { 2, 28 }, { 3, 22 }, { 4, 11 }, { 5, 3 } }
 local TEST_HOUR_W = {}   -- evening-leaning hour-of-day curve
 do
@@ -99,20 +97,19 @@ do
               [16] = 6, [17] = 8, [18] = 11, [19] = 13, [20] = 14, [21] = 12, [22] = 9, [23] = 5 }
   for h = 0, 23 do TEST_HOUR_W[#TEST_HOUR_W + 1] = { h, w[h] } end
 end
--- The first 8 are "hot" (recur often), the rest a long tail, so the ranked lists have real shape.
-local TEST_ITEM_NAMES = {
-  "Linen Cloth", "Serevite Ore", "Dragon Isles Herb", "Spectral Flask",
-  "Refreshing Healing Potion", "Silk Cloth", "Awakened Fire", "Primal Chaos",
-  "Thunderfury", "Hearthstone", "Writhebark", "Hochenblume",
-  "Rousing Frost", "Mireslush Hide", "Resilient Leather", "Khaz'gorite Ore",
-  "Vibrant Shard", "Illimited Diamond", "Alexstraszite", "Neltharite",
-  "Convincingly Realistic Jumper Cables", "Zaralek Glowspore", "Bismuth", "Ironclaw Ore",
-  "Weavercloth", "Gloom Chitin", "Storm Dust", "Null Stone",
-  "Arathor's Spear", "Everburning Ember",
-}
 local TEST_DAY = 86400
 local TEST_SPAN_DAYS = 21
-local TEST_HOT_ITEMS = 8
+-- The client's item pools, one per quality (NS.SampleItems.items, modules/SampleItems.lua), read at
+-- build time. The first two of each pool are its "hot" items (recur often), the rest a long tail,
+-- so the ranked lists have real shape.
+local TEST_HOT_ITEMS = 2
+-- The two gold rows near the client's own gold cap (TS-6): Retail's is 9,999,999 g, WoW Forever's
+-- the classic 2^31 - 1 copper (214,748 g). The first is a guild deposit, the second the largest
+-- amount the client can hold, at the alternate coin store; both overflow the 92 px Qty cell at the
+-- default width and font, and the money tooltip shows them whole.
+local TEST_BIG_GOLD = (NS.SAMPLE_CLIENT == "forever")
+  and { 50000 * 10000, 213456 * 10000 + 7890 }
+  or { 2500000 * 10000, 9876543 * 10000 + 2100 }
 
 -- Minimal-standard (Park-Miller) LCG: products stay below 2^46, so the double arithmetic is exact
 -- and the sequence is identical on every platform. rng(n) returns an integer in [1, n].
@@ -171,10 +168,12 @@ local function testGuild(store)
   return (store == "GUILD_BANK") and TEST_GUILD or nil
 end
 
--- ~45% of movements land on a hot item, the rest on the long tail. Draws once or twice.
-local function testItemID(rng)
-  return (rng(100) <= 45) and rng(TEST_HOT_ITEMS)
-         or (TEST_HOT_ITEMS + rng(#TEST_ITEM_NAMES - TEST_HOT_ITEMS))
+-- The item of a row of `quality`: ~45% of movements land on one of the pool's hot items, the rest on
+-- its long tail (a pool of two has one hot item). Draws once or twice.
+local function testItem(rng, quality)
+  local pool = NS.SampleItems.items[quality]
+  local hot = math.min(TEST_HOT_ITEMS, #pool - 1)
+  return pool[(rng(100) <= 45) and rng(hot) or (hot + rng(#pool - hot))]
 end
 
 -- Gear moves one at a time; junk moves in big stacks and good stuff in small ones. Draws at most
@@ -186,13 +185,11 @@ local function testQuantity(rng, isGear, quality)
 end
 
 -- Build one entry from the pivot values; everything else is derived and jittered.
--- Draw order: zone -> type -> item id -> second-of-day -> quantity.
+-- Draw order: zone -> item -> second-of-day -> quantity.
 local function makeTestEntry(out, rng, now, store, dir, quality, cls, dayOffset)
   local zone = TEST_ZONES[testPick(rng, TEST_ZONE_W)]
-  local ty = testPick(rng, TEST_TYPE_W)
-  local isGear = (ty == "Armor" or ty == "Weapon")
-  local idBase = testItemID(rng)
-  local subs = TEST_SUBTYPES[ty]
+  local item = testItem(rng, quality)
+  local isGear = (item[3] == "Armor" or item[3] == "Weapon")
   local secInto = testPick(rng, TEST_HOUR_W) * 3600 + (rng(60) - 1) * 60 + (rng(60) - 1)
   local quantity = testQuantity(rng, isGear, quality)
   out[#out + 1] = {
@@ -200,8 +197,8 @@ local function makeTestEntry(out, rng, now, store, dir, quality, cls, dayOffset)
     char = testCharName(cls), classFile = cls,
     kind = C.Kind.ITEM, direction = dir, store = store,
     guild = testGuild(store),
-    itemID = 190000 + idBase, itemName = TEST_ITEM_NAMES[idBase], quality = quality,
-    itemType = ty, itemSubType = subs[(idBase % #subs) + 1],
+    itemID = item[1], itemName = item[2], quality = quality,
+    itemType = item[3], itemSubType = item[4],
     quantity = quantity,
     zone = zone.name, mapID = zone.mapID,
   }
@@ -257,6 +254,35 @@ local function goldMovements(out, rng, now)
   end
 end
 
+-- 4) The fixed rows, after every drawn one: they draw nothing, so the stream above is untouched.
+--    The two large gold amounts (TS-6), and the client's extra qualities (TS-1: Retail's heirloom
+--    and artifact), each on a shared protagonist at the busiest capital, a few days back.
+local function fixedRows(out, now)
+  local zone = TEST_ZONES[1]
+  for i, amount in ipairs(TEST_BIG_GOLD) do
+    local store = (i == 1) and "GUILD_BANK" or TEST_GOLD_ALT
+    out[#out + 1] = {
+      ts = now - (i + 1) * TEST_DAY - 4321 * i,
+      char = testCharName("MAGE"), classFile = "MAGE",
+      kind = C.Kind.MONEY, direction = C.Direction.DEPOSIT, store = store,
+      guild = testGuild(store),
+      itemName = "Gold", quantity = amount,
+      zone = zone.name, mapID = zone.mapID,
+    }
+  end
+  for i, item in ipairs(NS.SampleItems.items.extra) do
+    out[#out + 1] = {
+      ts = now - (i + 3) * TEST_DAY - 1234 * i,
+      char = testCharName("PALADIN"), classFile = "PALADIN",
+      kind = C.Kind.ITEM, direction = C.Direction.DEPOSIT, store = "BANK",
+      itemID = item[1], itemName = item[2], quality = item[5],
+      itemType = item[3], itemSubType = item[4],
+      quantity = 1,
+      zone = zone.name, mapID = zone.mapID,
+    }
+  end
+end
+
 function LT:BuildTestData()
   local now = time()
   local rng = testRng(0x0BA17ED9)   -- fixed seed -> an identical dataset every run
@@ -264,6 +290,7 @@ function LT:BuildTestData()
   seedCoverage(out, rng, now)
   bulkMovements(out, rng, now)
   goldMovements(out, rng, now)
+  fixedRows(out, now)
   return out
 end
 

@@ -52,8 +52,9 @@ SW.GUILD_TABS = 2
 SW.POOL_MIN = 4                          -- fewer distinct real items than this: the fallback pool
 SW.POOL_MAX = 8                          -- at most this many pool items are placed
 
--- The fixed ids modules/SessionWindow.lua's preview already uses, minus its legendary.
-SW.FALLBACK_IDS = { 2589, 194863, 171276, 6948 }
+-- The fallback pool is four real items of the running client, NS.SampleItems.fallback
+-- (modules/SampleItems.lua, TS-1 of docs/test-sim/2026-12-09/), read when a world is built: never a
+-- Retail-only id on WoW Forever.
 
 -- The starting stack of every pool item, per group. The warband bank starts empty.
 local SEED = { BAGS = 40, BANK = 20, GUILD_BANK = 20 }
@@ -150,7 +151,7 @@ function SW.BuildPool()
   local drawn, distinct = SW.DrawPool()
   if drawn then return drawn, false end
   local pool = {}
-  for i, id in ipairs(SW.FALLBACK_IDS) do
+  for i, id in ipairs(NS.SampleItems.fallback) do
     NS.Item.LoadItem(id)
     pool[i] = { itemID = id, link = select(5, NS.Compat.GetItemDetails(id)) }
   end

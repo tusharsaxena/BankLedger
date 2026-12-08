@@ -33,7 +33,7 @@ it checks the TOC's two numbers, the README's badge and first sentence, the gate
 per-client table has its own suite, run on both profiles: `test_compat_client` (the client
 readers), `test_warband_client` (the Warband Bank, R1), `test_keyring_client` (R5),
 `test_bank_readiness` (R8; with `test_constants`, it also pins the container groups and the
-readiness judgment the addon reads from `LibKa0s-Compat-1.0`, LibKa0s#101), `test_testmode_client` (test-mode seeds), `test_names_client` (two-word
+readiness judgment the addon reads from `LibKa0s-Compat-1.0`, LibKa0s#101), `test_testmode_client` (test-mode seeds and the real per-client sample items, TS-1), `test_names_client` (two-word
 name surfaces), `test_wowhead_client` (R7) and `test_probe` (R4). A case about the Warband Bank's own
 behavior passes `T.WARBAND_ONLY` as its skip reason, a declared skip on WoW Forever, and a case
 that pins a Ka0s Default value runs inside `T.onKa0sDefault`, because a new Forever profile wears
@@ -342,9 +342,9 @@ tests/
                            --   NS.SampleCharacters is Sim.Sample(NS.SAMPLE_CLIENT), no host copy
                            --   of the rows, a crowd character is the seeded Sim.SampleCrowd row
                            --   of its class, the rows are in the client's shape (Name-Realm
-                           --   Retail, First Surname Forever), test mode's eight characters follow
-                           --   the convention with the shared four by class and the other four
-                           --   from the crowd, the sample guild, no sample person without the
+                           --   Retail, First Surname Forever), test mode's characters, one per class
+                           --   the client has, follow the convention with the shared five by
+                           --   class and the rest from the crowd, the sample guild, no sample person without the
                            --   library, and no Sample or Mock name literal in the shipped source
   test_report_verbs.lua    -- the two report verbs on D:Report (debug-logging-15, LibKa0s#79):
                            --   `/bl debug scan` and `/bl debug panel` land with logging off and
@@ -518,8 +518,9 @@ lua tests/run.lua --list > docs/test-cases.md
 Its `## Totals` table counts only the cases that run (kit revision 38): a declared skip is listed by
 name in its group and counted on a separate `| Skipped | N |` row, never in **Total**. The badge
 tracks **Total**, so it reads `<Total>/<Total>` while the skips stand apart: today the diagnostics
-contract's declared opt-out, plus the two WoW Forever-only `SimWorld` cases on the Retail profile
-(under `KA0S_KIT_CLIENT=forever` it is the opt-out plus 23 Retail-only cases, the Warband Bank's among
-them, 24 in all; `docs/test-cases.md` is generated on the Retail profile).
+contract's declared opt-out, plus three WoW Forever-only cases on the Retail profile (the two
+`SimWorld` cases and the WoW Forever test-mode pin), four in all (under `KA0S_KIT_CLIENT=forever` it
+is the opt-out plus 25 Retail-only cases, the Warband Bank's and the Retail test-mode pin among them,
+26 in all; `docs/test-cases.md` is generated on the Retail profile).
 
 There is no CI. This is deliberately local and hand-run.

@@ -106,6 +106,7 @@ modules\Ledger_Diagnose.lua
 modules\Probe.lua
 # The simulator's world model and its Compat answers (BankLedger#24). Conventional: it registers its
 # providers on NS.SimSeam (core/SimSetup.lua) at load and reads everything else at call time.
+modules\SampleItems.lua
 modules\SimWorld.lua
 # The simulator's event drivers (BankLedger#24): world edits plus the client's event lists, as data.
 # Conventional: they reach NS.SimWorld and NS.Sim at call time.

@@ -292,6 +292,25 @@ test("SessionWindow:TogglePreview shows placeholder rows through the real render
   assertFalse(SW:IsShown())
 end)
 
+-- TS-1 (docs/test-sim/2026-12-09/): the preview names real items of the running client, from the
+-- same table test mode draws (modules/SampleItems.lua), with that table's name, type and quality.
+-- red under: 194863 or 171276 (Retail expansion items WoW Forever cannot resolve), or any id the
+-- running client's table does not hold.
+test("SessionWindow: the preview's items are the running client's own (TS-1)", function()
+  local items = 0
+  for _, x in ipairs(SW:BuildPreviewSession()) do
+    if x.kind == "ITEM" then
+      items = items + 1
+      local row = NS.SampleItems.ByID(x.itemID)
+      assertTrue(row ~= nil, tostring(x.itemID) .. " is not this client's sample item")
+      assertEqual(x.itemName, row.name, x.itemID .. "'s name")
+      assertEqual(x.quality, row.quality, x.itemID .. "'s quality")
+      assertEqual(x.itemType, row.itemType, x.itemID .. "'s type")
+    end
+  end
+  assertTrue(items >= 5, "the preview's item rows")
+end)
+
 test("SessionWindow:TogglePreview refuses to overwrite a real session", function()
   reset()
   SW:StartSession("BANK_FRAME")

@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1629058)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1902%2F1902_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1908%2F1908_passing-green)
 
 Supports Retail and WoW Forever. Bank Ledger is a passbook for your banks. Put something in or take something out, at your own
 bank, the warband bank (Retail only) or the guild bank, and it writes a line: what moved, which way, how much, and
@@ -41,8 +41,9 @@ the bottom-right corner, and **Lock frame** on the settings' Master controls tab
 So does the padlock in the ledger window's title bar, or `/bl lock` (`/bl unlock` frees them again).
 The gear beside each window's close button opens the settings.
 Want to see the ledger before you have any history? `/bl test`, or the **Test mode** box on that same
-tab, fills it with a sample, and an amber strip under the window's title bar says so. It turns itself off
-when you enter combat.
+tab, fills it with a sample, and an amber strip under the window's title bar says so. The sample names
+real items of your game client (this season's on Retail, classic ones on WoW Forever) and a character
+of every class, so it looks like a real bank. It turns itself off when you enter combat.
 
 You don't have to do anything to start recording. A first visit to the bank goes like this.
 

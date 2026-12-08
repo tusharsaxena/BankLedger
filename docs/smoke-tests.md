@@ -23,7 +23,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 74 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen |
+| LEDG-1 – 76 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 18 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open |
@@ -617,19 +617,23 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 - **LEDG-21. Test mode ignores the saved view.** With a view saved, `/bl test` → the sample opens
   unscoped and unfiltered. Leave test mode → the saved view is back, scoped to Current. Result: pass (owner-marked 2026-10-10)
 - **LEDG-22. The sample reads like a real bank.** In test mode → character-bank rows dominate, warband
-  mid-weight, guild lightest; about 60/40 deposit-leaning; about eight characters across distinct
-  classes with two or three clear mains; six real bank-city zones; a hot-item head over a long tail in
-  Top Items; an evening-leaning hour curve; every store, both directions and qualities 0–5 at least
-  once; a date range over 14 days. Result: pass (owner-marked 2026-10-10)
+  mid-weight, guild lightest; about 60/40 deposit-leaning; one character for every class the client
+  has (thirteen on Retail) with two or three clear mains; six real bank-city zones; a hot-item head
+  over a long tail in Top Items; an evening-leaning hour curve; every store, both directions and
+  qualities 0–5 at least once, plus on Retail one Artifact and one Heirloom row; a date range over 14
+  days. Amended 2026-12-09 (TS-1, TS-10: every class, the two extra qualities; last pass owner-marked
+  2026-10-10). Result:
 - **LEDG-70. The sample ledger's people are the library's sample characters (AD-87-BL, LibKa0s#87;
-  FB2-BL-01, LibKa0s#104).** `/bl test`, group by Character → eight characters, each named `Sample…`
-  or `Mock…`: `Mockflame` (mage), `Sampleblade` (paladin), `Samplemender` (priest) and `Mockshield`
-  (warrior), the collection's shared four, plus four from the library's seeded crowd: `Samplepalm`
-  (rogue), `Sampleflare` (druid), `Samplemarsh` (shaman) and `Samplefox` (evoker). `/reload` and
-  `/bl test` again → the same eight. Export the sample as CSV → every `char` value ends `-Samplerealm`
-  or `-Mockrealm`, and guild-bank rows carry `Sample Company`. **Fail:** a name like `Mage-Ravencrest`,
-  any real realm, the guild `Ka0s`, the retired own names (`Mockshade`, `Samplegrove`, `Mocktotem`,
-  `Samplescale`), or a different eight after the reload. Rewritten 2026-11-24 (FB2-BL-01: the crowd's
+  FB2-BL-01, LibKa0s#104).** `/bl test`, group by Character → thirteen characters, one per class, each
+  named `Sample…` or `Mock…`: `Samplehunter` (hunter), `Mockflame` (mage), `Sampleblade` (paladin),
+  `Samplemender` (priest) and `Mockshield` (warrior), the collection's shared five, plus eight from the
+  library's seeded crowd: `Samplepalm` (rogue), `Sampleflare` (druid), `Samplemarsh` (shaman),
+  `Samplefox` (evoker), `Sampletotem` (warlock), `Mockaxe` (death knight), `Mockgrave` (monk) and
+  `Mockember` (demon hunter). `/reload` and `/bl test` again → the same thirteen. Export the sample as
+  CSV → every `char` value ends `-Samplerealm` or `-Mockrealm`, and guild-bank rows carry `Sample
+  Company`. **Fail:** a name like `Mage-Ravencrest`, any real realm, the guild `Ka0s`, the retired own
+  names (`Mockshade`, `Samplegrove`, `Mocktotem`, `Samplescale`), a missing class, or a different
+  thirteen after the reload. Amended 2026-12-09 (TS-10: every class the client has). Rewritten 2026-11-24 (FB2-BL-01: the crowd's
   four replace the ledger's own names). Result:
 - **LEDG-71. The Character dropdown's selection reads apart from every other row (FB2-BL-01, D3;
   LibKa0s v1.113.0, Dropdown minor 4).** With rows from at least two characters of different classes,
@@ -885,6 +889,29 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   History list to its end and right-click the last visible row → the whole menu, Delete included, is
   on screen (it is pushed up rather than hanging below the edge). **Fail:** any entry of the menu cut
   off by the screen's edge. Added 2026-12-08. Result:
+- **LEDG-75. The placeholders name real items of this client (TS-1).** Client: both. `/bl test` →
+  every Item cell names a real item of the client, each in its own quality's color. On Retail:
+  Midnight trade goods, consumables and gear first (Refulgent Copper Ore, Bright Linen, Sunfire Silk,
+  Flask of the Magisters, ...), with Linen Cloth, the Hearthstone, Thunderfury and Sulfuras among
+  them, and an Artifact (Ashbringer) and an Heirloom (Bloodied Arcanite Reaper) row once each. On WoW
+  Forever: classic items only (Linen Cloth, Copper Ore, Arcanite Bar, Black Lotus, Lionheart Helm,
+  Thunderfury, ...), no Artifact or Heirloom row and nothing from Retail. Export the sample as CSV and
+  open two `wowhead` links → each opens the item its row names. Leave test mode; away from a bank,
+  `/bl session` → the preview's rows name Refulgent Copper Ore, Bright Linen, Flask of the Magisters
+  (Retail) or Linen Cloth, Copper Ore, Flask of the Titans (WoW Forever), then Thunderfury and the
+  Hearthstone. Close it. With your bags emptied to fewer than four distinct items, `/bl sim start
+  bank` → its rows name Refulgent Copper Ore, Bright Linen, Silvermoon Health Potion (Retail) or Linen
+  Cloth, Copper Ore, Healing Potion (WoW Forever), and the Hearthstone; hover a History row → the
+  item's own tooltip with its icon, never *Retrieving item information* or a blank icon. `/bl sim
+  stop`. Record the Retail and the WoW Forever results on two lines. **Fail:** a bare id, `Item
+  <id>`, a blank icon, a Retail item on WoW Forever, a Wowhead link to a different item, a Linen Cloth
+  in epic purple, or a Lua error. Added 2026-12-09. Result:
+- **LEDG-76. A gold amount too wide for its cell (TS-6).** Client: both. `/bl test`, sort by Qty
+  descending → the top gold rows (about 9,876,543 g at the Warband Bank and 2,500,000 g at the Guild
+  Bank on Retail; about 213,456 g and 50,000 g at the Guild Bank on WoW Forever) are cut short in the
+  Qty cell; hover one → the tooltip's Amount line shows the whole amount in coins. Insights → the gold
+  cards read the larger totals in coins, whole. **Fail:** a Qty cell spilling into the next column, a
+  tooltip that truncates too, or a gold card cut short. Added 2026-12-09. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1862,13 +1889,13 @@ guild bank it can deposit to, some gold, and a key on its keyring for FOREVER-6.
   scenario or step anywhere, or a Lua error. Result: PASS (owner, 2026-11-24)
 - **FOREVER-4. Test mode and the session preview are Forever's (BL-05, BL-09).** Client: WoW Forever.
   `/bl test` → the sample has Character Bank and Guild Bank rows and no Warband Bank row; the
-  characters read "First Surname" with no realm; the classes are the classic ones (a Warlock where
-  Retail has an Evoker, never an Evoker); the zones are the classic capitals (Ironforge, Orgrimmar,
+  characters read "First Surname" with no realm; the classes are the classic nine, each once at least
+  (a Hunter and a Warlock among them, never an Evoker); the zones are the classic capitals (Ironforge, Orgrimmar,
   Undercity, Stormwind City, Thunder Bluff, Darnassus). Leave test mode. Away from a bank,
   `/bl session` → the preview's item rows sit on Character Bank and Guild Bank, and its gold row is
   on Guild Bank with your guild's name. **Fail:** a Warband Bank row, an Evoker, a Retail zone such
   as Valdrakken or Dornogal, a `Name-Realm` character, or a Lua error. Amended 2026-12-09 (TS-4: the
-  sample never had Bags rows; last pass owner, 2026-11-24). Result:
+  sample never had Bags rows; TS-10: every classic class; last pass owner, 2026-11-24). Result:
 - **FOREVER-5. The character bank records (probes P1, P2).** Client: WoW Forever. CAPT-1 and CAPT-2
   at a Forever banker: deposit a stack into the first bank tab, then withdraw part of it → a Deposit
   and a Withdraw to Character Bank with the right counts. Repeat in a bought bag tab → the same rows.
@@ -2206,4 +2233,7 @@ what the code draws, so their pass marks came off, awaiting the owner: LEDG-23 (
 on a sample row), LEDG-58 and SIM-1 (the strip's `SIM:` line, its place under the title bar and the
 panel's *Ka0s Bank Ledger - SIM* title) and FOREVER-4 (no Bags rows). The step panel is pinned
 (TS-3: no close button, no Escape), so SIM-15, SIM-16 and SIM-17 close it from the launcher and
-their pass marks came off; SIM-18 is new, awaiting the owner.
+their pass marks came off; SIM-18 is new, awaiting the owner. The sample data moved to real items
+of each client, every class and two gold rows near the cap (TS-1, TS-6, TS-10): LEDG-22, LEDG-70
+and FOREVER-4 were amended and their pass marks came off; LEDG-75 (on both clients) and LEDG-76 are
+new, awaiting the owner.

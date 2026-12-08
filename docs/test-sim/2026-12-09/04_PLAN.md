@@ -23,6 +23,21 @@ TS-6, TS-7 and TS-10; TS-1's Retail table leads with Midnight items.
   `12.1.5.70961` (the TOC names 120105) and WoW Forever build `1.60.1.71309` (product `wowf`, the
   newest 1.60.1). An id that is absent from either build's table never lands on that client.
 
+- **TS-1's shape.** The three readers share one new file, `modules/SampleItems.lua`, read at call
+  time, so it adds no load-order dependency. A sample row's item is picked from the pool of its
+  drawn quality, so every item carries its real quality, and its type and subtype are the client's
+  own ItemClass and ItemSubClass names (`Tradeskill` on Retail, `Trade Goods` on WoW Forever) where the
+  old sample used an invented `Tradegoods`. The test-mode draw lost its type draw, so the stream
+  changed once, with the pins.
+- **Row 13 (the item tooltip on a sample row) stays a T gap.** Sample rows still carry no item link:
+  a hand-built link must match the client's localized name and the item's quality or the chat server
+  refuses it, and the hover reads only a link. LEDG-23 therefore keeps Link to chat grayed on a
+  sample row. Showing a tooltip from the id alone is a render change, outside this command.
+- **The WoW Forever dataset is pinned too**, beside Retail's, now that both are real data.
+- **LEDG-75 covers both clients** rather than a new FOREVER row: `tests/test_docs.lua` holds the
+  FOREVER checks to a gapless 1..N, and the next free number after the retired FOREVER-20 to 23 would
+  break that.
+
 ## Rows left for later
 
 | Row | Why |
@@ -38,8 +53,8 @@ TS-6, TS-7 and TS-10; TS-1's Retail table leads with Midnight items.
 | TS-4 | done | `TS: TS-4: smoke rows and docs read what the code draws` |
 | TS-3 | done | `TS: TS-3: the step panel is pinned for the whole session` |
 | TS-2 | done | `TS: TS-2: ratify the simulator's instance and group waiver` |
-| TS-1 | pending | |
-| TS-6 | pending | |
-| TS-10 | pending | |
+| TS-1 | done | `TS: TS-1, TS-6, TS-10: real per-client items, two gold rows near the cap, every class` |
+| TS-6 | done | `TS: TS-1, TS-6, TS-10: real per-client items, two gold rows near the cap, every class` |
+| TS-10 | done | `TS: TS-1, TS-6, TS-10: real per-client items, two gold rows near the cap, every class` |
 | TS-5 | pending | |
 | TS-7 | pending | |

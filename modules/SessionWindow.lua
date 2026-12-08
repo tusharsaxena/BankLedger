@@ -204,14 +204,22 @@ end
 -- Per client (C.FEATURE.warbandBank, ruling R1): the Warband Bank is absent on WoW Forever, so there
 -- its two rows sit in the character bank and the one gold movement at the guild bank, the only store
 -- there that holds coin.
+--
+-- The items are real, per client (TS-1 of docs/test-sim/2026-12-09/): each row names an id of the
+-- running client's sample table (modules/SampleItems.lua), whose name, type, subtype and quality it
+-- takes, read when the preview is built. Retail leads with Midnight trade goods; WoW Forever's are
+-- classic. Both close on Thunderfury and the Hearthstone, which every client has.
 local WARBAND = C.FEATURE.warbandBank
 local PREVIEW_ITEM_STORE = WARBAND and "WARBAND_BANK" or "BANK"
+local PREVIEW_IDS = (NS.SAMPLE_CLIENT == "forever")
+  and { 2589, 2770, 13510 }        -- Linen Cloth, Copper Ore, Flask of the Titans
+  or { 237359, 236963, 241323 }    -- Refulgent Copper Ore, Bright Linen, Flask of the Magisters
 local PREVIEW_ROWS = {
-  { "WITHDRAW", "BANK",         2589,   "Linen Cloth",     1, "Tradegoods",    "Cloth",  40 },
-  { "DEPOSIT",  "BANK",         194863, "Serevite Ore",    1, "Tradegoods",    "Metal",  200 },
-  { "DEPOSIT",  PREVIEW_ITEM_STORE, 171276, "Spectral Flask",  3, "Consumable",    "Flask",  4 },
-  { "WITHDRAW", PREVIEW_ITEM_STORE, 19019,  "Thunderfury",     5, "Weapon",        "Swords", 1 },
-  { "DEPOSIT",  "GUILD_BANK",   6948,   "Hearthstone",     1, "Miscellaneous", "Junk",   1 },
+  { "WITHDRAW", "BANK",             PREVIEW_IDS[1], 40 },
+  { "DEPOSIT",  "BANK",             PREVIEW_IDS[2], 200 },
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, PREVIEW_IDS[3], 4 },
+  { "WITHDRAW", PREVIEW_ITEM_STORE, 19019,          1 },   -- Thunderfury
+  { "DEPOSIT",  "GUILD_BANK",       6948,           1 },   -- Hearthstone
 }
 local PREVIEW_GOLD_STORE = WARBAND and "WARBAND_BANK" or "GUILD_BANK"
 
@@ -220,13 +228,14 @@ function SW:BuildPreviewSession()
   local now = time()
   local out = {}
   for i, r in ipairs(PREVIEW_ROWS) do
+    local item = NS.SampleItems.ByID(r[3]) or {}
     out[#out + 1] = {
       ts = now - (#PREVIEW_ROWS - i) * 20,
       char = NS.Util.PlayerKey(), classFile = classFile,
       kind = C.Kind.ITEM, direction = r[1], store = r[2],
       guild = (r[2] == "GUILD_BANK") and NS.Compat.GetGuildName() or nil,
-      itemID = r[3], itemName = r[4], quality = r[5],
-      itemType = r[6], itemSubType = r[7], quantity = r[8],
+      itemID = r[3], itemName = item.name, quality = item.quality,
+      itemType = item.itemType, itemSubType = item.itemSubType, quantity = r[4],
     }
   end
   -- One gold movement, at a store that actually holds gold.

@@ -143,16 +143,22 @@ Total.
 - keyring: a key carried from the keyring into the bank is a deposit on WoW Forever only
 - keyring: a key moved between the keyring and the backpack writes nothing
 
-### test_testmode_client.lua (8)
+### test_testmode_client.lua (14)
 
 - test mode: the seeds are a per-client table picked once by the sample key
-- test mode: Retail's seed row is the pre-port data, Evoker and the modern capitals included
+- test mode: Retail's seed row has its thirteen classes and the modern capitals (TS-10)
 - test mode: WoW Forever's seed row has only the classic classes, no Evoker
 - test mode: WoW Forever's zones are the classic capitals, none of Retail's
 - test mode: every class in each row has a library character, shared or from the seeded crowd
 - test mode: the dataset's classes and zones are this client's own
-- test mode: Retail's dataset is pinned, row for row (the crowd's names since FB2-BL-01)
+- test mode: Retail's dataset is pinned, row for row (re-pinned for TS-1, TS-6 and TS-10)
+- test mode: WoW Forever's dataset is pinned, row for row (TS-1, TS-6 and TS-10) (skipped: Forever-only: pins WoW Forever's dataset)
 - test mode: WoW Forever's dataset is deterministic across runs
+- test mode: every row's item id is its client's own, and the export names it (TS-1)
+- test mode: the sample item tables carry every quality pool, per client (TS-1)
+- test mode: the Retail sample draws an artifact and an heirloom row (TS-1)
+- test mode: the sample holds a gold amount wider than the Qty column (TS-6)
+- test mode: every class the client has appears (TS-10)
 
 ### test_names_client.lua (9)
 
@@ -762,7 +768,7 @@ Total.
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 - mode strips pass sim or onEnd, so the right-click menu has something to end (SF-F1)
 
-### test_sessionwindow.lua (39)
+### test_sessionwindow.lua (40)
 
 - SessionWindow drops the Date, Time and Character columns
 - SessionWindow keeps the seven data columns, in table order
@@ -787,6 +793,7 @@ Total.
 - a LedgerChanged under a simulator keeps the session rows that live in the sim log
 - under test mode PruneMissing still walks the real ledger
 - SessionWindow:TogglePreview shows placeholder rows through the real render path
+- SessionWindow: the preview's items are the running client's own (TS-1)
 - SessionWindow:TogglePreview refuses to overwrite a real session
 - a preview session is never pruned against the live ledger
 - a real session replaces a preview session's rows
@@ -2187,7 +2194,7 @@ Total.
 | test_constants.lua | 28 |
 | test_warband_client.lua | 10 |
 | test_keyring_client.lua | 5 |
-| test_testmode_client.lua | 8 |
+| test_testmode_client.lua | 13 |
 | test_names_client.lua | 9 |
 | test_wowhead_client.lua | 6 |
 | test_clients_shape.lua | 8 |
@@ -2206,7 +2213,7 @@ Total.
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
-| test_sessionwindow.lua | 39 |
+| test_sessionwindow.lua | 40 |
 | test_insights.lua | 79 |
 | test_export.lua | 45 |
 | test_debuglog.lua | 18 |
@@ -2269,5 +2276,5 @@ Total.
 | test_skin_switch.lua | 95 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
-| Skipped | 3 |
-| **Total** | **1902** |
+| Skipped | 4 |
+| **Total** | **1908** |

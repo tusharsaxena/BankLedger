@@ -104,8 +104,9 @@ test("warband: the test-mode dataset has Warband Bank rows on Retail only", func
   end
   assertEqual(warband > 0, RETAIL, "Warband Bank rows: " .. warband)
   -- Every gold movement sits at a store that holds coin: half the guild bank's on Retail, all of
-  -- them on WoW Forever.
-  assertEqual(guildGold, RETAIL and 15 or 30, "guild-bank gold rows")
+  -- them on WoW Forever, plus the fixed large deposit at the guild bank on both and, on WoW
+  -- Forever, the near-cap row too (TS-6).
+  assertEqual(guildGold, RETAIL and 16 or 32, "guild-bank gold rows")
 end)
 
 test("warband: the session preview shows the Warband Bank on Retail only", function()

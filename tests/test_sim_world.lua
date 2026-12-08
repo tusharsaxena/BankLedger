@@ -254,7 +254,13 @@ test("SimWorld: an empty bag falls back to the fixed ids, warmed, and reports it
   assertTrue(w.poolFallback, "an empty bag did not fall back")
   local ids = {}
   for _, item in ipairs(w.pool) do ids[#ids + 1] = item.itemID end
-  assertEqual(table.concat(ids, ","), "2589,194863,171276,6948")
+  -- TS-1 (docs/test-sim/2026-12-09/): the running client's own four, from modules/SampleItems.lua.
+  -- red under: 194863 or 171276, Retail expansion items WoW Forever cannot resolve.
+  assertEqual(table.concat(ids, ","), table.concat(ns.SampleItems.fallback, ","))
+  for _, id in ipairs(ids) do
+    assertTrue(id ~= 194863 and id ~= 171276, id .. " is a Retail-only expansion id")
+    assertTrue(ns.SampleItems.ByID(id) ~= nil, id .. " is not this client's sample item")
+  end
   for _, id in ipairs(ids) do assertTrue(m.__loadRequests[id], "fallback id " .. id .. " was not warmed") end
   assertEqual(#lines, 1, "the fallback was not reported exactly once: " .. table.concat(lines, " | "))
   assertTrue(lines[1]:find("^Sim: ") ~= nil, "the report is not on the Sim tag")
