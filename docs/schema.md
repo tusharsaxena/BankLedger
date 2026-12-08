@@ -12,7 +12,7 @@ One SavedVariable, `BankLedgerDB`, created with `AceDB:New("BankLedgerDB", NS.de
 
 | Scope | Defaults file | Holds |
 |---|---|---|
-| `global` (account-wide) | `defaults/Global.lua` | The recorded ledger, the retention window that governs it (`settings.retentionDays`), LibDBIcon's `minimap` table, the `schemaVersion` stamp, the probe record (`probe`, no default: present only once `/bl probe start` has run), and the bank readiness guard's remembered shapes (`bankShape`, no default) |
+| `global` (account-wide) | `defaults/Global.lua` | The recorded ledger, the retention window that governs it (`settings.retentionDays`), LibDBIcon's `minimap` table, the `schemaVersion` stamp, the probe record (`probe`, no default: present only once `/bl probe start` has run), the bank readiness guard's remembered shapes (`bankShape`, no default), and the one-time skin notice's record (`skinNotice`, no default) |
 | `profile` (the active AceDB profile) | `defaults/Profile.lua` | Every other schema row (`settings.*`, the skin choice `settings.appearance` included), both filter lists, the saved views (one per tab) |
 
 The ledger stays account-wide on purpose: you deposit on one character and withdraw on another, so a
@@ -420,6 +420,16 @@ count of every bank container on that character's last ready read. Its one write
 the guard judges ready or re-anchors. It survives a reload so the first bank open of a session is
 guarded too (BL-REV); a simulated world's shape is never stored. It has no default, so no
 migration is owed, and no profile event or reset reaches it.
+
+**The skin notice record is the one-time notice's memory, not a setting** (`architecture-§5` named
+non-setting state). `db.global.skinNotice` is a number, account-wide: the `SKIN_NOTICE_VERSION` this
+account last claimed or recorded, so a profile switch never shows the notice twice. Its owner is
+`core/SkinSetup.lua`, and its one writer is that file's `noticeStore.set`, called only by the
+library's `O.SkinNotice` (LibKa0s OptionsSkinPicker) from `NS.MaybeShowSkinNotice`, at login or on
+its combat retry. It writes the version when this addon shows the notice, or when another addon
+already claimed it this session; a stood-down addon never shows it, and writes only in that second
+case.
+It has no default, so no migration is owed, and no profile event or reset reaches it.
 
 **The filter id-sets are a structural registry, not a carve-out** (`architecture-§5`).
 `db.profile.blacklist` and `db.profile.whitelist` are item-id sets the player adds to and removes
