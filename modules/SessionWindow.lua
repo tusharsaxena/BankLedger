@@ -272,6 +272,7 @@ function SW:TogglePreview()
   if SW.previewSession then
     SW.previewSession = false
     NS.State.sessionEntries = {}
+    self:UpdateTestStrip()
     self:Hide()
     tracePreview(false)
     return false
@@ -498,9 +499,44 @@ end
 -- preview-mode, *Where the strip sits*), with the same line (NS.SimHost.MarkerText) and the same
 -- one predicate (Database:DatasetKind() == "sim"). The rows move down by the strip's
 -- strip:BodyOffset(), its height, while it shows.
--- Test mode never reaches this window (its session rows are the real ones), so the strip is the
--- simulation's alone.
+-- Test mode never reaches this window (its session rows are the real ones). `/bl session`'s preview
+-- does: it fills the window with placeholder rows, so while SW.previewSession is on the window wears
+-- the amber TestStrip (kind "test", f.testStrip), docked the same way with its own line and its own
+-- tooltip, and its right-click ends the preview (TS-5 of docs/test-sim/2026-12-09/). A real visit
+-- clears the preview, and a simulation's visit is a real session of the simulation's, so the two
+-- strips never show together.
 local anchorPane
+
+local PREVIEW_LINE = NS.L["SAMPLE: a placeholder banking session, not a real visit."]
+
+-- The preview strip's tooltip: a title, what it shows and what ends it, in the skin's colors (as
+-- the ledger window's NS.Browser.AddStripTip draws its own).
+local function addPreviewTip()
+  local lines = { NS.L["Sample session"], NS.L["Shows: placeholder rows to place this window by, never recorded"],
+    NS.L["Ended by: /bl session, a real bank visit"] }
+  for i, line in ipairs(lines) do
+    local r, g, b = NS.SkinColor(i == 1 and "gtip.title" or "gtip.body")
+    GameTooltip:AddLine(line, r, g, b, i > 1)
+  end
+end
+
+local function buildPreviewStrip(f, titleBar, W)
+  local strip = W.TestStrip(f, { kind = "test", text = PREVIEW_LINE, icon = NS.Icon and NS.Icon("info"),
+    owner = addonName,
+    onEnd = function() if SW.previewSession then SW:TogglePreview() end end,
+    dock = "title", titleBar = titleBar, window = f, onOffset = function() anchorPane() end })
+  strip:EnableMouse(true)
+  strip:HookScript("OnEnter", function(self2)
+    if not GameTooltip then return end
+    local tip = NS.Util.TipOwn(self2)
+    addPreviewTip()
+    tip:Show()
+    NS.Util.TipAttached(tip, self2)   -- chrome: the strip, above it (AD-92-BL)
+  end)
+  strip:HookScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
+  strip:Hide()
+  f.testStrip = strip
+end
 
 local function buildStrip(f, titleBar)
   local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
@@ -518,19 +554,22 @@ local function buildStrip(f, titleBar)
   end)
   strip:HookScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
   f.simStrip = strip
+  buildPreviewStrip(f, titleBar, W)
 end
 
 anchorPane = function()
   local pane = SW.pane
   if not (frame and pane and frame._paneTop) then return end
   local strip = frame.simStrip
+  if not (strip and strip:IsShown()) then strip = frame.testStrip end
   local top = frame._paneTop + ((strip and strip:IsShown() and strip.BodyOffset) and strip:BodyOffset() or 0)
   pane:ClearAllPoints()
   pane:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -top)
   pane:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, 6)
 end
 
---- Show the strip while the dataset is the simulation's, with its line, and make the rows room.
+--- Show the simulation strip while the dataset is the simulation's, with its line, or the preview's
+--- test strip while the preview is on, and make the rows room.
 function SW:UpdateTestStrip()
   if not frame then return end
   local strip = frame.simStrip
@@ -540,6 +579,7 @@ function SW:UpdateTestStrip()
     if on then strip.text:SetText(host and host.MarkerText and host.MarkerText() or "") end
     strip:SetShown(on)
   end
+  if frame.testStrip then frame.testStrip:SetShown(SW.previewSession == true and not on) end
   anchorPane()
 end
 
@@ -603,7 +643,8 @@ local function ensureFrame()
   NS.Skin.Header(frame, { title = title, right = marks or {}, bars = { titleBar } })
 
   -- One pane, straight under the title bar: no tab strip, no filter bar, no footer. It moves down
-  -- by the strip's body offset while the simulation strip shows (SW:UpdateTestStrip).
+  -- by the strip's body offset while the simulation strip or the preview's test strip shows
+  -- (SW:UpdateTestStrip).
   local pane = CreateFrame("Frame", nil, frame)
   SW.pane = pane
   frame._paneTop = (skin.titleBarH or 30) + 8

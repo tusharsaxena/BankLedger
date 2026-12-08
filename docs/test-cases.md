@@ -768,7 +768,7 @@ Total.
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 - mode strips pass sim or onEnd, so the right-click menu has something to end (SF-F1)
 
-### test_sessionwindow.lua (40)
+### test_sessionwindow.lua (41)
 
 - SessionWindow drops the Date, Time and Character columns
 - SessionWindow keeps the seven data columns, in table order
@@ -809,6 +809,7 @@ Total.
 - the session window is resizable with its floor as the minimum bound
 - a size change outside the grip writes no geometry
 - SessionWindow: a simulation's visit shows the strip under the title bar and moves the rows
+- SessionWindow: the preview session carries the amber test strip, and turning it off hides it (TS-5)
 - SessionWindow: test mode puts no strip on the session window
 
 ### test_insights.lua (79)
@@ -2213,7 +2214,7 @@ Total.
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
-| test_sessionwindow.lua | 40 |
+| test_sessionwindow.lua | 41 |
 | test_insights.lua | 79 |
 | test_export.lua | 45 |
 | test_debuglog.lua | 18 |
@@ -2277,4 +2278,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1908** |
+| **Total** | **1909** |

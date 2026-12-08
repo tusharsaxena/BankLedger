@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1629058)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1908%2F1908_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1909%2F1909_passing-green)
 
 Supports Retail and WoW Forever. Bank Ledger is a passbook for your banks. Put something in or take something out, at your own
 bank, the warband bank (Retail only) or the guild bank, and it writes a line: what moved, which way, how much, and
@@ -50,7 +50,8 @@ You don't have to do anything to start recording. A first visit to the bank goes
 - Go to a bank. Open your character bank, the warband bank (Retail only) or your guild bank and move something
   in or out. **Current Banking Session** opens alongside and lists each movement as you make it,
   then closes when the bank does. It's only a view, and everything in it lands in your history
-  too. To place it without a bank in the way, `/bl session` opens it filled with sample rows.
+  too. To place it without a bank in the way, `/bl session` opens it filled with sample rows, and an
+  amber strip under its title bar says they are a sample.
 - Open the ledger. Type `/bl show`, tick **Show window** in the minimap button's right-click
   menu, or bind a key to **Toggle ledger window** under Options → Keybindings → Ka0s Bank Ledger, or
   General > Keybindings in this addon's settings (there is no default key; each press opens or

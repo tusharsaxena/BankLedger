@@ -127,7 +127,12 @@ simulated rows too, so it gets its own `TestStrip` in the simulation flavor (`ki
 `f.simStrip`) with the same line while the dataset is `"sim"`,
 docked by the library directly under its title bar (`dock = "title"`, LibKa0s#88; it was 5px in and
 2px down), its pane moved down by the strip's `strip:BodyOffset()`, 18 (`SW:UpdateTestStrip()`, also
-run on every `SW:Show`, and the strip's `onOffset`). Test mode never marks the session window: its session rows are real. Both
+run on every `SW:Show`, and the strip's `onOffset`). Test mode never marks the session window: its session rows are real.
+`/bl session`'s preview does mark it (TS-5): while `SW.previewSession` is on, a second `TestStrip`
+in the test flavor (`kind = "test"`, `f.testStrip`) docks in the same place with
+*SAMPLE: a placeholder banking session, not a real visit.*, its own tooltip (*Sample session*, what it
+shows, and that `/bl session` or a real bank visit ends it), and a right-click that ends the preview;
+the pane makes room for whichever strip shows, and the two never show together. Both
 strips read the one predicate, and a session listener (`NS.Sim:AddListener` in `modules/Sim.lua`)
 repaints both when a simulation starts and when it stops.
 

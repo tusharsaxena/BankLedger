@@ -13,8 +13,8 @@ NS.L = setmetatable(NS.L or {}, { __index = function(_, k) return k end })
 -- simulator-absent line in core/SimSetup.lua, the simulated world's invented alt and guild names in
 -- modules/SimWorld.lua, the simulator's start, refusal and stop lines in modules/Sim.lua, its scenario
 -- and step labels in modules/SimScenario.lua, and the two simulation refusals in
--- modules/LedgerTable_TestMode.lua and core/Database.lua, which
--- already read NS.L. The seam is what a later localization pass
+-- modules/LedgerTable_TestMode.lua and core/Database.lua, and the session window's preview strip
+-- and its tooltip in modules/SessionWindow.lua, which already read NS.L. The seam is what a later localization pass
 -- wraps the rest through, dropping its enUS overrides here without touching a call site. There is
 -- deliberately no `local L` alias while this file lists no override, so it stays luacheck-clean. (The launcher's left-click label read NS.L["Toggle ledger window"] from M5 until
 -- LibKa0s-Launcher minor 4 retired `leftClickLabel`; the options menu's words are the library's.)

@@ -604,6 +604,32 @@ do
     assertEqual(paneTop(), -base, "the rows did not move back")
   end)
 
+  -- TS-5 (docs/test-sim/2026-12-09/): `/bl session`'s preview fills the window with placeholder rows,
+  -- so it wears the amber test strip (kind "test", f.testStrip) docked under the title bar, with its
+  -- own line, and the rows move down by its body offset; turning the preview off takes it away.
+  -- red under: no test strip on the session window while the preview shows.
+  test("SessionWindow: the preview session carries the amber test strip, and turning it off hides it (TS-5)",
+  function()
+    reset()
+    assertTrue(SW:TogglePreview(), "the preview did not start")
+    local f = SW:GetWindow()
+    local strip = f and f.testStrip
+    local ok, err = pcall(function()
+      assertTrue(strip ~= nil and strip:IsShown(), "no test strip on the preview session")
+      assertEqual(strip.kind, "test", "the preview's strip is not the test flavor")
+      assertEqual(strip.text:GetText(), NS.L["SAMPLE: a placeholder banking session, not a real visit."])
+      local p1, rel1, rp1 = strip:GetPoint(1)
+      assertEqual(p1 .. ">" .. rp1, "TOPLEFT>BOTTOMLEFT")
+      assertTrue(rel1 == f.titleBar, "the strip is not docked under the title bar")
+      assertEqual(paneTop(), -(f._paneTop + strip:BodyOffset()), "the rows did not make room")
+      assertFalse(f.simStrip ~= nil and f.simStrip:IsShown(), "the simulation strip shows too")
+    end)
+    SW:TogglePreview()
+    if not ok then error(err, 0) end
+    assertFalse(strip:IsShown(), "the test strip outlived the preview")
+    assertEqual(paneTop(), -f._paneTop, "the rows did not move back")
+  end)
+
   test("SessionWindow: test mode puts no strip on the session window", function()
     NS.State.testRecords = {}
     SW:UpdateTestStrip()
