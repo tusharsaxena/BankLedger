@@ -129,12 +129,47 @@ test("Layers: the row menu is FULLSCREEN_DIALOG and builds no full-screen click 
   end
 end)
 
+test("Layers: the row menu is clamped to the screen, as its opener is", function()
+  -- frame-layering-§4 (anti-pattern #104): a popup anchored under a row of a clamped window, opened
+  -- at the screen's bottom edge, must not hang its last entry off screen (BLS-5).
+  -- red under: dropping the clamp from EnsureRowMenu (modules/LedgerTable.lua).
+  local ns, m = loadLayered()
+  local menu = openRowMenu(ns, m)
+  assertTrue(menu ~= nil, "the row menu was not built")
+  assertTrue(m.__layers(menu).clamped, "the row menu is not clamped to the screen")
+  assertTrue(menu:IsClampedToScreen(), "IsClampedToScreen() answers false")
+end)
+
 test("Layers: the row menu listens for GLOBAL_MOUSE_DOWN only while it shows", function()
   local ns, m = loadLayered()
   local menu = openRowMenu(ns, m)
   assertTrue(menu.__evts.GLOBAL_MOUSE_DOWN, "registered when the menu opens")
+  local function recorded()
+    for _, ev in ipairs(ns.EventRecord.registered) do if ev == "GLOBAL_MOUSE_DOWN" then return true end end
+    return false
+  end
+  assertTrue(recorded(), "NS.EventRecord names the listener while the menu shows")
   menu:Hide()
   assertFalse(menu.__evts.GLOBAL_MOUSE_DOWN, "dropped when it hides")
+  assertFalse(recorded(), "and leaves NS.EventRecord, which names what is bound now")
+end)
+
+test("Layers: the row menu's GLOBAL_MOUSE_DOWN goes through the isolating helper (BLS-10)", function()
+  -- events-frames-taint-§1: every registration goes through NS.RegisterEventSafely, so a client that
+  -- raises on the name costs the dismiss listener, never the menu.
+  -- red under: a bare m:RegisterEvent("GLOBAL_MOUSE_DOWN") in LT:ShowRowMenu (modules/LedgerTable.lua).
+  local ns, m = loadLayered()
+  local menu = openRowMenu(ns, m)
+  menu:Hide()
+  rawset(menu, "RegisterEvent", function() error("Attempt to register unknown event \"GLOBAL_MOUSE_DOWN\"") end)
+  local ok, err = pcall(function() return ns.LedgerTable:ShowRowMenu(m.CreateFrame("Frame", nil, m.UIParent), entry()) end)
+  assertTrue(ok, "ShowRowMenu raised on a refused registration: " .. tostring(err))
+  assertTrue(menu:IsShown(), "the menu still shows when its dismiss listener could not register")
+  local refused = false
+  for _, ev in ipairs(ns.EventRecord.unavailable) do
+    if ev == "GLOBAL_MOUSE_DOWN" then refused = true end
+  end
+  assertTrue(refused, "the refusal is recorded in NS.EventRecord.unavailable for /bl debug scan")
 end)
 
 test("Layers: a press outside the row menu closes it; a press on it does not", function()

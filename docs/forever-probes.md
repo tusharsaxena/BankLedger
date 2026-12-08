@@ -11,20 +11,21 @@ wait for them.
 
 ## The probe verbs
 
-Most probes need no typing beyond these four. The record goes into the addon's own SavedVariables,
+Most probes need no typing beyond these four. `/bl probe` is the top-level verb (slash-commands-§2);
+`/bl debug probe` is kept as an alias to the same act. The record goes into the addon's own SavedVariables,
 `BankLedgerDB.global.probe`, never a new SavedVariables global (`modules/Probe.lua`,
 [schema.md](schema.md#storage-carve-outs)).
 
 | Verb | What it does |
 |---|---|
-| `/bl debug probe start` | Stamps the client and build, records the **start facts** and listens. Refused while the addon is disabled. A started probe keeps recording across logins and reloads until it is stopped, and records the start facts again at each login or reload |
-| `/bl debug probe stop` | Stops listening and stamps the stop. The record stays |
-| `/bl debug probe status` | One chat line: on or off, entries kept of the cap (200, the oldest dropped first, except the newest `start` entry, which is never dropped), entries dropped, client and build |
-| `/bl debug probe clear` | Empties the entries; a running probe keeps running |
+| `/bl probe start` | Stamps the client and build, records the **start facts** and listens. Refused while the addon is disabled. A started probe keeps recording across logins and reloads until it is stopped, and records the start facts again at each login or reload |
+| `/bl probe stop` | Stops listening and stamps the stop. The record stays |
+| `/bl probe status` | A report in the debug console (`D:Report`, `[Probe]`), with one chat pointer: the status line (on or off, entries kept of the cap (200, the oldest dropped first, except the newest `start` entry, which is never dropped), entries dropped, client and build), then one line per entry |
+| `/bl probe clear` | Empties the entries; a running probe keeps running |
 
-**The session.** `/bl debug probe start`; visit a banker (open the bank, wait five seconds, move one
+**The session.** `/bl probe start`; visit a banker (open the bank, wait five seconds, move one
 item in and out, close it); visit a guild vault the same way; open the bank once more right after a
-`/reload`; then `/bl debug probe stop` and log out. The lead reads
+`/reload`; then `/bl probe stop` and log out. The lead reads
 `_forever_/WTF/Account/<account>/SavedVariables/BankLedger.lua` (the `probe` table under `global`).
 Run the same session on Retail for the probes that say "both clients".
 

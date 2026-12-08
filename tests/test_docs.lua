@@ -145,3 +145,40 @@ test("docs/smoke-tests.md carries a WoW Forever section with its absence and R8 
   assertTrue(last ~= nil, "the Index has no `FOREVER-1 – N` row")
   assertTrue(tonumber(last) == n, "the Index says FOREVER-1 – " .. tostring(last) .. " but there are " .. n)
 end)
+
+-- The Documentation map's Tier 2 table names every Tier 2 doc of documentation-§3, each in that table
+-- and in no other, with a Present or Not applicable status (BLS-7). A Tier 2 doc filed under Tier 3
+-- loses its trigger, and a missing row hides that the trigger was ever weighed.
+-- red under: forever-probes.md back under `### Addon-specific`, or no `taint.md` row.
+local TIER2 = {
+  "slash-dispatch.md", "midnight-quirks.md", "forever-quirks.md", "forever-probes.md",
+  "compat-layer.md", "message-bus.md", "profiles.md", "known-limitations.md", "taint.md",
+  "debug.md", "perf-analysis/README.md",
+}
+
+-- The body of the `### <heading>` subsection of ARCHITECTURE.md's map whose heading matches `pat`.
+local function mapTable(body, pat)
+  local capture, section = false, {}
+  for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+    if capture and line:match("^##") then break end
+    if not capture and line:match("^### ") and line:match(pat) then capture = true end
+    if capture then section[#section + 1] = line end
+  end
+  return capture and table.concat(section, "\n") or nil
+end
+
+test("docs/ARCHITECTURE.md's map files every Tier 2 doc under Conditional, with a status", function()
+  local body = readFile("docs/ARCHITECTURE.md")
+  local cond = mapTable(body, "Conditional")
+  assertTrue(cond ~= nil, "the Documentation map has no `### Conditional` table")
+  local tier3 = mapTable(body, "Tier 3") or ""
+  for _, name in ipairs(TIER2) do
+    local row = cond:match("\n| `" .. name:gsub("%p", "%%%0") .. "` | ([^|]+) |")
+    assertTrue(row ~= nil, "the Conditional table has no `" .. name .. "` row")
+    row = row:gsub("^%s+", ""):gsub("%s+$", "")
+    assertTrue(row == "Present" or row == "Not applicable",
+      "`" .. name .. "`'s status is `" .. row .. "`, not Present or Not applicable")
+    assertTrue(not tier3:find("| `" .. name .. "` |", 1, true),
+      "`" .. name .. "` is a Tier 2 doc and sits in the Tier 3 table")
+  end
+end)

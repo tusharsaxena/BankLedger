@@ -101,7 +101,8 @@ local function registrations()
   for _, reg in ipairs(mocks.__registrations()) do
     if OWNERS[reg.target] then
       out[#out + 1] = { key = OWNERS[reg.target] .. ":" .. reg.kind .. "/" .. tostring(reg.event)
-        .. (reg.unit and ("/" .. reg.unit) or ""), target = reg.target, event = reg.event }
+        .. (reg.unit and ("/" .. reg.unit) or ""), target = reg.target, event = reg.event,
+        kind = reg.kind }
     end
   end
   table.sort(out, function(a, b) return a.key < b.key end)
@@ -257,6 +258,46 @@ function()
   end)
 end)
 
+test("disabled: a skin notice waiting out combat is canceled by the stand-down", function()
+  -- The one-time skin notice asks again every NOTICE_RETRY seconds while the player is in combat
+  -- (core/SkinSetup.lua). After a disable that retry must not wake: its stood-down branch records
+  -- the notice, which writes db.global.skinNotice from a stood-down addon.
+  -- red under: bare C_Timer.After retry (no handle, so CancelAllTimers cannot reach it).
+  local O = NS.Helpers
+  local savedNotice, savedSeen = O.SkinNotice, NS.db.global.skinNotice
+  O.SkinNotice = function(_, store, recordOnly)
+    if recordOnly then store.set(99); return nil, "claimed" end
+    return nil, "combat"
+  end
+  NS.db.global.skinNotice = nil
+  -- Start from no wait: an earlier suite's notice may have left one behind (clearTimerQueue drops
+  -- the timer, not the flag).
+  if NS.CancelSkinNotice then NS.CancelSkinNotice() end
+  clearTimerQueue()
+  local ok, err = pcall(function()
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat", "the notice did not go into its combat wait")
+    assertEqual(#mocks.__timers(), 1, "no retry armed for the combat wait")
+    disable()
+    watchStore()
+    assertEqual(#mocks.__timers(), 0, "the skin notice's retry outlived the stand-down")
+    mocks.__now = (mocks.__now or 0) + 10
+    mocks.__fireTimers()
+    assertEqual(NS.db.global.skinNotice, nil, "a stood-down addon recorded the skin notice")
+    local writes = mocks.__svWrites()
+    assertEqual(#writes, 0, "a stood-down addon wrote SavedVariables: "
+      .. (writes[1] and writes[1].path or ""))
+    enable()
+    -- And the wait is re-armable after the stand-up: the flag went with the timer.
+    NS.MaybeShowSkinNotice()
+    assertEqual(#mocks.__timers(), 1, "the combat wait could not re-arm after the stand-up")
+  end)
+  O.SkinNotice, NS.db.global.skinNotice = savedNotice, savedSeen
+  if NS.CancelSkinNotice then NS.CancelSkinNotice() end
+  clearTimerQueue()
+  if not ok then error(err, 0) end
+end)
+
 -- ── 4b. The capture context ───────────────────────────────────────────────────
 --
 -- The fields a bank visit arms -- the open context, its baseline snapshot, the settle window and the
@@ -370,7 +411,11 @@ function()
   -- registration left in place for any of these events.
   local R_on = baseline()
   local events = {}
-  for _, r in ipairs(R_on) do if r.event then events[r.event] = true end end
+  local messages = {}
+  for _, r in ipairs(R_on) do
+    if r.event then events[r.event] = true end
+    if r.event and r.kind == "message" then messages[r.event] = true end
+  end
   events.PLAYER_REGEN_DISABLED = true
   events.PLAYER_REGEN_ENABLED = true
   events.PLAYER_LOGOUT = true
@@ -393,8 +438,21 @@ function()
 
   -- And the unconditional half: every owner target, every event, registered or not. A handler
   -- that survived as a method still runs here, so its write or its line lands in the surveys below.
+  -- The reach is counted per game event and asserted: a harness that dispatched nothing would
+  -- otherwise pass every survey below vacuously (BLS-11). The bus messages are left out of the
+  -- count: __fireUnconditional reaches event handlers and frame scripts, never an AceEvent message
+  -- handler, so it answers 0 for every message whatever the addon does. That a message handler
+  -- survives no stand-down is the registration-set cases' claim (1-3, above).
+  -- red under: a kit __fireUnconditional returning 0.
+  local reached = {}
   for target in pairs(OWNERS) do
-    for event in pairs(events) do mocks.__fireUnconditional(target, event) end
+    for event in pairs(events) do
+      reached[event] = (reached[event] or 0) + mocks.__fireUnconditional(target, event)
+    end
+  end
+  for event in pairs(events) do
+    assertTrue(messages[event] or (reached[event] or 0) >= 1,
+      "__fireUnconditional reached no handler for " .. event .. ": the surveys below would pass against a harness that dispatched nothing")
   end
 
   local writes = mocks.__svWrites()
@@ -451,12 +509,13 @@ end)
 -- `lock` / `unlock` (AF-HDR-BL, slash-commands-§8) move a window, so they are feature verbs too.
 local FEATURE_VERBS = { "show", "hide", "toggle", "skin", "lock", "unlock", "session", "test", "purge", "sim" }
 
--- The live set is the library's reserved verbs (lib.LIVE_VERBS) plus the one host verb this addon
--- widens it with, `profile` (Slash minor 17: the library leaves `profile` out of its own set and a
--- host that wants it live passes `liveVerbs`). The reserved half is read from the library rather
+-- The live set is the library's reserved verbs (lib.LIVE_VERBS) plus the two host verbs this addon
+-- widens it with: `profile` (Slash minor 17: the library leaves `profile` out of its own set and a
+-- host that wants it live passes `liveVerbs`), and `probe` (BLS-6: reserved by slash-commands-§2,
+-- a diagnostic the standard lets a host list, and live already as `/bl debug probe`). The reserved half is read from the library rather
 -- than retyped, so this suite and the dispatcher cannot disagree about it; the host half is named
 -- here, because it is the decision this suite pins.
-local HOST_LIVE_VERBS = { "profile" }
+local HOST_LIVE_VERBS = { "profile", "probe" }
 local LIVE = {}
 do
   local slashLib = mocks.LibStub and mocks.LibStub("LibKa0s-Slash-1.0", true)

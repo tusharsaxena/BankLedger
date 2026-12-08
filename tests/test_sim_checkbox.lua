@@ -156,17 +156,28 @@ test("Sim mode: unticking over an open idle window hides it (R7-SIM)", function(
   end)
 end)
 
-test("Sim mode: the sim window's OnShow and OnHide repaint the settings page (R7-SIM)", function()
+test("Sim mode: each show and each hide of the sim window repaints the settings page once (R7-SIM)", function()
   -- So an open page follows a window opened from the slash verb or the launcher, and one closed by
-  -- its own close button or Escape. The listener covers the sim's start and stop.
-  -- Dies under: dropping the frame hooks modules/Sim.lua installs on the panel's first show.
+  -- its own close button or Escape (which hide the frame directly). The listener covers the sim's
+  -- start and stop.
+  -- Dies under: dropping the step window's show/hide notification modules/Sim.lua takes.
   S.withSession(nil, function(sim)
     S.chat(function() sim:RunVerb("") end)
     local frame = panelFrame()
     assertTrue(frame ~= nil, "no sim panel frame")
-    assertTrue(countRefreshes(function() frame:__fire("OnShow") end) > 0, "OnShow did not refresh the page")
-    assertTrue(countRefreshes(function() frame:Hide() end) > 0, "OnHide did not refresh the page")
+    assertEqual(countRefreshes(function() frame:Hide() end), 1, "a direct hide (the close mark) did not repaint once")
+    assertEqual(countRefreshes(function() sim:ShowPanel() end), 1, "a show did not repaint once")
+    assertEqual(countRefreshes(function() sim:HidePanel() end), 1, "HidePanel did not repaint once")
+    assertEqual(countRefreshes(function() frame:Hide() end), 0, "a hide of a hidden window repainted")
   end)
+end)
+
+test("Sim mode: the host learns the window's shows from the library, not from hooks on its frame (LIB-ABT-13)", function()
+  -- red under: Host.WatchPanel's HookScript on BankLedgerSimPanel, the library's unpublished frame.
+  local src = read("modules/Sim.lua")
+  assertTrue(src:find("HookScript", 1, true) == nil, "modules/Sim.lua still hooks the library's sim window")
+  assertTrue(src:find("BankLedgerSimPanel", 1, true) == nil, "modules/Sim.lua still reads the frame's global name")
+  assertTrue(type(NS.SimHost.PANEL.onShown) == "function", "the panel descriptor carries no onShown")
 end)
 
 test("Sim mode: the box reads a running sim, and unticking it stops the sim through /bl sim stop and hides the window", function()

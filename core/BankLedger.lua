@@ -185,6 +185,9 @@ local TIMER_MODULES = { "Ledger", "Browser", "Insights", "Backfill" }
 local function cancelTimers(ad)
   if ad and ad.CancelAllTimers then ad:CancelAllTimers() end
   if NS.State then NS.State.cleanupPending, NS.State.pickerPending = nil, nil end
+  -- The skin notice's combat retry (core/SkinSetup.lua): the cancel-all took its handle, and this
+  -- drops the wait with it, so the notice can wait again after the stand-up (BLS-4).
+  if NS.CancelSkinNotice then NS.CancelSkinNotice() end
   for _, name in ipairs(TIMER_MODULES) do
     local module = NS[name]
     if module and module.CancelPending then module:CancelPending() end
@@ -294,7 +297,9 @@ function addon:OnDisable()
 end
 
 -- Both combat edges take the same route: NS.Util.ApplyVisibility re-reads the rule and hides or
--- re-shows exactly the windows the rule itself took (core/State.lua's hiddenByVisibility).
+-- re-shows exactly the windows the rule itself took (core/State.lua's hiddenByVisibility). The edge
+-- hands it the combat state from the EVENT, not InCombatLockdown(), which still reads false inside
+-- PLAYER_REGEN_DISABLED's handler (events-frames-taint-§2, "The combat-start edge"; BLS-2).
 --
 -- The pull also ENDS test mode (options-ui-§15, standard v2.47.0): no sample ledger covers real data
 -- in a fight. AceEvent hands the event name in, and only PLAYER_REGEN_DISABLED ends it. It goes first,
@@ -332,7 +337,7 @@ function addon:OnCombatChanged(event)
   end
   -- The pull ends a simulation too (BankLedger#24): Sim-1.0 prints its own stop line.
   if entering and NS.Sim then NS.Sim:Stop("combat") end
-  local hid, shown = NS.Util.ApplyVisibility()
+  local hid, shown = NS.Util.ApplyVisibility(entering)
   traceCombat(entering, hid, shown, endedTest)
 end
 

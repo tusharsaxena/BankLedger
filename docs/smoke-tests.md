@@ -17,13 +17,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | ID range | Theme | What it covers |
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
-| SLASH-1 – 11 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin` |
-| PANEL-1 – 34 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept |
+| SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
+| PANEL-1 – 35 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
-| COMBAT-1 – 8 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat |
+| COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 73 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip |
+| LEDG-1 – 74 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 18 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open |
@@ -155,6 +155,18 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   skin` → one line saying Ka0s Bank Ledger is disabled, naming `/bl enable`, and no window; `/bl
   enable`. **Fail:** an unknown-command answer, no window on a seen profile, a window in combat or
   while disabled, or a combat line only on the first try. Result: Owner reported pass, 2026-10-31
+- **SLASH-12. The top-level probe verb and its report (BLS-6, slash-commands-§2).** `/bl help` →
+  the index lists `probe`. `/bl probe start` → one chat line, `probe on: …`. Open the
+  bank, wait five seconds, close it. `/bl probe status` → the debug console opens with a
+  `/bl probe status` header, then the `probe on: …` line and one `[Probe]` line per entry (`1. start
+  at …`, then the `bank` entries), and chat carries one pointer line (`probe status: N lines written
+  to the debug console. Use Copy to share it.`). `/bl debug probe status` → the same report (the alias).
+  `/bl probe stop`, then `/bl probe clear` → one chat line each. `/bl disable`, then `/bl probe
+  status` → the report, not the disabled line; `/bl probe start` → `probe refused: the addon is
+  disabled. /bl enable first.`; `/bl enable` after. `/bl probe` alone → `usage: /bl probe start |
+  stop | status | clear`. **Fail:** `/bl probe` answering unknown command, the status landing in
+  chat, the disabled line on `status`, or a Lua error. Run it on Retail and on WoW Forever and record
+  the two results on two lines. Added 2026-12-08. Result:
 
 ## PANEL
 
@@ -329,6 +341,15 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   `v6 -> v7, 1 rows touched`. **Fail:** a moved slider snapped onto the skin, or an untouched one
   left off it. Result: PASS (owner, 2026-11-24) on WoW Forever
   Result: PASS (owner, 2026-11-24) on Retail
+- **PANEL-35. Each note keeps the row gap under it (LibKa0s#127, RV-BankLedger).** Open General →
+  History: the storage read-out (*N movements recorded over N days.* and *Database size*) has the
+  same 8 px gap above the *Purge history…* button that a setting row has under its line, where it sat
+  flush on it. Open General → Filters → Blacklist, then Whitelist: the note at the top sits 8 px
+  above the *Add an item by id, link or name* box (6 before), and *Clear all…* sits one row gap under
+  the last entry (or *(none)*), 8 px where it was 14. The note's text and color are unchanged under
+  Ka0s Default and under a second skin. **Fail:** a note touching the control below it, a doubled
+  gap above *Clear all…*, or a note whose color stops following the skin.
+  Result:
 
 ## PROFILE
 
@@ -462,6 +483,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   back to Always. Result: pass (owner-marked 2026-10-10)
 - **COMBAT-8. Diagnostics in combat.** In combat, `/bl diagnostics` → no Lua error, and the identity
   header's `combat:` line reads `InCombatLockdown=true`. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-9. The visibility rule acts at the pull, not a beat later (BLS-2).** Set General
+  visibility to Only out of combat with the ledger and the session window open (open the bank so the
+  session window is up), pull a training dummy and do nothing else → both windows hide at the pull
+  itself, not on the next event. Leave combat → both come back. Set Only in combat, pull again → the
+  ledger window shows at the pull. Set it back to Always. Wrong: a window up through the fight under
+  Only out of combat, or none at the pull under Only in combat. Added 2026-12-08. Result:
 
 ## CAPT
 
@@ -843,6 +870,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   window entirely → the tooltip hides. **Fail:** a tooltip that flickers off as the pointer moves
   from one element to the next, a tooltip left up after the pointer leaves the window, or a Lua error.
   Added 2026-12-01. Result:
+- **LEDG-74. The row menu stays on screen at the bottom edge (BLS-5, frame-layering-§4).** `/bl show`,
+  drag the ledger window down until its bottom edge sits on the screen's bottom edge, scroll the
+  History list to its end and right-click the last visible row → the whole menu, Delete included, is
+  on screen (it is pushed up rather than hanging below the edge). **Fail:** any entry of the menu cut
+  off by the screen's edge. Added 2026-12-08. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -2131,3 +2163,17 @@ item RV124A-BL), awaiting the owner: LEDG-72 (an item tooltip that fills in late
 FollowGrowth), LEDG-73 (a leave hides only the tooltip its element owns, HideFor) and STATE-12 (the
 lock mark's face swaps through WidgetsHeader 3's SetArt). The PlaceOr adoption changes no placement,
 so LEDG-68, LEDG-69, SESS-18 and INS keep their pass marks.
+
+Added by the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`),
+awaiting the owner: COMBAT-9 (the visibility rule acts at the pull itself, BLS-2), LEDG-74 (the row
+menu clamped to the screen, BLS-5) and SLASH-12 (the top-level `/bl probe` verb and its
+`D:Report` status, BLS-6). FOREVER-14 keeps its pass marks as the record of the verbs it checked; its
+status and usage lines are SLASH-12's now, which is the current check for them.
+
+Added by the same sweep's LibKa0s v1.129.0 re-vendor (item RV-BankLedger), awaiting the owner:
+PANEL-35 (each settings note keeps the row gap under it, LibKa0s#127). The skin notice's combat
+retry moved onto the library's `O.SkinNoticeArm` with the same timing and the same stand-down, so it
+has no check of its own.
+The *Sim mode* box now follows the step panel through the library's `onShown` (Sim minor 7) in
+place of hooks on the panel's frame; SIM-16's expected result is unchanged and keeps its pass mark,
+and it is the check to re-run for it.

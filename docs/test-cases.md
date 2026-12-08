@@ -334,7 +334,7 @@ Total.
 - Ledger: an unknown window state does NOT disarm the guild bank
 - Compat.IsGuildBankVisible is three-valued
 
-### test_ledger_settling.lua (31)
+### test_ledger_settling.lua (34)
 
 - reEnable leaves the addon's own event registrations standing
 - Ledger:Enable registers every event on a build that has them all
@@ -359,6 +359,9 @@ Total.
 - Ledger: a character-bank deposit whose halves are SECONDS apart is recorded
 - Ledger: a guild-bank gold deposit records when the vault's balance lands a pass later
 - Ledger: a one-sided change that never completes re-anchors after the timeout
+- Ledger: a completed move does not wipe another item's lagged warband half
+- Ledger: a completed move does not wipe another item's lagged character-bank half
+- Ledger: a completed item move does not wipe a lagged gold half
 - Ledger: a re-anchored loot does not pair with a later unrelated deposit
 - Ledger: an unchanged world advances the baseline without waiting
 - Ledger: a completed movement clears the settle wait
@@ -400,10 +403,12 @@ Total.
 - readiness: at a warband-only banker the Warband Bank is still recorded
 - readiness: a nil CanViewBank answer (cannot tell) still reads the character bank
 
-### test_probe.lua (19)
+### test_probe.lua (21)
 
-- probe: the four verbs are the debug verb's, and a bare or unknown word prints the usage
-- probe: status with no record says the probe is off
+- probe: the four verbs, and a bare or unknown word prints the usage
+- probe: /bl probe is a top-level verb, and /bl debug probe is an alias to the same act
+- probe: status with no record says the probe is off, in the debug console
+- probe: status is a report: the record goes to the debug console through D:Report
 - probe: start stamps the client and the build into db.global.probe and arms
 - probe: the start facts carry the money-text readers, the identity and the instance
 - probe: the start facts record the keyring's slots and contents
@@ -536,7 +541,7 @@ Total.
 - Stats: the per-store In and Out lists rank independently
 - Stats: a store with no withdrawals has an empty per-store Out list
 
-### test_ledgertable.lua (65)
+### test_ledgertable.lua (66)
 
 - LedgerTable:CellText renders the direction as a human label
 - LedgerTable:Column exposes the spec behind a key, and nil for an unknown one
@@ -600,6 +605,7 @@ Total.
 - LedgerTable row menu disables every mutating action in test mode
 - LedgerTable row menu disables every mutating action on a simulator dataset
 - LedgerTable row menu still disables item actions on a money row
+- LedgerTable row menu Delete repaints the History table once, through LedgerChanged
 - LedgerTable: the blacklist confirmation names the tab the list actually lives on
 - LedgerTable: the whitelist confirmation names the tab the list actually lives on
 - LedgerTable: blacklisting from the row menu prints one line naming the item and where to manage it
@@ -1108,7 +1114,7 @@ Total.
 - bus: without LibKa0s, NS.MSG is the same four names as a plain table
 - bus: no addon file but core/Constants.lua types a message's wire name
 
-### test_panel.lua (35)
+### test_panel.lua (38)
 
 - Panel: every registered canvas frame is handed to the Settings framework
 - Panel: each canvas frame defines OnCommit, OnDefault and OnRefresh
@@ -1145,6 +1151,9 @@ Total.
 - Panel: Defaults on a page already at its defaults logs 0 rows, and nothing per row
 - Slash: ResetEverything logs its profile reset as ONE [Set] line, and no [Data] line
 - Slash: every reset route has the SAME blast radius — the ledger survives all of them
+- Panel: no settings tab has a note flush on the control below it (LibKa0s#127)
+- Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)
+- Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)
 
 ### test_panel_filters.lua (42)
 
@@ -1378,7 +1387,7 @@ Total.
 - LibKa0s-Slash: reset takes a PATH and resetall takes none — already converged
 - LibKa0s-Slash: every user-visible string resolves to prose, not to its own key
 - LibKa0s-Slash degraded: the verbs that never needed the library still work
-- LibKa0s-Slash degraded: the disabled gate's live set is the library's LIVE_VERBS plus profile
+- LibKa0s-Slash degraded: the disabled gate's live set is the library's LIVE_VERBS plus profile and probe
 - LibKa0s-Slash degraded: /bl profile says the library is missing, and switches nothing
 - LibKa0s-Slash degraded: a bare /bl runs the config verb, as the library does
 - LibKa0s-Slash degraded: with no config verb, a bare /bl falls back to help
@@ -1430,11 +1439,12 @@ Total.
 - NS.StandDown characterization: bare modules and no addon object raise nothing
 - NS.StandDown characterization: the postponed line needs logging on
 
-### test_disabled.lua (20)
+### test_disabled.lua (21)
 
 - disabled: the baseline is non-empty, and the disable empties the registration set
 - disabled: no timer, ticker or OnUpdate is left armed
 - disabled: a stand-down inside the prune window postpones the prune rather than canceling it
+- disabled: a skin notice waiting out combat is canceled by the stand-down
 - disabled at the bank: a movement made while disabled is not recorded after re-enable
 - disabled at the bank: the stand-down disarms the context and ends the session
 - disabled: every frame that was shown is hidden, and the show ladder keeps it shut
@@ -1453,7 +1463,7 @@ Total.
 - disabled: the `disabled` hold is taken at LOAD from the stored path
 - disabled: while stood down a simulation refuses with the disabled line, and Fire answers 0
 
-### test_surface_parity.lua (27)
+### test_surface_parity.lua (28)
 
 - LibKa0s-Core degraded: the fallback carries the whole live seam surface
 - Core degraded: NS.RegisterEventSafely isolates a raising RegisterEvent
@@ -1482,15 +1492,17 @@ Total.
 - parity: the Skin seam publishes the same NS members on both paths
 - parity: each host-copy skin token is the live library's Ka0s Default value
 - parity: the degraded facade draws today's edge, and answers the owner tokens' defaults
+- parity: the degraded S.Escape writes the host copy's escape (LibKa0s v1.129.0, Skin minor 19)
 
 ### test_register.lua (1)
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 
-### test_docs.lua (2)
+### test_docs.lua (3)
 
 - docs/smoke-tests.md carries a non-English-client section
 - docs/smoke-tests.md carries a WoW Forever section with its absence and R8 checks
+- docs/ARCHITECTURE.md's map files every Tier 2 doc under Conditional, with a status
 
 ### test_lintconfig.lua (4)
 
@@ -1780,7 +1792,7 @@ Total.
 - sim panel: a stand-down stop hides it
 - sim panel: a move step names its item from the link, else its id, else the scenario's letter
 
-### test_sim_checkbox.lua (10)
+### test_sim_checkbox.lua (11)
 
 - Sim mode: the composed row opens the line below Minimap button and Test mode, session-only
 - Sim mode: the box and the launcher carry the same pair, NS.IsSimMode and NS.ToggleSim
@@ -1788,26 +1800,29 @@ Total.
 - Sim mode: the window open and idle reads ticked, and closing it unticks the box (R7-SIM)
 - Sim mode: a running sim with its window hidden still reads ticked (R7-SIM)
 - Sim mode: unticking over an open idle window hides it (R7-SIM)
-- Sim mode: the sim window's OnShow and OnHide repaint the settings page (R7-SIM)
+- Sim mode: each show and each hide of the sim window repaints the settings page once (R7-SIM)
+- Sim mode: the host learns the window's shows from the library, not from hooks on its frame (LIB-ABT-13)
 - Sim mode: the box reads a running sim, and unticking it stops the sim through /bl sim stop and hides the window
 - Sim mode: a sim started or ended from elsewhere repaints the settings page
 - Sim mode: Reset all settings leaves a running sim running and its box ticked (OWNER_SCOPE C.13)
 
-### test_layers.lua (11)
+### test_layers.lua (13)
 
 - Layers: NS.Constants.LAYERS names the addon's tiers with the standard's keys
 - Layers: the ledger window is HIGH, toplevel and clamped
 - Layers: the session window is HIGH, toplevel and clamped
 - Layers: the export dialog is DIALOG, toplevel and clamped
 - Layers: the row menu is FULLSCREEN_DIALOG and builds no full-screen click catcher
+- Layers: the row menu is clamped to the screen, as its opener is
 - Layers: the row menu listens for GLOBAL_MOUSE_DOWN only while it shows
+- Layers: the row menu's GLOBAL_MOUSE_DOWN goes through the isolating helper (BLS-10)
 - Layers: a press outside the row menu closes it; a press on it does not
 - Layers: hiding the ledger window closes the row menu (BAN-Z09)
 - Layers: LedgerTable:HideRowMenu is a no-op before the menu exists
 - Layers: the degraded resize grip sits at window + LEVEL.GRIP, as the library's
 - Layers: no strata string and no bare level number at any call site
 
-### test_skinsetup.lua (15)
+### test_skinsetup.lua (19)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
 - Skin seam: the read answers the client's default before the profile store exists
@@ -1824,6 +1839,10 @@ Total.
 - Skin seam: another addon's copy to every Ka0s addon repaints BankLedger once
 - Skin seam: a profile switch applies the new profile's skin, exceptions and overrides
 - Skin seam: every Widgets factory this addon calls is handed the owner
+- Skin notice: a combat ask arms ONE retry, which asks again and records once out of combat
+- Skin notice: NS.CancelSkinNotice puts out the armed retry, and the next ask can arm again
+- Skin notice: stood down, an ask records only and arms nothing
+- Skin notice: the retry is the library's O.SkinNoticeArm, not a host copy (LIB-PCS-25)
 
 ### test_skin_windows.lua (12)
 
@@ -2173,12 +2192,12 @@ Total.
 | test_ledger.lua | 82 |
 | test_backfill.lua | 15 |
 | test_ledger_guildbank.lua | 26 |
-| test_ledger_settling.lua | 31 |
+| test_ledger_settling.lua | 34 |
 | test_bank_readiness.lua | 29 |
-| test_probe.lua | 19 |
+| test_probe.lua | 21 |
 | test_database.lua | 56 |
 | test_stats.lua | 52 |
-| test_ledgertable.lua | 65 |
+| test_ledgertable.lua | 66 |
 | test_browser.lua | 53 |
 | test_browser_views.lua | 21 |
 | test_autocomplete.lua | 17 |
@@ -2192,7 +2211,7 @@ Total.
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
-| test_panel.lua | 35 |
+| test_panel.lua | 38 |
 | test_panel_filters.lua | 42 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
@@ -2207,10 +2226,10 @@ Total.
 | test_poolsetup.lua | 3 |
 | test_itemsetup.lua | 12 |
 | test_lifecycle.lua | 13 |
-| test_disabled.lua | 20 |
-| test_surface_parity.lua | 27 |
+| test_disabled.lua | 21 |
+| test_surface_parity.lua | 28 |
 | test_register.lua | 1 |
-| test_docs.lua | 2 |
+| test_docs.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_diagnostics.lua | 29 |
 | test_report_verbs.lua | 6 |
@@ -2225,9 +2244,9 @@ Total.
 | test_sim_scenario.lua | 9 |
 | test_sim_e2e.lua | 9 |
 | test_sim_panel.lua | 26 |
-| test_sim_checkbox.lua | 10 |
-| test_layers.lua | 11 |
-| test_skinsetup.lua | 15 |
+| test_sim_checkbox.lua | 11 |
+| test_layers.lua | 13 |
+| test_skinsetup.lua | 19 |
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
@@ -2248,4 +2267,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1880** |
+| **Total** | **1899** |

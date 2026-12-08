@@ -44,8 +44,11 @@ not an item variant: item level, tertiaries and sockets live in a link's **bonus
 through onto the movement as `move.link`, and `BuildEntry` prefers it over the derived link.
 
 Two consequences worth knowing: the counts map keeps its plain `{ [itemID] = count }` shape, so the
-diff and the settle check are untouched; and one id resolves to one link per snapshot, which is
-exact for gear (it does not stack) and irrelevant for stackables (they carry no bonuses).
+diff and the settle check are untouched; and the link is per id per snapshot, one `links` table
+shared across every store and the bags. Stackables carry no bonuses, so for them that is exact. Gear
+does not stack, but two variants of one gear id present at once (an upgraded copy and a base copy)
+still resolve to the first link seen, so a movement of either records that one link; see
+`docs/ARCHITECTURE.md` → `## Known Limitations`.
 
 This is what lets the ledger CSV's `wowhead` column point at the variant that actually moved rather
 than at the base item, on the client's own Wowhead base (`https://www.wowhead.com/item=` on Retail,
@@ -81,7 +84,7 @@ key moved into the bank is a deposit. Both are matched by member name, per clien
 |---|---|
 | `PLAYER_ENTERING_WORLD` | Deferred one-shot retention prune, then the login backfill (`modules/Backfill.lua`) |
 | `GET_ITEM_INFO_RECEIVED` | Registered only while the login backfill waits: fills the answered id's rows (nil fields only); the pass ends when every id has answered or after 10s, with one `LedgerChanged` if a row changed |
-| `PLAYER_REGEN_DISABLED`, `PLAYER_REGEN_ENABLED` | Re-evaluate **General visibility** at each combat edge (`addon:OnCombatChanged` → `NS.Util.ApplyVisibility`). `PLAYER_REGEN_DISABLED` first ends test mode (`LT:SetTestMode(false)`, no window opened, one chat line). Outside the capture pipeline entirely — no snapshot, no diff, no row |
+| `PLAYER_REGEN_DISABLED`, `PLAYER_REGEN_ENABLED` | Re-evaluate **General visibility** at each combat edge (`addon:OnCombatChanged` → `NS.Util.ApplyVisibility(entering)`). The combat state comes from the event, not `InCombatLockdown()`, which still reads false inside `PLAYER_REGEN_DISABLED`'s handler (events-frames-taint-§2, "The combat-start edge"; BLS-2). `PLAYER_REGEN_DISABLED` first ends test mode (`LT:SetTestMode(false)`, no window opened, one chat line). Outside the capture pipeline entirely — no snapshot, no diff, no row |
 | `BANKFRAME_OPENED` | Arm the differ with a baseline snapshot of every store that frame reaches. The guild bank has no open event — see below |
 | `BANKFRAME_CLOSED` | Final reconcile, then disarm. The guild bank has no close event — see below |
 | `BAG_UPDATE_DELAYED`, `PLAYERBANKSLOTS_CHANGED`, `BAG_CONTAINER_UPDATE`, `BANK_TABS_CHANGED`, `PLAYER_MONEY` | Schedule a debounced re-snapshot, then record what moved. A bank that is still loading (a bank container that had slots on the last ready read now reads 0) is never diffed: no baseline at the open, the held baseline mid-visit, and a re-read on these cues; past `L.READY_TIMEOUT_SECONDS` its shape is accepted with no diff (R8). At a warband-only banker (`CanViewBank(Character)` false) the character bank is not read |
@@ -93,8 +96,10 @@ key moved into the bank is a deposit. Both are matched by member name, per clien
 
 Every capture row above, `BANKFRAME_OPENED` through the two pseudo-events, is one entry of
 `Ledger.HANDLERS`, and all of them run through one entry point, `Ledger:Dispatch(event, ...)`. The
-seven client events are registered as `function(e, ...) Ledger:Dispatch(e, ...) end`, and the two
-guild-bank hooks dispatch their pseudo-events after their stand-down check. `Dispatch` answers `0`
+nine client events (`Ledger.CLIENT_EVENTS`) are registered as `function(e, ...) Ledger:Dispatch(e, ...) end`, and
+the two guild-bank hooks dispatch their pseudo-events after their stand-down check. The
+pseudo-events are never registered with the client, so they never reach `NS.EventRecord` or
+`/bl debug scan`. `Dispatch` answers `0`
 while the Ledger is not enabled or for an event with no handler, and `1` after running the handler.
 It is the one call a simulator delivers through.
 
@@ -143,7 +148,11 @@ Debouncing lines passes up with user actions and collapses several full containe
 into one, but it cannot cover a gap of *seconds* — the live warband tab took over a second to catch
 up after the bags. So the baseline is additionally **held whenever a pass sees a one-sided change**
 (`SETTLE_TIMEOUT_SECONDS`): the pass keeps the old baseline so the half that already happened is
-still visible when the other half lands. The wait is **event-driven, not polled** — a warband tab is
+still visible when the other half lands. The hold is **per item id and per gold pair**, not
+wholesale (`Ledger.HeldBaseline`, BLS-1): an id a movement completed in the pass, or one that did not
+change, advances to the new snapshot, and only the ids with an unbalanced delta keep the old counts.
+A wholesale advance on any completed movement wiped another item's lagged half, so two overlapping
+moves (one store half late, the other move complete) recorded one row. The wait is **event-driven, not polled** — a warband tab is
 a container, so the client updating it fires `BAG_UPDATE_DELAYED` and drives the re-check by itself;
 the timer is only a give-up deadline, re-armed on the remaining window so event traffic cannot push
 it out. If it never balances — an item
@@ -203,3 +212,60 @@ The guild bank also has a prerequisite the container stores do not: a tab holds 
 has been queried** (`QueryGuildBankTab`), so only the tab the player is looking at is readable for
 free. Arming queries every tab; the replies arrive asynchronously and reconcile like any other
 change.
+
+## Event subscriptions
+
+Fourteen registrations **while the addon is enabled** as counted on 2026-12-08 (the nine names of
+`Ledger.CLIENT_EVENTS` and the five named below), plus four transient ones: one for the few
+seconds the login backfill waits, one while the first-run skin picker waits out combat, the
+probe's while a probe runs, and the row menu's while it shows (below); **none** while it is disabled (see
+[ARCHITECTURE.md → The stand-down](ARCHITECTURE.md#the-stand-down--what-disabled-means)). **All of
+them** go through one helper, `NS.RegisterEventSafely(target, event, handler)` in `core/CoreSetup.lua`, over `LibKa0s-Core-1.0`'s `SafeRegisterEvent`
+(`events-frames-taint-§1`, standard v2.65.0). Modern retail **raises** on an unknown event name, so a
+bare registration turns one retired name into an aborted block: a silently deaf capture loop, or a
+stand-up that never reaches the module Enables after it. The helper asks
+`C_EventUtils.IsEventValid` first, so a name the client refuses never reaches `RegisterEvent` at all,
+and `pcall`s what gets past that gate; without the library its degraded arm keeps the `pcall` alone.
+Every outcome lands in one record, `NS.EventRecord` (`registered` / `unavailable`), which
+`/bl debug scan` prints as `events registered` / `events UNAVAILABLE` and `NS.StandDown` empties
+(see **[debug.md](debug.md)**).
+
+**Nine** are the capture engine's (`modules/Ledger.lua`, `L:Enable`), the same on both clients: the
+bank cues `BAG_CONTAINER_UPDATE` and `BANK_TABS_CHANGED` (the readiness guard's re-read, R8) are
+documented on Retail and WoW Forever alike. The other five sit outside the
+engine: `PLAYER_ENTERING_WORLD` on the AceEvent addon object (`NS.StandUp` in `core/BankLedger.lua`,
+the one-shot retention prune), the combat pair `PLAYER_REGEN_DISABLED` / `PLAYER_REGEN_ENABLED` on the
+same object (also `NS.StandUp`)
+→ `addon:OnCombatChanged` → `NS.Util.ApplyVisibility`, the two edges the **General visibility** rule
+answers on — without them a window opened out of combat would simply stay up through a pull; the
+`PLAYER_REGEN_DISABLED` edge also ends test mode first, through `LT:SetTestMode(false)`, which opens
+no window, per `options-ui-§15`), and
+`PLAYER_LOGOUT` on each window's private bus target, the one `NS.NewBusTarget()` hands out
+(`B.__ev` in `B:Enable`, `modules/Browser.lua`; `SW.__ev` in `SW:Enable`,
+`modules/SessionWindow.lua`; geometry flush).
+
+**One registration is transient.** The login backfill (`modules/Backfill.lua`, BankLedger#2) runs once
+per session, right after the retention prune, and registers `GET_ITEM_INFO_RECEIVED` on the addon
+object only while it waits for the client to answer about the item ids it asked to load: it lets go
+when every id has answered or after `C.BACKFILL_TIMEOUT` (10s), and drops the name from
+`NS.EventRecord` again. Being on the addon object, the stand-down's `UnregisterAllEvents` reaches
+it, and the module's `CancelPending` drops the pass.
+
+**So is the skin picker's.** A first-run skin picker due in combat (`NS.MaybeShowSkinPicker`,
+`core/SkinSetup.lua`) registers `PLAYER_REGEN_ENABLED` on a private bus target of its own
+(`NS.NewBusTarget()`, through `NS.RegisterEventSafely`) and drops it on the first edge, before it
+shows the picker. `NS.HideSkinPicker` drops it too, and the stand-down calls that, so a disabled
+addon still keeps no registration. The login delay before it is an AceTimer handle on the addon
+object, which `NS.StandDown`'s `CancelAllTimers` cancels.
+
+**So are the probe's.** A started probe (`/bl probe start`, `modules/Probe.lua`, ruling R4)
+registers `BANKFRAME_OPENED`, `GUILDBANKFRAME_OPENED`, `BAG_CONTAINER_UPDATE`, `BANK_TABS_CHANGED` and
+`PLAYER_INTERACTION_MANAGER_FRAME_SHOW` on its own AceEvent target, never the addon object, so it can
+never take an event from the capture engine. `/bl probe stop` and the stand-down drop them,
+and `NS.StandUp` re-arms a probe whose stored record is still active.
+
+**And the row menu's.** The ledger's right-click menu (`LT:ShowRowMenu`, `modules/LedgerTable.lua`)
+registers `GLOBAL_MOUSE_DOWN` on its own frame each time it shows, through `NS.RegisterEventSafely`
+(BLS-10), so an outside press closes it; its `OnHide` unregisters the name and drops it from
+`NS.EventRecord.registered` again. The window's hide and the stand-down's window close both hide
+the menu.

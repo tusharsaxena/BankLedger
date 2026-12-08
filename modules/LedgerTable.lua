@@ -921,6 +921,9 @@ local function EnsureRowMenu()
   if rowMenu then return rowMenu end
   rowMenu = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
   rowMenu:SetFrameStrata(C.LAYERS.STRATA.POPUP)
+  -- Clamped like its opener (frame-layering-§4, anti-pattern #104): opened off the last row of a
+  -- window parked at the screen's bottom edge, the menu would otherwise hang off screen (BLS-5).
+  rowMenu:SetClampedToScreen(true)
   -- The skin's MenuFrame with the `alt` edge: menu.bg under menu.borderAlt, which Ka0s Default keeps
   -- at the muted gold this menu always wore, the WHITE8X8 box with no insets, call for call the
   -- backdrop it drew before. Recorded, so a skin switch repaints it; the entries' hover and text are
@@ -932,7 +935,15 @@ local function EnsureRowMenu()
   rowMenu:SetScript("OnEvent", function(self, event)
     if event == "GLOBAL_MOUSE_DOWN" and not self:IsMouseOver() then self:Hide() end
   end)
-  rowMenu:HookScript("OnHide", function(self) self:UnregisterEvent("GLOBAL_MOUSE_DOWN") end)
+  -- The record /bl debug scan reads names what is bound now, so the transient listener leaves it on
+  -- hide, as the login backfill's does (modules/Backfill.lua).
+  rowMenu:HookScript("OnHide", function(self)
+    self:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+    local list = NS.EventRecord and NS.EventRecord.registered
+    for i = #(list or {}), 1, -1 do
+      if list[i] == "GLOBAL_MOUSE_DOWN" then table.remove(list, i) end
+    end
+  end)
   return rowMenu
 end
 
@@ -980,8 +991,9 @@ function LT:RowMenuItems(entry)
         end
       end },
     { label = (NS.SkinEscape("sem.danger") or "") .. "Delete|r", enabled = live, fn = function()
-        NS.Database:Delete(function(r) return r == entry end)   -- fires LedgerChanged
-        LT:Refresh()
+        -- Fires LedgerChanged, and Browser:OnLedgerChanged repaints the table: History is the visible
+        -- tab while this menu is open, so a Refresh here would paint the same rows a second time.
+        NS.Database:Delete(function(r) return r == entry end)
       end },
   }
 end
@@ -1029,7 +1041,9 @@ function LT:ShowRowMenu(anchor, entry)
   m:ClearAllPoints()
   m:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 4, 0)
   m:Show()
-  m:RegisterEvent("GLOBAL_MOUSE_DOWN")
+  -- Through the isolating helper (events-frames-taint-§1, BLS-10): a client that refuses the name
+  -- costs the outside-click dismiss, never the menu, and the refusal lands in NS.EventRecord.
+  NS.RegisterEventSafely(m, "GLOBAL_MOUSE_DOWN")
   return m
 end
 

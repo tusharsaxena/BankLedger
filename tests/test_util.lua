@@ -362,6 +362,15 @@ test("Util.VisibilityAllows answers all four modes against the combat state", fu
   assertTrue(allows("always"))
   -- A value nobody recognizes shows the addon, so a corrupt key never costs the player the panel.
   assertTrue(allows("whenever"))
+  -- The combat edge's explicit state wins over the lockdown flag, which still reads false inside
+  -- PLAYER_REGEN_DISABLED's handler (BLS-2).
+  inCombat = false
+  withSettings({ visibility = "inCombat" }, function()
+    assertTrue(NS.Util.VisibilityAllows(true), "the pull's explicit state shows 'Only in combat'")
+  end)
+  withSettings({ visibility = "outOfCombat" }, function()
+    assertFalse(NS.Util.VisibilityAllows(true), "the pull's explicit state hides 'Only out of combat'")
+  end)
 
   mocks.InCombatLockdown = savedLockdown
 end)
@@ -421,42 +430,42 @@ test("Util.ResetWindowPositions clears BOTH windows' stored geometry", function(
 end)
 
 test("ApplyVisibility hides only open windows and re-shows exactly those on the way back", function()
-  -- The combat edge itself, in `inCombat` mode: InCombatLockdown flips and nothing else does. Both
-  -- windows open to start with, then the player closes one while the rule holds them hidden.
+  -- The combat edge itself, in `inCombat` mode, driven through addon:OnCombatChanged as the client
+  -- drives it: InCombatLockdown() reads FALSE inside PLAYER_REGEN_DISABLED's handler (the lockdown
+  -- starts after it, events-frames-taint-§2, "The combat-start edge"), and false inside
+  -- PLAYER_REGEN_ENABLED's. So the edge is the event, never the lockdown flag. Both windows open
+  -- to start with, then the player closes one while the rule holds them hidden.
   --
   -- Dies under: re-showing every owner on the way back, or losing an owner from the name list.
+  -- red under: VisibilityAllows reading InCombatLockdown() at the pull (BLS-2).
   local savedLockdown = mocks.InCombatLockdown
-  local inCombat = true
-  mocks.InCombatLockdown = function() return inCombat end
+  mocks.InCombatLockdown = function() return false end
   for k in pairs(NS.State.hiddenByVisibility) do NS.State.hiddenByVisibility[k] = nil end
+  local function edge(event) NS.addon:OnCombatChanged(event) end
 
+  NS.Browser:Show()
+  NS.SessionWindow:Show()
   withSettings({ visibility = "inCombat" }, function()
-    NS.Browser:Show()
-    NS.SessionWindow:Show()
     assertTrue(NS.Browser:GetWindow():IsShown(), "the ledger window must be up to start with")
     assertTrue(NS.SessionWindow:IsShown(), "the session window must be up to start with")
 
-    inCombat = false
-    NS.Util.ApplyVisibility()
+    edge("PLAYER_REGEN_ENABLED")
     assertFalse(NS.Browser:GetWindow():IsShown(), "leaving combat must take the ledger window")
     assertFalse(NS.SessionWindow:IsShown(), "leaving combat must take the session window")
     assertEqual(NS.State.hiddenByVisibility.Browser, true)
     assertEqual(NS.State.hiddenByVisibility.SessionWindow, true)
 
-    inCombat = true
-    NS.Util.ApplyVisibility()
+    edge("PLAYER_REGEN_DISABLED")
     assertTrue(NS.Browser:GetWindow():IsShown(), "entering combat must put the ledger window back")
     assertTrue(NS.SessionWindow:IsShown(), "entering combat must put the session window back")
     assertEqual(next(NS.State.hiddenByVisibility), nil, "nothing left remembered once re-shown")
 
     -- The player closes the session window; the next edge must not reopen it.
     NS.SessionWindow:Hide()
-    inCombat = false
-    NS.Util.ApplyVisibility()
+    edge("PLAYER_REGEN_ENABLED")
     assertEqual(NS.State.hiddenByVisibility.SessionWindow, nil,
       "a window the player closed must not be remembered")
-    inCombat = true
-    NS.Util.ApplyVisibility()
+    edge("PLAYER_REGEN_DISABLED")
     assertTrue(NS.Browser:GetWindow():IsShown(), "the ledger window comes back again")
     assertFalse(NS.SessionWindow:IsShown(), "and the one the player closed stays closed")
 
@@ -474,7 +483,7 @@ test("ApplyVisibility and ApplyMasterChrome build no table literal per call", fu
   local src = fh:read("*a")
   fh:close()
   for _, name in ipairs({ "ApplyVisibility", "ApplyMasterChrome" }) do
-    local body = src:match("\nfunction Util%." .. name .. "%(%)(.-)\nend\r?\n")
+    local body = src:match("\nfunction Util%." .. name .. "%([%w_]*%)(.-)\nend\r?\n")
     assertTrue(body ~= nil, "could not find the body of Util." .. name)
     assertFalse(body:find("pairs({", 1, true) ~= nil,
       "Util." .. name .. " builds a table literal on every call")

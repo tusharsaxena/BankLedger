@@ -145,9 +145,12 @@ end)
 test("debug: a combat edge under a combat-bound visibility rule writes one [Combat] line", function()
   -- red under: dropping traceCombat from addon:OnCombatChanged. Under `Only out of combat` the pull
   -- is what takes the ledger window, and the log is the only place that can say so.
+  -- InCombatLockdown() reads false inside PLAYER_REGEN_DISABLED's handler, as the client has it
+  -- (events-frames-taint-§2, "The combat-start edge").
+  -- red under: VisibilityAllows reading InCombatLockdown() at the pull (BLS-2).
   NS.Browser:Show()
   local lines
-  withCombat(true, function()
+  withCombat(false, function()
     withSettings({ visibility = "outOfCombat" }, function()
       lines = debugLines(function() NS.addon:OnCombatChanged("PLAYER_REGEN_DISABLED") end)
     end)
@@ -172,7 +175,7 @@ test("debug: a combat edge the addon does not react to writes nothing", function
   -- visibility pass is a no-op, and a line per pull is a dungeon's worth of noise in the buffer.
   NS.Browser:Hide()
   local lines
-  withCombat(true, function()
+  withCombat(false, function()
     withSettings({ visibility = "always" }, function()
       lines = debugLines(function()
         for _ = 1, 5 do

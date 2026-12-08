@@ -202,10 +202,11 @@ NS.ApplySkin = lib.ApplySkin
 NS.MakeResizable = lib.MakeResizable
 
 -- EVERY event registration in this addon goes through here (events-frames-taint-§1): the stand-up's
--- three on the addon object, the capture engine's set in modules/Ledger.lua, and the two windows'
--- PLAYER_LOGOUT on their bus targets. Modern retail RAISES on an unknown event name, so a bare
--- registration turns one retired name into an aborted loop or stand-up. LibKa0s-Core-1.0's
--- SafeRegisterEvent asks C_EventUtils.IsEventValid first (so a refused name never reaches
+-- three on the addon object, the capture engine's set in modules/Ledger.lua, the two windows'
+-- PLAYER_LOGOUT on their bus targets, and the transient ones (the backfill's, the skin picker's, the
+-- probe's, and the row menu's GLOBAL_MOUSE_DOWN in modules/LedgerTable.lua). Modern retail RAISES
+-- on an unknown event name, so a bare registration turns one retired name into an aborted loop or
+-- stand-up. LibKa0s-Core-1.0's SafeRegisterEvent asks C_EventUtils.IsEventValid first (so a refused name never reaches
 -- RegisterEvent at all) and pcalls what gets past it; the refusal lands in the record's
 -- `unavailable` list, and what bound is appended to `registered` here.
 function NS.RegisterEventSafely(target, event, handler)

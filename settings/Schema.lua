@@ -1072,9 +1072,8 @@ NS.COMMANDS = {
           for _, line in ipairs(P:Diagnose()) do out(line) end
         end)
       elseif arg == "probe" then
-        -- The probe verbs (WoW Forever port, ruling R4; modules/Probe.lua): start, stop, status and
-        -- clear a capped record of what the client answers, kept in db.global.probe. Short acks in
-        -- chat; the record itself is read back from SavedVariables.
+        -- The alias of the top-level `probe` verb below (slash-commands-§2 MAY keep it): the same
+        -- act, NS.Probe:RunVerb, with the debug word stripped.
         if NS.Probe then NS.Probe:RunVerb(tostring(rest):match("^%s*%S+%s*(.-)%s*$")) end
       elseif arg == "scan" then
         -- A REPORT (debug-logging-§15): the client's real container model, NS.Ledger:Diagnose line
@@ -1091,6 +1090,13 @@ NS.COMMANDS = {
   { "diagnostics", NS.L["Write a diagnostic report to the debug console"], function()
       if NS.DebugLog then NS.DebugLog:RunDiagnostics() end
     end },
+  -- THE PROBE (slash-commands-§2, reserved since v2.127.0; WoW Forever port ruling R4;
+  -- modules/Probe.lua): start, stop, status and clear a capped record of what the client answers,
+  -- kept in db.global.probe. Top-level, with `/bl debug probe` kept as an alias to the same act.
+  -- Short acks in chat for start, stop and clear; `status` is a report through D:Report. Live while
+  -- disabled (settings/Slash.lua's HOST_LIVE_VERBS): it is a diagnostic, and `start` refuses itself.
+  { "probe", NS.L["Record what this client answers: /bl probe start | stop | status | clear"],
+    function(rest) if NS.Probe then NS.Probe:RunVerb(rest) end end },
   -- THE SIMULATOR (BankLedger#24, LibKa0s-Sim-1.0's host contract H7). One feature verb, so the
   -- dispatcher refuses it while the addon is disabled; its grammar (start, step, run, pause, resume,
   -- restart, stop, status, panel) is the library's RunVerb. OWNER_SCOPE C.11 made it slash-only; the

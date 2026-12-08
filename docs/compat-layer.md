@@ -3,8 +3,8 @@
 `core/Compat.lua` — the single file in the addon allowed to call a deprecated or patch-varying API.
 Everything else calls `NS.Compat.X` and never the raw global.
 
-`core/Compat.lua` is the single file allowed to call a deprecated or patch-varying API — 16 exports
-in four groups. It shims **cross-patch** differences, and every reader returns **`nil` rather than a
+`core/Compat.lua` is the single file allowed to call a deprecated or patch-varying API — its
+exports fall in four groups (19 as measured on 2026-12-08, `grep -cE '^(function Compat\.|Compat\.[A-Za-z_]+ *=)' core/Compat.lua`). It shims **cross-patch** differences, and every reader returns **`nil` rather than a
 wrong answer**. The addon ships on Retail and WoW Forever; which client this is, and who a character
 is, are the eight members `core/CompatClient.lua` routes onto the same `NS.Compat` table (below), and
 that file is the only one that reads a `WOW_PROJECT_*` constant (clients-§3).
@@ -90,8 +90,7 @@ test per call:
 - **Guarded:** `QueryGuildBankTab`, the addon's one outward request. While a session runs its live
   body never runs, inside `Live` included; the guarded answer marks the tab queried in the simulated
   world and fires the asynchronous `GUILDBANKBAGSLOTS_CHANGED` reply on the session timer.
-- **Wrapped:** the other twelve, `PlayerName` and `PlayerClass` included. With the guarded member
-  that makes the thirteen of sixteen `docs/module-map.md` counts.
+- **Wrapped:** every other function member, `PlayerName` and `PlayerClass` included.
 
 A member added after the seam is built, or one replaced by assignment, would escape it, and so would
 a member captured as `local x = NS.Compat.X`. `tests/test_sim_seam.lua` asserts the seam's
