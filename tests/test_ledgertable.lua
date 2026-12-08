@@ -691,6 +691,28 @@ test("LedgerTable row menu still disables item actions on a money row", function
   assertTrue(m["Delete"].enabled, "a real money row is still deletable")
 end)
 
+test("LedgerTable row menu Delete repaints the History table once, through LedgerChanged", function()
+  -- Database:Delete fires LEDGER_CHANGED and Browser:OnLedgerChanged repaints the table while History
+  -- is the visible tab, which it always is while the row menu is open. A second, explicit Refresh in
+  -- the menu entry painted the same rows twice (review F-006).
+  local savedLockdown = mocks.InCombatLockdown
+  mocks.InCombatLockdown = function() return false end
+  local realRefresh = LT.Refresh
+  local calls = 0
+  local ok, err = pcall(function()
+    NS.Browser:Show()
+    NS.Browser:SelectTab("History")
+    local m = menuByLabel({ itemID = 2589, itemName = "Linen Cloth", itemLink = "|Hitem:2589|h" }, false)
+    LT.Refresh = function(...) calls = calls + 1; return realRefresh(...) end
+    m["Delete"].fn()
+  end)
+  LT.Refresh = realRefresh
+  NS.Browser:Hide()
+  mocks.InCombatLockdown = savedLockdown
+  if not ok then error(err, 0) end
+  assertEqual(calls, 1, "a row delete repainted the History table more than once")
+end)
+
 -- ── The confirmation lines point at a page that exists (R3) ────────────────────
 --
 -- The Filters sub-page was deregistered when its two lists became General's Blacklist and Whitelist

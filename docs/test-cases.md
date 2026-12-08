@@ -541,7 +541,7 @@ Total.
 - Stats: the per-store In and Out lists rank independently
 - Stats: a store with no withdrawals has an empty per-store Out list
 
-### test_ledgertable.lua (65)
+### test_ledgertable.lua (66)
 
 - LedgerTable:CellText renders the direction as a human label
 - LedgerTable:Column exposes the spec behind a key, and nil for an unknown one
@@ -605,6 +605,7 @@ Total.
 - LedgerTable row menu disables every mutating action in test mode
 - LedgerTable row menu disables every mutating action on a simulator dataset
 - LedgerTable row menu still disables item actions on a money row
+- LedgerTable row menu Delete repaints the History table once, through LedgerChanged
 - LedgerTable: the blacklist confirmation names the tab the list actually lives on
 - LedgerTable: the whitelist confirmation names the tab the list actually lives on
 - LedgerTable: blacklisting from the row menu prints one line naming the item and where to manage it
@@ -2187,7 +2188,7 @@ Total.
 | test_probe.lua | 21 |
 | test_database.lua | 56 |
 | test_stats.lua | 52 |
-| test_ledgertable.lua | 65 |
+| test_ledgertable.lua | 66 |
 | test_browser.lua | 53 |
 | test_browser_views.lua | 21 |
 | test_autocomplete.lua | 17 |
@@ -2257,4 +2258,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1889** |
+| **Total** | **1890** |

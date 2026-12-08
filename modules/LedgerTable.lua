@@ -991,8 +991,9 @@ function LT:RowMenuItems(entry)
         end
       end },
     { label = (NS.SkinEscape("sem.danger") or "") .. "Delete|r", enabled = live, fn = function()
-        NS.Database:Delete(function(r) return r == entry end)   -- fires LedgerChanged
-        LT:Refresh()
+        -- Fires LedgerChanged, and Browser:OnLedgerChanged repaints the table: History is the visible
+        -- tab while this menu is open, so a Refresh here would paint the same rows a second time.
+        NS.Database:Delete(function(r) return r == entry end)
       end },
   }
 end
