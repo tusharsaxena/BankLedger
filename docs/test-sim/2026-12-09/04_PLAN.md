@@ -37,7 +37,7 @@ TS-6, TS-7 and TS-10; TS-1's Retail table leads with Midnight items.
 |---|---|---|
 | TS-4 | done | `TS: TS-4: smoke rows and docs read what the code draws` |
 | TS-3 | done | `TS: TS-3: the step panel is pinned for the whole session` |
-| TS-2 | pending | |
+| TS-2 | done | `TS: TS-2: ratify the simulator's instance and group waiver` |
 | TS-1 | pending | |
 | TS-6 | pending | |
 | TS-10 | pending | |

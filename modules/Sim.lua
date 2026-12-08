@@ -100,7 +100,8 @@ end
 -- names. The library runs the refusal inside NS.SimSeam:Live, so every world read below answers the
 -- real client, and it has already refused an unknown scenario and a second session. A real group,
 -- an instance and being unguilded are NOT refused: nothing the engine computes reads them, and the
--- guild scenario invents a guild.
+-- guild scenario invents a guild. The group and instance waiver is the preview-mode row in
+-- docs/ARCHITECTURE.md's Documented deviations (TS-2), pending standard v2.129.0's ruling.
 local CHECKS = {
   function()
     -- The dispatcher's own line (slash-commands-§7): settings/Slash.lua answers it on both arms.
