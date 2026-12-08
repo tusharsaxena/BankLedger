@@ -349,7 +349,8 @@ test("diagnostics: the verb is one COMMANDS row, and no alias of it exists", fun
       "an alias of the report is registered: " .. cmd[1])
   end
   assertEqual(#rows, 1, "exactly one diagnostics row")
-  assertEqual(#NS.COMMANDS, 23, "the verb table grew from 19 to 20 (sim), 21 (skin), then 23 (lock, unlock)")
+  assertEqual(#NS.COMMANDS, 24,
+    "the verb table grew from 19 to 20 (sim), 21 (skin), 23 (lock, unlock), then 24 (probe, BLS-6)")
 end)
 
 -- ── the simulator (BankLedger#24, LibKa0s-Sim-1.0 host contract H8) ─────────────────────────────

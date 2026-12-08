@@ -7,17 +7,19 @@ way they drive every Ka0s console (`debug-logging`; the in-game walk is the DIAG
 [smoke-tests.md](smoke-tests.md)).
 
 This page covers what the library does not: the **diagnostics report**, whose sections this addon
-writes, and the two **addon-owned** reports that also write into that console.
+writes, and the three **addon-owned** reports that also write into that console: `debug scan`,
+`debug panel` and `probe status`.
 
 | Verb | Runs | Console tag | Answers |
 |---|---|---|---|
 | `/bl diagnostics` or `/bl debug diagnostics` | `NS.DebugLog:RunDiagnostics()` over `NS.Diagnostics.Sections()` (`modules/Diagnostics.lua`) | `[Diag]` markers, one tag per section | Everything a maintainer asks first: build, state, settings, filters, the ledger, the capture engine, the session, the container model, windows, the launcher and other bank addons |
 | `/bl debug scan` | `NS.Ledger:Diagnose()` (`modules/Ledger_Diagnose.lua`) | `[Scan]` | What the client's container, money and guild-bank model actually is, and which events registered |
 | `/bl debug panel` | `NS.Panel:Diagnose()` (`settings/Panel.lua`) | `[Panel]` | What the settings header's **Defaults** button actually is at runtime |
-| `/bl debug probe start\|stop\|status\|clear` | `NS.Probe:RunVerb()` (`modules/Probe.lua`) | none: one chat line each | Not a report. A probe records what the client answers at each bank and guild-vault visit into `db.global.probe` (capped at 200 entries) until it is stopped; the record is read back from SavedVariables after logout. [forever-probes.md](forever-probes.md) lists what each entry holds and which default each fact settles |
+| `/bl probe status` (alias `/bl debug probe status`) | `NS.Probe:Report()` (`modules/Probe.lua`) | `[Probe]` | The probe's record (slash-commands-§2, BLS-6): the status line, then one line per entry. `start`, `stop` and `clear` are not reports: one chat line each. A probe records what the client answers at each bank and guild-vault visit into `db.global.probe` (capped at 200 entries) until it is stopped; the record is read back from SavedVariables after logout. [forever-probes.md](forever-probes.md) lists what each entry holds and which default each fact settles |
 
-All three are wired in `NS.COMMANDS` (`settings/Schema.lua`): the report as its own `diagnostics`
-row and as the first word the `debug` row tests, the two dumps as words of the `debug` row.
+All four are wired in `NS.COMMANDS` (`settings/Schema.lua`): the report as its own `diagnostics`
+row and as the first word the `debug` row tests, the two dumps as words of the `debug` row, and the
+probe as its own top-level `probe` row, with `probe` also a word of the `debug` row as its alias.
 `Diagnose()` returns plain strings rather than printing, which is what lets `tests/` assert on them,
 and it is also what lets the report fold the scan in as a section.
 

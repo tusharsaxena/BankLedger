@@ -269,13 +269,13 @@ test("LibKa0s-Slash degraded: the verbs that never needed the library still work
   -- are host handlers that never touched this library, and losing them would break the addon rather
   -- than degrade it.
   local reached = false
-  ns.COMMANDS[#ns.COMMANDS + 1] = { "probe", "probe", function() reached = true end }
-  ns.Slash:OnSlash("probe")
+  ns.COMMANDS[#ns.COMMANDS + 1] = { "probehost", "probe", function() reached = true end }
+  ns.Slash:OnSlash("probehost")
   assertTrue(reached, "the fallback dispatcher must still reach a host verb")
   ns.COMMANDS[#ns.COMMANDS] = nil
 end)
 
-test("LibKa0s-Slash degraded: the disabled gate's live set is the library's LIVE_VERBS plus profile",
+test("LibKa0s-Slash degraded: the disabled gate's live set is the library's LIVE_VERBS plus profile and probe",
   function()
     -- settings/Slash.lua's library-absent dispatcher keeps its own copy of lib.LIVE_VERBS, because
     -- there is no library to read it from. A literal copy does not inherit a verb the library adds
@@ -292,6 +292,7 @@ test("LibKa0s-Slash degraded: the disabled gate's live set is the library's LIVE
     local walk = {}
     for i, verb in ipairs(slashlib.LIVE_VERBS) do walk[i] = verb end
     walk[#walk + 1] = "profile"
+    walk[#walk + 1] = "probe"
     local ok, err = pcall(function()
       for _, verb in ipairs(walk) do
         local reached = false

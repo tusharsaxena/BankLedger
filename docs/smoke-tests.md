@@ -17,7 +17,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | ID range | Theme | What it covers |
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
-| SLASH-1 – 11 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin` |
+| SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
 | PANEL-1 – 34 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
@@ -155,6 +155,18 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   skin` → one line saying Ka0s Bank Ledger is disabled, naming `/bl enable`, and no window; `/bl
   enable`. **Fail:** an unknown-command answer, no window on a seen profile, a window in combat or
   while disabled, or a combat line only on the first try. Result: Owner reported pass, 2026-10-31
+- **SLASH-12. The top-level probe verb and its report (BLS-6, slash-commands-§2).** `/bl help` →
+  the index lists `probe`. `/bl probe start` → one chat line, `probe on: …`. Open the
+  bank, wait five seconds, close it. `/bl probe status` → the debug console opens with a
+  `/bl probe status` header, then the `probe on: …` line and one `[Probe]` line per entry (`1. start
+  at …`, then the `bank` entries), and chat carries one pointer line (`probe status: N lines written
+  to the debug console. Use Copy to share it.`). `/bl debug probe status` → the same report (the alias).
+  `/bl probe stop`, then `/bl probe clear` → one chat line each. `/bl disable`, then `/bl probe
+  status` → the report, not the disabled line; `/bl probe start` → `probe refused: the addon is
+  disabled. /bl enable first.`; `/bl enable` after. `/bl probe` alone → `usage: /bl probe start |
+  stop | status | clear`. **Fail:** `/bl probe` answering unknown command, the status landing in
+  chat, the disabled line on `status`, or a Lua error. Run it on Retail and on WoW Forever and record
+  the two results on two lines. Added 2026-12-08. Result:
 
 ## PANEL
 
@@ -2144,5 +2156,7 @@ lock mark's face swaps through WidgetsHeader 3's SetArt). The PlaceOr adoption c
 so LEDG-68, LEDG-69, SESS-18 and INS keep their pass marks.
 
 Added by the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`),
-awaiting the owner: COMBAT-9 (the visibility rule acts at the pull itself, BLS-2) and LEDG-74 (the row
-menu clamped to the screen, BLS-5).
+awaiting the owner: COMBAT-9 (the visibility rule acts at the pull itself, BLS-2), LEDG-74 (the row
+menu clamped to the screen, BLS-5) and SLASH-12 (the top-level `/bl probe` verb and its
+`D:Report` status, BLS-6). FOREVER-14 keeps its pass marks as the record of the verbs it checked; its
+status and usage lines are SLASH-12's now, which is the current check for them.

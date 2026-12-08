@@ -320,7 +320,7 @@ Client: **Forever** 1.60.1, interface 16001. These were read from the client's i
 Forever UI source, build 71037, and its generated API documentation) and from the WoW Forever port's
 research (`Ka0sAddonsCommonTasks/docs/2026-11-22-LOOTHISTORY_BANKLEDGER_FOREVER_PORT/inputs/research/`).
 **None of them has been measured in game yet.** Each one names the probe that settles it, and
-[`forever-probes.md`](forever-probes.md) holds the probe verbs (`/bl debug probe start|stop|status|clear`),
+[`forever-probes.md`](forever-probes.md) holds the probe verbs (`/bl probe start|stop|status|clear`),
 the `/run` fallbacks and the results. None of them is assumed to hold on Retail, and none has been
 met by a second repo yet, so each stays here (forever-quirks-§1). Every client read lives in
 `core/Compat.lua` or `core/CompatClient.lua`, and every per-client table is picked once by

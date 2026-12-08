@@ -491,12 +491,13 @@ end)
 -- `lock` / `unlock` (AF-HDR-BL, slash-commands-§8) move a window, so they are feature verbs too.
 local FEATURE_VERBS = { "show", "hide", "toggle", "skin", "lock", "unlock", "session", "test", "purge", "sim" }
 
--- The live set is the library's reserved verbs (lib.LIVE_VERBS) plus the one host verb this addon
--- widens it with, `profile` (Slash minor 17: the library leaves `profile` out of its own set and a
--- host that wants it live passes `liveVerbs`). The reserved half is read from the library rather
+-- The live set is the library's reserved verbs (lib.LIVE_VERBS) plus the two host verbs this addon
+-- widens it with: `profile` (Slash minor 17: the library leaves `profile` out of its own set and a
+-- host that wants it live passes `liveVerbs`), and `probe` (BLS-6: reserved by slash-commands-§2,
+-- a diagnostic the standard lets a host list, and live already as `/bl debug probe`). The reserved half is read from the library rather
 -- than retyped, so this suite and the dispatcher cannot disagree about it; the host half is named
 -- here, because it is the decision this suite pins.
-local HOST_LIVE_VERBS = { "profile" }
+local HOST_LIVE_VERBS = { "profile", "probe" }
 local LIVE = {}
 do
   local slashLib = mocks.LibStub and mocks.LibStub("LibKa0s-Slash-1.0", true)

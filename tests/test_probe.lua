@@ -1,5 +1,6 @@
--- tests/test_probe.lua — the probe verbs, `/bl debug probe start|stop|status|clear` (WoW Forever
--- port design, ruling R4; modules/Probe.lua). A probe records what the client actually answers into
+-- tests/test_probe.lua — the probe verbs, `/bl probe start|stop|status|clear` (WoW Forever
+-- port design, ruling R4; modules/Probe.lua), a top-level reserved verb (slash-commands-§2, v2.127.0)
+-- with `/bl debug probe` kept as its alias. `status` is a report through D:Report (BLS-6). A probe records what the client actually answers into
 -- the addon's existing SavedVariables, a capped `probe` table under db.global, never a new SV
 -- global: the start facts (client, build, money-text readers, instance, keyring), every bank visit's
 -- facts at the open, +1 s and +3 s (per-container slot counts, the bank model's C_Bank answers, the
@@ -30,7 +31,20 @@ local function captureChat(fn)
 end
 
 local function slash(words)
-  return captureChat(function() NS.Slash:OnSlash("debug probe " .. words) end)
+  return captureChat(function() NS.Slash:OnSlash("probe " .. words) end)
+end
+
+local D = NS.DebugLog
+
+--- Run `/bl <input>` with the console hidden, and answer the chat text and the console lines added.
+local function report(input)
+  if D:IsShown() then D:Hide() end
+  local before = #D.buffer
+  local chat = captureChat(function() NS.Slash:OnSlash(input) end)
+  local added = {}
+  for i = before + 1, #D.buffer do added[#added + 1] = D.buffer[i] end
+  if D:IsShown() then D:Hide() end
+  return chat, added
 end
 
 local function record() return NS.db.global.probe end
@@ -77,20 +91,57 @@ local BAG_LINK = "|cffffffff|Hitem:4500::::::::::|h[Traveler's Backpack]|h|r"
 
 -- ── The verbs ───────────────────────────────────────────────────────────────────
 
-test("probe: the four verbs are the debug verb's, and a bare or unknown word prints the usage", fresh(function()
+test("probe: the four verbs, and a bare or unknown word prints the usage", fresh(function()
   for _, words in ipairs({ "", "bogus" }) do
     local chat = slash(words)
-    assertTrue(chat:find("/bl debug probe start", 1, true) ~= nil, "usage for '" .. words .. "': " .. chat)
+    assertTrue(chat:find("/bl probe start", 1, true) ~= nil, "usage for '" .. words .. "': " .. chat)
     assertTrue(chat:find("stop", 1, true) and chat:find("status", 1, true) and chat:find("clear", 1, true),
       "the usage names every verb: " .. chat)
   end
   assertNil(record(), "the usage writes nothing to SavedVariables")
 end))
 
-test("probe: status with no record says the probe is off", fresh(function()
-  local chat = slash("status")
-  assertTrue(chat:find("probe off", 1, true) ~= nil, chat)
+test("probe: /bl probe is a top-level verb, and /bl debug probe is an alias to the same act", fresh(function()
+  -- slash-commands-§2 (v2.127.0): `probe` is reserved and registered top-level through COMMANDS; the
+  -- debug sub-word MAY stay as an alias. red under: `probe` only reachable as `/bl debug probe`.
+  local reached = {}
+  local orig = P.RunVerb
+  P.RunVerb = function(_, rest) reached[#reached + 1] = rest end
+  local ok, err = pcall(function()
+    captureChat(function() NS.Slash:OnSlash("probe status") end)
+    captureChat(function() NS.Slash:OnSlash("debug probe status") end)
+  end)
+  P.RunVerb = orig
+  if not ok then error(err, 0) end
+  assertEqual(#reached, 2, "both spellings must reach P:RunVerb")
+  assertEqual(reached[1], "status")
+  assertEqual(reached[2], "status")
+end))
+
+test("probe: status with no record says the probe is off, in the debug console", fresh(function()
+  local _, added = report("probe status")
+  local text = table.concat(added, "\n")
+  assertTrue(text:find("probe off", 1, true) ~= nil, text)
   assertNil(record(), "status creates no record")
+end))
+
+test("probe: status is a report: the record goes to the debug console through D:Report", fresh(function()
+  -- slash-commands-§2: the probe's report goes to the debug console through D:Report
+  -- (debug-logging-§15): a `/bl probe status` header, the status line, one line per entry, and ONE
+  -- chat pointer. red under: status printing its line to chat.
+  slash("start")
+  local n = #record().entries
+  local savedFlag = NS.State.debug
+  NS.State.debug = false
+  local chat, added = report("probe status")
+  NS.State.debug = savedFlag
+  assertTrue((added[1] or ""):find("[Probe] /bl probe status", 1, true) ~= nil,
+    "the report opens with its /bl header: " .. tostring(added[1]))
+  assertTrue((added[2] or ""):find("probe on:", 1, true) ~= nil, "the status line: " .. tostring(added[2]))
+  assertEqual(#added, n + 2, "the header, the status line and one line per entry")
+  assertTrue((added[3] or ""):find("1. start", 1, true) ~= nil, "the start entry: " .. tostring(added[3]))
+  assertEqual(select(2, chat:gsub("[^\n]+", "")), 1, "exactly one chat line, the pointer: " .. chat)
+  assertTrue(chat:find("debug console", 1, true) ~= nil, chat)
 end))
 
 test("probe: start stamps the client and the build into db.global.probe and arms", fresh(function()
@@ -105,7 +156,8 @@ test("probe: start stamps the client and the build into db.global.probe and arms
   assertTrue(type(p.startedAt) == "number", "a start stamp")
   assertTrue(P:IsArmed(), "the probe listens")
   assertTrue(chat:find("probe on", 1, true) ~= nil, chat)
-  local s = slash("status")
+  local _, added = report("probe status")
+  local s = table.concat(added, "\n")
   assertTrue(s:find("probe on", 1, true) ~= nil, s)
   assertTrue(s:find(NS.Compat.ClientKey(), 1, true) ~= nil, "status names the client: " .. s)
 end))

@@ -403,10 +403,12 @@ Total.
 - readiness: at a warband-only banker the Warband Bank is still recorded
 - readiness: a nil CanViewBank answer (cannot tell) still reads the character bank
 
-### test_probe.lua (19)
+### test_probe.lua (21)
 
-- probe: the four verbs are the debug verb's, and a bare or unknown word prints the usage
-- probe: status with no record says the probe is off
+- probe: the four verbs, and a bare or unknown word prints the usage
+- probe: /bl probe is a top-level verb, and /bl debug probe is an alias to the same act
+- probe: status with no record says the probe is off, in the debug console
+- probe: status is a report: the record goes to the debug console through D:Report
 - probe: start stamps the client and the build into db.global.probe and arms
 - probe: the start facts carry the money-text readers, the identity and the instance
 - probe: the start facts record the keyring's slots and contents
@@ -1381,7 +1383,7 @@ Total.
 - LibKa0s-Slash: reset takes a PATH and resetall takes none — already converged
 - LibKa0s-Slash: every user-visible string resolves to prose, not to its own key
 - LibKa0s-Slash degraded: the verbs that never needed the library still work
-- LibKa0s-Slash degraded: the disabled gate's live set is the library's LIVE_VERBS plus profile
+- LibKa0s-Slash degraded: the disabled gate's live set is the library's LIVE_VERBS plus profile and probe
 - LibKa0s-Slash degraded: /bl profile says the library is missing, and switches nothing
 - LibKa0s-Slash degraded: a bare /bl runs the config verb, as the library does
 - LibKa0s-Slash degraded: with no config verb, a bare /bl falls back to help
@@ -2180,7 +2182,7 @@ Total.
 | test_ledger_guildbank.lua | 26 |
 | test_ledger_settling.lua | 34 |
 | test_bank_readiness.lua | 29 |
-| test_probe.lua | 19 |
+| test_probe.lua | 21 |
 | test_database.lua | 56 |
 | test_stats.lua | 52 |
 | test_ledgertable.lua | 65 |
@@ -2253,4 +2255,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1885** |
+| **Total** | **1887** |

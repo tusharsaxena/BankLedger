@@ -199,13 +199,14 @@ end
 -- left, and renders the line from lib.DISABLED_LINE_FORMAT so eleven addons cannot each word it
 -- differently.
 --
--- `liveVerbs` IS lib.LIVE_VERBS PLUS `profile`, and nothing else. That field NARROWS or WIDENS the
+-- `liveVerbs` IS lib.LIVE_VERBS PLUS `profile` and `probe`, and nothing else. That field NARROWS or WIDENS the
 -- live set. This addon never narrows it: every reserved verb answers while disabled, and the bare
 -- `/bl` opens the settings panel. An earlier pass against Slash minor 12 cut the disabled surface to
 -- `enable` and `help`; standard v2.57.0 reversed that, minor 13 implemented the reversal and minor
--- 14 stopped refusing a reserved verb the host never registered. It widens it by one host verb:
+-- 14 stopped refusing a reserved verb the host never registered. It widens it by two host verbs:
 -- `profile` (Slash minor 17) is not reserved, so the library leaves it out of its own set, and a
--- player on a disabled profile must be able to leave it by the verb (slash-commands-§7). The
+-- player on a disabled profile must be able to leave it by the verb (slash-commands-§7); and
+-- `probe`, a reserved diagnostic the library's set predates (see HOST_LIVE_VERBS below). The
 -- reserved half is built from lib.LIVE_VERBS at load, so a verb the library adds still arrives.
 --
 -- WHAT THE GATE DOES NOT REACH. A TYPO is not refused: the gate sits AFTER the COMMANDS lookup, so
@@ -223,8 +224,11 @@ local function addonIsEnabled()
 end
 
 -- The host verbs this addon adds to the reserved live set, on BOTH arms: the descriptor's
--- `liveVerbs` below and the library-absent gate's copy read this one list.
-local HOST_LIVE_VERBS = { "profile" }
+-- `liveVerbs` below and the library-absent gate's copy read this one list. `probe` (BLS-6) is
+-- reserved by slash-commands-§2 (v2.127.0) but not on this library's LIVE_VERBS; the standard lets a
+-- host list it, since it is a diagnostic, and its `/bl debug probe` alias already answers through
+-- the live `debug` verb, so the two spellings answer alike. Its `start` refuses itself while down.
+local HOST_LIVE_VERBS = { "profile", "probe" }
 
 --- THE ONE DOOR EVERY VERB COMES THROUGH, on both arms.
 ---
@@ -334,7 +338,7 @@ if not lib then
   end
 
   -- The gate, reproduced for this arm alone. The live set is the standard's thirteen reserved verbs,
-  -- which is lib.LIVE_VERBS written out, plus HOST_LIVE_VERBS (`profile`), the same widening the
+  -- which is lib.LIVE_VERBS written out, plus HOST_LIVE_VERBS (`profile`, `probe`), the same widening the
   -- live arm's descriptor passes. Every one of them answers while the addon is off, because a
   -- player must be able to read and repair settings and to reach the panel -- which is precisely
   -- when they are most likely to need to -- and `enable` above all, or the pair is one-way.

@@ -4,8 +4,10 @@ local P = NS.Probe
 local C = NS.Constants
 local print = NS.Print   -- secret-safe, [BL]-prefixed shared printer (events-frames-taint-§8)
 
--- modules/Probe.lua — the probe verbs, `/bl debug probe start|stop|status|clear` (WoW Forever port
--- design, ruling R4). `/bl debug scan` reads the container model once, when asked; a probe records
+-- modules/Probe.lua — the probe verbs, `/bl probe start|stop|status|clear` (WoW Forever port
+-- design, ruling R4), a top-level reserved verb (slash-commands-§2, v2.127.0; BLS-6) with
+-- `/bl debug probe` kept as an alias to the same act. `status` is a report: the status line and
+-- one line per entry, written to the debug console through D:Report (debug-logging-§15). `/bl debug scan` reads the container model once, when asked; a probe records
 -- what the client actually answers, over a whole session of play, so the facts the port's defaults
 -- lean on can be read back afterwards from `WTF/Account/<account>/SavedVariables/BankLedger.lua`.
 -- docs/forever-probes.md says which fact settles which default, and keeps a `/run` sheet beside it.
@@ -28,7 +30,7 @@ local print = NS.Print   -- secret-safe, [BL]-prefixed shared printer (events-fr
 -- WHERE IT LIVES. The addon's existing SavedVariables, `db.global.probe` (never a new SV global),
 -- capped at P.CAP entries: the oldest go first (except the newest `start` entry, which is pinned)
 -- and `dropped` counts them. Account-wide like the ledger, and outside every profile, so no profile
--- reset reaches it; `/bl debug probe clear` does.
+-- reset reaches it; `/bl probe clear` does.
 --
 -- A DIAGNOSTIC, NOT A FEATURE. It reads the client RAW (C_Container, C_Bank and the guild globals,
 -- never NS.Compat's wrapped members), so a running simulation never answers for the client. It
@@ -39,7 +41,7 @@ local print = NS.Print   -- secret-safe, [BL]-prefixed shared printer (events-fr
 --
 -- THE LIFECYCLE. `start` is refused while the addon is stood down. NS.StandDown disarms it and
 -- NS.StandUp re-arms a probe whose stored record is still active, so a probe started once keeps
--- recording across logins and reloads until `/bl debug probe stop`.
+-- recording across logins and reloads until `/bl probe stop`.
 
 P.CAP = 200
 P.PHASES = { 0, 1, 3 }                 -- seconds after an open
@@ -49,7 +51,7 @@ P.ITEM_CAP = 40                        -- keyring and socket lines per entry
 P.VISIT_DEDUPE_SECONDS = 1             -- an interaction and an open event in the same instant
 P.SAMPLE_COPPER = 123456               -- the money-text sample (P9)
 
-local USAGE = "usage: /bl debug probe start | stop | status | clear"
+local USAGE = "usage: /bl probe start | stop | status | clear"
 
 -- The interaction types that open a bank or a guild vault, by Enum.PlayerInteractionType NAME.
 local BANKERS = { Banker = "bank", CharacterBanker = "bank", AccountBanker = "bank", GuildBanker = "guild" }
@@ -374,7 +376,7 @@ end
 -- ── The verbs ───────────────────────────────────────────────────────────────────
 
 local function statusLine(p)
-  if not p then return "probe off: no record. /bl debug probe start begins one." end
+  if not p then return "probe off: no record. /bl probe start begins one." end
   return ("probe %s: %d of %d entries kept, %d dropped; %s %s"):format(
     p.active and "on" or "off", #p.entries, P.CAP, p.dropped, tostring(p.client), tostring(p.build))
 end
@@ -407,14 +409,58 @@ function P:Clear()
   print("probe record cleared.")
 end
 
+-- One entry's value, compact: a scalar as itself, a table as `{k=v, ...}` in key order, nested to
+-- REPORT_DEPTH and cut at REPORT_ITEMS members, so one entry stays one console line.
+local REPORT_DEPTH, REPORT_ITEMS = 3, 24
+
+local function sortedKeys(t)
+  local keys = {}
+  for k in pairs(t) do keys[#keys + 1] = k end
+  table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+  return keys
+end
+
+local function render(v, depth)
+  if type(v) ~= "table" then return tostring(v) end
+  if depth >= REPORT_DEPTH then return "{...}" end
+  local parts, keys = {}, sortedKeys(v)
+  for i, k in ipairs(keys) do
+    if i > REPORT_ITEMS then parts[#parts + 1] = ("+%d more"):format(#keys - REPORT_ITEMS); break end
+    parts[#parts + 1] = tostring(k) .. "=" .. render(v[k], depth + 1)
+  end
+  return "{" .. table.concat(parts, ", ") .. "}"
+end
+
+local function entryLine(i, e)
+  local parts = {}
+  for _, k in ipairs(sortedKeys(e)) do
+    if k ~= "kind" and k ~= "at" then parts[#parts + 1] = tostring(k) .. "=" .. render(e[k], 1) end
+  end
+  return ("%d. %s at %s: %s"):format(i, tostring(e.kind), tostring(e.at), table.concat(parts, ", "))
+end
+
+--- `/bl probe status`: the record as a REPORT (slash-commands-§2, debug-logging-§15). Written
+--- ungated to the debug console under [Probe] after a `/bl probe status` header, the console
+--- revealed and one chat pointer printed. With no debug console at all, the status line alone goes
+--- to chat.
+function P:Report()
+  local p = stored()
+  local D = NS.DebugLog
+  if not (D and D.Report) then print(statusLine(p)); return end
+  D:Report("Probe", "probe status", function(out)
+    out(statusLine(p))
+    for i, e in ipairs(p and p.entries or {}) do out(entryLine(i, e)) end
+  end)
+end
+
 local VERBS = {
   start = function() P:Start() end,
   stop = function() P:Stop() end,
-  status = function() print(statusLine(stored())) end,
+  status = function() P:Report() end,
   clear = function() P:Clear() end,
 }
 
---- `/bl debug probe <word>`: the one entry from the debug verb.
+--- `/bl probe <word>`, and its alias `/bl debug probe <word>`: the one entry for both.
 function P:RunVerb(rest)
   local word = rest and tostring(rest):lower():match("^%s*(%S*)") or ""
   local verb = VERBS[word]
