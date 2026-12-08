@@ -316,8 +316,9 @@ frameless** and every frame-only row applies.
   - **Unticking it** runs `/bl sim stop` when a simulation runs, then closes the step panel, so one
     untick leaves the box unticked.
   - **It follows the session and the panel.** `modules/Sim.lua`'s session listener calls
-    `NS.Panel:Refresh()` (`O.RefreshScalars()`) on every start and stop, and `Host.WatchPanel` hooks
-    the step panel's `OnShow` and `OnHide` to the same refresh on the panel's first show, so a panel
+    `NS.Panel:Refresh()` (`O.RefreshScalars()`) on every start and stop, and the panel descriptor's
+    `onShown` (LibKa0s Sim minor 7, LIB-ABT-13) runs the same refresh each time the step panel's shown
+    flag changes, so a panel
     opened from `/bl sim` or the launcher, closed by its close button or Escape, or a simulation
     ended by combat or a real bank frame, shows on an open page at once; the library re-reads it on
     each show of the page as well.

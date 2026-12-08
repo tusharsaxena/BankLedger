@@ -2174,3 +2174,6 @@ Added by the same sweep's LibKa0s v1.129.0 re-vendor (item RV-BankLedger), await
 PANEL-35 (each settings note keeps the row gap under it, LibKa0s#127). The skin notice's combat
 retry moved onto the library's `O.SkinNoticeArm` with the same timing and the same stand-down, so it
 has no check of its own.
+The *Sim mode* box now follows the step panel through the library's `onShown` (Sim minor 7) in
+place of hooks on the panel's frame; SIM-16's expected result is unchanged and keeps its pass mark,
+and it is the check to re-run for it.

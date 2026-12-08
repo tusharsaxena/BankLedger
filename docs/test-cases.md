@@ -1792,7 +1792,7 @@ Total.
 - sim panel: a stand-down stop hides it
 - sim panel: a move step names its item from the link, else its id, else the scenario's letter
 
-### test_sim_checkbox.lua (10)
+### test_sim_checkbox.lua (11)
 
 - Sim mode: the composed row opens the line below Minimap button and Test mode, session-only
 - Sim mode: the box and the launcher carry the same pair, NS.IsSimMode and NS.ToggleSim
@@ -1800,7 +1800,8 @@ Total.
 - Sim mode: the window open and idle reads ticked, and closing it unticks the box (R7-SIM)
 - Sim mode: a running sim with its window hidden still reads ticked (R7-SIM)
 - Sim mode: unticking over an open idle window hides it (R7-SIM)
-- Sim mode: the sim window's OnShow and OnHide repaint the settings page (R7-SIM)
+- Sim mode: each show and each hide of the sim window repaints the settings page once (R7-SIM)
+- Sim mode: the host learns the window's shows from the library, not from hooks on its frame (LIB-ABT-13)
 - Sim mode: the box reads a running sim, and unticking it stops the sim through /bl sim stop and hides the window
 - Sim mode: a sim started or ended from elsewhere repaints the settings page
 - Sim mode: Reset all settings leaves a running sim running and its box ticked (OWNER_SCOPE C.13)
@@ -2243,7 +2244,7 @@ Total.
 | test_sim_scenario.lua | 9 |
 | test_sim_e2e.lua | 9 |
 | test_sim_panel.lua | 26 |
-| test_sim_checkbox.lua | 10 |
+| test_sim_checkbox.lua | 11 |
 | test_layers.lua | 13 |
 | test_skinsetup.lua | 19 |
 | test_skin_windows.lua | 12 |
@@ -2266,4 +2267,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1898** |
+| **Total** | **1899** |
