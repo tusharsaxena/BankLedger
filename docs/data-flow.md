@@ -44,8 +44,11 @@ not an item variant: item level, tertiaries and sockets live in a link's **bonus
 through onto the movement as `move.link`, and `BuildEntry` prefers it over the derived link.
 
 Two consequences worth knowing: the counts map keeps its plain `{ [itemID] = count }` shape, so the
-diff and the settle check are untouched; and one id resolves to one link per snapshot, which is
-exact for gear (it does not stack) and irrelevant for stackables (they carry no bonuses).
+diff and the settle check are untouched; and the link is per id per snapshot, one `links` table
+shared across every store and the bags. Stackables carry no bonuses, so for them that is exact. Gear
+does not stack, but two variants of one gear id present at once (an upgraded copy and a base copy)
+still resolve to the first link seen, so a movement of either records that one link; see
+`docs/ARCHITECTURE.md` → `## Known Limitations`.
 
 This is what lets the ledger CSV's `wowhead` column point at the variant that actually moved rather
 than at the base item, on the client's own Wowhead base (`https://www.wowhead.com/item=` on Retail,
