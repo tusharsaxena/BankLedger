@@ -638,6 +638,7 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `insights.md` | The Insights tab: `Database:Stats` keys, section order, and the three drawing rules |
 | `skins.md` | How the addon wears the collection's skins: the `LibKa0s-Skin-1.0` seam, the surfaces and what each paints, the gate's host facts and the intentional exceptions |
 | `media.md` | Where the mono face and the shared marks come from, which surfaces draw which mark and what each falls back to, and the logo art set with its regeneration recipe |
+| `declines.md` | The register of adoption declines: each library surface or proposal this addon declined, when, why, its source and its re-check, and which two declines are ratified as deviations instead |
 
 ## Documented deviations
 
@@ -657,6 +658,8 @@ with no re-check trigger is a permanent exemption granted by accident.
 
 No other issue owes a row: the `state:will-not-do` issues #4, #6, #7, #8, #10, #15 and #20 decline
 library adoptions or scope, not rules of the standard (#5 and #9 are cited by the rows above).
+Each is a row of [`docs/declines.md`](./declines.md), the register of adoption declines, which is
+also where a decline is recorded from the 2026-12-08 sweep on, never as an issue.
 
 ### Files over the 1500-line cap
 
