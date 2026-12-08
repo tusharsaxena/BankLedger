@@ -12,7 +12,7 @@ wait for them.
 ## The probe verbs
 
 Most probes need no typing beyond these four. `/bl probe` is the top-level verb (slash-commands-§2);
-`/bl probe` is kept as an alias to the same act. The record goes into the addon's own SavedVariables,
+`/bl debug probe` is kept as an alias to the same act. The record goes into the addon's own SavedVariables,
 `BankLedgerDB.global.probe`, never a new SavedVariables global (`modules/Probe.lua`,
 [schema.md](schema.md#storage-carve-outs)).
 

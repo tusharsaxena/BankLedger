@@ -844,9 +844,12 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `slash-dispatch.md` | Present | 23 verbs in `NS.COMMANDS` as measured on 2026-11-19 (threshold is 8) |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3, client-quirks-§1): the vendored `client-quirks` catalog block, then the addon's own client-version workarounds |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1): the vendored Forever catalog block, then the addon's own WoW Forever workarounds (the bank model, the readiness guard, the warband bank, the keyring, the sockets, the names, the money text, the skin, Wowhead and the seeds) |
+| `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): ten `Result:` lines still empty on 2026-12-08 (`grep -cE 'Result:\s*$' docs/forever-probes.md`). The `/bl probe` verbs, what a probe entry holds, and each probe with the default it settles and a `/run` fallback |
 | `compat-layer.md` | Present | `core/Compat.lua` carries 16 addon-specific shims beyond LibKa0s, and `core/CompatClient.lua` routes the eight client and character-name readers |
 | `message-bus.md` | Not applicable | Four messages; threshold is more than ten. The table lives in `ARCHITECTURE.md` → `## Message bus` |
 | `profiles.md` | Present | AceDB profiles are user-visible: the Profiles page (`settings/Profiles.lua`) ships a profile control. What a profile holds, what stays account-wide (the ledger and its retention window), the v3 lift, the v4 return of the window and the v5 per-tab saved views, the profile events, the reset and the `/bl profile` verb |
+| `known-limitations.md` | Not applicable | `## Known Limitations` passes roughly 60 lines; it is 35 lines as measured on 2026-12-08, so it stays in this file |
+| `taint.md` | Not applicable | `## Taint notes` passes roughly 60 lines; it is 27 lines as measured on 2026-12-08, so it stays in this file |
 | `debug.md` | Present | The trace's **Coverage** (every tag, what emits it and when, and the reconcile pass's quiet steady state, `debug-logging-§8`/`§9`); the diagnostics report, `/bl diagnostics` / `/bl debug diagnostics` (`debug-logging-§14`: its sections, caps and what it never reads or calls), and the two addon-owned reports, `/bl debug scan` and `/bl debug panel`, written through `D:Report` with one chat pointer (`debug-logging-§15`); which to paste with a bug report |
 | `perf-analysis/README.md` | Not applicable | The `performance-§12` no-combat-path exemption is held — see `## Documented deviations` |
 
@@ -867,7 +870,6 @@ generated directories are named once each and never enumerated per run: `docs/au
 |---|---|
 | `windows.md` | The two standalone windows, how they wear the skin, and the geometry-save contract |
 | `insights.md` | The Insights tab: `Database:Stats` keys, section order, and the three drawing rules |
-| `forever-probes.md` | The WoW Forever port's open in-game facts: the `/bl probe` verbs, what a probe entry holds, and each probe with the default it settles and a `/run` fallback |
 | `media.md` | Where the mono face and the shared marks come from, which surfaces draw which mark and what each falls back to, and the logo art set with its regeneration recipe |
 
 ## Documented deviations

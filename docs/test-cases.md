@@ -1493,10 +1493,11 @@ Total.
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 
-### test_docs.lua (2)
+### test_docs.lua (3)
 
 - docs/smoke-tests.md carries a non-English-client section
 - docs/smoke-tests.md carries a WoW Forever section with its absence and R8 checks
+- docs/ARCHITECTURE.md's map files every Tier 2 doc under Conditional, with a status
 
 ### test_lintconfig.lua (4)
 
@@ -2217,7 +2218,7 @@ Total.
 | test_disabled.lua | 21 |
 | test_surface_parity.lua | 27 |
 | test_register.lua | 1 |
-| test_docs.lua | 2 |
+| test_docs.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_diagnostics.lua | 29 |
 | test_report_verbs.lua | 6 |
@@ -2255,4 +2256,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1887** |
+| **Total** | **1888** |
