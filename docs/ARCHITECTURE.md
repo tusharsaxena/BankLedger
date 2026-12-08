@@ -594,8 +594,8 @@ short:
 - **FULLSCREEN:** the library's CSV copy window, one strata above the export dialog that opens it.
 - **POPUP (FULLSCREEN_DIALOG):** the ledger row context menu, and the library's dropdown menu,
   autocomplete and IdList suggestions. The row menu has no click catcher: a `GLOBAL_MOUSE_DOWN`
-  listener, held only while it shows, closes it on a press outside it, and it closes with the
-  ledger window.
+  listener, held only while it shows, closes it on a press outside it, it closes with the
+  ledger window, and it is clamped to the screen like its opener (frame-layering-§4, BLS-5).
 - **Levels** are relative to the window; the resize grip sits at window + `LEVEL.GRIP` (10) on both
   the library and the degraded path.
 - **The settings mark and the tiers (AD-86-BL, LibKa0s#86).** The ledger and session windows' settings

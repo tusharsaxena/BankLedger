@@ -129,6 +129,17 @@ test("Layers: the row menu is FULLSCREEN_DIALOG and builds no full-screen click 
   end
 end)
 
+test("Layers: the row menu is clamped to the screen, as its opener is", function()
+  -- frame-layering-§4 (anti-pattern #104): a popup anchored under a row of a clamped window, opened
+  -- at the screen's bottom edge, must not hang its last entry off screen (BLS-5).
+  -- red under: dropping the clamp from EnsureRowMenu (modules/LedgerTable.lua).
+  local ns, m = loadLayered()
+  local menu = openRowMenu(ns, m)
+  assertTrue(menu ~= nil, "the row menu was not built")
+  assertTrue(m.__layers(menu).clamped, "the row menu is not clamped to the screen")
+  assertTrue(menu:IsClampedToScreen(), "IsClampedToScreen() answers false")
+end)
+
 test("Layers: the row menu listens for GLOBAL_MOUSE_DOWN only while it shows", function()
   local ns, m = loadLayered()
   local menu = openRowMenu(ns, m)

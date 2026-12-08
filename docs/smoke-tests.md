@@ -23,7 +23,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 73 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip |
+| LEDG-1 – 74 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 18 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open |
@@ -849,6 +849,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   window entirely → the tooltip hides. **Fail:** a tooltip that flickers off as the pointer moves
   from one element to the next, a tooltip left up after the pointer leaves the window, or a Lua error.
   Added 2026-12-01. Result:
+- **LEDG-74. The row menu stays on screen at the bottom edge (BLS-5, frame-layering-§4).** `/bl show`,
+  drag the ledger window down until its bottom edge sits on the screen's bottom edge, scroll the
+  History list to its end and right-click the last visible row → the whole menu, Delete included, is
+  on screen (it is pushed up rather than hanging below the edge). **Fail:** any entry of the menu cut
+  off by the screen's edge. Added 2026-12-08. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -2137,3 +2142,7 @@ item RV124A-BL), awaiting the owner: LEDG-72 (an item tooltip that fills in late
 FollowGrowth), LEDG-73 (a leave hides only the tooltip its element owns, HideFor) and STATE-12 (the
 lock mark's face swaps through WidgetsHeader 3's SetArt). The PlaceOr adoption changes no placement,
 so LEDG-68, LEDG-69, SESS-18 and INS keep their pass marks.
+
+Added by the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`),
+awaiting the owner: COMBAT-9 (the visibility rule acts at the pull itself, BLS-2) and LEDG-74 (the row
+menu clamped to the screen, BLS-5).

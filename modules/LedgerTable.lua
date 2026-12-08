@@ -921,6 +921,9 @@ local function EnsureRowMenu()
   if rowMenu then return rowMenu end
   rowMenu = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
   rowMenu:SetFrameStrata(C.LAYERS.STRATA.POPUP)
+  -- Clamped like its opener (frame-layering-§4, anti-pattern #104): opened off the last row of a
+  -- window parked at the screen's bottom edge, the menu would otherwise hang off screen (BLS-5).
+  rowMenu:SetClampedToScreen(true)
   -- The skin's MenuFrame with the `alt` edge: menu.bg under menu.borderAlt, which Ka0s Default keeps
   -- at the muted gold this menu always wore, the WHITE8X8 box with no insets, call for call the
   -- backdrop it drew before. Recorded, so a skin switch repaints it; the entries' hover and text are
