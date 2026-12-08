@@ -58,3 +58,33 @@ TS-6, TS-7 and TS-10; TS-1's Retail table leads with Midnight items.
 | TS-10 | done | `TS: TS-1, TS-6, TS-10: real per-client items, two gold rows near the cap, every class` |
 | TS-5 | done | `TS: TS-5: the session preview wears the amber test strip` |
 | TS-7 | done | `TS: TS-7: the session preview overflows the default height` |
+
+## Finish
+
+Every approved row landed; the gate stood green on both clients after each one (luacheck 0/0;
+the final suite reads 1910 passed, 0 failed, 4 skipped on Retail and 1888 passed, 0 failed, 26
+skipped under `KA0S_KIT_CLIENT=forever`, from a 1901 and 1878 baseline).
+
+| Matrix totals (`02_COVERAGE.md`) | Retail before | Retail after | WoW Forever before | WoW Forever after |
+|---|---|---|---|---|
+| Covered by T, U, S or P | 37 | 45 | 37 | 45 |
+| K or M only | 5 | 5 | 5 | 5 |
+| Gaps | 9 | 0 | 9 | 0 |
+| Ratified by a deviation row | 0 | 1 (row 53, TS-2) | 0 | 1 (row 53, TS-2) |
+| n/a | 2 | 2 | 2 | 2 |
+
+Closed: rows 8 and 34 (TS-6), 11 on Retail, 30 and 40 on WoW Forever (TS-1), 17 (TS-10), 38
+(TS-7), 42 (TS-5), 51 (TS-3), and the `✗` smoke marks on rows 15 and 45 (TS-4). Row 13's
+test-mode tooltip stays as `02_COVERAGE.md` left it (covered by S), for the reason under
+*Claude's calls*.
+
+Smoke rows owed, all with blank Results and listed under *Pending sign-off* in
+`docs/smoke-tests.md`: LEDG-22, LEDG-23, LEDG-58, LEDG-70, LEDG-75 (both clients), LEDG-76,
+SESS-19, SESS-20, SIM-1, SIM-15, SIM-16, SIM-17, SIM-18 and FOREVER-4.
+
+Side findings left alone: the test strip tooltip's incomplete *Ended by* line
+(`modules/Browser.lua`, `B.StripTipLines`), as `03_FIX_LIST.md` records. Upstream: the gap rows
+`03_FIX_LIST.md` lists stay filed for LibKa0s v1.130.0 and standard v2.129.0; this run added none.
+
+The next `/dev-copilot:bump-version` asks its Step 1b preview and simulation question; this bundle
+and its `TS:` commits are the evidence for a *Refreshed* answer.

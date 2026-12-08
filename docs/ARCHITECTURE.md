@@ -589,7 +589,9 @@ Each of these is a decision with its reasoning; see **[scope.md](scope.md)**.
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
 generated directories are named once each and never enumerated per run: `docs/audits/`,
-`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`.
+`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`, and `docs/test-sim/`
+(the frozen test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, one dated bundle per
+run; only a bundle's `04_PLAN.md` ledger moves after approval).
 
 ### Required (documentation-§3, Tier 1)
 
