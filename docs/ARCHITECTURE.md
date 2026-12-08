@@ -426,8 +426,8 @@ Every registration goes through one helper, `NS.RegisterEventSafely(target, even
 `core/CoreSetup.lua`, over `LibKa0s-Core-1.0`'s `SafeRegisterEvent` (`events-frames-taint-§1`), and
 every outcome lands in one record, `NS.EventRecord`, which `/bl debug scan` prints. The capture
 engine's registrations all dispatch through `L:Dispatch`; the rest are the retention prune, the
-combat edges, the windows' geometry flush and three transient ones (the login backfill, a
-combat-deferred skin picker, a running probe). **None** survive while the addon is disabled (see
+combat edges, the windows' geometry flush and four transient ones (the login backfill, a
+combat-deferred skin picker, a running probe, the open row menu). **None** survive while the addon is disabled (see
 *The stand-down* above). Every registration, the dispatch table, the debounce and settle contract
 and the guild-bank arrangement are in **[data-flow.md → Event subscriptions](data-flow.md#event-subscriptions)**.
 

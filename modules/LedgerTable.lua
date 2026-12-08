@@ -935,7 +935,15 @@ local function EnsureRowMenu()
   rowMenu:SetScript("OnEvent", function(self, event)
     if event == "GLOBAL_MOUSE_DOWN" and not self:IsMouseOver() then self:Hide() end
   end)
-  rowMenu:HookScript("OnHide", function(self) self:UnregisterEvent("GLOBAL_MOUSE_DOWN") end)
+  -- The record /bl debug scan reads names what is bound now, so the transient listener leaves it on
+  -- hide, as the login backfill's does (modules/Backfill.lua).
+  rowMenu:HookScript("OnHide", function(self)
+    self:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+    local list = NS.EventRecord and NS.EventRecord.registered
+    for i = #(list or {}), 1, -1 do
+      if list[i] == "GLOBAL_MOUSE_DOWN" then table.remove(list, i) end
+    end
+  end)
   return rowMenu
 end
 
@@ -1032,7 +1040,9 @@ function LT:ShowRowMenu(anchor, entry)
   m:ClearAllPoints()
   m:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 4, 0)
   m:Show()
-  m:RegisterEvent("GLOBAL_MOUSE_DOWN")
+  -- Through the isolating helper (events-frames-taint-§1, BLS-10): a client that refuses the name
+  -- costs the outside-click dismiss, never the menu, and the refusal lands in NS.EventRecord.
+  NS.RegisterEventSafely(m, "GLOBAL_MOUSE_DOWN")
   return m
 end
 

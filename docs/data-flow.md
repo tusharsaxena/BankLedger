@@ -212,9 +212,9 @@ change.
 
 ## Event subscriptions
 
-Fourteen registrations **while the addon is enabled**, plus three transient ones: one for the few
-seconds the login backfill waits, one while the first-run skin picker waits out combat, and the
-probe's while a probe runs (below); **none** while it is disabled (see
+Fourteen registrations **while the addon is enabled**, plus four transient ones: one for the few
+seconds the login backfill waits, one while the first-run skin picker waits out combat, the
+probe's while a probe runs, and the row menu's while it shows (below); **none** while it is disabled (see
 [ARCHITECTURE.md → The stand-down](ARCHITECTURE.md#the-stand-down--what-disabled-means)). **All of
 them** go through one helper, `NS.RegisterEventSafely(target, event, handler)` in `core/CoreSetup.lua`, over `LibKa0s-Core-1.0`'s `SafeRegisterEvent`
 (`events-frames-taint-§1`, standard v2.65.0). Modern retail **raises** on an unknown event name, so a
@@ -259,3 +259,9 @@ registers `BANKFRAME_OPENED`, `GUILDBANKFRAME_OPENED`, `BAG_CONTAINER_UPDATE`, `
 `PLAYER_INTERACTION_MANAGER_FRAME_SHOW` on its own AceEvent target, never the addon object, so it can
 never take an event from the capture engine. `/bl probe stop` and the stand-down drop them,
 and `NS.StandUp` re-arms a probe whose stored record is still active.
+
+**And the row menu's.** The ledger's right-click menu (`LT:ShowRowMenu`, `modules/LedgerTable.lua`)
+registers `GLOBAL_MOUSE_DOWN` on its own frame each time it shows, through `NS.RegisterEventSafely`
+(BLS-10), so an outside press closes it; its `OnHide` unregisters the name and drops it from
+`NS.EventRecord.registered` again. The window's hide and the stand-down's window close both hide
+the menu.

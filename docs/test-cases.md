@@ -1800,7 +1800,7 @@ Total.
 - Sim mode: a sim started or ended from elsewhere repaints the settings page
 - Sim mode: Reset all settings leaves a running sim running and its box ticked (OWNER_SCOPE C.13)
 
-### test_layers.lua (12)
+### test_layers.lua (13)
 
 - Layers: NS.Constants.LAYERS names the addon's tiers with the standard's keys
 - Layers: the ledger window is HIGH, toplevel and clamped
@@ -1809,6 +1809,7 @@ Total.
 - Layers: the row menu is FULLSCREEN_DIALOG and builds no full-screen click catcher
 - Layers: the row menu is clamped to the screen, as its opener is
 - Layers: the row menu listens for GLOBAL_MOUSE_DOWN only while it shows
+- Layers: the row menu's GLOBAL_MOUSE_DOWN goes through the isolating helper (BLS-10)
 - Layers: a press outside the row menu closes it; a press on it does not
 - Layers: hiding the ledger window closes the row menu (BAN-Z09)
 - Layers: LedgerTable:HideRowMenu is a no-op before the menu exists
@@ -2234,7 +2235,7 @@ Total.
 | test_sim_e2e.lua | 9 |
 | test_sim_panel.lua | 26 |
 | test_sim_checkbox.lua | 10 |
-| test_layers.lua | 12 |
+| test_layers.lua | 13 |
 | test_skinsetup.lua | 15 |
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
@@ -2256,4 +2257,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1888** |
+| **Total** | **1889** |
