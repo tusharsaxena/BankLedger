@@ -93,8 +93,10 @@ key moved into the bank is a deposit. Both are matched by member name, per clien
 
 Every capture row above, `BANKFRAME_OPENED` through the two pseudo-events, is one entry of
 `Ledger.HANDLERS`, and all of them run through one entry point, `Ledger:Dispatch(event, ...)`. The
-seven client events are registered as `function(e, ...) Ledger:Dispatch(e, ...) end`, and the two
-guild-bank hooks dispatch their pseudo-events after their stand-down check. `Dispatch` answers `0`
+nine client events (`Ledger.CLIENT_EVENTS`) are registered as `function(e, ...) Ledger:Dispatch(e, ...) end`, and
+the two guild-bank hooks dispatch their pseudo-events after their stand-down check. The
+pseudo-events are never registered with the client, so they never reach `NS.EventRecord` or
+`/bl debug scan`. `Dispatch` answers `0`
 while the Ledger is not enabled or for an event with no handler, and `1` after running the handler.
 It is the one call a simulator delivers through.
 
@@ -207,3 +209,53 @@ The guild bank also has a prerequisite the container stores do not: a tab holds 
 has been queried** (`QueryGuildBankTab`), so only the tab the player is looking at is readable for
 free. Arming queries every tab; the replies arrive asynchronously and reconcile like any other
 change.
+
+## Event subscriptions
+
+Fourteen registrations **while the addon is enabled**, plus three transient ones: one for the few
+seconds the login backfill waits, one while the first-run skin picker waits out combat, and the
+probe's while a probe runs (below); **none** while it is disabled (see
+[ARCHITECTURE.md → The stand-down](ARCHITECTURE.md#the-stand-down--what-disabled-means)). **All of
+them** go through one helper, `NS.RegisterEventSafely(target, event, handler)` in `core/CoreSetup.lua`, over `LibKa0s-Core-1.0`'s `SafeRegisterEvent`
+(`events-frames-taint-§1`, standard v2.65.0). Modern retail **raises** on an unknown event name, so a
+bare registration turns one retired name into an aborted block: a silently deaf capture loop, or a
+stand-up that never reaches the module Enables after it. The helper asks
+`C_EventUtils.IsEventValid` first, so a name the client refuses never reaches `RegisterEvent` at all,
+and `pcall`s what gets past that gate; without the library its degraded arm keeps the `pcall` alone.
+Every outcome lands in one record, `NS.EventRecord` (`registered` / `unavailable`), which
+`/bl debug scan` prints as `events registered` / `events UNAVAILABLE` and `NS.StandDown` empties
+(see **[debug.md](debug.md)**).
+
+**Nine** are the capture engine's (`modules/Ledger.lua`, `L:Enable`), the same on both clients: the
+bank cues `BAG_CONTAINER_UPDATE` and `BANK_TABS_CHANGED` (the readiness guard's re-read, R8) are
+documented on Retail and WoW Forever alike. The other five sit outside the
+engine: `PLAYER_ENTERING_WORLD` on the AceEvent addon object (`NS.StandUp` in `core/BankLedger.lua`,
+the one-shot retention prune), the combat pair `PLAYER_REGEN_DISABLED` / `PLAYER_REGEN_ENABLED` on the
+same object (also `NS.StandUp`)
+→ `addon:OnCombatChanged` → `NS.Util.ApplyVisibility`, the two edges the **General visibility** rule
+answers on — without them a window opened out of combat would simply stay up through a pull; the
+`PLAYER_REGEN_DISABLED` edge also ends test mode first, through `LT:SetTestMode(false)`, which opens
+no window, per `options-ui-§15`), and
+`PLAYER_LOGOUT` on each window's private bus target, the one `NS.NewBusTarget()` hands out
+(`B.__ev` in `B:Enable`, `modules/Browser.lua`; `SW.__ev` in `SW:Enable`,
+`modules/SessionWindow.lua`; geometry flush).
+
+**One registration is transient.** The login backfill (`modules/Backfill.lua`, BankLedger#2) runs once
+per session, right after the retention prune, and registers `GET_ITEM_INFO_RECEIVED` on the addon
+object only while it waits for the client to answer about the item ids it asked to load: it lets go
+when every id has answered or after `C.BACKFILL_TIMEOUT` (10s), and drops the name from
+`NS.EventRecord` again. Being on the addon object, the stand-down's `UnregisterAllEvents` reaches
+it, and the module's `CancelPending` drops the pass.
+
+**So is the skin picker's.** A first-run skin picker due in combat (`NS.MaybeShowSkinPicker`,
+`core/SkinSetup.lua`) registers `PLAYER_REGEN_ENABLED` on a private bus target of its own
+(`NS.NewBusTarget()`, through `NS.RegisterEventSafely`) and drops it on the first edge, before it
+shows the picker. `NS.HideSkinPicker` drops it too, and the stand-down calls that, so a disabled
+addon still keeps no registration. The login delay before it is an AceTimer handle on the addon
+object, which `NS.StandDown`'s `CancelAllTimers` cancels.
+
+**So are the probe's.** A started probe (`/bl probe start`, `modules/Probe.lua`, ruling R4)
+registers `BANKFRAME_OPENED`, `GUILDBANKFRAME_OPENED`, `BAG_CONTAINER_UPDATE`, `BANK_TABS_CHANGED` and
+`PLAYER_INTERACTION_MANAGER_FRAME_SHOW` on its own AceEvent target, never the addon object, so it can
+never take an event from the capture engine. `/bl probe stop` and the stand-down drop them,
+and `NS.StandUp` re-arms a probe whose stored record is still active.

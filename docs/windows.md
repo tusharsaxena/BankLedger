@@ -3,7 +3,7 @@
 Two standalone windows, both plain non-secure frames sharing one skin seam (`B:ApplySkin`) and one
 close-button factory (`modules/Browser_Chrome.lua`), each with its own persisted geometry carve-out.
 
-**Both wear the player's skin** (skinning-§3; [ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins)).
+**Both wear the player's skin** (skinning-§3; [skins.md](skins.md)).
 `B:ApplySkin` hands the frame to the owner's `Shell` (`NS.Skin.Shell`, LibKa0s-Skin-1.0) with
 `noTopBar`, and each title bar paints its own fill and title through `NS.Skin.TitleBar`; the export
 modal does the same. No window draws a line under its title band (R4-SEP, as the Skin Tester's

@@ -97,7 +97,7 @@ Three choices worth stating, because they are the ones a future change is most l
   shared palettes in `core/Constants.lua`, so a bar matches the table column it summarizes. Only the
   breakdowns with no palette of their own (item type, sub-type, weekday) fall back to
   `InsightsWidgets.PaletteColor`, assigned by *rank* so adjacent bars are never lookalikes.
-  Every color is the player's skin's (`NS.Skin`, [ARCHITECTURE.md → Skins](ARCHITECTURE.md#skins)):
+  Every color is the player's skin's (`NS.Skin`, [skins.md](skins.md)):
   the palette is the skin's `chart.series`, direction `sem.good` / `sem.bad`, quality `q.*`, tracks,
   baselines and axes `chart.*`, the cards `S.Card` and the list panels `S.Panel`; the store palette
   and class colors keep their game meaning under every skin. Every bar of data is drawn in the skin's
