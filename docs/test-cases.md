@@ -1818,7 +1818,7 @@ Total.
 - Layers: the degraded resize grip sits at window + LEVEL.GRIP, as the library's
 - Layers: no strata string and no bare level number at any call site
 
-### test_skinsetup.lua (15)
+### test_skinsetup.lua (19)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
 - Skin seam: the read answers the client's default before the profile store exists
@@ -1835,6 +1835,10 @@ Total.
 - Skin seam: another addon's copy to every Ka0s addon repaints BankLedger once
 - Skin seam: a profile switch applies the new profile's skin, exceptions and overrides
 - Skin seam: every Widgets factory this addon calls is handed the owner
+- Skin notice: a combat ask arms ONE retry, which asks again and records once out of combat
+- Skin notice: NS.CancelSkinNotice puts out the armed retry, and the next ask can arm again
+- Skin notice: stood down, an ask records only and arms nothing
+- Skin notice: the retry is the library's O.SkinNoticeArm, not a host copy (LIB-PCS-25)
 
 ### test_skin_windows.lua (12)
 
@@ -2238,7 +2242,7 @@ Total.
 | test_sim_panel.lua | 26 |
 | test_sim_checkbox.lua | 10 |
 | test_layers.lua | 13 |
-| test_skinsetup.lua | 15 |
+| test_skinsetup.lua | 19 |
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
@@ -2259,4 +2263,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1891** |
+| **Total** | **1895** |

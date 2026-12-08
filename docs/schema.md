@@ -425,8 +425,8 @@ migration is owed, and no profile event or reset reaches it.
 non-setting state). `db.global.skinNotice` is a number, account-wide: the `SKIN_NOTICE_VERSION` this
 account last claimed or recorded, so a profile switch never shows the notice twice. Its owner is
 `core/SkinSetup.lua`, and its one writer is that file's `noticeStore.set`, called only by the
-library's `O.SkinNotice` (LibKa0s OptionsSkinPicker) from `NS.MaybeShowSkinNotice`, at login or on
-its combat retry. It writes the version when this addon shows the notice, or when another addon
+library's `O.SkinNotice` (LibKa0s OptionsSkinPicker) through `O.SkinNoticeArm` from
+`NS.MaybeShowSkinNotice`, at login or on its combat retry. It writes the version when this addon shows the notice, or when another addon
 already claimed it this session; a stood-down addon never shows it, and writes only in that second
 case.
 It has no default, so no migration is owed, and no profile event or reset reaches it.

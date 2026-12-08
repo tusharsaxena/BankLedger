@@ -358,3 +358,97 @@ test("Skin seam: every Widgets factory this addon calls is handed the owner", fu
     end
   end
 end)
+
+-- ── the one-time skin notice's combat retry ──────────────────────────────────────────────────
+
+--- Run `fn(state)` with O.SkinNotice swapped for a fake that answers "combat" while state.combat is
+--- true and records 7 otherwise, the record and the timer queue cleared, and all of it put back.
+local function withFakeNotice(fn)
+  local O = NS.Helpers
+  local savedNotice, savedSeen = O.SkinNotice, NS.db.global.skinNotice
+  local state = { combat = true, asks = 0, records = 0 }
+  O.SkinNotice = function(_, store, recordOnly)
+    if recordOnly then state.records = state.records + 1; return nil, "claimed" end
+    state.asks = state.asks + 1
+    if state.combat then return nil, "combat" end
+    store.set(7)
+    return nil, "claimed"
+  end
+  NS.db.global.skinNotice = nil
+  NS.CancelSkinNotice()
+  local queue = getmetatable(mocks.__timers)
+  mocks.__timers = setmetatable({}, queue)
+  local ok, err = pcall(fn, state)
+  NS.CancelSkinNotice()
+  mocks.__timers = setmetatable({}, queue)
+  O.SkinNotice, NS.db.global.skinNotice = savedNotice, savedSeen
+  if not ok then error(err, 0) end
+end
+
+-- The kit's queue answers its live (not canceled) entries when called.
+local function liveTimers() return #mocks.__timers() end
+
+test("Skin notice: a combat ask arms ONE retry, which asks again and records once out of combat", function()
+  -- Characterization of the retry (BLS-4's AceTimer, then O.SkinNoticeArm): one armed retry
+  -- however many asks land in combat, re-armed while combat lasts, and gone once the notice lands.
+  withFakeNotice(function(st)
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat", "the first ask did not answer combat")
+    NS.MaybeShowSkinNotice()
+    assertEqual(liveTimers(), 1, "two asks in combat armed more than one retry")
+    assertEqual(mocks.__timers()[1].delay, 5, "the retry is not five seconds")
+    mocks.__fireTimers()
+    assertEqual(st.asks, 3, "the retry did not ask again")
+    assertEqual(liveTimers(), 1, "the retry did not re-arm while combat lasts")
+    st.combat = false
+    mocks.__fireTimers()
+    assertEqual(st.asks, 4, "the retry out of combat did not ask")
+    assertEqual(NS.db.global.skinNotice, 7, "the notice was not recorded out of combat")
+    assertEqual(liveTimers(), 0, "a retry is still armed after the notice landed")
+  end)
+end)
+
+test("Skin notice: NS.CancelSkinNotice puts out the armed retry, and the next ask can arm again", function()
+  withFakeNotice(function(st)
+    NS.MaybeShowSkinNotice()
+    assertEqual(liveTimers(), 1, "no retry armed in combat")
+    NS.CancelSkinNotice()
+    assertEqual(liveTimers(), 0, "the cancel left the retry armed")
+    mocks.__fireTimers()
+    assertEqual(st.asks, 1, "a canceled retry still asked")
+    NS.MaybeShowSkinNotice()
+    assertEqual(liveTimers(), 1, "the wait could not re-arm after the cancel")
+  end)
+end)
+
+test("Skin notice: stood down, an ask records only and arms nothing", function()
+  withFakeNotice(function(st)
+    local saved = NS.IsStoodDown
+    NS.IsStoodDown = function() return true end
+    local ok, err = pcall(function()
+      local _, why = NS.MaybeShowSkinNotice()
+      assertEqual(why, "standdown")
+      assertEqual(st.records, 1, "the stood-down ask did not record")
+      assertEqual(st.asks, 0, "the stood-down ask asked to show")
+      assertEqual(liveTimers(), 0, "the stood-down ask armed a retry")
+    end)
+    NS.IsStoodDown = saved
+    if not ok then error(err, 0) end
+  end)
+end)
+
+test("Skin notice: the retry is the library's O.SkinNoticeArm, not a host copy (LIB-PCS-25)", function()
+  -- red under: the hand-rolled NOTICE_RETRY block (core/SkinSetup.lua before LibKa0s v1.129.0).
+  local f = assert(io.open("core/SkinSetup.lua", "rb"))
+  local src = f:read("*a")
+  f:close()
+  assertTrue(src:find("NOTICE_RETRY", 1, true) == nil, "core/SkinSetup.lua still carries its own NOTICE_RETRY")
+  assertTrue(src:find("O.SkinNoticeArm(", 1, true) ~= nil, "core/SkinSetup.lua does not arm through O.SkinNoticeArm")
+  local O = NS.Helpers
+  local saved = O.SkinNoticeArm
+  O.SkinNoticeArm = nil
+  local ok, a, b = pcall(NS.MaybeShowSkinNotice)
+  O.SkinNoticeArm = saved
+  assertTrue(ok, tostring(a))
+  assertTrue(a == nil and b == "unavailable", "an Options without SkinNoticeArm did not answer unavailable")
+end)
