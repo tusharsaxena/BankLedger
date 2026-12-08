@@ -143,7 +143,11 @@ Debouncing lines passes up with user actions and collapses several full containe
 into one, but it cannot cover a gap of *seconds* — the live warband tab took over a second to catch
 up after the bags. So the baseline is additionally **held whenever a pass sees a one-sided change**
 (`SETTLE_TIMEOUT_SECONDS`): the pass keeps the old baseline so the half that already happened is
-still visible when the other half lands. The wait is **event-driven, not polled** — a warband tab is
+still visible when the other half lands. The hold is **per item id and per gold pair**, not
+wholesale (`Ledger.HeldBaseline`, BLS-1): an id a movement completed in the pass, or one that did not
+change, advances to the new snapshot, and only the ids with an unbalanced delta keep the old counts.
+A wholesale advance on any completed movement wiped another item's lagged half, so two overlapping
+moves (one store half late, the other move complete) recorded one row. The wait is **event-driven, not polled** — a warband tab is
 a container, so the client updating it fires `BAG_UPDATE_DELAYED` and drives the re-check by itself;
 the timer is only a give-up deadline, re-armed on the remaining window so event traffic cannot push
 it out. If it never balances — an item

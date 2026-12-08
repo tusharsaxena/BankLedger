@@ -334,7 +334,7 @@ Total.
 - Ledger: an unknown window state does NOT disarm the guild bank
 - Compat.IsGuildBankVisible is three-valued
 
-### test_ledger_settling.lua (31)
+### test_ledger_settling.lua (34)
 
 - reEnable leaves the addon's own event registrations standing
 - Ledger:Enable registers every event on a build that has them all
@@ -359,6 +359,9 @@ Total.
 - Ledger: a character-bank deposit whose halves are SECONDS apart is recorded
 - Ledger: a guild-bank gold deposit records when the vault's balance lands a pass later
 - Ledger: a one-sided change that never completes re-anchors after the timeout
+- Ledger: a completed move does not wipe another item's lagged warband half
+- Ledger: a completed move does not wipe another item's lagged character-bank half
+- Ledger: a completed item move does not wipe a lagged gold half
 - Ledger: a re-anchored loot does not pair with a later unrelated deposit
 - Ledger: an unchanged world advances the baseline without waiting
 - Ledger: a completed movement clears the settle wait
@@ -2173,7 +2176,7 @@ Total.
 | test_ledger.lua | 82 |
 | test_backfill.lua | 15 |
 | test_ledger_guildbank.lua | 26 |
-| test_ledger_settling.lua | 31 |
+| test_ledger_settling.lua | 34 |
 | test_bank_readiness.lua | 29 |
 | test_probe.lua | 19 |
 | test_database.lua | 56 |
@@ -2248,4 +2251,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1880** |
+| **Total** | **1883** |

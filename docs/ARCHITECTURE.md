@@ -483,7 +483,8 @@ too. A simulator therefore delivers every capture signal through the same one ca
 `L:Dispatch` carries a marked seam where the simulator's real-frame auto-stop will go.
 
 Change events are debounced into one reconcile pass per user action, and the baseline is held
-whenever a pass sees a one-sided change.
+whenever a pass sees a one-sided change, per item id and per gold pair, so one completed movement
+never advances past another item's lagged half.
 
 The guild bank is the one store with no usable open **or** close event, so it registers none:
 `GUILDBANKFRAME_OPENED` / `_CLOSED` never fire on 12.0.7 and were dropped, and `GuildBankFrame`'s

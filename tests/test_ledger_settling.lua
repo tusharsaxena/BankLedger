@@ -516,6 +516,80 @@ test("Ledger: a one-sided change that never completes re-anchors after the timeo
   end)
 end)
 
+-- ── Overlapping movements: the held baseline settles per item, not wholesale (BLS-1) ──
+-- One completed movement must not advance the WHOLE baseline: another item's lagged half is still
+-- in flight, and advancing past it leaves only the late half for the next pass, a one-sided change
+-- the diff rightly refuses. The row is lost for good.
+-- red under: wholesale baseline advance (settleBaseline taking `after` whenever found > 0)
+
+-- Item A (171276 x9) leaves the bags and its store half lags; meanwhile item B (2589 x5) moves
+-- bags -> store in one pass; then A lands. Two rows, not one.
+local function overlappingItemMoves(storeID, storeName)
+  local before = NS.Database:Count()
+  withContainers({
+    [BAG_ID]  = { slots = 2, [1] = { itemID = 171276, count = 9 }, [2] = { itemID = 2589, count = 5 } },
+    [storeID] = { slots = 2 },
+  }, function()
+    NS.Ledger:OpenContext("BANK_FRAME")
+    mocks.__containers[BAG_ID][1] = nil
+    NS.Ledger:Reconcile()
+    assertEqual(NS.Database:Count(), before, "A's store half has not landed")
+
+    mocks.__now = mocks.__now + 1
+    mocks.__containers[BAG_ID][2] = nil
+    mocks.__containers[storeID][2] = { itemID = 2589, count = 5 }
+    NS.Ledger:Reconcile()
+    assertEqual(NS.Database:Count(), before + 1, "B's completed move is recorded")
+
+    mocks.__now = mocks.__now + 1
+    mocks.__containers[storeID][1] = { itemID = 171276, count = 9 }
+    NS.Ledger:Reconcile()
+    assertEqual(NS.Database:Count(), before + 2, "A's lagged half survived B's settle")
+    assertLastRow(storeName, "DEPOSIT", 9)
+  end)
+  NS.Database:Delete(function(e) return e.itemID == 171276 or e.itemID == 2589 end)
+  assertEqual(NS.Database:Count(), before)
+end
+
+test("Ledger: a completed move does not wipe another item's lagged warband half", function()
+  overlappingItemMoves(WARBAND_ID, "WARBAND_BANK")
+end, WARBAND_ONLY)
+
+test("Ledger: a completed move does not wipe another item's lagged character-bank half", function()
+  overlappingItemMoves(BANK_ID, "BANK")
+end)
+
+test("Ledger: a completed item move does not wipe a lagged gold half", function()
+  local before = NS.Database:Count()
+  local savedMoney, savedWarband = mocks.__money, mocks.__warbandMoney
+  withContainers({
+    [BAG_ID]     = { slots = 1, [1] = { itemID = 2589, count = 5 } },
+    [WARBAND_ID] = { slots = 1 },
+  }, function()
+    NS.Ledger:OpenContext("BANK_FRAME")
+    mocks.__money = mocks.__money - 500000
+    NS.Ledger:Reconcile()
+    assertEqual(NS.Database:Count(), before, "the vault's balance has not landed")
+
+    mocks.__now = mocks.__now + 1
+    mocks.__containers[BAG_ID][1] = nil
+    mocks.__containers[WARBAND_ID][1] = { itemID = 2589, count = 5 }
+    NS.Ledger:Reconcile()
+    assertEqual(NS.Database:Count(), before + 1, "the item move is recorded")
+
+    mocks.__now = mocks.__now + 1
+    mocks.__warbandMoney = mocks.__warbandMoney + 500000
+    NS.Ledger:Reconcile()
+    assertEqual(NS.Database:Count(), before + 2, "the purse half survived the item's settle")
+    assertLastRow("WARBAND_BANK", "DEPOSIT", 500000, "MONEY")
+  end)
+  mocks.__money, mocks.__warbandMoney = savedMoney, savedWarband
+  NS.Database:Delete(function(e)
+    return e.itemID == 2589 or (e.kind == "MONEY" and e.quantity == 500000)
+  end)
+  assertEqual(NS.Database:Count(), before)
+end, WARBAND_ONLY)
+
 test("Ledger: a re-anchored loot does not pair with a later unrelated deposit", function()
   local before = NS.Database:Count()
   withContainers({

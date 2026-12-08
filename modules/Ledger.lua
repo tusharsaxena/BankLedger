@@ -478,11 +478,14 @@ L.SETTLE_MIN_RECHECK_SECONDS = 0.5
 -- Re-snapshot against the baseline and record what moved, for EVERY store the open frame reaches.
 -- Returns the total number of entries written.
 --
--- The baseline advances only when the world is **settled**: either a movement was found (recorded,
--- or complete and refused by the capture gate), or nothing changed at all. A pass that sees a one-sided change has caught a transaction mid-flight,
--- so it keeps the old baseline and looks again shortly. Advancing there was the bug that lost every
--- warband movement — the pass that saw "bags −1, warband unchanged" moved the goalposts, so the
--- pass a second later saw "warband +1, bags unchanged" and rejected that half too.
+-- The baseline advances only where the world is **settled**: an item id (or the gold pair) settles
+-- when a movement of it was found (recorded, or complete and refused by the capture gate), or when
+-- it did not change at all. A one-sided change has caught a transaction mid-flight, so THAT id keeps
+-- the old baseline's counts and the pass looks again shortly. Advancing there was the bug that lost
+-- every warband movement — the pass that saw "bags −1, warband unchanged" moved the goalposts, so
+-- the pass a second later saw "warband +1, bags unchanged" and rejected that half too. The hold is
+-- per id, not wholesale (BLS-1): one completed movement used to advance the whole snapshot and wipe
+-- another item's lagged half, so two overlapping moves recorded one row.
 
 -- Write every movement of one pass through the capture gate, counting what stuck and what the gate
 -- rejected (the [Move] trace reports both). With logging on it also answers the skipped movements,
@@ -528,10 +531,14 @@ local function traceDiff(store, after, moveCount)
 end
 
 -- Diff one store between the two snapshots and record what moved. Returns the entries written and
--- the movements found (the gate's refusals included), which is what settles the baseline.
-local function reconcileStore(self, before, after, store)
+-- the movements found (the gate's refusals included), and marks what they settle in `settled`.
+local function reconcileStore(self, before, after, store, settled)
   local moves = L.Diff(storeView(before, store), storeView(after, store), store)
   traceDiff(store, after, #moves)
+  -- Every movement found settles its item id (or the gold pair), recorded or refused (BL-11).
+  for _, m in ipairs(moves) do
+    if m.kind == C.Kind.MONEY then settled.money = true else settled.items[m.itemID] = true end
+  end
   if #moves == 0 then return 0, 0 end
   local recorded, skipped, why = recordMoves(self, moves)
   if NS.State.debug and NS.Debug then
@@ -557,23 +564,83 @@ local function traceHold(since, now, recorded)
   end
 end
 
--- Advance the baseline, or hold it because a transaction is still in flight. `found` counts the
+-- Every item id any of the two snapshots' count maps names (the bags and every store).
+local function snapshotIDs(a, b)
+  local maps = { a.bags or {}, b.bags or {} }
+  for _, snap in ipairs({ a, b }) do
+    for _, map in pairs(snap.stores or {}) do maps[#maps + 1] = map end
+  end
+  return unionIDs(maps)
+end
+
+-- Did item `id` change anywhere between the two snapshots?
+local function idChanged(a, b, id)
+  if ((a.bags or {})[id] or 0) ~= ((b.bags or {})[id] or 0) then return true end
+  local stores = {}
+  for store in pairs(a.stores or {}) do stores[store] = true end
+  for store in pairs(b.stores or {}) do stores[store] = true end
+  for store in pairs(stores) do
+    if (((a.stores or {})[store] or {})[id] or 0) ~= (((b.stores or {})[store] or {})[id] or 0) then
+      return true
+    end
+  end
+  return false
+end
+
+-- `after`'s count maps, with each held id put back to `before`'s counts.
+local function mergeHeld(before, after, heldIDs)
+  local function merged(fromAfter, fromBefore)
+    local out = {}
+    for id, count in pairs(fromAfter or {}) do out[id] = count end
+    for _, id in ipairs(heldIDs) do out[id] = (fromBefore or {})[id] end
+    return out
+  end
+  local stores = {}
+  for store, map in pairs(after.stores or {}) do
+    stores[store] = merged(map, (before.stores or {})[store])
+  end
+  return merged(after.bags, before.bags), stores
+end
+
+-- The baseline the next pass diffs against, or nil when everything settled (BLS-1). An item id
+-- settles when this pass found a movement of it (`settled.items[id]`) or it did not change; the gold
+-- pair settles when a money movement was found or the purse did not change. Anything else is a half
+-- still in flight, and keeps `before`'s counts while the rest advances to `after`. When nothing at
+-- all settled, `before` itself is the held baseline, as it always was.
+function L.HeldBaseline(before, after, settled)
+  local heldIDs = {}
+  for _, id in ipairs(snapshotIDs(before, after)) do
+    if not settled.items[id] and idChanged(before, after, id) then heldIDs[#heldIDs + 1] = id end
+  end
+  local holdMoney = not settled.money and (before.money or 0) ~= (after.money or 0)
+  if #heldIDs == 0 and not holdMoney then return nil end
+  if not settled.money and next(settled.items) == nil then return before end
+  local held = {}
+  for k, v in pairs(after) do held[k] = v end
+  held.bags, held.stores = mergeHeld(before, after, heldIDs)
+  if holdMoney then held.money, held.storeMoney = before.money, before.storeMoney end
+  return held
+end
+
+-- Advance the baseline, or hold it because a transaction is still in flight. `settled` names the
 -- movements the pass found, recorded or not: a movement the capture gate refuses (the blacklist, a
 -- quality threshold, an item too uncached to judge under one, an excluded store, a Track toggle) has
 -- both halves, so nothing of it is in flight. Counting only what was RECORDED held such a pass as a
 -- one-sided change for the whole settle window, which closed the simulator's gate for ~6 s on a
 -- step that moved a blacklisted item (BL-11), and in a real visit re-diffed the refusal on every
 -- event of that window to no end.
-local function settleBaseline(self, before, after, found, totalRecorded, now)
-  if found > 0 or not L.SnapshotsDiffer(before, after) then
-    -- Settled: either a movement completed, or nothing is in flight.
+local function settleBaseline(self, before, after, settled, totalRecorded, now)
+  local held = L.HeldBaseline(before, after, settled)
+  if not held then
+    -- Settled: every change belonged to a completed movement, or nothing is in flight.
     if L._settleSince then traceHold(L._settleSince, now, totalRecorded) end
     NS.State.lastSnapshot = after
     L._settleSince = nil
     return
   end
-  -- A one-sided change: the other half may still be on its way from the server. HOLD the baseline
-  -- so the next pass can still see this half, and look again shortly.
+  -- A one-sided change: the other half may still be on its way from the server. HOLD the unsettled
+  -- ids at the old baseline so the next pass can still see this half, and look again shortly.
+  NS.State.lastSnapshot = held
   if not L._settleSince then
     traceHold(nil, now)
     L._settleSince = now
@@ -761,13 +828,12 @@ function L:Reconcile()
     return 0
   end
 
-  local totalRecorded, found = 0, 0
+  local totalRecorded, settled = 0, { items = {}, money = false }
   for _, store in ipairs(after.readable) do
-    local recorded, moves = reconcileStore(self, before, after, store)
-    totalRecorded, found = totalRecorded + recorded, found + moves
+    totalRecorded = totalRecorded + reconcileStore(self, before, after, store, settled)
   end
 
-  settleBaseline(self, before, after, found, totalRecorded, clock())
+  settleBaseline(self, before, after, settled, totalRecorded, clock())
   -- After the settle logic: the disarm clears the baseline the settle just wrote.
   disarmGuildBankIfGone(context)
   return totalRecorded
