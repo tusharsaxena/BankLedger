@@ -11,15 +11,13 @@ ignore:
   - tests
   - _dev
   - "*.bak"
-  # Agent tooling, and untracked — the directory holds one entry, sdd, and
-  # `git ls-files .superpowers` returns nothing — so no packager clone has ever
-  # carried it and this line changes no downloaded byte. It is listed because
-  # packaging (its strong-form ignore rule) MUSTs every root dot-entry present in the repo be named or
-  # justified, tracked or not: the check is about an enumeration going stale,
-  # not about a package growing. There is deliberately no .claude line, because
-  # no such directory exists at this root, and naming one that does not is how
-  # the identical filing was rejected in two sibling repos this cycle.
-  - .superpowers   # untracked; listed under packaging (its strong-form ignore rule)
+  # Agent tooling, untracked and git-ignored (.superpowers/sdd/.gitignore reads
+  # `*`, and `git ls-files .superpowers` returns nothing), so no packager clone
+  # carries it and this line changes no downloaded byte. Under packaging's
+  # carve-out for an untracked, git-ignored dot-directory (v2.124.0, widened in
+  # v2.127.0) it owes no line; it is kept because that rule says it MAY carry
+  # one. There is no .claude line because no such directory exists at this root.
+  - .superpowers   # untracked and git-ignored; kept as packaging permits (MAY)
   # Tracked, and the only entries added here that change a download. CLAUDE.md
   # and DEPENDENCIES.md are developer documentation; README.md and LICENSE stay,
   # because players do read those.

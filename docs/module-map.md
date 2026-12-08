@@ -109,8 +109,8 @@ breaks one of these is red rather than silent.
 
 #### The `Compat` surface
 
-`core/Compat.lua` is the single file allowed to call a deprecated or patch-varying API — 16 exports
-in four groups. It shims **cross-patch** differences, and every reader returns **`nil` rather than a
+`core/Compat.lua` is the single file allowed to call a deprecated or patch-varying API — its
+exports fall in four groups (19 as measured on 2026-12-08, `grep -cE '^(function Compat\.|Compat\.[A-Za-z_]+ *=)' core/Compat.lua`). It shims **cross-patch** differences, and every reader returns **`nil` rather than a
 wrong answer**. The client and the character's name are `core/CompatClient.lua`'s eight routed
 members, the one file that reads a `WOW_PROJECT_*` constant (clients-§3); the per-client tables they
 pick are ARCHITECTURE.md's *Per-client features*, and [compat-layer.md](compat-layer.md) has both.
