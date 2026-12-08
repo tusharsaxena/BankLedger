@@ -287,6 +287,10 @@ test("LibKa0s-Options degraded: the stub carries the live surface the addon reac
     -- them, so the degraded stub does not mirror them.
     "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
     "IconChooserIsStoodDown",
+    -- OptionsSkinPickerQueue minor 2 (LibKa0s v1.129.0) adds O.SkinNoticeArm, the skin notice's
+    -- cancelable combat retry. It is live-only: core/SkinSetup.lua asks for it by type before
+    -- arming, and without the library there is no skin notice to ask, so the stub does not mirror it.
+    "SkinNoticeArm",
   }
   local degraded, dm = loadDegraded()
   assertTrue(dm.LibStub("LibKa0s-Options-1.0", true) == nil, "the degraded arm still has the library")
@@ -697,4 +701,11 @@ test("parity: the degraded facade draws today's edge, and answers the owner toke
     assertTrue(tr == def.default[1] and tg == def.default[2] and tb == def.default[3],
       name .. ": the degraded facade does not answer the owner token's default")
   end
+end)
+
+test("parity: the degraded S.Escape writes the host copy's escape (LibKa0s v1.129.0, Skin minor 19)", function()
+  -- The live S.Escape reads the token as the active skin draws it, which differs by client, so the
+  -- degraded arm is held to the host copy's bytes instead, and a token with no color is the text alone.
+  assertEqual(skinNS.Skin.Escape("title.text", "Ledger"), "|cffffd100Ledger|r")
+  assertEqual(skinNS.Skin.Escape("no.such.token", 42), "42")
 end)

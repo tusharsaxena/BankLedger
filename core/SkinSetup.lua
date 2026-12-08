@@ -670,6 +670,18 @@ if not Skin then
     return NS.SKIN_FALLBACK[name] or (t and t.default)
   end
   S.Color = color
+  -- LibKa0s v1.129.0 (Skin minor 19): a token's inline escape around `text` from the host copy, the
+  -- bytes the live S.Escape writes (each channel clamped and rounded, alpha dropped), and
+  -- tostring(text) alone for a token with no color.
+  S.Escape = function(token, text)
+    local r, g, b = color(token)
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return tostring(text) end
+    local function ch(x)
+      if x > 1 then x = 1 elseif x < 0 then x = 0 end
+      return math.floor(x * 255 + 0.5)
+    end
+    return ("|cff%02x%02x%02x%s|r"):format(ch(r), ch(g), ch(b), tostring(text))
+  end
   S.Resolve = function(kind, value, fromSkin)
     if fromSkin or value == S.FROM_SKIN then return S.Token(kind) end
     return value

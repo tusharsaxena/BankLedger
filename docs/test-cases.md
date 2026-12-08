@@ -1460,7 +1460,7 @@ Total.
 - disabled: the `disabled` hold is taken at LOAD from the stored path
 - disabled: while stood down a simulation refuses with the disabled line, and Fire answers 0
 
-### test_surface_parity.lua (27)
+### test_surface_parity.lua (28)
 
 - LibKa0s-Core degraded: the fallback carries the whole live seam surface
 - Core degraded: NS.RegisterEventSafely isolates a raising RegisterEvent
@@ -1489,6 +1489,7 @@ Total.
 - parity: the Skin seam publishes the same NS members on both paths
 - parity: each host-copy skin token is the live library's Ka0s Default value
 - parity: the degraded facade draws today's edge, and answers the owner tokens' defaults
+- parity: the degraded S.Escape writes the host copy's escape (LibKa0s v1.129.0, Skin minor 19)
 
 ### test_register.lua (1)
 
@@ -2218,7 +2219,7 @@ Total.
 | test_itemsetup.lua | 12 |
 | test_lifecycle.lua | 13 |
 | test_disabled.lua | 21 |
-| test_surface_parity.lua | 27 |
+| test_surface_parity.lua | 28 |
 | test_register.lua | 1 |
 | test_docs.lua | 3 |
 | test_lintconfig.lua | 4 |
@@ -2258,4 +2259,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1890** |
+| **Total** | **1891** |
