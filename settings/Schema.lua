@@ -41,16 +41,18 @@ S.Schema = {
   -- question to widest. The PAGE draws them in another order than this array (S.CAPTURE_PAGE_ORDER
   -- below): the quality gate beside the item toggle it depends on, gold on the line under it. The
   -- master switch that used to lead this tab is "Enable Bank Ledger" on Master controls now
-  -- (options-ui-§15): one control, one place.
+  -- (options-ui-§15): one control, one place. So no row may lead the tab unheaded, and the three
+  -- toggles carry the "Items and gold" subsection over them, ahead of "Banks to record"
+  -- (options-ui-§7; settings rework 2026-12-09, D1).
   { path = "settings.trackItems", default = true, type = "bool", widget = "CheckBox",
-    group = "Capture", label = "Record items",
+    group = "Capture", subgroup = "Items and gold", label = "Record items",
     tooltip = "Record items moving between your bags and a bank.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "trackItems") end
     end },
 
   { path = "settings.trackMoney", default = true, type = "bool", widget = "CheckBox",
-    group = "Capture", label = "Record gold",
+    group = "Capture", subgroup = "Items and gold", label = "Record gold",
     tooltip = "Record gold deposited to or withdrawn from " .. C.COIN_BANKS_TEXT .. ". "
       .. "The character bank has no gold slot, so it is never counted.",
     onChange = function()
@@ -58,9 +60,10 @@ S.Schema = {
     end },
 
   { path = "settings.qualityThreshold", default = 0, type = "number", widget = "Dropdown",
-    group = "Capture", label = "Minimum quality", values = C.QualityOptions,
-    tooltip = "Only record items at or above this quality. Gold is not affected. Items on "
-      .. "General > Filters > Whitelist are always recorded.",
+    group = "Capture", subgroup = "Items and gold", label = "Minimum quality",
+    values = C.QualityOptions,
+    tooltip = "Only record items at or above this quality. Needs Record items. Gold is not "
+      .. "affected. Items on General > Filters > Whitelist are always recorded.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "quality") end
     end },
@@ -580,8 +583,9 @@ S.BespokeRows = {
 }
 
 -- The Capture tab's rows in the order the PAGE draws them (item 020, BAN-L06): line 1 Record items |
--- Minimum quality, line 2 Record gold | --, then the store grid under its heading. S.Schema keeps its
--- own order, which `/bl list` prints, so the reorder is the panel copy's alone.
+-- Minimum quality, line 2 Record gold | --, all three under "Items and gold", then the store grid
+-- under its own heading. S.Schema keeps its own order, which `/bl list` prints, so the reorder is
+-- the panel copy's alone.
 S.CAPTURE_PAGE_ORDER = {
   "settings.trackItems", "settings.qualityThreshold", "settings.trackMoney", "settings.excludedStores",
 }

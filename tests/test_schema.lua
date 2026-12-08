@@ -487,9 +487,23 @@ test("Schema: Capture puts the quality gate beside the item toggle, and gold on 
   assertEqual(S:FindRow("settings.trackItems").label, "Record items")
   assertEqual(S:FindRow("settings.trackMoney").label, "Record gold")
   assertEqual(S:FindRow("settings.qualityThreshold").label, "Minimum quality")
+  -- The gate does nothing with Record items off, so its tooltip names its parent; the parent is on
+  -- the same tab, so no location tail (options-ui-§21, settings rework 2026-12-09 D2).
   assertEqual(S:FindRow("settings.qualityThreshold").tooltip,
-    "Only record items at or above this quality. Gold is not affected. Items on General > Filters "
-      .. "> Whitelist are always recorded.")
+    "Only record items at or above this quality. Needs Record items. Gold is not affected. Items on "
+      .. "General > Filters > Whitelist are always recorded.")
+end)
+
+test("Schema: Capture's three toggles sit under one Items and gold subsection, ahead of the grid", function()
+  -- options-ui-§7 lets only a leading master switch sit unheaded, and none of these is one since
+  -- Enable Bank Ledger moved to Master controls (settings rework 2026-12-09, D1). The three stay
+  -- contiguous on the page, so the heading draws once.
+  -- red under: today's settings/Schema.lua, whose three toggles carry no `subgroup`
+  local rows = pageRowsOf("Capture")
+  local want = { "Items and gold", "Items and gold", "Items and gold", "Banks to record" }
+  for i, sub in ipairs(want) do
+    assertEqual(rows[i].subgroup, sub, rows[i].path .. " is under the wrong subsection")
+  end
 end)
 
 test("Schema: the store grid sits under its own subsection heading, Banks to record", function()

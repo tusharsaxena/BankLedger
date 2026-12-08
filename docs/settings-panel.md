@@ -16,7 +16,7 @@ only. The finer tree is everything below it.
 | Tab | Covers |
 | --- | ------ |
 | Master controls | The addon as a whole, and the same first tab in every Ka0s addon: turn Bank Ledger off, choose when its windows are shown at all, scale and fade them, lock them in place, open the debug console, put a sample ledger on screen (**Test mode**, the same switch as `/bl test`), run the simulator (**Sim mode**, the same as `/bl sim`), put the windows back where they started, or return every setting to stock. |
-| Capture | What actually gets recorded: **Record items** beside **Minimum quality** (items only; gold has no quality), **Record gold** under them, and which banks you care about, under the **Banks to record** heading. |
+| Capture | What actually gets recorded, under two headings. **Items and gold**: **Record items** beside **Minimum quality** (items only; gold has no quality, and the gate does nothing while Record items is off), **Record gold** under them. **Banks to record**: which banks you care about. |
 | Filters | Two lists of items by id, one per sub-tab. Blacklisted items are never recorded; whitelisted items are always recorded, even below your Minimum quality. Add an item by typing its id or its name, or by shift-clicking its link into the box. As you type, a list of matching items drops down under the box — click one (or pick it with Up/Down and Enter) to add it; an item made in several quality ranks shows one row for each rank you carry or your ledger or lists hold, and typing a name several of those ranks share and pressing Enter without picking adds nothing and asks you to pick. If only one rank is known here, Enter adds that rank: the game has no item-name search, so other ranks stay unknown until you carry them. Use the id to add any rank you want. A name works for an item you carry (or carried this session), one on either list, or one your ledger has recorded; for anything else use the id or shift-click a link. Each entry shows an **X** on the left, then the item's icon, name and id — click the X to remove it — and **Clear all…**, below the list, empties it after asking. Both lists only affect what happens from now on — nothing already in your ledger is ever hidden or removed by them. |
 | Interface | What is on screen, under two headings. **Windows**: **Show session window** (whether the Current Banking Session window appears at a bank), then how strongly the tables band their rows and highlight the one under your cursor. **Simulator**: how long a playing simulation waits between steps (**Simulation step delay (seconds)**, 1 second by default). The minimap button is **not** here — it is a Master controls row (`launcher-§3`). |
 | History | How much is kept — 30 days by default, for every profile at once — with a read-out of how many movements you have recorded and roughly how big the database is, and **Purge history…**, which empties the history after asking first. |
@@ -65,7 +65,10 @@ on a page or the tab strip beside that one.
 General is **tabbed**: a strip pinned in the page's chrome band, between the header and the scroll.
 A tabbed page draws **no section headings** — the tab is the heading. A tab that mixes *kinds* of
 control heads each kind with a **subsection** heading instead, declared by the row's `subgroup`, and
-those are deliberately not suppressed (`options-ui-§7`).
+those are deliberately not suppressed (`options-ui-§7`). Capture heads its three toggles **Items and
+gold** and its store grid **Banks to record**; Interface heads **Windows** and **Simulator**. Every row
+on those two tabs sits under a heading, because only a leading master switch may go unheaded, and the
+addon's master switch is on Master controls (settings rework 2026-12-09).
 
 | Page | Tab strip, in order | Rows per tab |
 |---|---|---|
@@ -385,9 +388,9 @@ composed rows carry their own; the two tint sliders declare `0.01` and the simul
 | `minimap.shown` | bool | `true` (stored inverted as `minimap.hide = false`, so the box ships ticked) | Master controls | — | `startsLine`, pairs with `testMode` |
 | `state.testMode` | bool (session-only) | `false` | Master controls | — | pairs beside `minimap.shown` |
 | `state.sim` | bool (session-only) | `false` | Master controls | — | `startsLine`, alone on the fifth line (compose minor 19) |
-| `settings.trackItems` | bool | `true` | Capture | — | *Record items*; on the page pairs with `qualityThreshold` |
-| `settings.trackMoney` | bool | `true` | Capture | — | *Record gold*; on the page alone on the second line |
-| `settings.qualityThreshold` | number | `0` | Capture | — | *Minimum quality*; drawn beside `trackItems` (`S.CAPTURE_PAGE_ORDER`); its `values` is `C.QualityOptions`, read when the row draws, so the labels follow the skin on a skinned page |
+| `settings.trackItems` | bool | `true` | Capture | Items and gold | *Record items*; on the page pairs with `qualityThreshold` |
+| `settings.trackMoney` | bool | `true` | Capture | Items and gold | *Record gold*; on the page alone on the second line |
+| `settings.qualityThreshold` | number | `0` | Capture | Items and gold | *Minimum quality*; drawn beside `trackItems` (`S.CAPTURE_PAGE_ORDER`); its `values` is `C.QualityOptions`, read when the row draws, so the labels follow the skin on a skinned page |
 | `settings.excludedStores` | table (muted set) | `{}` | Capture | Banks to record | `wide`, `skipRender` — drawn by `renderStoreGrid` |
 | `settings.showSessionWindow` | bool | `true` | Interface | Windows | *Show session window*; `solo`, a line of its own above the tint pair |
 | `settings.rowStripeAlpha` | number | `0.08` | Interface | Windows | pairs with `rowHoverAlpha` — rest beside hover, read across the line; disabled, showing the skin's alpha, while its companion is on |

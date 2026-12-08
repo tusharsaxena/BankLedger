@@ -955,7 +955,7 @@ Total.
 - DebugLog: the header toggle flips the same flag as the slash verb
 - DebugLog:UpdateScrollBar is a clean no-op under a stub frame
 
-### test_schema.lua (60)
+### test_schema.lua (61)
 
 - Schema: every row's path resolves against the defaults table
 - Schema: every row declares a label, a widget and a group
@@ -987,6 +987,7 @@ Total.
 - Schema: no tab holds fewer than two controls unless it is exempt by name
 - Schema: two tabs draw a strip at all — a single-group page falls back to sections
 - Schema: Capture puts the quality gate beside the item toggle, and gold on the line below
+- Schema: Capture's three toggles sit under one Items and gold subsection, ahead of the grid
 - Schema: the store grid sits under its own subsection heading, Banks to record
 - Schema: rest and hover sit on ONE line, so they are read across and not down
 - Schema: the Interface tab opens with the control most players reach for
@@ -1155,7 +1156,7 @@ Total.
 - Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)
 - Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)
 
-### test_panel_filters.lua (42)
+### test_panel_filters.lua (43)
 
 - Panel: the Filters tab draws a SECONDARY strip and renders only the selected list
 - Filters tab: an item id typed into the box goes through Filters:AddBlacklist
@@ -1194,6 +1195,7 @@ Total.
 - Panel: a checkbox write goes through the single write seam
 - Panel: History draws Purge alone — Reset all left with the Master controls tab
 - Panel: the store grid renders as an inverted checkbox set, host-drawn
+- Panel: Capture draws two headings, Items and gold then Banks to record
 - Panel: the store grid has a Warband Bank box on Retail and none on WoW Forever (BL-05)
 - Panel: a tab's only headings are the SUBSECTION ones its rows declare
 - Panel: the storage read-out lands on the History tab and nowhere else
@@ -2207,12 +2209,12 @@ Total.
 | test_insights.lua | 79 |
 | test_export.lua | 45 |
 | test_debuglog.lua | 18 |
-| test_schema.lua | 60 |
+| test_schema.lua | 61 |
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
 | test_panel.lua | 38 |
-| test_panel_filters.lua | 42 |
+| test_panel_filters.lua | 43 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
 | test_harness.lua | 8 |
@@ -2267,4 +2269,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1899** |
+| **Total** | **1901** |

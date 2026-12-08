@@ -191,11 +191,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   then *Sim mode* alone on its own line (R6-SIM), then Reset position and Reset all settings side by
   side. Nothing renamed, reordered or missing. Rewritten 2026-11-04 (R6-SIM: the Sim mode line).
   Result:
-- **PANEL-6. Capture tab.** Capture → *Record items · Minimum quality* on the first line, *Record
-  gold* alone on the second, then a **Banks to record** heading over the three bank checkboxes, with
-  no box or border around them. Open *Minimum quality* → six rows, each the quality's own name in its
+- **PANEL-6. Capture tab.** Capture → an **Items and gold** heading first, with nothing above it,
+  over *Record items · Minimum quality* on the first line and *Record gold* alone on the second;
+  then a **Banks to record** heading over the bank checkboxes, with no box or border around them.
+  Each heading appears once. Open *Minimum quality* → six rows, each the quality's own name in its
   own color followed by " and above": Poor, Common, Uncommon, Rare, Epic, Legendary. A bare number or
-  an uncolored row is the Item seam failing. Rewritten 2026-10-24 (item 020). Result: pass (owner, 2026-10-24)
+  an uncolored row is the Item seam failing. Rewritten 2026-10-24 (item 020); rewritten again
+  2026-12-09 (settings rework: the Items and gold heading), owes a new in-game sign-off.
+  Result:
 - **PANEL-7. Interface tab.** Interface → a **Windows** heading over *Show session window* alone on
   its line, then *Row stripe opacity · Row hover opacity*, the two sliders side by side on the next
   line, *Use the skin's stripe opacity · Use the skin's hover opacity* under them, then a
@@ -305,11 +308,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
     ledger is untouched. Combat ends it. The same as /bl test. To place the session window, use
     /bl session.*
   - **Capture** → as PANEL-6. Hover *Minimum quality* → *Only record items at or above this quality.
-    Gold is not affected. Items on General > Filters > Whitelist are always recorded.*
+    Needs Record items. Gold is not affected. Items on General > Filters > Whitelist are always
+    recorded.*
   - **Filters** → as PANEL-9. The Blacklist blurb reads *Never recorded. Applies to future movements
     only; rows already recorded stay. An item can be on one list only; adding it here takes it off the
-    other.*; the Whitelist blurb opens *Always recorded, even below your Minimum quality (Capture).*
-    and ends with the same two sentences. Click **Clear all…** → the confirm opens (cancel it).
+    other.*; the Whitelist blurb opens *Always recorded, even below your Minimum quality (General >
+    Capture).* and ends with the same two sentences. Click **Clear all…** → the confirm opens (cancel it).
   - **Interface** → as PANEL-7. Hover *Show session window* → *Opens the Current Banking Session
     window at a bank, listing what you move. Turning this off never stops capture, only the window.*
     Hover *Simulation step delay (seconds)* → it opens *Paces /bl sim:*, and the slider still reads

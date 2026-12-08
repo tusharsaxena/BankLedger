@@ -19,8 +19,9 @@ local O = NS.Helpers
 --     ("Ka0s Bank Ledger ▸ General"), a Defaults button, and a gold divider.
 --   * The one settings page is TABBED (options-ui-§13): a strip pinned in the page's chrome band,
 --     one tab per subject, and the active tab's rows drawn into a TWO-COLUMN grid below it. It
---     partitions on the rows' own `group` field through O.RenderTabbedSchema — including the two
---     host-drawn filter tabs, whose rows carry a `group` and nothing else.
+--     partitions on the rows' own `group` field through O.RenderTabbedSchema — including the
+--     host-drawn Filters tab, whose row carries a `group` and nothing else and whose body is a
+--     secondary strip over the two id lists.
 --   * A tabbed page draws NO section headings — the tab is the heading. A tab that mixes KINDS of
 --     control carries a subsection heading per kind instead, declared by `subgroup` (options-ui-§7).
 -- The category is registered EAGERLY at load so the entry is always in the options list; each
@@ -38,9 +39,8 @@ local ADDON_TAGLINE =
 -- a host page legitimately needs are published on the instance — O.ROW_VSPACER,
 -- O.SECTION_HEADING_H, O.BUTTON_PAIR_REL — and are read from there below.
 --
--- LOGO_SIZE stays host-side: the landing-page logo is this addon's own art, so its size is handed
--- to O.BuildLandingPage as spec data rather than left to the library's unpublished default.
-local LOGO_SIZE = 300
+-- The landing page passes no `logoSize`: the library's default, lib.LAYOUT.LANDING_LOGO, is
+-- published, and options-ui-§5 has a host omit it rather than restate it.
 
 local registered
 
@@ -447,7 +447,7 @@ local FILTER_TABS = {
   { key = "blacklist", label = "Blacklist",
     desc = "Never recorded. " .. FILTERS_SHARED_CLOSE },
   { key = "whitelist", label = "Whitelist",
-    desc = "Always recorded, even below your Minimum quality (Capture). " .. FILTERS_SHARED_CLOSE },
+    desc = "Always recorded, even below your Minimum quality (General > Capture). " .. FILTERS_SHARED_CLOSE },
 }
 
 -- The Filters tab's whole body, from its group's `afterGroup` hook: a secondary strip over the two
@@ -551,7 +551,6 @@ GENERAL_AFTER_TAB[FILTERS_TAB] = buildFiltersTab
 local function buildMainContent(ctx)
   O.BuildLandingPage(ctx, {
     logo     = NS.Constants.LOGO_PATH,
-    logoSize = LOGO_SIZE,
     notes    = ADDON_TAGLINE,
     sections = { {
       heading = "Slash Commands",

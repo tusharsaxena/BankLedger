@@ -220,7 +220,7 @@ local SHARED_CLOSE = "Applies to future movements only; rows already recorded st
   .. "on one list only; adding it here takes it off the other."
 local BLURB = {
   blacklist = "Never recorded. " .. SHARED_CLOSE,
-  whitelist = "Always recorded, even below your Minimum quality (Capture). " .. SHARED_CLOSE,
+  whitelist = "Always recorded, even below your Minimum quality (General > Capture). " .. SHARED_CLOSE,
 }
 
 test("Filters tab: the blurb, then the add box, then Clear all… last on its own line", function()
@@ -859,6 +859,18 @@ test("Panel: the store grid renders as an inverted checkbox set, host-drawn", fu
   assertTrue((NS.Schema:Get("settings.excludedStores") or {})[first] == true,
     "unticking a store must add it to the muted set")
   NS.Schema:Set("settings.excludedStores", saved or {})
+end)
+
+test("Panel: Capture draws two headings, Items and gold then Banks to record", function()
+  -- The tab reads as two subjects: what kinds of thing are recorded, then which banks (settings
+  -- rework 2026-12-09, D1). Each heading draws once, so each subgroup's rows are contiguous.
+  -- red under: today's settings/Schema.lua, where the three toggles carry no `subgroup` and the
+  -- tab draws Banks to record alone
+  local headings = {}
+  for _, w in ipairs(renderTab("General", "Capture")) do
+    if w.type == "Heading" then headings[#headings + 1] = w.text end
+  end
+  assertEqual(table.concat(headings, " | "), "Items and gold | Banks to record")
 end)
 
 test("Panel: the store grid has a Warband Bank box on Retail and none on WoW Forever (BL-05)", function()
