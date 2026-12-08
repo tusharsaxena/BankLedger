@@ -701,8 +701,8 @@ end
 
 -- A synthetic dataset (Database:DatasetKind ~= "live") is marked by one strip per kind under the
 -- title bar: the amber test strip, which always says TEST_LINE, or under a simulation
--- (BankLedger#24) the cyan simulation strip, saying `Simulation: <scenario> - nothing here is
--- saved.` (NS.SimHost.MarkerText). The red title badge is only the degraded fallback: it marks test
+-- (BankLedger#24) the cyan simulation strip, saying `SIM: <scenario>. Nothing here is saved.
+-- /bl sim stop ends it.` (NS.SimHost.MarkerText). The red title badge is only the degraded fallback: it marks test
 -- mode where no strip was built (no Widgets library). All follow the dataset, and the panes make
 -- room for the shown strip in the same breath.
 local TEST_LINE = NS.L["TEST MODE: a sample ledger, not your bank. Combat ends it."]

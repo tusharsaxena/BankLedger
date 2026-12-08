@@ -644,9 +644,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   color or in the skin's accent (tan on WoW Forever), a selected character row still in its class
   color, or a Lua error. Added 2026-11-24; amended 2026-11-24 (FB2-BL-02: the owner's ruling, the
   selected row is gold in every skin). Result:
-- **LEDG-23. Sample rows cannot touch real data.** Right-click a sample row → Link to chat available;
-  Blacklist item, Whitelist item and Delete grayed out and click-inert. Then both filter lists on
-  Filters are unchanged. Result: pass (owner-marked 2026-10-10)
+- **LEDG-23. Sample rows cannot touch real data.** Right-click a sample row → all four entries are
+  grayed out and click-inert: Blacklist item, Whitelist item and Delete because the row is a sample,
+  and Link to chat because a sample row carries no item link. Then both filter lists on Filters are
+  unchanged. **Fail:** any entry live on a sample row, or a filter list changed. Amended 2026-12-09
+  (TS-4: Link to chat is live only with an item link, which no sample row carries; last pass
+  owner-marked 2026-10-10). Result:
 - **LEDG-24. Back to real data.** `/bl test` again → real data, strip gone (procedure amended for one strip per mode, BL-10, 2026-10-23). Right-click a real row →
   all four entries live; Delete removes the row and the footer count drops.
   Result: pass (owner-marked 2026-10-23)
@@ -774,11 +777,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   both panes start under the strip, and hovering the strip shows the Test mode tooltip. **Fail:** the
   badge beside the title, a pane under the strip, or no tooltip. Added 2026-10-23 (BL-10). Result: owed (procedure amended for the docked strip and the library footer, AD-88-BL + AD-89-BL, 2026-11-17; last pass owner-marked 2026-10-23)
 - **LEDG-58. The simulation's cyan strip (SM-BL-11).** `/bl sim start bank` → the ledger window shows
-  a CYAN strip under the title bar saying `Simulation: Personal bank - nothing here is saved.`, and
-  no word beside the title. Hover it → the Simulation tooltip (Simulation / Shows: a simulated bank
-  visit; nothing here is saved / Ended by: /bl sim stop, combat, a real bank window). `/bl sim stop`
+  a CYAN strip under the title bar saying `SIM: Personal bank. Nothing here is saved. /bl sim stop ends it.`,
+  and no word beside the title. Hover it → the SIM tooltip (SIM / Shows: a simulated bank visit;
+  nothing here is saved / Ended by: /bl sim stop, combat, a real bank window). `/bl sim stop`
   → the strip goes and the tabs, the filter bar and both panes move back up under the title bar.
-  **Fail:** an amber strip, a badge, or panes left low. Added 2026-10-23 (BL-10). Result: owed (procedure amended for the docked strip and the library footer, AD-88-BL + AD-89-BL, 2026-11-17; last pass owner-marked 2026-10-23)
+  **Fail:** an amber strip, a badge, or panes left low. Added 2026-10-23 (BL-10); procedure amended
+  for the docked strip and the library footer (AD-88-BL + AD-89-BL, 2026-11-17), and 2026-12-09 for
+  the strip's line and tooltip title as the code draws them (TS-4); last pass owner-marked
+  2026-10-23. Result:
 - **LEDG-59. A click raises the ledger window (SM-BL-ZS).** Open a bank so the session window shows,
   then `/bl show` and drag the ledger window over it. Click the session window → it comes to the
   front; click the ledger window → it is in front again. With `/bl config` open, drag the ledger
@@ -1196,8 +1202,8 @@ settings; a quality threshold, an unticked store or a Track toggle changes them,
 failure.
 
 - **SIM-1. A bank simulation, start to stop (SM-BL-18).** `/bl sim start bank` → the ledger window
-  opens with the cyan strip `Simulation: Personal bank - nothing here is saved.` under the filter
-  bar (no red TEST MODE badge), and the step panel, *Ka0s Bank Ledger - Simulation*, docks beside
+  opens with the cyan strip `SIM: Personal bank. Nothing here is saved. /bl sim stop ends it.` under
+  the title bar (no red TEST MODE badge), and the step panel, *Ka0s Bank Ledger - SIM*, docks beside
   the window. The run plays on its own → the five steps play in order (procedure amended for
   auto-play, BL-01, 2026-10-23; the strip's color for one strip per mode, BL-10, 2026-10-23); History gains three
   Character Bank rows (two deposits, one withdrawal) named after items from your own bags, Insights
@@ -1205,7 +1211,8 @@ failure.
   lists them, and closes when it closes. `/bl sim stop` → one stop line, the strip and the panel
   go, the window shows your real history, and the tooltip's movement count is the number you noted.
   **Fail:** a simulated row left in the real history, a changed count, or the TEST MODE badge.
-  Result: pass (owner-marked 2026-10-23)
+  Amended 2026-12-09 (TS-4: the strip's line, its place under the title bar and the panel's title as
+  the code draws them; last pass owner-marked 2026-10-23). Result:
 - **SIM-2. Each refusal is one line (SM-BL-19).** Try `/bl sim start bank` in each state below → the
   quoted line, nothing opens and no strip appears. In combat (a training dummy): `A simulation cannot
   start in combat.` With `/bl test` on: `Turn test mode off before starting a simulation.` (turn it
@@ -1843,13 +1850,14 @@ guild bank it can deposit to, some gold, and a key on its keyring for FOREVER-6.
   row, one `closed, held change dropped` line). `/bl sim stop`, `/bl debug off`. **Fail:** a warband
   scenario or step anywhere, or a Lua error. Result: PASS (owner, 2026-11-24)
 - **FOREVER-4. Test mode and the session preview are Forever's (BL-05, BL-09).** Client: WoW Forever.
-  `/bl test` → the sample has Character Bank, Guild Bank and Bags rows and no Warband Bank row; the
+  `/bl test` → the sample has Character Bank and Guild Bank rows and no Warband Bank row; the
   characters read "First Surname" with no realm; the classes are the classic ones (a Warlock where
   Retail has an Evoker, never an Evoker); the zones are the classic capitals (Ironforge, Orgrimmar,
   Undercity, Stormwind City, Thunder Bluff, Darnassus). Leave test mode. Away from a bank,
   `/bl session` → the preview's item rows sit on Character Bank and Guild Bank, and its gold row is
   on Guild Bank with your guild's name. **Fail:** a Warband Bank row, an Evoker, a Retail zone such
-  as Valdrakken or Dornogal, a `Name-Realm` character, or a Lua error. Result: PASS (owner, 2026-11-24)
+  as Valdrakken or Dornogal, a `Name-Realm` character, or a Lua error. Amended 2026-12-09 (TS-4: the
+  sample never had Bags rows; last pass owner, 2026-11-24). Result:
 - **FOREVER-5. The character bank records (probes P1, P2).** Client: WoW Forever. CAPT-1 and CAPT-2
   at a Forever banker: deposit a stack into the first bank tab, then withdraw part of it → a Deposit
   and a Withdraw to Character Bank with the right counts. Repeat in a bought bag tab → the same rows.
@@ -2181,3 +2189,8 @@ has no check of its own.
 The *Sim mode* box now follows the step panel through the library's `onShown` (Sim minor 7) in
 place of hooks on the panel's frame; SIM-16's expected result is unchanged and keeps its pass mark,
 and it is the check to re-run for it.
+
+Rewritten by the 2026-12-09 test and sim mode re-look (`docs/test-sim/2026-12-09/`, item TS-4) to
+what the code draws, so their pass marks came off, awaiting the owner: LEDG-23 (Link to chat grayed
+on a sample row), LEDG-58 and SIM-1 (the strip's `SIM:` line, its place under the title bar and the
+panel's *Ka0s Bank Ledger - SIM* title) and FOREVER-4 (no Bags rows).

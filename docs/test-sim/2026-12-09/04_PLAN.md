@@ -35,7 +35,7 @@ TS-6, TS-7 and TS-10; TS-1's Retail table leads with Midnight items.
 
 | Row | Status | Commit |
 |---|---|---|
-| TS-4 | pending | |
+| TS-4 | done | this commit (subject starts "TS: TS-4") |
 | TS-3 | pending | |
 | TS-2 | pending | |
 | TS-1 | pending | |

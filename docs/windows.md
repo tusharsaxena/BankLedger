@@ -119,9 +119,9 @@ beside a strip.
 
 **A simulation is marked by the simulation strip, never the badge** (BankLedger#24, `preview-mode`,
 `LibKa0s-Sim-1.0` host contract H8). While `Database:DatasetKind()` is `"sim"`, `B:UpdateTestStrip()`
-sets `frame.simStrip`'s text to *Simulation: &lt;scenario&gt; - nothing here is saved.* (the running
-scenario's label, `NS.SimHost.MarkerText()`) and shows it with the same body offset; the test strip
-and the badge stay hidden. Its tooltip (`B.StripTipLines()`) says *Simulation*, what it
+sets `frame.simStrip`'s text to *SIM: &lt;scenario&gt;. Nothing here is saved. /bl sim stop ends it.*
+(the running scenario's label, `NS.SimHost.MarkerText()`) and shows it with the same body offset; the
+test strip and the badge stay hidden. Its tooltip (`B.StripTipLines()`) says *SIM*, what it
 shows and what ends it (`/bl sim stop`, combat, a real bank window). The **session window** draws the
 simulated rows too, so it gets its own `TestStrip` in the simulation flavor (`kind = "sim"`,
 `f.simStrip`) with the same line while the dataset is `"sim"`,
