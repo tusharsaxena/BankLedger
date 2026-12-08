@@ -768,7 +768,7 @@ Total.
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 - mode strips pass sim or onEnd, so the right-click menu has something to end (SF-F1)
 
-### test_sessionwindow.lua (41)
+### test_sessionwindow.lua (42)
 
 - SessionWindow drops the Date, Time and Character columns
 - SessionWindow keeps the seven data columns, in table order
@@ -794,6 +794,7 @@ Total.
 - under test mode PruneMissing still walks the real ledger
 - SessionWindow:TogglePreview shows placeholder rows through the real render path
 - SessionWindow: the preview's items are the running client's own (TS-1)
+- SessionWindow: the preview overflows the window's default height (TS-7)
 - SessionWindow:TogglePreview refuses to overwrite a real session
 - a preview session is never pruned against the live ledger
 - a real session replaces a preview session's rows
@@ -2214,7 +2215,7 @@ Total.
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
-| test_sessionwindow.lua | 41 |
+| test_sessionwindow.lua | 42 |
 | test_insights.lua | 79 |
 | test_export.lua | 45 |
 | test_debuglog.lua | 18 |
@@ -2278,4 +2279,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1909** |
+| **Total** | **1910** |

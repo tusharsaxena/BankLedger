@@ -26,7 +26,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | LEDG-1 – 76 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
-| SESS-1 – 19 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip |
+| SESS-1 – 20 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window |
 | DIAG-1 – 33 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer |
 | SIM-1 – 18 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
@@ -1096,6 +1096,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   strip goes and the window shows the real visit. **Fail:** placeholder rows with no strip, the cyan
   strip in its place, both strips at once, rows under the strip, or the strip left on a real visit.
   Added 2026-12-09. Result:
+- **SESS-20. The preview overflows the window (TS-7).** Client: both. Master controls ▸ Reset
+  position, `/reload`, then `/bl session` →
+  sixteen rows (fifteen items and one gold movement), more than the window shows at its default
+  height: the list scrolls with the mouse wheel to the last row, and no row is cut in half at the
+  bottom. Drag the resize grip down until every row shows → the scroll stops. `/bl session` to close.
+  **Fail:** every row fitting at the default height, a list that will not scroll to its end, or a
+  half-drawn row. Added 2026-12-09. Result:
 
 ## DIAG
 
@@ -2245,5 +2252,5 @@ panel's *Ka0s Bank Ledger - SIM* title) and FOREVER-4 (no Bags rows). The step p
 their pass marks came off; SIM-18 is new, awaiting the owner. The sample data moved to real items
 of each client, every class and two gold rows near the cap (TS-1, TS-6, TS-10): LEDG-22, LEDG-70
 and FOREVER-4 were amended and their pass marks came off; LEDG-75 (on both clients) and LEDG-76 are
-new, awaiting the owner. The session preview wears the amber test strip (TS-5): SESS-19 is new,
-awaiting the owner.
+new, awaiting the owner. The session preview wears the amber test strip (TS-5) and overflows
+the window's default height (TS-7): SESS-19 and SESS-20 are new, awaiting the owner.

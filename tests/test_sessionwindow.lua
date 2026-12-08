@@ -311,6 +311,29 @@ test("SessionWindow: the preview's items are the running client's own (TS-1)", f
   assertTrue(items >= 5, "the preview's item rows")
 end)
 
+-- TS-7 (docs/test-sim/2026-12-09/): the preview holds more rows than the window shows at its default
+-- height (320 px: about thirteen rows under the title bar, the strip and the column header), so the
+-- list scrolls and an overflowing visit can be judged before one happens. Read through what the
+-- window hands the scroll frame: more items than visible rows.
+-- red under: the six-row preview.
+test("SessionWindow: the preview overflows the window's default height (TS-7)", function()
+  reset()
+  local mocks = T.mocks
+  local saved, seen = mocks.FauxScrollFrame_Update, nil
+  mocks.FauxScrollFrame_Update = function(_, n, visible) seen = { n = n, visible = visible } end
+  local ok, err = pcall(function()
+    assertTrue(SW:TogglePreview(), "the preview did not start")
+    assertTrue(seen ~= nil, "the window bound no list")
+    assertEqual(seen.n, #SW:Entries(), "the list bound is the preview's")
+    assertTrue(seen.n > seen.visible, "the preview's " .. tostring(seen.n) .. " rows fit the "
+      .. tostring(seen.visible) .. " visible: nothing overflows")
+    assertTrue(seen.n > 13, "the preview must overflow thirteen rows, the default height's")
+  end)
+  mocks.FauxScrollFrame_Update = saved
+  if SW.previewSession then SW:TogglePreview() end
+  if not ok then error(err, 0) end
+end)
+
 test("SessionWindow:TogglePreview refuses to overwrite a real session", function()
   reset()
   SW:StartSession("BANK_FRAME")

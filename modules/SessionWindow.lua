@@ -202,25 +202,37 @@ end
 -- rows are never recorded, and a real session opening replaces them.
 --
 -- Per client (C.FEATURE.warbandBank, ruling R1): the Warband Bank is absent on WoW Forever, so there
--- its two rows sit in the character bank and the one gold movement at the guild bank, the only store
--- there that holds coin.
+-- its five rows sit in the character bank and the one gold movement at the guild bank, the only
+-- store there that holds coin.
 --
 -- The items are real, per client (TS-1 of docs/test-sim/2026-12-09/): each row names an id of the
 -- running client's sample table (modules/SampleItems.lua), whose name, type, subtype and quality it
 -- takes, read when the preview is built. Retail leads with Midnight trade goods; WoW Forever's are
--- classic. Both close on Thunderfury and the Hearthstone, which every client has.
+-- classic. Thunderfury and the Hearthstone are both clients'.
+--
+-- FIFTEEN item rows and the gold row (TS-7): more than the thirteen the window shows at its default
+-- 320 px height, so the list overflows and scrolls, as a long visit does, while a resized-up window
+-- still holds them all. Each row is { direction, store, the Retail id, the WoW Forever id, quantity }.
 local WARBAND = C.FEATURE.warbandBank
 local PREVIEW_ITEM_STORE = WARBAND and "WARBAND_BANK" or "BANK"
-local PREVIEW_IDS = (NS.SAMPLE_CLIENT == "forever")
-  and { 2589, 2770, 13510 }        -- Linen Cloth, Copper Ore, Flask of the Titans
-  or { 237359, 236963, 241323 }    -- Refulgent Copper Ore, Bright Linen, Flask of the Magisters
 local PREVIEW_ROWS = {
-  { "WITHDRAW", "BANK",             PREVIEW_IDS[1], 40 },
-  { "DEPOSIT",  "BANK",             PREVIEW_IDS[2], 200 },
-  { "DEPOSIT",  PREVIEW_ITEM_STORE, PREVIEW_IDS[3], 4 },
-  { "WITHDRAW", PREVIEW_ITEM_STORE, 19019,          1 },   -- Thunderfury
-  { "DEPOSIT",  "GUILD_BANK",       6948,           1 },   -- Hearthstone
+  { "WITHDRAW", "BANK",             237359, 2589,  40 },   -- Refulgent Copper Ore / Linen Cloth
+  { "DEPOSIT",  "BANK",             236963, 2770,  200 },  -- Bright Linen / Copper Ore
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 241323, 13510, 4 },    -- Flask of the Magisters / of the Titans
+  { "WITHDRAW", PREVIEW_ITEM_STORE, 19019,  19019, 1 },    -- Thunderfury
+  { "DEPOSIT",  "GUILD_BANK",       6948,   6948,  1 },    -- Hearthstone
+  { "DEPOSIT",  "BANK",             236761, 4306,  60 },   -- Tranquility Bloom / Silk Cloth
+  { "DEPOSIT",  "BANK",             238511, 2447,  25 },   -- Void-Tempered Leather / Peacebloom
+  { "WITHDRAW", "BANK",             241305, 929,   10 },   -- Silvermoon Health Potion / Healing Potion
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 237015, 12360, 12 },   -- Sunfire Silk / Arcanite Bar
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 237366, 13468, 8 },    -- Dazzling Thorium / Black Lotus
+  { "WITHDRAW", "GUILD_BANK",       242305, 8952,  20 },   -- Silvermoon Standard / Roasted Quail
+  { "DEPOSIT",  "GUILD_BANK",       242553, 7910,  3 },    -- Sanguine Garnet / Star Ruby
+  { "DEPOSIT",  "BANK",             237904, 12620, 1 },    -- a plate helm, Retail's and classic's
+  { "WITHDRAW", "BANK",             238481, 4865,  5 },    -- Glittering Garbage / Ruined Pelt
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 242608, 12640, 1 },    -- Eversong Diamond / Lionheart Helm
 }
+local PREVIEW_ID = (NS.SAMPLE_CLIENT == "forever") and 4 or 3
 local PREVIEW_GOLD_STORE = WARBAND and "WARBAND_BANK" or "GUILD_BANK"
 
 function SW:BuildPreviewSession()
@@ -228,14 +240,15 @@ function SW:BuildPreviewSession()
   local now = time()
   local out = {}
   for i, r in ipairs(PREVIEW_ROWS) do
-    local item = NS.SampleItems.ByID(r[3]) or {}
+    local id = r[PREVIEW_ID]
+    local item = NS.SampleItems.ByID(id) or {}
     out[#out + 1] = {
       ts = now - (#PREVIEW_ROWS - i) * 20,
       char = NS.Util.PlayerKey(), classFile = classFile,
       kind = C.Kind.ITEM, direction = r[1], store = r[2],
       guild = (r[2] == "GUILD_BANK") and NS.Compat.GetGuildName() or nil,
-      itemID = r[3], itemName = item.name, quality = item.quality,
-      itemType = item.itemType, itemSubType = item.itemSubType, quantity = r[4],
+      itemID = id, itemName = item.name, quality = item.quality,
+      itemType = item.itemType, itemSubType = item.itemSubType, quantity = r[5],
     }
   end
   -- One gold movement, at a store that actually holds gold.

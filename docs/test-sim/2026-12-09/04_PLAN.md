@@ -57,4 +57,4 @@ TS-6, TS-7 and TS-10; TS-1's Retail table leads with Midnight items.
 | TS-6 | done | `TS: TS-1, TS-6, TS-10: real per-client items, two gold rows near the cap, every class` |
 | TS-10 | done | `TS: TS-1, TS-6, TS-10: real per-client items, two gold rows near the cap, every class` |
 | TS-5 | done | `TS: TS-5: the session preview wears the amber test strip` |
-| TS-7 | pending | |
+| TS-7 | done | `TS: TS-7: the session preview overflows the default height` |
