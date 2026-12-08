@@ -53,15 +53,15 @@ Keybindings. No row changes page, tab, line or position, and no schema path move
 
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file) | done | see step 9 |
-| 2 | Rows: `subgroup = "Items and gold"` on three Capture rows, `settings/Schema.lua` | done | see step 9 |
+| 1 | Plan (this file) | done | `1b60af6` |
+| 2 | Rows: `subgroup = "Items and gold"` on three Capture rows, `settings/Schema.lua` | done | `1b60af6` |
 | 3 | Hooks: none move (no declaration-order change) | n/a | — |
 | 4 | Duplicates: none | n/a | — |
-| 5 | Words: Minimum quality tooltip, Whitelist blurb; side findings 5.1 and 5.3 in `settings/Panel.lua` | done | see step 9 |
-| 6 | Tests: tooltip and blurb pins, `logoSize` pin, two new red-under cases; `docs/test-cases.md` and badge regenerated | done | see step 9 |
-| 7 | Docs: `docs/settings-panel.md` (Capture row, headings paragraph, row table), `docs/smoke-tests.md` (PANEL-6 rewritten, PANEL-32 quotes) | done | see step 9 |
-| 8 | Gate: luacheck 0/0; `lua tests/run.lua` 1901 passed, 0 failed, 3 skipped; `KA0S_KIT_CLIENT=forever` 1878 passed, 0 failed, 26 skipped; every touched file under 1500 lines | done | see step 9 |
-| 9 | Commit | done | the `SR: settings rework 2026-12-09` commit |
+| 5 | Words: Minimum quality tooltip, Whitelist blurb; side findings 5.1 and 5.3 in `settings/Panel.lua` | done | `1b60af6` |
+| 6 | Tests: tooltip and blurb pins, `logoSize` pin, two new red-under cases; `docs/test-cases.md` and badge regenerated | done | `1b60af6` |
+| 7 | Docs: `docs/settings-panel.md` (Capture row, headings paragraph, row table), `docs/smoke-tests.md` (PANEL-6 rewritten, PANEL-32 quotes) | done | `1b60af6` |
+| 8 | Gate: luacheck 0/0; `lua tests/run.lua` 1901 passed, 0 failed, 3 skipped; `KA0S_KIT_CLIENT=forever` 1878 passed, 0 failed, 26 skipped; every touched file under 1500 lines | done | `1b60af6` |
+| 9 | Commit | done | `1b60af6` |
 
 ## Owed
 
