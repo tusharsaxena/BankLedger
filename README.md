@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1629058)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1901%2F1901_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1902%2F1902_passing-green)
 
 Supports Retail and WoW Forever. Bank Ledger is a passbook for your banks. Put something in or take something out, at your own
 bank, the warband bank (Retail only) or the guild bank, and it writes a line: what moved, which way, how much, and
@@ -99,7 +99,8 @@ and `/reload`. `/bl purge` is refused until it is over. The **Sim mode** box on 
 Master controls tab, on its own line below Test mode, and the matching entry in the minimap button's
 right-click menu are the same switch, ticked while the step panel is open or a simulation runs: tick
 it and the step panel opens so you can pick a scenario, untick it and any running one stops and the
-panel closes.
+panel closes. The step panel has no close button and Escape leaves it, so a running simulation stays
+marked even after you close the ledger window.
 
 The look is per profile too. A small **Choose a skin** window opens once on each profile, and
 `/bl skin` brings it back any time. Hover or select a skin in its list to preview it on the addon's

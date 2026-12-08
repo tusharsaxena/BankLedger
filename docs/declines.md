@@ -33,12 +33,16 @@ new evidence that its reasoning no longer holds, which is what its re-check colu
 | `LibKa0s-Options-1.0` `O.ROW_VSPACER` for the `4` after Clear all (#127 Tier C, v1.129.0) | 2026-12-08 | Kept: it ends the Filters tab with nothing below it; the two sites between a note or list and a control were converted. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | A control drawn under Clear all |
 | `LibKa0s-Options-1.0` `lib.CreateMediaPicker` (OptionsMedia 5, v1.129.0) | 2026-12-08 | No host-built media picker. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | A media picker drawn outside a schema row |
 | `LibKa0s-Slash-1.0` descriptor `isPerfHeld` (Slash 24, v1.129.0) | 2026-12-08 | No `perf` hold exists under the ratified `performance-§12` exemption, so the refusal could never fire. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | The exemption withdrawn and a perf harness wired |
-| `LibKa0s-Sim-1.0` `panel.close = false` (Sim 7, v1.129.0) | 2026-12-08 | The step panel keeps its close mark and Escape on purpose (SIM-16's routes); no host pin code exists. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | An owner ask to pin the step panel |
 | `LibKa0s-DebugLog-1.0` descriptor `unchangedSuffix` (DebugLogGates 2, v1.129.0) | 2026-12-08 | No change-gated debug line and no host quiet-pass counter. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | A `DebugChanged` call site |
 | `LibKa0s-Skin-1.0` `Escape(token, text, owner)` (Skin 19, v1.129.0) | 2026-12-08 | `NS.SkinEscape` answers an opening color prefix (nil for a colorless token) that callers close, and `NS.SkinPanelEscape` adds the panel's Ignore gate; `Escape` wraps text, a different contract. The degraded facade does carry `S.Escape` for parity. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | Call sites moved to whole wrapped strings |
 | `LibKa0s-IconBrowser-1.0` `req.fileIdOnly`, `onPickerOpen` / `onPickerClose` (IconBrowser 4, v1.129.0) | 2026-12-08 | No icon browser and no icon-pick setting. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | An icon-pick setting |
 | Test kit revision 72 `M.__hooks()` / `M.__fireHooks()` | 2026-12-08 | The one one-way hook (`GuildBankFrame`'s OnShow and OnHide) is on the host mock's own fake, fired by `__openGuildBank` / `__closeGuildBank`; the kit recorder does not see it. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | The guild bank fake moved onto the kit's frames |
 | Test kit revision 71 `Kit.run{ afterSuite }` | 2026-12-08 | No suite holds a per-suite resource the leak gate needs released. | [`revendor/2026-12-08-v1.129.0/03_DECISIONS.md`](revendor/2026-12-08-v1.129.0/03_DECISIONS.md) | A suite whose leak check needs a release |
+
+The 2026-12-08 decline of `LibKa0s-Sim-1.0` `panel.close = false` (Sim 7, v1.129.0) was reversed on
+2026-12-09 when its re-check fired: the test and sim mode re-look
+([`test-sim/2026-12-09/`](test-sim/2026-12-09/03_FIX_LIST.md), item TS-3) pinned the step panel, so a
+running session keeps a marker after the ledger window closes.
 
 ## Declines ratified elsewhere
 

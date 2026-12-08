@@ -1765,9 +1765,10 @@ Total.
 - Sim pacing: a step moving a blacklisted item does not stall the run
 - Sim pacing: the flask's late item info under a quality threshold does not stall the run
 
-### test_sim_panel.lua (26)
+### test_sim_panel.lua (27)
 
 - sim panel: the descriptor carries Bank Ledger's presentation fields, and no store
+- sim panel: the descriptor builds the panel with no close mark, and Escape leaves it (TS-3)
 - sim panel: idle, the rows are Start, one per step and Stop, each beside its typed command
 - sim panel: idle, the rows name the same real items the running session then shows (BL-12)
 - sim panel: idle, a bag change shows on the next refresh (BL-12)
@@ -2245,7 +2246,7 @@ Total.
 | test_sim_session.lua | 24 |
 | test_sim_scenario.lua | 9 |
 | test_sim_e2e.lua | 9 |
-| test_sim_panel.lua | 26 |
+| test_sim_panel.lua | 27 |
 | test_sim_checkbox.lua | 11 |
 | test_layers.lua | 13 |
 | test_skinsetup.lua | 19 |
@@ -2269,4 +2270,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1901** |
+| **Total** | **1902** |

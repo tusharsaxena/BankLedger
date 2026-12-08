@@ -45,6 +45,24 @@ test("sim panel: the descriptor carries Bank Ledger's presentation fields, and n
   assertTrue(type(P.stopTip) == "table" and #P.stopTip > 0, "no Stop tooltip")
 end)
 
+-- TS-3 (docs/test-sim/2026-12-09/): the session's strip rides the ledger window, which the player can
+-- close mid-run, so the panel is the one marker nothing the player clicks can take away
+-- (preview-mode, the step panel staying on screen for the whole session; Sim minor 7 d.panel.close).
+-- red under: Host.PANEL without close = false (a close mark, and the frame on UISpecialFrames).
+test("sim panel: the descriptor builds the panel with no close mark, and Escape leaves it (TS-3)", function()
+  assertEqual(Host.PANEL.close, false, "the panel must be pinned: close = false")
+  S.withSession("bank", function(sim)
+    assertTrue(sim:IsPanelShown(), "the premise: the panel is up")
+    local frame = panelFrame()
+    assertTrue(frame ~= nil, "no sim panel frame")
+    assertEqual(frame.closeButton, nil, "the pinned panel must carry no close mark")
+    for _, name in ipairs(_G.UISpecialFrames or {}) do
+      assertTrue(name ~= frame:GetName(), "the pinned panel is on UISpecialFrames, so Escape closes it")
+    end
+  end)
+  NS.Sim:HidePanel()
+end)
+
 test("sim panel: idle, the rows are Start, one per step and Stop, each beside its typed command", function()
   -- The picker follows the last session's scenario, so a bank session first puts it on bank.
   S.withSession("bank", function() end)

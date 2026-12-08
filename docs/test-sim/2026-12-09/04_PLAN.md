@@ -35,8 +35,8 @@ TS-6, TS-7 and TS-10; TS-1's Retail table leads with Midnight items.
 
 | Row | Status | Commit |
 |---|---|---|
-| TS-4 | done | this commit (subject starts "TS: TS-4") |
-| TS-3 | pending | |
+| TS-4 | done | `TS: TS-4: smoke rows and docs read what the code draws` |
+| TS-3 | done | `TS: TS-3: the step panel is pinned for the whole session` |
 | TS-2 | pending | |
 | TS-1 | pending | |
 | TS-6 | pending | |

@@ -28,7 +28,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 18 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open |
 | DIAG-1 – 33 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer |
-| SIM-1 – 17 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel |
+| SIM-1 – 18 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 17 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat |
 | FOREVER-1 – 19 | WoW Forever | The WoW Forever port on the Forever client: the clean install, no Warband Bank in the settings, copy, simulator, test mode or session preview, the character bank, the keyring, no phantom rows while the bank loads, socketed bags ignored, two-word names, the default skin, the Forever Wowhead links, the simulator's bank, the guild bank, the probe verbs, running the rest of the file there; the R8 Retail regression checks: a normal visit, a warband-only banker, a second visit, gold in coins |
@@ -1317,38 +1317,49 @@ failure.
   ticked. Untick it → the simulation stops (its stop line prints), the ledger window's sim strip goes,
   the step panel closes and the box reads unticked. With the page open, `/bl sim start bank` → the box
   ticks at once; `/bl sim stop` → it stays ticked while the step panel is still open, and closing the
-  panel with its close button unticks it at once. Close the settings window, `/bl sim start bank`,
+  panel from the minimap button's right-click *Sim mode* unticks it at once. Close the settings window, `/bl sim start bank`,
   reopen Master controls → the box is ticked; the launcher's right-click menu shows *Sim mode* checked
   too. Pull a target dummy → combat ends the simulation; the box stays ticked while the step panel is
-  open and unticks once you close it. In combat, with the panel closed, tick it → no simulation starts
+  open and unticks once you close it from the launcher's *Sim mode*. In combat, with the panel closed, tick it → no simulation starts
   and the panel opens, so the box reads ticked; untick it → the panel closes. Start one,
   then Reset all settings ▸ Yes → the simulation keeps running and the box stays ticked (OWNER_SCOPE
   C.13: a reset touches no state the session reads). `/reload` → the box is unticked. **Fail:** a
   tick that does anything other than what bare `/bl sim` does, an untick that leaves the simulation
   running or the step panel open, a box that disagrees with "the step panel is open or `/bl sim
-  status` says one runs", or a Lua error. Rewritten 2026-11-04 (R7-SIM: the box follows the panel).
-  Result: Passed (owner, 2026-11-04)
+  status` says one runs", or a Lua error. Rewritten 2026-11-04 (R7-SIM: the box follows the panel);
+  amended 2026-12-09 (TS-3: the step panel has no close button, so it is closed from the launcher;
+  last pass owner, 2026-11-04). Result:
 - **SIM-16. The Sim mode box follows the step panel as well as the run (R7-SIM, LibKa0s R7-L1).** Out
   of combat, with test mode off and no bank open, open `/bl config` → General → Master controls and
   leave it open. `/bl sim` → the step panel opens idle and the box ticks at once. Untick it → the panel
-  closes and the box is unticked. Tick it → the panel opens and the box stays ticked. Press Escape (or
-  the panel's close button) → the panel closes and the box unticks at once. `/bl sim start bank`, then
-  close the step panel with its close button while the run plays → the box stays ticked until the run
-  ends or `/bl sim stop`, then unticks. `/bl sim` again, so the panel is open and idle, then open the
+  closes and the box is unticked. Tick it → the panel opens and the box stays ticked. Press Escape →
+  the panel stays (it has no close button, TS-3); click the minimap button's right-click *Sim mode* →
+  the panel closes and the box unticks at once. `/bl sim start bank`, then close the ledger window
+  while the run plays → the panel stays and the box stays ticked; `/bl sim stop` → the run ends, the
+  panel stays open idle and the box stays ticked. `/bl sim` again, so the panel is open and idle, then open the
   minimap button's right-click menu → *Sim mode* is checked; click it → the panel closes, and the box
   and the menu entry both read unchecked. **Fail:** the box or the menu entry unticked while the panel
   is open, ticked with the panel closed and nothing running, a tick that leaves it unticked, an untick
-  that leaves the panel open, or a Lua error.
-  Result: Passed (owner, 2026-11-04)
+  that leaves the panel open, or a Lua error. Amended 2026-12-09 (TS-3: the pinned panel; last pass
+  owner, 2026-11-04). Result:
 - **SIM-17. Every start shows the step panel (FB2-BL-01, D2; LibKa0s v1.113.0, Sim minor 5).** Out of
   combat, test mode off, no bank open. With the step panel closed, `/bl sim start bank` → the panel
-  opens docked beside the ledger window and the run plays. Close the panel with its close button while
-  it plays, then `/bl sim restart` → the panel opens again. `/bl sim stop`, close the panel, then
-  `/bl sim start guild` → the panel opens. `/bl sim stop`, close it, `/bl sim` → it opens idle; press
-  its Start → the session starts with the panel still up. Close everything, then tick Master
-  controls' *Sim mode* → the panel opens; and from the minimap button's right-click *Sim mode* the same.
-  **Fail:** any start that leaves the panel closed, a panel that floats while the ledger window is
-  open, or a Lua error. Added 2026-11-24. Result:
+  opens docked beside the ledger window and the run plays. `/bl sim restart` → the panel is still up
+  and the run starts over. `/bl sim stop`, close the panel from the minimap button's right-click
+  *Sim mode*, then `/bl sim start guild` → the panel opens. `/bl sim stop`, close it the same way,
+  `/bl sim` → it opens idle; press its Start → the session starts with the panel still up. Close
+  everything, then tick Master controls' *Sim mode* → the panel opens; and from the minimap button's
+  right-click *Sim mode* the same. **Fail:** any start that leaves the panel closed, a panel that
+  floats while the ledger window is open, or a Lua error. Added 2026-11-24; amended 2026-12-09 (TS-3:
+  the panel has no close button, so it is closed from the launcher). Result:
+- **SIM-18. The step panel stays up for the whole session (TS-3).** Out of combat, test mode off, no
+  bank open. `/bl sim start bank` → the step panel opens beside the ledger window with no close
+  button in its title band (the settings mark alone). Close the ledger window by its close button,
+  then press Escape → the step panel stays on screen, the run keeps playing, and the panel floats
+  where the window was. `/bl sim stop` → the panel stays, idle. Untick Master controls' *Sim mode* →
+  the panel closes. **Fail:** a close button on the panel, the panel closing on Escape or with the
+  ledger window, or a running session with neither the strip nor the panel on screen. Added
+  2026-12-09. Result:
 
 ## SKIN
 
@@ -2193,4 +2204,6 @@ and it is the check to re-run for it.
 Rewritten by the 2026-12-09 test and sim mode re-look (`docs/test-sim/2026-12-09/`, item TS-4) to
 what the code draws, so their pass marks came off, awaiting the owner: LEDG-23 (Link to chat grayed
 on a sample row), LEDG-58 and SIM-1 (the strip's `SIM:` line, its place under the title bar and the
-panel's *Ka0s Bank Ledger - SIM* title) and FOREVER-4 (no Bags rows).
+panel's *Ka0s Bank Ledger - SIM* title) and FOREVER-4 (no Bags rows). The step panel is pinned
+(TS-3: no close button, no Escape), so SIM-15, SIM-16 and SIM-17 close it from the launcher and
+their pass marks came off; SIM-18 is new, awaiting the owner.
