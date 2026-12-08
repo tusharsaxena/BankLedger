@@ -850,3 +850,52 @@ test("Slash: every reset route has the SAME blast radius — the ledger survives
   assertEqual(left[3], 1, "Reset all settings took recorded history")
   for i, q in ipairs(quality) do assertEqual(q, 0, "route " .. i .. " did not reset the profile") end
 end)
+
+-- ── note gaps (LibKa0s#127, OptionsWidgets minor 47) ─────────────────────────────────────────
+
+test("Panel: no settings tab has a note flush on the control below it (LibKa0s#127)", function()
+  -- red under: History's storage read-out drawn as a bare TextRow straight above the Purge
+  -- history... button pair (no gap where a schema row would have its 8).
+  for _, tab in ipairs(GENERAL_TABS) do
+    renderTab("General", tab)
+    local flush = T.flushNotes(ctxFor("General").scroll)
+    assertEqual(#flush, 0, tab .. ": a note sits flush on the "
+      .. tostring(flush[1] and flush[1].next) .. " below it: " .. tostring(flush[1] and flush[1].text))
+  end
+end)
+
+--- The Filters tab's scroll children, with the index of its first Label and of the Clear all row.
+local function filtersLayout()
+  renderTab("General", "Filters")
+  local kids = ctxFor("General").scroll.children
+  local note, clear
+  for i, w in ipairs(kids) do
+    if not note and w.type == "Label" then note = i end
+    for _, child in ipairs(w.children or {}) do
+      if child.type == "Button" and tostring(child.text or ""):find("Clear all", 1, true) then clear = i end
+    end
+  end
+  return kids, note, clear
+end
+
+local function isSpacer(w)
+  local lib = mocks.LibStub("LibKa0s-Options-1.0")
+  return w ~= nil and lib.__isSpacer(w) == true
+end
+
+test("Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)", function()
+  -- red under: the raw Label with a copied 6 under it (TextRow{ gapBelow = true } is the row gap, 8).
+  local kids, note = filtersLayout()
+  assertTrue(note ~= nil, "the Filters tab drew no note")
+  assertTrue(isSpacer(kids[note + 1]), "the Filters note is not followed by a library spacer")
+  assertEqual(kids[note + 1].height, NS.Helpers.ROW_VSPACER, "the Filters note's gap is not the row gap")
+end)
+
+test("Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)", function()
+  -- red under: a copied 6 after IdList, which already ends with O.ROW_VSPACER (14 px in all).
+  local kids, _, clear = filtersLayout()
+  assertTrue(clear ~= nil, "the Filters tab drew no Clear all row")
+  assertTrue(isSpacer(kids[clear - 1]), "Clear all has no gap above it")
+  assertEqual(kids[clear - 1].height, NS.Helpers.ROW_VSPACER, "the gap above Clear all is not the row gap")
+  assertFalse(isSpacer(kids[clear - 2]), "two spacers stack above Clear all")
+end)

@@ -1114,7 +1114,7 @@ Total.
 - bus: without LibKa0s, NS.MSG is the same four names as a plain table
 - bus: no addon file but core/Constants.lua types a message's wire name
 
-### test_panel.lua (35)
+### test_panel.lua (38)
 
 - Panel: every registered canvas frame is handed to the Settings framework
 - Panel: each canvas frame defines OnCommit, OnDefault and OnRefresh
@@ -1151,6 +1151,9 @@ Total.
 - Panel: Defaults on a page already at its defaults logs 0 rows, and nothing per row
 - Slash: ResetEverything logs its profile reset as ONE [Set] line, and no [Data] line
 - Slash: every reset route has the SAME blast radius — the ledger survives all of them
+- Panel: no settings tab has a note flush on the control below it (LibKa0s#127)
+- Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)
+- Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)
 
 ### test_panel_filters.lua (42)
 
@@ -2207,7 +2210,7 @@ Total.
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
-| test_panel.lua | 35 |
+| test_panel.lua | 38 |
 | test_panel_filters.lua | 42 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
@@ -2263,4 +2266,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1895** |
+| **Total** | **1898** |

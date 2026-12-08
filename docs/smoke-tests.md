@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 34 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept |
+| PANEL-1 – 35 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -341,6 +341,15 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   `v6 -> v7, 1 rows touched`. **Fail:** a moved slider snapped onto the skin, or an untouched one
   left off it. Result: PASS (owner, 2026-11-24) on WoW Forever
   Result: PASS (owner, 2026-11-24) on Retail
+- **PANEL-35. Each note keeps the row gap under it (LibKa0s#127, RV-BankLedger).** Open General →
+  History: the storage read-out (*N movements recorded over N days.* and *Database size*) has the
+  same 8 px gap above the *Purge history…* button that a setting row has under its line, where it sat
+  flush on it. Open General → Filters → Blacklist, then Whitelist: the note at the top sits 8 px
+  above the *Add an item by id, link or name* box (6 before), and *Clear all…* sits one row gap under
+  the last entry (or *(none)*), 8 px where it was 14. The note's text and color are unchanged under
+  Ka0s Default and under a second skin. **Fail:** a note touching the control below it, a doubled
+  gap above *Clear all…*, or a note whose color stops following the skin.
+  Result:
 
 ## PROFILE
 
@@ -2160,3 +2169,8 @@ awaiting the owner: COMBAT-9 (the visibility rule acts at the pull itself, BLS-2
 menu clamped to the screen, BLS-5) and SLASH-12 (the top-level `/bl probe` verb and its
 `D:Report` status, BLS-6). FOREVER-14 keeps its pass marks as the record of the verbs it checked; its
 status and usage lines are SLASH-12's now, which is the current check for them.
+
+Added by the same sweep's LibKa0s v1.129.0 re-vendor (item RV-BankLedger), awaiting the owner:
+PANEL-35 (each settings note keeps the row gap under it, LibKa0s#127). The skin notice's combat
+retry moved onto the library's `O.SkinNoticeArm` with the same timing and the same stand-down, so it
+has no check of its own.

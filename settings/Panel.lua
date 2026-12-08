@@ -140,7 +140,9 @@ local function renderStorage(ctx)
   if not scroll then return end
   O.AddSpacer(scroll, O.ROW_VSPACER)
 
-  local statsLabel = O.TextRow(ctx, "")
+  -- gapBelow (LibKa0s#127): the row gap under the read-out, so it does not sit flush on the Purge
+  -- history... button pair below it.
+  local statsLabel = O.TextRow(ctx, "", { gapBelow = true })
   if not statsLabel then return end
 
   local function refreshStats()
@@ -381,13 +383,12 @@ end
 -- heading under a sub-tab labeled Blacklist would say the word twice — which is the same rule the
 -- library applies to a tabbed schema page (RenderRows' `noHeadings`).
 local function makeFilterSection(ctx, listKey, desc)
-  local scroll = O.EnsureScroll(ctx)
   local list = FILTER_LISTS[listKey]
 
-  local descLabel = acquire("Label")
-  descLabel:SetFullWidth(true); descLabel:SetText(desc)
-  scroll:AddChild(descLabel)
-  O.AddSpacer(scroll, 6)
+  -- The note, with the row gap under it (TextRow's gapBelow, LibKa0s#127) where a copied 6 stood,
+  -- painted for this owner as acquire() paints the page's other widgets.
+  local note = O.TextRow(ctx, desc, { gapBelow = true })
+  if note then NS.SkinPaintAce(note) end
 
   -- TWO ENTRIES TO A LINE (`columns`, LibKa0s v1.47.0 / OptionsWidgets minor 24; fitted to the
   -- canvas since v1.50.0, minor 27). Both lists this call draws are ITEM lists fed one id at a
@@ -424,7 +425,7 @@ local function makeFilterSection(ctx, listKey, desc)
     removeStyle = "icon",
   })
 
-  O.AddSpacer(scroll, 6)
+  -- No spacer of our own: IdList ends with O.ROW_VSPACER, which is Clear all's gap (LibKa0s#127).
   makeClearAll(ctx, listKey, list)
 end
 
