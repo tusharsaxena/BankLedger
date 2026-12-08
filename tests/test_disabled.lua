@@ -101,7 +101,8 @@ local function registrations()
   for _, reg in ipairs(mocks.__registrations()) do
     if OWNERS[reg.target] then
       out[#out + 1] = { key = OWNERS[reg.target] .. ":" .. reg.kind .. "/" .. tostring(reg.event)
-        .. (reg.unit and ("/" .. reg.unit) or ""), target = reg.target, event = reg.event }
+        .. (reg.unit and ("/" .. reg.unit) or ""), target = reg.target, event = reg.event,
+        kind = reg.kind }
     end
   end
   table.sort(out, function(a, b) return a.key < b.key end)
@@ -410,7 +411,11 @@ function()
   -- registration left in place for any of these events.
   local R_on = baseline()
   local events = {}
-  for _, r in ipairs(R_on) do if r.event then events[r.event] = true end end
+  local messages = {}
+  for _, r in ipairs(R_on) do
+    if r.event then events[r.event] = true end
+    if r.event and r.kind == "message" then messages[r.event] = true end
+  end
   events.PLAYER_REGEN_DISABLED = true
   events.PLAYER_REGEN_ENABLED = true
   events.PLAYER_LOGOUT = true
@@ -433,8 +438,21 @@ function()
 
   -- And the unconditional half: every owner target, every event, registered or not. A handler
   -- that survived as a method still runs here, so its write or its line lands in the surveys below.
+  -- The reach is counted per game event and asserted: a harness that dispatched nothing would
+  -- otherwise pass every survey below vacuously (BLS-11). The bus messages are left out of the
+  -- count: __fireUnconditional reaches event handlers and frame scripts, never an AceEvent message
+  -- handler, so it answers 0 for every message whatever the addon does. That a message handler
+  -- survives no stand-down is the registration-set cases' claim (1-3, above).
+  -- red under: a kit __fireUnconditional returning 0.
+  local reached = {}
   for target in pairs(OWNERS) do
-    for event in pairs(events) do mocks.__fireUnconditional(target, event) end
+    for event in pairs(events) do
+      reached[event] = (reached[event] or 0) + mocks.__fireUnconditional(target, event)
+    end
+  end
+  for event in pairs(events) do
+    assertTrue(messages[event] or (reached[event] or 0) >= 1,
+      "__fireUnconditional reached no handler for " .. event .. ": the surveys below would pass against a harness that dispatched nothing")
   end
 
   local writes = mocks.__svWrites()
