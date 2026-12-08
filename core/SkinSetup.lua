@@ -557,8 +557,19 @@ end
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
 -- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+--
+-- The retry is an AceTimer on NS.addon (BLS-4), so NS.StandDown's CancelAllTimers reaches it; a bare
+-- C_Timer.After had no handle, woke after a disable and, through the stood-down branch, wrote
+-- db.global.skinNotice from an addon that claims to be off (slash-commands-§7). NS.CancelSkinNotice
+-- drops the handle and the wait flag together, so the next stand-up can wait again.
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+local noticeTimer = nil  -- the pending retry's AceTimer handle, nil when not waiting
+
+function NS.CancelSkinNotice()
+    local ad = NS.addon
+    if noticeTimer and ad and ad.CancelTimer then ad:CancelTimer(noticeTimer) end
+    noticeTimer = nil
+end
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -580,12 +591,12 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+    local ad = NS.addon
+    if why == "combat" and not noticeTimer and ad and ad.ScheduleTimer then
+        noticeTimer = ad:ScheduleTimer(function()
+            noticeTimer = nil
             NS.MaybeShowSkinNotice()
-        end)
+        end, NOTICE_RETRY)
     end
     return frame, why
 end

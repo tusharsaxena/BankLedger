@@ -185,6 +185,9 @@ local TIMER_MODULES = { "Ledger", "Browser", "Insights", "Backfill" }
 local function cancelTimers(ad)
   if ad and ad.CancelAllTimers then ad:CancelAllTimers() end
   if NS.State then NS.State.cleanupPending, NS.State.pickerPending = nil, nil end
+  -- The skin notice's combat retry (core/SkinSetup.lua): the cancel-all took its handle, and this
+  -- drops the wait with it, so the notice can wait again after the stand-up (BLS-4).
+  if NS.CancelSkinNotice then NS.CancelSkinNotice() end
   for _, name in ipairs(TIMER_MODULES) do
     local module = NS[name]
     if module and module.CancelPending then module:CancelPending() end

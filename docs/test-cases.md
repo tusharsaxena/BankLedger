@@ -1433,11 +1433,12 @@ Total.
 - NS.StandDown characterization: bare modules and no addon object raise nothing
 - NS.StandDown characterization: the postponed line needs logging on
 
-### test_disabled.lua (20)
+### test_disabled.lua (21)
 
 - disabled: the baseline is non-empty, and the disable empties the registration set
 - disabled: no timer, ticker or OnUpdate is left armed
 - disabled: a stand-down inside the prune window postpones the prune rather than canceling it
+- disabled: a skin notice waiting out combat is canceled by the stand-down
 - disabled at the bank: a movement made while disabled is not recorded after re-enable
 - disabled at the bank: the stand-down disarms the context and ends the session
 - disabled: every frame that was shown is hidden, and the show ladder keeps it shut
@@ -2210,7 +2211,7 @@ Total.
 | test_poolsetup.lua | 3 |
 | test_itemsetup.lua | 12 |
 | test_lifecycle.lua | 13 |
-| test_disabled.lua | 20 |
+| test_disabled.lua | 21 |
 | test_surface_parity.lua | 27 |
 | test_register.lua | 1 |
 | test_docs.lua | 2 |
@@ -2251,4 +2252,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 3 |
-| **Total** | **1883** |
+| **Total** | **1884** |
