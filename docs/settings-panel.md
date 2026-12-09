@@ -60,6 +60,16 @@ click and tab switch is refused and put back, and chat gets one gray line per co
 and nothing touches Blizzard's settings window in combat. This addon keeps no combat guard of its own
 on a page or the tab strip beside that one.
 
+**A confirmation a settings-page control opens is refused in combat too** (`options-ui-§2`, LibKa0s
+v1.130.0 Options minor 41). The four popups (*Purge history…*, *Reset all settings* and both Defaults
+controls, *Clear all…* on each Filters list) sit above the cover, so a Yes could land after the pull.
+Each press is refused at the control: the library refuses its own buttons, and *Clear all…*, a plain
+AceGUI button, asks `O.RefuseInCombat` itself. The press hands the popup `NS.Slash.FROM_PANEL` as its
+data, and each `OnAccept` opens with `Sl.RefusedFromPanel(data, kind, subject)`, which asks the same
+refusal: the library's gray notice once per combat, one `[Cfg] <kind> <subject> refused (in combat)`
+line, and nothing written. `/bl purge` and `/bl resetall` open the same popups with no data, so a typed
+verb keeps the addon's own rule and is not refused by the settings lock.
+
 ## The tab strip (`options-ui-§13`)
 
 General is **tabbed**: a strip pinned in the page's chrome band, between the header and the scroll.

@@ -354,6 +354,17 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Ka0s Default and under a second skin. **Fail:** a note touching the control below it, a doubled
   gap above *Clear all…*, or a note whose color stops following the skin.
   Result:
+- **PANEL-36. A confirmation the settings page opened is refused if combat starts under it
+  (options-ui-§2, LibKa0s v1.130.0).** Out of combat open General → History and press *Purge
+  history…*, leave the confirm open, and enter combat (hit a training dummy). Press **Yes**: chat shows
+  the library's gray *settings are locked during combat* line once and no *ledger purged.* line, and
+  the ledger still holds its rows. Repeat with General → Filters → Blacklist → *Clear all…* (the list
+  keeps its ids) and with Master controls → *Reset all settings* (nothing resets). In combat, *Clear
+  all…* itself opens no confirm. Then type `/bl purge`, enter combat, and press **Yes**: the typed verb
+  keeps the addon's own rule and the purge runs. **Fail:** a settings-page confirm that acts in combat,
+  an addon-worded combat line beside the library's, or a `/bl purge` confirm refused by the settings
+  lock.
+  Result:
 
 ## PROFILE
 
@@ -2254,3 +2265,7 @@ of each client, every class and two gold rows near the cap (TS-1, TS-6, TS-10): 
 and FOREVER-4 were amended and their pass marks came off; LEDG-75 (on both clients) and LEDG-76 are
 new, awaiting the owner. The session preview wears the amber test strip (TS-5) and overflows
 the window's default height (TS-7): SESS-19 and SESS-20 are new, awaiting the owner.
+
+Added by the LibKa0s v1.130.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, its P4
+follow-up), awaiting the owner: PANEL-36 (a settings-page confirmation refused when combat starts
+under it, `O.RefuseInCombat`).

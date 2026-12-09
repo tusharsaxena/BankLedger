@@ -1231,6 +1231,15 @@ Total.
 - Reset routes: the resetall verb and the popup say it is this profile, and the Defaults tooltip is Reset all settings' own
 - Reset routes degraded: library-absent /bl resetall raises the same popup
 
+### test_confirm_combat.lua (6)
+
+- Confirm combat: a settings-page confirmation accepted in combat writes nothing, in the library's words
+- Confirm combat: out of combat a settings-page confirmation runs its act
+- Confirm combat: a confirmation /bl purge or /bl resetall opened keeps the addon's own rule
+- Confirm combat: Clear all… refuses on the press in combat, before any confirm opens
+- Confirm combat: every settings-page press hands its confirm the panel origin; the slash verbs hand none
+- Confirm combat: no confirmation asks InCombatLockdown() itself (options-ui-§2)
+
 ### test_harness.lua (8)
 
 - Harness: every suite the runner lists exists on disk
@@ -2228,6 +2237,7 @@ Total.
 | test_panel_filters.lua | 43 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
+| test_confirm_combat.lua | 6 |
 | test_harness.lua | 8 |
 | test_mock.lua | 31 |
 | test_mediasetup.lua | 14 |
@@ -2280,4 +2290,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1911** |
+| **Total** | **1917** |

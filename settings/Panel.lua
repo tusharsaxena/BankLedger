@@ -177,9 +177,12 @@ local function renderStorage(ctx)
       tooltip = "Delete every recorded movement on this account. Your settings are left alone. "
         .. "Asks first.",
       onClick = function()
-        -- Refused during a simulation BEFORE the confirm opens (OWNER_SCOPE C.13).
+        -- Refused during a simulation BEFORE the confirm opens (OWNER_SCOPE C.13). In combat the
+        -- library has already refused this click (an InlineButtonPair is library-drawn); the
+        -- popup carries the page's origin so its accept refuses too (options-ui-§2).
         if NS.Database and NS.Database:PurgeRefused() then return end
-        if type(StaticPopup_Show) == "function" then StaticPopup_Show("KA0S_BANKLEDGER_PURGE")
+        if type(StaticPopup_Show) == "function" then
+          StaticPopup_Show("KA0S_BANKLEDGER_PURGE", nil, nil, NS.Slash.FROM_PANEL)
         elseif NS.Database and NS.Database.Purge then NS.Database:Purge() end
       end })
 
@@ -268,6 +271,10 @@ end
 -- Remove only. Without StaticPopup_Show (a headless run) it clears directly, as it always has. The
 -- ellipsis says the click opens a confirm (options-ui-§21). It is drawn LAST, after the list, on a
 -- line of its own: the destructive act ends its tab, as Purge history… and Reset all settings do.
+--
+-- A plain AceGUI button, so the library's button refusal never sees its click: it asks the
+-- library's combat refusal itself on the press, and hands the popup the page's origin so the
+-- accept asks again (options-ui-§2, LibKa0s v1.130.0 Options minor 41).
 local function makeClearAll(ctx, listKey, list)
   local scroll = O.EnsureScroll(ctx)
   local clearRow = acquire("SimpleGroup")
@@ -275,8 +282,9 @@ local function makeClearAll(ctx, listKey, list)
   local clearBtn = acquire("Button")
   clearBtn:SetText("Clear all\226\128\166"); clearBtn:SetRelativeWidth(0.30)
   clearBtn:SetCallback("OnClick", function()
+    if O.RefuseInCombat("clear", listKey) then return end
     if type(StaticPopup_Show) == "function" then
-      StaticPopup_Show(list.popup)
+      StaticPopup_Show(list.popup, nil, nil, NS.Slash.FROM_PANEL)
     elseif NS.Filters then
       NS.Filters:ClearList(listKey)
     end
@@ -708,8 +716,10 @@ end
 --- It is the ONE global reset (options-ui-§12): it asks through the confirm popup, and Yes runs
 --- Sl:ResetEverything, whose refresh fan-out recenters both windows and repaints this panel. Nothing
 --- happens on the click itself, which is what makes it safe behind the un-gated footer control.
+--- Both controls are refused in combat by the library before they reach here; the confirm carries
+--- the page's origin so its accept refuses too (options-ui-§2).
 function P:RestoreDefaults()
-  if NS.Slash and NS.Slash.RequestResetAll then NS.Slash:RequestResetAll() end
+  if NS.Slash and NS.Slash.RequestResetAll then NS.Slash:RequestResetAll(NS.Slash.FROM_PANEL) end
 end
 
 -- ── Registration ───────────────────────────────────────────────────────────────

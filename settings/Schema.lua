@@ -544,9 +544,11 @@ function S:ComposeMaster(O)
   -- options-ui-§12's global reset, verbatim: the confirm-gated KA0S_BANKLEDGER_RESETALL popup
   -- (whose text is that rule's first canonical wording, byte for byte), never the deed on the click,
   -- and Yes resets the active profile. Through NS.Slash:RequestResetAll, the single entry point
-  -- the page and footer Defaults and `/bl resetall` share, so every control is one act.
+  -- the page and footer Defaults and `/bl resetall` share, so every control is one act. The library
+  -- refuses this button in combat; the confirm carries the page's origin so its accept refuses too
+  -- (options-ui-§2).
   spec.onResetAll = function()
-    if NS.Slash and NS.Slash.RequestResetAll then NS.Slash:RequestResetAll() end
+    if NS.Slash and NS.Slash.RequestResetAll then NS.Slash:RequestResetAll(NS.Slash.FROM_PANEL) end
   end
 
   local rows, tail = O.MasterControls(spec)
