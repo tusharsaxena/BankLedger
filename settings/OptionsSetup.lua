@@ -283,6 +283,10 @@ if not lib then
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     LabelFont = function() end,
+    -- The combat refusal a host asks for its own confirmations (LibKa0s v1.130.0, Options minor 41,
+    -- options-ui-§2). Without the library there is no settings page and no combat lock to refuse
+    -- under, so nothing is refused: false, the live one's unlocked answer.
+    RefuseInCombat = function() return false end,
     RefreshAllPanels = function() end,
     RefreshScalars = function() end,
     RefreshPanel = function() end,
