@@ -597,10 +597,14 @@ Each of these is a decision with its reasoning; see **[scope.md](scope.md)**.
 ## Documentation map
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
-generated directories are named once each and never enumerated per run: `docs/audits/`,
-`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`, and `docs/test-sim/`
-(the frozen test and sim mode re-looks of `/dev-copilot:wow-test-sim-mode-data`, one dated bundle per
-run; only a bundle's `04_PLAN.md` ledger moves after approval).
+generated directories are named once each and never enumerated per run, in the standard's list
+(`documentation-§3`, v2.129.0): `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
+`docs/revendor/<date>-v<tag>/`, `docs/test-sim/<date>/` (the test and sim mode re-looks of
+`/dev-copilot:wow-test-sim-mode-data`), `docs/settings-rework/<date>/` (the settings panel reworks of
+`/dev-copilot:wow-settings-rework`) and `docs/superpowers/`. A `docs/test-sim/` or
+`docs/settings-rework/` bundle's plan ledger moves while its run is in progress; each is frozen once
+its run completes. The kit's prose gate skips both (kit revision 73). This repo keeps no
+`docs/perf-analysis/`, `docs/seed-research/` or `docs/investigations/` store.
 
 ### Required (documentation-§3, Tier 1)
 
