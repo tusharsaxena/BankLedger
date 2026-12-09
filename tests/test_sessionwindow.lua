@@ -292,6 +292,48 @@ test("SessionWindow:TogglePreview shows placeholder rows through the real render
   assertFalse(SW:IsShown())
 end)
 
+-- TS-1 (docs/test-sim/2026-12-09/): the preview names real items of the running client, from the
+-- same table test mode draws (modules/SampleItems.lua), with that table's name, type and quality.
+-- red under: 194863 or 171276 (Retail expansion items WoW Forever cannot resolve), or any id the
+-- running client's table does not hold.
+test("SessionWindow: the preview's items are the running client's own (TS-1)", function()
+  local items = 0
+  for _, x in ipairs(SW:BuildPreviewSession()) do
+    if x.kind == "ITEM" then
+      items = items + 1
+      local row = NS.SampleItems.ByID(x.itemID)
+      assertTrue(row ~= nil, tostring(x.itemID) .. " is not this client's sample item")
+      assertEqual(x.itemName, row.name, x.itemID .. "'s name")
+      assertEqual(x.quality, row.quality, x.itemID .. "'s quality")
+      assertEqual(x.itemType, row.itemType, x.itemID .. "'s type")
+    end
+  end
+  assertTrue(items >= 5, "the preview's item rows")
+end)
+
+-- TS-7 (docs/test-sim/2026-12-09/): the preview holds more rows than the window shows at its default
+-- height (320 px: about thirteen rows under the title bar, the strip and the column header), so the
+-- list scrolls and an overflowing visit can be judged before one happens. Read through what the
+-- window hands the scroll frame: more items than visible rows.
+-- red under: the six-row preview.
+test("SessionWindow: the preview overflows the window's default height (TS-7)", function()
+  reset()
+  local mocks = T.mocks
+  local saved, seen = mocks.FauxScrollFrame_Update, nil
+  mocks.FauxScrollFrame_Update = function(_, n, visible) seen = { n = n, visible = visible } end
+  local ok, err = pcall(function()
+    assertTrue(SW:TogglePreview(), "the preview did not start")
+    assertTrue(seen ~= nil, "the window bound no list")
+    assertEqual(seen.n, #SW:Entries(), "the list bound is the preview's")
+    assertTrue(seen.n > seen.visible, "the preview's " .. tostring(seen.n) .. " rows fit the "
+      .. tostring(seen.visible) .. " visible: nothing overflows")
+    assertTrue(seen.n > 13, "the preview must overflow thirteen rows, the default height's")
+  end)
+  mocks.FauxScrollFrame_Update = saved
+  if SW.previewSession then SW:TogglePreview() end
+  if not ok then error(err, 0) end
+end)
+
 test("SessionWindow:TogglePreview refuses to overwrite a real session", function()
   reset()
   SW:StartSession("BANK_FRAME")
@@ -583,6 +625,32 @@ do
     local f = SW:GetWindow()
     assertFalse(f.simStrip:IsShown(), "the strip outlived the simulation")
     assertEqual(paneTop(), -base, "the rows did not move back")
+  end)
+
+  -- TS-5 (docs/test-sim/2026-12-09/): `/bl session`'s preview fills the window with placeholder rows,
+  -- so it wears the amber test strip (kind "test", f.testStrip) docked under the title bar, with its
+  -- own line, and the rows move down by its body offset; turning the preview off takes it away.
+  -- red under: no test strip on the session window while the preview shows.
+  test("SessionWindow: the preview session carries the amber test strip, and turning it off hides it (TS-5)",
+  function()
+    reset()
+    assertTrue(SW:TogglePreview(), "the preview did not start")
+    local f = SW:GetWindow()
+    local strip = f and f.testStrip
+    local ok, err = pcall(function()
+      assertTrue(strip ~= nil and strip:IsShown(), "no test strip on the preview session")
+      assertEqual(strip.kind, "test", "the preview's strip is not the test flavor")
+      assertEqual(strip.text:GetText(), NS.L["SAMPLE: a placeholder banking session, not a real visit."])
+      local p1, rel1, rp1 = strip:GetPoint(1)
+      assertEqual(p1 .. ">" .. rp1, "TOPLEFT>BOTTOMLEFT")
+      assertTrue(rel1 == f.titleBar, "the strip is not docked under the title bar")
+      assertEqual(paneTop(), -(f._paneTop + strip:BodyOffset()), "the rows did not make room")
+      assertFalse(f.simStrip ~= nil and f.simStrip:IsShown(), "the simulation strip shows too")
+    end)
+    SW:TogglePreview()
+    if not ok then error(err, 0) end
+    assertFalse(strip:IsShown(), "the test strip outlived the preview")
+    assertEqual(paneTop(), -f._paneTop, "the rows did not move back")
   end)
 
   test("SessionWindow: test mode puts no strip on the session window", function()

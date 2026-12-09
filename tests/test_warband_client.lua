@@ -104,8 +104,9 @@ test("warband: the test-mode dataset has Warband Bank rows on Retail only", func
   end
   assertEqual(warband > 0, RETAIL, "Warband Bank rows: " .. warband)
   -- Every gold movement sits at a store that holds coin: half the guild bank's on Retail, all of
-  -- them on WoW Forever.
-  assertEqual(guildGold, RETAIL and 15 or 30, "guild-bank gold rows")
+  -- them on WoW Forever, plus the fixed large deposit at the guild bank on both and, on WoW
+  -- Forever, the near-cap row too (TS-6).
+  assertEqual(guildGold, RETAIL and 16 or 32, "guild-bank gold rows")
 end)
 
 test("warband: the session preview shows the Warband Bank on Retail only", function()
@@ -115,12 +116,13 @@ test("warband: the session preview shows the Warband Bank on Retail only", funct
     if e.store == W then warband = warband + 1 end
     if e.kind == C.Kind.MONEY then gold = e end
   end
-  assertEqual(warband, RETAIL and 3 or 0, "Warband Bank preview rows")
+  -- Five item rows and the gold row since TS-7 (docs/test-sim/2026-12-09/) grew the preview.
+  assertEqual(warband, RETAIL and 6 or 0, "Warband Bank preview rows")
   assertTrue(gold ~= nil, "the preview carries its one gold movement")
   assertEqual(gold.store, RETAIL and W or "GUILD_BANK", "the gold movement's store")
   assertTrue(NS.Ledger.MONEY_STORES[gold.store], "the preview's gold sits where gold can live")
   assertEqual(gold.guild ~= nil, not RETAIL, "only a guild-bank gold row carries the guild")
-  assertEqual(#rows, 6, "the same six rows on both clients")
+  assertEqual(#rows, 16, "the same sixteen rows on both clients (TS-7)")
 end)
 
 test("warband: the simulator registers the warband scenario and step on Retail only", function()

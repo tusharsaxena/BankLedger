@@ -143,16 +143,22 @@ Total.
 - keyring: a key carried from the keyring into the bank is a deposit on WoW Forever only
 - keyring: a key moved between the keyring and the backpack writes nothing
 
-### test_testmode_client.lua (8)
+### test_testmode_client.lua (14)
 
 - test mode: the seeds are a per-client table picked once by the sample key
-- test mode: Retail's seed row is the pre-port data, Evoker and the modern capitals included
+- test mode: Retail's seed row has its thirteen classes and the modern capitals (TS-10)
 - test mode: WoW Forever's seed row has only the classic classes, no Evoker
 - test mode: WoW Forever's zones are the classic capitals, none of Retail's
 - test mode: every class in each row has a library character, shared or from the seeded crowd
 - test mode: the dataset's classes and zones are this client's own
-- test mode: Retail's dataset is pinned, row for row (the crowd's names since FB2-BL-01)
+- test mode: Retail's dataset is pinned, row for row (re-pinned for TS-1, TS-6 and TS-10)
+- test mode: WoW Forever's dataset is pinned, row for row (TS-1, TS-6 and TS-10) (skipped: Forever-only: pins WoW Forever's dataset)
 - test mode: WoW Forever's dataset is deterministic across runs
+- test mode: every row's item id is its client's own, and the export names it (TS-1)
+- test mode: the sample item tables carry every quality pool, per client (TS-1)
+- test mode: the Retail sample draws an artifact and an heirloom row (TS-1)
+- test mode: the sample holds a gold amount wider than the Qty column (TS-6)
+- test mode: every class the client has appears (TS-10)
 
 ### test_names_client.lua (9)
 
@@ -334,7 +340,7 @@ Total.
 - Ledger: an unknown window state does NOT disarm the guild bank
 - Compat.IsGuildBankVisible is three-valued
 
-### test_ledger_settling.lua (34)
+### test_ledger_settling.lua (35)
 
 - reEnable leaves the addon's own event registrations standing
 - Ledger:Enable registers every event on a build that has them all
@@ -351,6 +357,7 @@ Total.
 - Ledger:ScheduleReconcile does nothing when no frame is open
 - Ledger:CloseContext runs the pending pass instead of waiting out the debounce
 - Ledger.SnapshotsDiffer spots a change on any side
+- Ledger.HeldBaseline holds exactly the ids that changed on any side and did not settle
 - Ledger: a movement whose halves are SECONDS apart is still recorded
 - Ledger: gold spent at the bank window is not recorded as a warband deposit
 - Ledger: a real gold deposit still records when the store balance lands a pass later
@@ -762,7 +769,7 @@ Total.
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 - mode strips pass sim or onEnd, so the right-click menu has something to end (SF-F1)
 
-### test_sessionwindow.lua (39)
+### test_sessionwindow.lua (42)
 
 - SessionWindow drops the Date, Time and Character columns
 - SessionWindow keeps the seven data columns, in table order
@@ -787,6 +794,8 @@ Total.
 - a LedgerChanged under a simulator keeps the session rows that live in the sim log
 - under test mode PruneMissing still walks the real ledger
 - SessionWindow:TogglePreview shows placeholder rows through the real render path
+- SessionWindow: the preview's items are the running client's own (TS-1)
+- SessionWindow: the preview overflows the window's default height (TS-7)
 - SessionWindow:TogglePreview refuses to overwrite a real session
 - a preview session is never pruned against the live ledger
 - a real session replaces a preview session's rows
@@ -802,6 +811,7 @@ Total.
 - the session window is resizable with its floor as the minimum bound
 - a size change outside the grip writes no geometry
 - SessionWindow: a simulation's visit shows the strip under the title bar and moves the rows
+- SessionWindow: the preview session carries the amber test strip, and turning it off hides it (TS-5)
 - SessionWindow: test mode puts no strip on the session window
 
 ### test_insights.lua (79)
@@ -955,7 +965,7 @@ Total.
 - DebugLog: the header toggle flips the same flag as the slash verb
 - DebugLog:UpdateScrollBar is a clean no-op under a stub frame
 
-### test_schema.lua (60)
+### test_schema.lua (61)
 
 - Schema: every row's path resolves against the defaults table
 - Schema: every row declares a label, a widget and a group
@@ -987,6 +997,7 @@ Total.
 - Schema: no tab holds fewer than two controls unless it is exempt by name
 - Schema: two tabs draw a strip at all — a single-group page falls back to sections
 - Schema: Capture puts the quality gate beside the item toggle, and gold on the line below
+- Schema: Capture's three toggles sit under one Items and gold subsection, ahead of the grid
 - Schema: the store grid sits under its own subsection heading, Banks to record
 - Schema: rest and hover sit on ONE line, so they are read across and not down
 - Schema: the Interface tab opens with the control most players reach for
@@ -1114,7 +1125,7 @@ Total.
 - bus: without LibKa0s, NS.MSG is the same four names as a plain table
 - bus: no addon file but core/Constants.lua types a message's wire name
 
-### test_panel.lua (38)
+### test_panel.lua (39)
 
 - Panel: every registered canvas frame is handed to the Settings framework
 - Panel: each canvas frame defines OnCommit, OnDefault and OnRefresh
@@ -1154,8 +1165,9 @@ Total.
 - Panel: no settings tab has a note flush on the control below it (LibKa0s#127)
 - Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)
 - Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)
+- Panel: no settings row draws unheaded after a subsection (OptionsFlow minor 4, options-ui-§7)
 
-### test_panel_filters.lua (42)
+### test_panel_filters.lua (43)
 
 - Panel: the Filters tab draws a SECONDARY strip and renders only the selected list
 - Filters tab: an item id typed into the box goes through Filters:AddBlacklist
@@ -1194,6 +1206,7 @@ Total.
 - Panel: a checkbox write goes through the single write seam
 - Panel: History draws Purge alone — Reset all left with the Master controls tab
 - Panel: the store grid renders as an inverted checkbox set, host-drawn
+- Panel: Capture draws two headings, Items and gold then Banks to record
 - Panel: the store grid has a Warband Bank box on Retail and none on WoW Forever (BL-05)
 - Panel: a tab's only headings are the SUBSECTION ones its rows declare
 - Panel: the storage read-out lands on the History tab and nowhere else
@@ -1219,6 +1232,15 @@ Total.
 - Reset routes: accepting the popup puts the ledger window's live view back to stock
 - Reset routes: the resetall verb and the popup say it is this profile, and the Defaults tooltip is Reset all settings' own
 - Reset routes degraded: library-absent /bl resetall raises the same popup
+
+### test_confirm_combat.lua (6)
+
+- Confirm combat: a settings-page confirmation accepted in combat writes nothing, in the library's words
+- Confirm combat: out of combat a settings-page confirmation runs its act
+- Confirm combat: a confirmation /bl purge or /bl resetall opened keeps the addon's own rule
+- Confirm combat: Clear all… refuses on the press in combat, before any confirm opens
+- Confirm combat: every settings-page press hands its confirm the panel origin; the slash verbs hand none
+- Confirm combat: no confirmation asks InCombatLockdown() itself (options-ui-§2)
 
 ### test_harness.lua (8)
 
@@ -1498,11 +1520,12 @@ Total.
 
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 
-### test_docs.lua (3)
+### test_docs.lua (4)
 
 - docs/smoke-tests.md carries a non-English-client section
 - docs/smoke-tests.md carries a WoW Forever section with its absence and R8 checks
 - docs/ARCHITECTURE.md's map files every Tier 2 doc under Conditional, with a status
+- docs/ARCHITECTURE.md's map names every frozen store this repo keeps (documentation-§3)
 
 ### test_lintconfig.lua (4)
 
@@ -1712,11 +1735,13 @@ Total.
 - SimDrivers: "bonus" names the pool item whose link carries bonus ids
 - SimDrivers: a move the world cannot make fires nothing and says why
 
-### test_sim_session.lua (24)
+### test_sim_session.lua (26)
 
 - Sim session: a real bank frame open refuses, by its context or a live guild frame
 - Sim session: test mode, combat and General visibility each refuse with their own line
 - Sim session: the refusals apply in order: test mode, combat, a real bank, visibility
+- Sim session: a real group or an instance does not refuse (preview-mode's waiver)
+- Sim session: the waiver's condition holds: nothing the simulation runs reads group or instance state
 - Sim session: stood down, Start refuses with the dispatcher's disabled line before anything else
 - Sim session: a second Start while one runs is the library's 'already running'
 - Sim session: a start prints the host's no-save line, builds the world and swaps the dataset
@@ -1763,9 +1788,10 @@ Total.
 - Sim pacing: a step moving a blacklisted item does not stall the run
 - Sim pacing: the flask's late item info under a quality threshold does not stall the run
 
-### test_sim_panel.lua (26)
+### test_sim_panel.lua (27)
 
 - sim panel: the descriptor carries Bank Ledger's presentation fields, and no store
+- sim panel: pinned while a session runs, closable while idle (TS-3, Sim minor 8)
 - sim panel: idle, the rows are Start, one per step and Stop, each beside its typed command
 - sim panel: idle, the rows name the same real items the running session then shows (BL-12)
 - sim panel: idle, a bag change shows on the next refresh (BL-12)
@@ -2002,7 +2028,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -2018,6 +2044,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -2184,7 +2211,7 @@ Total.
 | test_constants.lua | 28 |
 | test_warband_client.lua | 10 |
 | test_keyring_client.lua | 5 |
-| test_testmode_client.lua | 8 |
+| test_testmode_client.lua | 13 |
 | test_names_client.lua | 9 |
 | test_wowhead_client.lua | 6 |
 | test_clients_shape.lua | 8 |
@@ -2192,7 +2219,7 @@ Total.
 | test_ledger.lua | 82 |
 | test_backfill.lua | 15 |
 | test_ledger_guildbank.lua | 26 |
-| test_ledger_settling.lua | 34 |
+| test_ledger_settling.lua | 35 |
 | test_bank_readiness.lua | 29 |
 | test_probe.lua | 21 |
 | test_database.lua | 56 |
@@ -2203,18 +2230,19 @@ Total.
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
-| test_sessionwindow.lua | 39 |
+| test_sessionwindow.lua | 42 |
 | test_insights.lua | 79 |
 | test_export.lua | 45 |
 | test_debuglog.lua | 18 |
-| test_schema.lua | 60 |
+| test_schema.lua | 61 |
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
-| test_panel.lua | 38 |
-| test_panel_filters.lua | 42 |
+| test_panel.lua | 39 |
+| test_panel_filters.lua | 43 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
+| test_confirm_combat.lua | 6 |
 | test_harness.lua | 8 |
 | test_mock.lua | 31 |
 | test_mediasetup.lua | 14 |
@@ -2229,7 +2257,7 @@ Total.
 | test_disabled.lua | 21 |
 | test_surface_parity.lua | 28 |
 | test_register.lua | 1 |
-| test_docs.lua | 3 |
+| test_docs.lua | 4 |
 | test_lintconfig.lua | 4 |
 | test_diagnostics.lua | 29 |
 | test_report_verbs.lua | 6 |
@@ -2240,10 +2268,10 @@ Total.
 | test_sim_world.lua | 19 |
 | test_sample_characters.lua | 12 |
 | test_sim_drivers.lua | 16 |
-| test_sim_session.lua | 24 |
+| test_sim_session.lua | 26 |
 | test_sim_scenario.lua | 9 |
 | test_sim_e2e.lua | 9 |
-| test_sim_panel.lua | 26 |
+| test_sim_panel.lua | 27 |
 | test_sim_checkbox.lua | 11 |
 | test_layers.lua | 13 |
 | test_skinsetup.lua | 19 |
@@ -2258,7 +2286,7 @@ Total.
 | test_skin_verb.lua | 7 |
 | test_glyphs.lua | 3 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
@@ -2266,5 +2294,5 @@ Total.
 | test_skin_switch.lua | 95 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
-| Skipped | 3 |
-| **Total** | **1899** |
+| Skipped | 4 |
+| **Total** | **1922** |

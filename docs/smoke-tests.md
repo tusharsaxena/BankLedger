@@ -23,12 +23,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 74 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen |
+| LEDG-1 – 76 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
-| SESS-1 – 18 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open |
+| SESS-1 – 20 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window |
 | DIAG-1 – 33 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer |
-| SIM-1 – 17 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel |
+| SIM-1 – 18 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 17 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat |
 | FOREVER-1 – 19 | WoW Forever | The WoW Forever port on the Forever client: the clean install, no Warband Bank in the settings, copy, simulator, test mode or session preview, the character bank, the keyring, no phantom rows while the bank loads, socketed bags ignored, two-word names, the default skin, the Forever Wowhead links, the simulator's bank, the guild bank, the probe verbs, running the rest of the file there; the R8 Retail regression checks: a normal visit, a warband-only banker, a second visit, gold in coins |
@@ -191,11 +191,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   then *Sim mode* alone on its own line (R6-SIM), then Reset position and Reset all settings side by
   side. Nothing renamed, reordered or missing. Rewritten 2026-11-04 (R6-SIM: the Sim mode line).
   Result:
-- **PANEL-6. Capture tab.** Capture → *Record items · Minimum quality* on the first line, *Record
-  gold* alone on the second, then a **Banks to record** heading over the three bank checkboxes, with
-  no box or border around them. Open *Minimum quality* → six rows, each the quality's own name in its
+- **PANEL-6. Capture tab.** Capture → an **Items and gold** heading first, with nothing above it,
+  over *Record items · Minimum quality* on the first line and *Record gold* alone on the second;
+  then a **Banks to record** heading over the bank checkboxes, with no box or border around them.
+  Each heading appears once. Open *Minimum quality* → six rows, each the quality's own name in its
   own color followed by " and above": Poor, Common, Uncommon, Rare, Epic, Legendary. A bare number or
-  an uncolored row is the Item seam failing. Rewritten 2026-10-24 (item 020). Result: pass (owner, 2026-10-24)
+  an uncolored row is the Item seam failing. Rewritten 2026-10-24 (item 020); rewritten again
+  2026-12-09 (settings rework: the Items and gold heading), owes a new in-game sign-off.
+  Result:
 - **PANEL-7. Interface tab.** Interface → a **Windows** heading over *Show session window* alone on
   its line, then *Row stripe opacity · Row hover opacity*, the two sliders side by side on the next
   line, *Use the skin's stripe opacity · Use the skin's hover opacity* under them, then a
@@ -305,11 +308,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
     ledger is untouched. Combat ends it. The same as /bl test. To place the session window, use
     /bl session.*
   - **Capture** → as PANEL-6. Hover *Minimum quality* → *Only record items at or above this quality.
-    Gold is not affected. Items on General > Filters > Whitelist are always recorded.*
+    Needs Record items. Gold is not affected. Items on General > Filters > Whitelist are always
+    recorded.*
   - **Filters** → as PANEL-9. The Blacklist blurb reads *Never recorded. Applies to future movements
     only; rows already recorded stay. An item can be on one list only; adding it here takes it off the
-    other.*; the Whitelist blurb opens *Always recorded, even below your Minimum quality (Capture).*
-    and ends with the same two sentences. Click **Clear all…** → the confirm opens (cancel it).
+    other.*; the Whitelist blurb opens *Always recorded, even below your Minimum quality (General >
+    Capture).* and ends with the same two sentences. Click **Clear all…** → the confirm opens (cancel it).
   - **Interface** → as PANEL-7. Hover *Show session window* → *Opens the Current Banking Session
     window at a bank, listing what you move. Turning this off never stops capture, only the window.*
     Hover *Simulation step delay (seconds)* → it opens *Paces /bl sim:*, and the slider still reads
@@ -349,6 +353,17 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   the last entry (or *(none)*), 8 px where it was 14. The note's text and color are unchanged under
   Ka0s Default and under a second skin. **Fail:** a note touching the control below it, a doubled
   gap above *Clear all…*, or a note whose color stops following the skin.
+  Result:
+- **PANEL-36. A confirmation the settings page opened is refused if combat starts under it
+  (options-ui-§2, LibKa0s v1.130.0).** Out of combat open General → History and press *Purge
+  history…*, leave the confirm open, and enter combat (hit a training dummy). Press **Yes**: chat shows
+  the library's gray *settings are locked during combat* line once and no *ledger purged.* line, and
+  the ledger still holds its rows. Repeat with General → Filters → Blacklist → *Clear all…* (the list
+  keeps its ids) and with Master controls → *Reset all settings* (nothing resets). In combat, *Clear
+  all…* itself opens no confirm. Then type `/bl purge`, enter combat, and press **Yes**: the typed verb
+  keeps the addon's own rule and the purge runs. **Fail:** a settings-page confirm that acts in combat,
+  an addon-worded combat line beside the library's, or a `/bl purge` confirm refused by the settings
+  lock.
   Result:
 
 ## PROFILE
@@ -613,19 +628,23 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 - **LEDG-21. Test mode ignores the saved view.** With a view saved, `/bl test` → the sample opens
   unscoped and unfiltered. Leave test mode → the saved view is back, scoped to Current. Result: pass (owner-marked 2026-10-10)
 - **LEDG-22. The sample reads like a real bank.** In test mode → character-bank rows dominate, warband
-  mid-weight, guild lightest; about 60/40 deposit-leaning; about eight characters across distinct
-  classes with two or three clear mains; six real bank-city zones; a hot-item head over a long tail in
-  Top Items; an evening-leaning hour curve; every store, both directions and qualities 0–5 at least
-  once; a date range over 14 days. Result: pass (owner-marked 2026-10-10)
+  mid-weight, guild lightest; about 60/40 deposit-leaning; one character for every class the client
+  has (thirteen on Retail) with two or three clear mains; six real bank-city zones; a hot-item head
+  over a long tail in Top Items; an evening-leaning hour curve; every store, both directions and
+  qualities 0–5 at least once, plus on Retail one Artifact and one Heirloom row; a date range over 14
+  days. Amended 2026-12-09 (TS-1, TS-10: every class, the two extra qualities; last pass owner-marked
+  2026-10-10). Result:
 - **LEDG-70. The sample ledger's people are the library's sample characters (AD-87-BL, LibKa0s#87;
-  FB2-BL-01, LibKa0s#104).** `/bl test`, group by Character → eight characters, each named `Sample…`
-  or `Mock…`: `Mockflame` (mage), `Sampleblade` (paladin), `Samplemender` (priest) and `Mockshield`
-  (warrior), the collection's shared four, plus four from the library's seeded crowd: `Samplepalm`
-  (rogue), `Sampleflare` (druid), `Samplemarsh` (shaman) and `Samplefox` (evoker). `/reload` and
-  `/bl test` again → the same eight. Export the sample as CSV → every `char` value ends `-Samplerealm`
-  or `-Mockrealm`, and guild-bank rows carry `Sample Company`. **Fail:** a name like `Mage-Ravencrest`,
-  any real realm, the guild `Ka0s`, the retired own names (`Mockshade`, `Samplegrove`, `Mocktotem`,
-  `Samplescale`), or a different eight after the reload. Rewritten 2026-11-24 (FB2-BL-01: the crowd's
+  FB2-BL-01, LibKa0s#104).** `/bl test`, group by Character → thirteen characters, one per class, each
+  named `Sample…` or `Mock…`: `Samplehunter` (hunter), `Mockflame` (mage), `Sampleblade` (paladin),
+  `Samplemender` (priest) and `Mockshield` (warrior), the collection's shared five, plus eight from the
+  library's seeded crowd: `Samplepalm` (rogue), `Sampleflare` (druid), `Samplemarsh` (shaman),
+  `Samplefox` (evoker), `Sampletotem` (warlock), `Mockaxe` (death knight), `Mockgrave` (monk) and
+  `Mockember` (demon hunter). `/reload` and `/bl test` again → the same thirteen. Export the sample as
+  CSV → every `char` value ends `-Samplerealm` or `-Mockrealm`, and guild-bank rows carry `Sample
+  Company`. **Fail:** a name like `Mage-Ravencrest`, any real realm, the guild `Ka0s`, the retired own
+  names (`Mockshade`, `Samplegrove`, `Mocktotem`, `Samplescale`), a missing class, or a different
+  thirteen after the reload. Amended 2026-12-09 (TS-10: every class the client has). Rewritten 2026-11-24 (FB2-BL-01: the crowd's
   four replace the ledger's own names). Result:
 - **LEDG-71. The Character dropdown's selection reads apart from every other row (FB2-BL-01, D3;
   LibKa0s v1.113.0, Dropdown minor 4).** With rows from at least two characters of different classes,
@@ -640,9 +659,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   color or in the skin's accent (tan on WoW Forever), a selected character row still in its class
   color, or a Lua error. Added 2026-11-24; amended 2026-11-24 (FB2-BL-02: the owner's ruling, the
   selected row is gold in every skin). Result:
-- **LEDG-23. Sample rows cannot touch real data.** Right-click a sample row → Link to chat available;
-  Blacklist item, Whitelist item and Delete grayed out and click-inert. Then both filter lists on
-  Filters are unchanged. Result: pass (owner-marked 2026-10-10)
+- **LEDG-23. Sample rows cannot touch real data.** Right-click a sample row → all four entries are
+  grayed out and click-inert: Blacklist item, Whitelist item and Delete because the row is a sample,
+  and Link to chat because a sample row carries no item link. Then both filter lists on Filters are
+  unchanged. **Fail:** any entry live on a sample row, or a filter list changed. Amended 2026-12-09
+  (TS-4: Link to chat is live only with an item link, which no sample row carries; last pass
+  owner-marked 2026-10-10). Result:
 - **LEDG-24. Back to real data.** `/bl test` again → real data, strip gone (procedure amended for one strip per mode, BL-10, 2026-10-23). Right-click a real row →
   all four entries live; Delete removes the row and the footer count drops.
   Result: pass (owner-marked 2026-10-23)
@@ -770,11 +792,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   both panes start under the strip, and hovering the strip shows the Test mode tooltip. **Fail:** the
   badge beside the title, a pane under the strip, or no tooltip. Added 2026-10-23 (BL-10). Result: owed (procedure amended for the docked strip and the library footer, AD-88-BL + AD-89-BL, 2026-11-17; last pass owner-marked 2026-10-23)
 - **LEDG-58. The simulation's cyan strip (SM-BL-11).** `/bl sim start bank` → the ledger window shows
-  a CYAN strip under the title bar saying `Simulation: Personal bank - nothing here is saved.`, and
-  no word beside the title. Hover it → the Simulation tooltip (Simulation / Shows: a simulated bank
-  visit; nothing here is saved / Ended by: /bl sim stop, combat, a real bank window). `/bl sim stop`
+  a CYAN strip under the title bar saying `SIM: Personal bank. Nothing here is saved. /bl sim stop ends it.`,
+  and no word beside the title. Hover it → the SIM tooltip (SIM / Shows: a simulated bank visit;
+  nothing here is saved / Ended by: /bl sim stop, combat, a real bank window). `/bl sim stop`
   → the strip goes and the tabs, the filter bar and both panes move back up under the title bar.
-  **Fail:** an amber strip, a badge, or panes left low. Added 2026-10-23 (BL-10). Result: owed (procedure amended for the docked strip and the library footer, AD-88-BL + AD-89-BL, 2026-11-17; last pass owner-marked 2026-10-23)
+  **Fail:** an amber strip, a badge, or panes left low. Added 2026-10-23 (BL-10); procedure amended
+  for the docked strip and the library footer (AD-88-BL + AD-89-BL, 2026-11-17), and 2026-12-09 for
+  the strip's line and tooltip title as the code draws them (TS-4); last pass owner-marked
+  2026-10-23. Result:
 - **LEDG-59. A click raises the ledger window (SM-BL-ZS).** Open a bank so the session window shows,
   then `/bl show` and drag the ledger window over it. Click the session window → it comes to the
   front; click the ledger window → it is in front again. With `/bl config` open, drag the ledger
@@ -875,6 +900,29 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   History list to its end and right-click the last visible row → the whole menu, Delete included, is
   on screen (it is pushed up rather than hanging below the edge). **Fail:** any entry of the menu cut
   off by the screen's edge. Added 2026-12-08. Result:
+- **LEDG-75. The placeholders name real items of this client (TS-1).** Client: both. `/bl test` →
+  every Item cell names a real item of the client, each in its own quality's color. On Retail:
+  Midnight trade goods, consumables and gear first (Refulgent Copper Ore, Bright Linen, Sunfire Silk,
+  Flask of the Magisters, ...), with Linen Cloth, the Hearthstone, Thunderfury and Sulfuras among
+  them, and an Artifact (Ashbringer) and an Heirloom (Bloodied Arcanite Reaper) row once each. On WoW
+  Forever: classic items only (Linen Cloth, Copper Ore, Arcanite Bar, Black Lotus, Lionheart Helm,
+  Thunderfury, ...), no Artifact or Heirloom row and nothing from Retail. Export the sample as CSV and
+  open two `wowhead` links → each opens the item its row names. Leave test mode; away from a bank,
+  `/bl session` → the preview's rows name Refulgent Copper Ore, Bright Linen, Flask of the Magisters
+  (Retail) or Linen Cloth, Copper Ore, Flask of the Titans (WoW Forever), then Thunderfury and the
+  Hearthstone. Close it. With your bags emptied to fewer than four distinct items, `/bl sim start
+  bank` → its rows name Refulgent Copper Ore, Bright Linen, Silvermoon Health Potion (Retail) or Linen
+  Cloth, Copper Ore, Healing Potion (WoW Forever), and the Hearthstone; hover a History row → the
+  item's own tooltip with its icon, never *Retrieving item information* or a blank icon. `/bl sim
+  stop`. Record the Retail and the WoW Forever results on two lines. **Fail:** a bare id, `Item
+  <id>`, a blank icon, a Retail item on WoW Forever, a Wowhead link to a different item, a Linen Cloth
+  in epic purple, or a Lua error. Added 2026-12-09. Result:
+- **LEDG-76. A gold amount too wide for its cell (TS-6).** Client: both. `/bl test`, sort by Qty
+  descending → the top gold rows (about 9,876,543 g at the Warband Bank and 2,500,000 g at the Guild
+  Bank on Retail; about 213,456 g and 50,000 g at the Guild Bank on WoW Forever) are cut short in the
+  Qty cell; hover one → the tooltip's Amount line shows the whole amount in coins. Insights → the gold
+  cards read the larger totals in coins, whole. **Fail:** a Qty cell spilling into the next column, a
+  tooltip that truncates too, or a gold card cut short. Added 2026-12-09. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1050,6 +1098,22 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   to the right edge of the screen and hover a row again → it opens left of the window. `/bl sim
   stop`. **Fail:** a tooltip over the rows, off a corner or under the cursor, or lost lines. Added
   2026-11-18. Result:
+- **SESS-19. The preview session says it is a sample (TS-5).** Client: both. Away from a bank,
+  `/bl session` → the window opens on its sample rows with an amber strip directly under the title
+  bar saying `SAMPLE: a placeholder banking session, not a real visit.`, and the rows start below it.
+  Hover the strip → the *Sample session* tooltip above it (what it shows, and that `/bl session` or a
+  real bank visit ends it). `/bl session` again → the window and the strip go. `/bl session`, then
+  right-click the strip and end it → the preview ends. `/bl session`, then open your bank → the
+  strip goes and the window shows the real visit. **Fail:** placeholder rows with no strip, the cyan
+  strip in its place, both strips at once, rows under the strip, or the strip left on a real visit.
+  Added 2026-12-09. Result:
+- **SESS-20. The preview overflows the window (TS-7).** Client: both. Master controls ▸ Reset
+  position, `/reload`, then `/bl session` →
+  sixteen rows (fifteen items and one gold movement), more than the window shows at its default
+  height: the list scrolls with the mouse wheel to the last row, and no row is cut in half at the
+  bottom. Drag the resize grip down until every row shows → the scroll stops. `/bl session` to close.
+  **Fail:** every row fitting at the default height, a list that will not scroll to its end, or a
+  half-drawn row. Added 2026-12-09. Result:
 
 ## DIAG
 
@@ -1192,8 +1256,8 @@ settings; a quality threshold, an unticked store or a Track toggle changes them,
 failure.
 
 - **SIM-1. A bank simulation, start to stop (SM-BL-18).** `/bl sim start bank` → the ledger window
-  opens with the cyan strip `Simulation: Personal bank - nothing here is saved.` under the filter
-  bar (no red TEST MODE badge), and the step panel, *Ka0s Bank Ledger - Simulation*, docks beside
+  opens with the cyan strip `SIM: Personal bank. Nothing here is saved. /bl sim stop ends it.` under
+  the title bar (no red TEST MODE badge), and the step panel, *Ka0s Bank Ledger - SIM*, docks beside
   the window. The run plays on its own → the five steps play in order (procedure amended for
   auto-play, BL-01, 2026-10-23; the strip's color for one strip per mode, BL-10, 2026-10-23); History gains three
   Character Bank rows (two deposits, one withdrawal) named after items from your own bags, Insights
@@ -1201,7 +1265,8 @@ failure.
   lists them, and closes when it closes. `/bl sim stop` → one stop line, the strip and the panel
   go, the window shows your real history, and the tooltip's movement count is the number you noted.
   **Fail:** a simulated row left in the real history, a changed count, or the TEST MODE badge.
-  Result: pass (owner-marked 2026-10-23)
+  Amended 2026-12-09 (TS-4: the strip's line, its place under the title bar and the panel's title as
+  the code draws them; last pass owner-marked 2026-10-23). Result:
 - **SIM-2. Each refusal is one line (SM-BL-19).** Try `/bl sim start bank` in each state below → the
   quoted line, nothing opens and no strip appears. In combat (a training dummy): `A simulation cannot
   start in combat.` With `/bl test` on: `Turn test mode off before starting a simulation.` (turn it
@@ -1306,38 +1371,53 @@ failure.
   ticked. Untick it → the simulation stops (its stop line prints), the ledger window's sim strip goes,
   the step panel closes and the box reads unticked. With the page open, `/bl sim start bank` → the box
   ticks at once; `/bl sim stop` → it stays ticked while the step panel is still open, and closing the
-  panel with its close button unticks it at once. Close the settings window, `/bl sim start bank`,
+  panel from the minimap button's right-click *Sim mode* unticks it at once. Close the settings window, `/bl sim start bank`,
   reopen Master controls → the box is ticked; the launcher's right-click menu shows *Sim mode* checked
   too. Pull a target dummy → combat ends the simulation; the box stays ticked while the step panel is
-  open and unticks once you close it. In combat, with the panel closed, tick it → no simulation starts
+  open and unticks once you close it from the launcher's *Sim mode*. In combat, with the panel closed, tick it → no simulation starts
   and the panel opens, so the box reads ticked; untick it → the panel closes. Start one,
   then Reset all settings ▸ Yes → the simulation keeps running and the box stays ticked (OWNER_SCOPE
   C.13: a reset touches no state the session reads). `/reload` → the box is unticked. **Fail:** a
   tick that does anything other than what bare `/bl sim` does, an untick that leaves the simulation
   running or the step panel open, a box that disagrees with "the step panel is open or `/bl sim
-  status` says one runs", or a Lua error. Rewritten 2026-11-04 (R7-SIM: the box follows the panel).
-  Result: Passed (owner, 2026-11-04)
+  status` says one runs", or a Lua error. Rewritten 2026-11-04 (R7-SIM: the box follows the panel);
+  amended 2026-12-09 (TS-3: the step panel has no close button, so it is closed from the launcher;
+  last pass owner, 2026-11-04). Result:
 - **SIM-16. The Sim mode box follows the step panel as well as the run (R7-SIM, LibKa0s R7-L1).** Out
   of combat, with test mode off and no bank open, open `/bl config` → General → Master controls and
   leave it open. `/bl sim` → the step panel opens idle and the box ticks at once. Untick it → the panel
-  closes and the box is unticked. Tick it → the panel opens and the box stays ticked. Press Escape (or
-  the panel's close button) → the panel closes and the box unticks at once. `/bl sim start bank`, then
-  close the step panel with its close button while the run plays → the box stays ticked until the run
-  ends or `/bl sim stop`, then unticks. `/bl sim` again, so the panel is open and idle, then open the
+  closes and the box is unticked. Tick it → the panel opens and the box stays ticked. Press Escape →
+  the idle panel closes and the box unticks at once. Tick it again, then click the minimap button's
+  right-click *Sim mode* → the panel closes and the box unticks at once. `/bl sim start bank`, then
+  close the ledger window while the run plays and press Escape → the panel stays and the box stays
+  ticked; `/bl sim stop` → the run ends, the panel stays open idle and the box stays ticked. `/bl sim` again, so the panel is open and idle, then open the
   minimap button's right-click menu → *Sim mode* is checked; click it → the panel closes, and the box
   and the menu entry both read unchecked. **Fail:** the box or the menu entry unticked while the panel
   is open, ticked with the panel closed and nothing running, a tick that leaves it unticked, an untick
-  that leaves the panel open, or a Lua error.
-  Result: Passed (owner, 2026-11-04)
+  that leaves the panel open, or a Lua error. Amended 2026-12-09 (TS-3: the pinned panel; last pass
+  owner, 2026-11-04); amended again 2026-12-09 (LibKa0s v1.130.0, `close = "session"`: Escape closes
+  the idle panel, never a running one). Result:
 - **SIM-17. Every start shows the step panel (FB2-BL-01, D2; LibKa0s v1.113.0, Sim minor 5).** Out of
   combat, test mode off, no bank open. With the step panel closed, `/bl sim start bank` → the panel
-  opens docked beside the ledger window and the run plays. Close the panel with its close button while
-  it plays, then `/bl sim restart` → the panel opens again. `/bl sim stop`, close the panel, then
-  `/bl sim start guild` → the panel opens. `/bl sim stop`, close it, `/bl sim` → it opens idle; press
-  its Start → the session starts with the panel still up. Close everything, then tick Master
-  controls' *Sim mode* → the panel opens; and from the minimap button's right-click *Sim mode* the same.
-  **Fail:** any start that leaves the panel closed, a panel that floats while the ledger window is
-  open, or a Lua error. Added 2026-11-24. Result:
+  opens docked beside the ledger window and the run plays. `/bl sim restart` → the panel is still up
+  and the run starts over. `/bl sim stop`, close the panel from the minimap button's right-click
+  *Sim mode*, then `/bl sim start guild` → the panel opens. `/bl sim stop`, close it the same way,
+  `/bl sim` → it opens idle; press its Start → the session starts with the panel still up. Close
+  everything, then tick Master controls' *Sim mode* → the panel opens; and from the minimap button's
+  right-click *Sim mode* the same. **Fail:** any start that leaves the panel closed, a panel that
+  floats while the ledger window is open, or a Lua error. Added 2026-11-24; amended 2026-12-09 (TS-3:
+  the panel has no close button, so it is closed from the launcher). Result:
+- **SIM-18. The step panel stays up for the whole session (TS-3).** Out of combat, test mode off, no
+  bank open. `/bl sim start bank` → the step panel opens beside the ledger window with no close
+  button in its title band (the settings mark alone). Close the ledger window by its close button,
+  then press Escape → the step panel stays on screen, the run keeps playing, and the panel floats
+  where the window was. `/bl sim stop` → the panel stays, idle, and its close button is back in the
+  title band. Press Escape → the idle panel closes. `/bl sim`, then untick Master controls' *Sim mode*
+  → the panel closes. `/bl sim`, and close it by its close button → it closes. **Fail:** a close button
+  on the panel while a session runs, the running panel closing on Escape or with the ledger window, a
+  running session with neither the strip nor the panel on screen, or an idle panel with no close
+  button or deaf to Escape. Added 2026-12-09; amended the same day (LibKa0s v1.130.0, `close =
+  "session"`: the pin lasts only while a session runs). Result:
 
 ## SKIN
 
@@ -1839,13 +1919,14 @@ guild bank it can deposit to, some gold, and a key on its keyring for FOREVER-6.
   row, one `closed, held change dropped` line). `/bl sim stop`, `/bl debug off`. **Fail:** a warband
   scenario or step anywhere, or a Lua error. Result: PASS (owner, 2026-11-24)
 - **FOREVER-4. Test mode and the session preview are Forever's (BL-05, BL-09).** Client: WoW Forever.
-  `/bl test` → the sample has Character Bank, Guild Bank and Bags rows and no Warband Bank row; the
-  characters read "First Surname" with no realm; the classes are the classic ones (a Warlock where
-  Retail has an Evoker, never an Evoker); the zones are the classic capitals (Ironforge, Orgrimmar,
+  `/bl test` → the sample has Character Bank and Guild Bank rows and no Warband Bank row; the
+  characters read "First Surname" with no realm; the classes are the classic nine, each once at least
+  (a Hunter and a Warlock among them, never an Evoker); the zones are the classic capitals (Ironforge, Orgrimmar,
   Undercity, Stormwind City, Thunder Bluff, Darnassus). Leave test mode. Away from a bank,
   `/bl session` → the preview's item rows sit on Character Bank and Guild Bank, and its gold row is
   on Guild Bank with your guild's name. **Fail:** a Warband Bank row, an Evoker, a Retail zone such
-  as Valdrakken or Dornogal, a `Name-Realm` character, or a Lua error. Result: PASS (owner, 2026-11-24)
+  as Valdrakken or Dornogal, a `Name-Realm` character, or a Lua error. Amended 2026-12-09 (TS-4: the
+  sample never had Bags rows; TS-10: every classic class; last pass owner, 2026-11-24). Result:
 - **FOREVER-5. The character bank records (probes P1, P2).** Client: WoW Forever. CAPT-1 and CAPT-2
   at a Forever banker: deposit a stack into the first bank tab, then withdraw part of it → a Deposit
   and a Withdraw to Character Bank with the right counts. Repeat in a bought bag tab → the same rows.
@@ -2177,3 +2258,20 @@ has no check of its own.
 The *Sim mode* box now follows the step panel through the library's `onShown` (Sim minor 7) in
 place of hooks on the panel's frame; SIM-16's expected result is unchanged and keeps its pass mark,
 and it is the check to re-run for it.
+
+Rewritten by the 2026-12-09 test and sim mode re-look (`docs/test-sim/2026-12-09/`, item TS-4) to
+what the code draws, so their pass marks came off, awaiting the owner: LEDG-23 (Link to chat grayed
+on a sample row), LEDG-58 and SIM-1 (the strip's `SIM:` line, its place under the title bar and the
+panel's *Ka0s Bank Ledger - SIM* title) and FOREVER-4 (no Bags rows). The step panel is pinned
+(TS-3: no close button, no Escape), so SIM-15, SIM-16 and SIM-17 close it from the launcher and
+their pass marks came off; SIM-18 is new, awaiting the owner. The sample data moved to real items
+of each client, every class and two gold rows near the cap (TS-1, TS-6, TS-10): LEDG-22, LEDG-70
+and FOREVER-4 were amended and their pass marks came off; LEDG-75 (on both clients) and LEDG-76 are
+new, awaiting the owner. The session preview wears the amber test strip (TS-5) and overflows
+the window's default height (TS-7): SESS-19 and SESS-20 are new, awaiting the owner.
+
+Added by the LibKa0s v1.130.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, its P4
+follow-up), awaiting the owner: PANEL-36 (a settings-page confirmation refused when combat starts
+under it, `O.RefuseInCombat`). The step panel's pin follows the session (`close = "session"`, Sim
+minor 8): SIM-16 and SIM-18 were amended (the idle panel has its close button and Escape back), with
+no pass mark to come off.

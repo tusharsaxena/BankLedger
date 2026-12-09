@@ -33,7 +33,7 @@ it checks the TOC's two numbers, the README's badge and first sentence, the gate
 per-client table has its own suite, run on both profiles: `test_compat_client` (the client
 readers), `test_warband_client` (the Warband Bank, R1), `test_keyring_client` (R5),
 `test_bank_readiness` (R8; with `test_constants`, it also pins the container groups and the
-readiness judgment the addon reads from `LibKa0s-Compat-1.0`, LibKa0s#101), `test_testmode_client` (test-mode seeds), `test_names_client` (two-word
+readiness judgment the addon reads from `LibKa0s-Compat-1.0`, LibKa0s#101), `test_testmode_client` (test-mode seeds and the real per-client sample items, TS-1), `test_names_client` (two-word
 name surfaces), `test_wowhead_client` (R7) and `test_probe` (R4). A case about the Warband Bank's own
 behavior passes `T.WARBAND_ONLY` as its skip reason, a declared skip on WoW Forever, and a case
 that pins a Ka0s Default value runs inside `T.onKa0sDefault`, because a new Forever profile wears
@@ -252,7 +252,7 @@ sudo luarocks install luacheck
 Syntax-check a single file with `luac -p path/to/file.lua`.
 
 The full toolchain — `lizard` (which does **not** install with `pip` on Ubuntu 24.04), `git` and the
-POSIX `ls` two suites shell out to, and the Python/Pillow the logo art needs — is listed with
+POSIX `ls` and `find` the suites shell out to, and the Python/Pillow the logo art needs — is listed with
 install and verification commands in the root [`DEPENDENCIES.md`](../DEPENDENCIES.md)
 (documentation-§7).
 
@@ -326,25 +326,28 @@ tests/
                            --   assertion reads the kit's recording registry -- registrations,
                            --   timers, shown frames, SavedVariables writes, printed lines --
                            --   and NONE reads a handler's return value, because an early
-                           --   return is exactly what a draw gate does. Eighteen cases:
+                           --   return is exactly what a draw gate does. Twenty-one cases:
                            --   baseline and empty registration set (through the one write
                            --   seam), no armed timer, the prune postponed rather than
-                           --   canceled, the two at-the-bank cases, no shown frame, fire
+                           --   canceled, the skin notice's combat retry canceled, the two
+                           --   at-the-bank cases, no shown frame, fire
                            --   everything at it anyway (registered and unconditionally), the
                            --   CONTROL proving the write and print surveys can see a survivor,
                            --   the slash surface walked over every NS.COMMANDS entry, both
                            --   diagnostics forms reaching RunDiagnostics while down, /bl
                            --   profile listing and switching unrefused (a host live verb), the
-                           --   feature-verb refusal, the launcher's clicks and grayed menu, its
-                           --   tooltip, no host gate on it, restore-from-current-state, the
-                           --   two-hold latch, and the `disabled` hold re-taken at load
+                           --   feature-verb refusal, the launcher's clicks and grayed menu, the
+                           --   Show window key's one refusal line, the launcher's tooltip, no
+                           --   host gate on it, restore-from-current-state, the two-hold latch,
+                           --   the `disabled` hold re-taken at load, and a simulation refused
+                           --   with the disabled line
   test_sample_characters.lua -- the made-up people, all LibKa0s-Sim-1.0's (LibKa0s#87, #104):
                            --   NS.SampleCharacters is Sim.Sample(NS.SAMPLE_CLIENT), no host copy
                            --   of the rows, a crowd character is the seeded Sim.SampleCrowd row
                            --   of its class, the rows are in the client's shape (Name-Realm
-                           --   Retail, First Surname Forever), test mode's eight characters follow
-                           --   the convention with the shared four by class and the other four
-                           --   from the crowd, the sample guild, no sample person without the
+                           --   Retail, First Surname Forever), test mode's characters, one per class
+                           --   the client has, follow the convention with the shared five by
+                           --   class and the rest from the crowd, the sample guild, no sample person without the
                            --   library, and no Sample or Mock name literal in the shipped source
   test_report_verbs.lua    -- the two report verbs on D:Report (debug-logging-15, LibKa0s#79):
                            --   `/bl debug scan` and `/bl debug panel` land with logging off and
@@ -518,8 +521,9 @@ lua tests/run.lua --list > docs/test-cases.md
 Its `## Totals` table counts only the cases that run (kit revision 38): a declared skip is listed by
 name in its group and counted on a separate `| Skipped | N |` row, never in **Total**. The badge
 tracks **Total**, so it reads `<Total>/<Total>` while the skips stand apart: today the diagnostics
-contract's declared opt-out, plus the two WoW Forever-only `SimWorld` cases on the Retail profile
-(under `KA0S_KIT_CLIENT=forever` it is the opt-out plus 23 Retail-only cases, the Warband Bank's among
-them, 24 in all; `docs/test-cases.md` is generated on the Retail profile).
+contract's declared opt-out, plus three WoW Forever-only cases on the Retail profile (the two
+`SimWorld` cases and the WoW Forever test-mode pin), four in all (under `KA0S_KIT_CLIENT=forever` it
+is the opt-out plus 25 Retail-only cases, the Warband Bank's and the Retail test-mode pin among them,
+26 in all; `docs/test-cases.md` is generated on the Retail profile).
 
 There is no CI. This is deliberately local and hand-run.

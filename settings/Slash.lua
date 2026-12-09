@@ -3,13 +3,37 @@ NS.Slash = NS.Slash or {}
 local Sl = NS.Slash
 local print = NS.Print   -- secret-safe, [BL]-prefixed shared printer (events-frames-taint-§8)
 
--- Confirm dialogs for the destructive actions. Registered once; in-game only.
+-- The origin token a settings-page control hands its confirm as the popup's data
+-- (StaticPopup_Show(name, nil, nil, Sl.FROM_PANEL)), so the accept knows the page opened it.
+-- `/bl purge` and `/bl resetall` open the same popups with no data.
+Sl.FROM_PANEL = "panel"
+
+--- The combat refusal a confirmation's accept asks (options-ui-§2, LibKa0s v1.130.0 Options minor
+--- 41, anti-pattern #132). A popup a settings-page control opened sits at DIALOG above the page's
+--- combat cover, so its Yes can land mid-pull where the library's write seam never sees it: the
+--- library's own refusal answers, with its gray notice once per combat and its one `[Cfg]` line, and
+--- the act writes nothing. Only for that origin: a slash verb is not the options surface and keeps
+--- the addon's own combat rule, so a popup opened with no data is never refused here. Without the
+--- library NS.Helpers is the degraded stub, which answers false (no page, no lock).
+--- @param data any the popup's data
+--- @param kind string the refused act, as the library's `[Cfg]` line names it
+--- @param subject string what it would have changed
+--- @return boolean refused
+function Sl.RefusedFromPanel(data, kind, subject)
+  if data ~= Sl.FROM_PANEL then return false end
+  local O = NS.Helpers
+  return (O and type(O.RefuseInCombat) == "function" and O.RefuseInCombat(kind, subject)) and true or false
+end
+
+-- Confirm dialogs for the destructive actions. Registered once; in-game only. Each OnAccept starts
+-- with Sl.RefusedFromPanel (above): the press half of options-ui-§2 is at each settings-page control.
 if type(StaticPopupDialogs) == "table" then
   StaticPopupDialogs["KA0S_BANKLEDGER_PURGE"] = {
     text = "Delete ALL " .. NS.BRAND_NAME .. " history? This cannot be undone.",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function()
+    OnAccept = function(_, data)
+      if Sl.RefusedFromPanel(data, "purge", "history") then return end
       -- Purge answers false when a simulation started after this confirm opened; it has already
       -- printed its refusal, so claiming a purge here would be false.
       if not (NS.Database and NS.Database.Purge) or NS.Database:Purge() == false then return end
@@ -27,7 +51,10 @@ if type(StaticPopupDialogs) == "table" then
       .. "it is discarded — your other profiles are not affected.",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function() Sl:ResetEverything() end,
+    OnAccept = function(_, data)
+      if Sl.RefusedFromPanel(data, "reset", "profile") then return end
+      Sl:ResetEverything()
+    end,
     timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
     preferredIndex = 3,
   }
@@ -39,7 +66,8 @@ if type(StaticPopupDialogs) == "table" then
       .. "again; your existing history is unaffected.",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function()
+    OnAccept = function(_, data)
+      if Sl.RefusedFromPanel(data, "clear", "blacklist") then return end
       local n = (NS.Filters and NS.Filters:ClearList("blacklist")) or 0
       print("blacklist cleared:", n, n == 1 and "id." or "ids.")
     end,
@@ -50,7 +78,8 @@ if type(StaticPopupDialogs) == "table" then
     text = "Clear ALL item ids from the whitelist?",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function()
+    OnAccept = function(_, data)
+      if Sl.RefusedFromPanel(data, "clear", "whitelist") then return end
       local n = (NS.Filters and NS.Filters:ClearList("whitelist")) or 0
       print("whitelist cleared:", n, n == 1 and "id." or "ids.")
     end,
@@ -121,9 +150,14 @@ end
 ---
 --- Defined ABOVE the library branch on purpose, so both arms' CliResetAll resolve the same one.
 --- Recorded history is never part of it; `/bl purge` deletes history alone.
-function Sl:RequestResetAll()
+---
+--- `origin` is Sl.FROM_PANEL from the settings-page controls, which the library has already refused
+--- at the press in combat, and rides to the popup as its data so the accept refuses too
+--- (options-ui-§2). `/bl resetall` passes none.
+--- @param origin string|nil
+function Sl:RequestResetAll(origin)
   if type(StaticPopup_Show) == "function" then
-    return StaticPopup_Show("KA0S_BANKLEDGER_RESETALL")
+    return StaticPopup_Show("KA0S_BANKLEDGER_RESETALL", nil, nil, origin)
   end
   return Sl:ResetEverything()
 end

@@ -122,7 +122,8 @@ test("sample characters: every test-mode character follows the convention, none 
     n = n + 1
     assertTrue(conventional(key), "an unconventional test-mode character: " .. key)
   end
-  assertEqual(n, 8, "the sample ledger's eight characters")
+  -- One character per class the client has (TS-10): Retail's thirteen, WoW Forever's nine.
+  assertEqual(n, #NS.LedgerTable.TEST_SEEDS.classes, "one sample character per class")
 end)
 
 test("sample characters: test mode's protagonists are the shared rows, by class", function()
@@ -159,7 +160,7 @@ test("sample characters: without the library test mode keys each row by its clas
     n = n + 1
     assertEqual(key, classOf[key], "a degraded row named a person: " .. key)
   end
-  assertEqual(n, 8, "the degraded sample ledger's eight classes")
+  assertEqual(n, #ns.LedgerTable.TEST_SEEDS.classes, "the degraded sample ledger's classes")
 end)
 
 test("sample characters: test mode's other classes are the library's seeded crowd", function()
@@ -173,7 +174,13 @@ test("sample characters: test mode's other classes are the library's seeded crow
       assertEqual(key, NS.SampleCrowdCharacterOf(cls, NS.LedgerTable.TEST_CROWD_SEED).fullName, cls)
     end
   end
-  assertEqual(crowd, 4, "four classes beyond the five protagonists' (Rogue, Druid, Shaman, Evoker or Warlock)")
+  -- Every class the five protagonists lack (TS-10): eight on Retail, four on WoW Forever.
+  local lacking = 0
+  for _, cls in ipairs(NS.LedgerTable.TEST_SEEDS.classes) do
+    if not protagonists[cls] then lacking = lacking + 1 end
+  end
+  assertEqual(crowd, lacking, "the classes beyond the five protagonists'")
+  assertEqual(crowd, NS.SAMPLE_CLIENT == "forever" and 4 or 8, "the crowd's classes on this client")
   assertTrue(next(seen) ~= nil)
 end)
 

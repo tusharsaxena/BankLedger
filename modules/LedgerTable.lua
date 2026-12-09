@@ -956,10 +956,11 @@ end
 -- The row menu's entries, as plain data — no frames, so the enable rules are unit-testable.
 --
 -- Every entry that WRITES is disabled while a synthetic dataset, test or sim (Database:DatasetKind),
--- is on screen. The sample rows carry
--- synthetic item ids (190001+) that exist nowhere but State, so blacklisting one used to put a fake
--- id into the real, persisted capture filter, and Delete matched nothing in storage while still
--- broadcasting LedgerChanged — the row visibly stayed (F-002). "Link to chat" mutates nothing and
+-- is on screen. The sample rows live nowhere but State (their ids were synthetic, 190001+, until
+-- TS-1 made them real items of the client), so blacklisting one used to put a fake id into the
+-- real, persisted capture filter, and Delete matched nothing in storage while still broadcasting
+-- LedgerChanged — the row visibly stayed (F-002). A real id is no safer: blacklisting it from a
+-- sample would still change what the real capture records. "Link to chat" mutates nothing and
 -- stays available.
 --
 -- The two filter confirmations hand the printer their parts as arguments (events-frames-taint-§8)

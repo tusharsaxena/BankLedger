@@ -182,3 +182,32 @@ test("docs/ARCHITECTURE.md's map files every Tier 2 doc under Conditional, with 
       "`" .. name .. "` is a Tier 2 doc and sits in the Tier 3 table")
   end
 end)
+
+-- The Documentation map names, once each, every frozen store documentation-§3 lists that this repo
+-- keeps. Standard v2.129.0 added `docs/test-sim/<date>/` and `docs/settings-rework/<date>/` to the
+-- list (and LibKa0s v1.130.0's kit revision 73 skips both in the prose gate); this repo kept both
+-- from 2026-12-09, and its map named only the first. The stores are read off `git ls-files`, so a
+-- store this repo does not keep owes no mention.
+-- red under: a kept store missing from the map's out-of-scope sentence.
+local FROZEN_STORES = {
+  "audits", "reviews", "automated-tests", "perf-analysis", "revendor", "seed-research", "test-sim",
+  "settings-rework", "superpowers", "investigations",
+}
+
+test("docs/ARCHITECTURE.md's map names every frozen store this repo keeps (documentation-§3)", function()
+  local body = readFile("docs/ARCHITECTURE.md")
+  local map = body:match("\n## Documentation map\n(.-)\n### ")
+  assertTrue(map ~= nil, "docs/ARCHITECTURE.md has no `## Documentation map` preamble")
+  local kept = 0
+  for _, store in ipairs(FROZEN_STORES) do
+    local p = io.popen("git ls-files docs/" .. store .. "/ 2>/dev/null")
+    local listed = p and p:read("*l") or nil
+    if p then p:close() end
+    if listed and listed ~= "" then
+      kept = kept + 1
+      assertTrue(map:find("`docs/" .. store .. "/", 1, true) ~= nil,
+        "the map keeps `docs/" .. store .. "/` but its out-of-scope sentence does not name it")
+    end
+  end
+  assertTrue(kept >= 5, "git ls-files found only " .. kept .. " frozen stores; is git available?")
+end)

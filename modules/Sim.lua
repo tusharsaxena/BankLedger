@@ -98,9 +98,18 @@ end
 
 -- Each answers its line or nil, checked in this order; the second value is the guard the [Sim] line
 -- names. The library runs the refusal inside NS.SimSeam:Live, so every world read below answers the
--- real client, and it has already refused an unknown scenario and a second session. A real group,
--- an instance and being unguilded are NOT refused: nothing the engine computes reads them, and the
--- guild scenario invents a guild.
+-- real client, and it has already refused an unknown scenario and a second session. Being unguilded
+-- is NOT refused: the guild scenario invents a guild.
+--
+-- THE INSTANCE AND GROUP WAIVER (preview-mode, *The in-game simulator*, the refusal bullet, standard
+-- v2.129.0): neither a real group nor an instance is refused, a waiver the standard grants a host whose
+-- simulation computes, shows and fires nothing that reads that state and sends nothing. Both hold
+-- here: the engine reads no party or raid unit, roster, group type, instance type or difficulty
+-- (tests/test_sim_session.lua scans every loaded file but modules/Probe.lua's client report for one),
+-- and the simulator sends nothing and writes no SavedVariables. Players bank in parties and in
+-- instanced hubs, so the two refusals would block a harmless preview at the very bank a party stands
+-- at. A read of either state added to the engine withdraws the waiver: add both checks here, each with
+-- its L line and [Sim] guard, in the same change. Combat stays refused (below).
 local CHECKS = {
   function()
     -- The dispatcher's own line (slash-commands-§7): settings/Slash.lua answers it on both arms.
@@ -390,6 +399,14 @@ local PANEL = {
   anchorTo = function() return Host.PanelAnchor() end,
   onShown = function() Host.RepaintSettings() end,
   check = NS.Icon and NS.Icon("confirm") or nil,
+  -- Pinned for the session (Sim minor 8, d.panel.close = "session", LibKa0s v1.130.0; preview-mode,
+  -- the step panel staying up for the whole session; TS-3 of docs/test-sim/2026-12-09/): the
+  -- session's strip rides the ledger window, which the player can close mid-run, so while a session
+  -- runs the panel is the marker no click takes away, with no close mark and no Escape. Idle, it is an
+  -- ordinary closable window again: its close mark and Escape come back (Sim minor 7's `false` pinned
+  -- the idle panel too). Unticking Sim mode, the launcher's Sim mode entry (NS.ToggleSim) and a
+  -- stand-down stop still hide it through HidePanel; a typed or Stop-row stop leaves it open, idle.
+  close = "session",
 }
 Host.PANEL = PANEL
 

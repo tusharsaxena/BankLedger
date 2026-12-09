@@ -119,15 +119,20 @@ beside a strip.
 
 **A simulation is marked by the simulation strip, never the badge** (BankLedger#24, `preview-mode`,
 `LibKa0s-Sim-1.0` host contract H8). While `Database:DatasetKind()` is `"sim"`, `B:UpdateTestStrip()`
-sets `frame.simStrip`'s text to *Simulation: &lt;scenario&gt; - nothing here is saved.* (the running
-scenario's label, `NS.SimHost.MarkerText()`) and shows it with the same body offset; the test strip
-and the badge stay hidden. Its tooltip (`B.StripTipLines()`) says *Simulation*, what it
+sets `frame.simStrip`'s text to *SIM: &lt;scenario&gt;. Nothing here is saved. /bl sim stop ends it.*
+(the running scenario's label, `NS.SimHost.MarkerText()`) and shows it with the same body offset; the
+test strip and the badge stay hidden. Its tooltip (`B.StripTipLines()`) says *SIM*, what it
 shows and what ends it (`/bl sim stop`, combat, a real bank window). The **session window** draws the
 simulated rows too, so it gets its own `TestStrip` in the simulation flavor (`kind = "sim"`,
 `f.simStrip`) with the same line while the dataset is `"sim"`,
 docked by the library directly under its title bar (`dock = "title"`, LibKa0s#88; it was 5px in and
 2px down), its pane moved down by the strip's `strip:BodyOffset()`, 18 (`SW:UpdateTestStrip()`, also
-run on every `SW:Show`, and the strip's `onOffset`). Test mode never marks the session window: its session rows are real. Both
+run on every `SW:Show`, and the strip's `onOffset`). Test mode never marks the session window: its session rows are real.
+`/bl session`'s preview does mark it (TS-5): while `SW.previewSession` is on, a second `TestStrip`
+in the test flavor (`kind = "test"`, `f.testStrip`) docks in the same place with
+*SAMPLE: a placeholder banking session, not a real visit.*, its own tooltip (*Sample session*, what it
+shows, and that `/bl session` or a real bank visit ends it), and a right-click that ends the preview;
+the pane makes room for whichever strip shows, and the two never show together. Both
 strips read the one predicate, and a session listener (`NS.Sim:AddListener` in `modules/Sim.lua`)
 repaints both when a simulation starts and when it stops.
 
@@ -151,8 +156,12 @@ how many rows it recorded), the Start and Stop tooltips, and the `confirm` tick.
 by any path (`/bl sim start`, the panel's Start, a Restart, a host's own Start): the library's Start
 shows it once `prepare` has opened the ledger window (LibKa0s v1.113.0, FB2-BL-01). A bare `/bl sim`,
 the Master controls *Sim mode* box and the launcher's *Sim mode* open it too; `/bl sim panel` toggles it. While
-it is shown the Master controls *Sim mode* box reads ticked, and its `OnShow` and `OnHide` repaint an
-open settings page (`NS.SimHost.WatchPanel()`, R7-SIM). It
+it is shown the Master controls *Sim mode* box reads ticked, and the descriptor's `onShown` (Sim minor
+7) repaints an open settings page each time its shown flag changes (R7-SIM). **While a session runs it
+is pinned** (`close = "session"`, Sim minor 8, LibKa0s v1.130.0; TS-3): no close mark and no Escape,
+because the session's strip rides the ledger window, which the player can close mid-run, and the panel
+is then the one marker left. Idle, it is an ordinary closable window: its close mark and Escape are
+back. Unticking *Sim mode*, the launcher's *Sim mode* entry and a stand-down stop hide it either way. It
 **docks** right of the ledger window (8px, top edges aligned), or left when the right has no room, and
 floats when the ledger window is shut (`NS.SimHost.PanelAnchor()` answers the window only while it is
 shown). **Its position is session-only** (OWNER_SCOPE C.11, host contract H10): a dragged point is

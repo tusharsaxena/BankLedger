@@ -22,7 +22,10 @@ install*; [`docs/testing.md`](docs/testing.md) answers *how to verify* — neith
   Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1 and LibDBIcon-1.0, and
   every one of them is **vendored** under `libs/` and committed (the TOC's library block in `BankLedger.toc`, and the
   "vendored in libs/" comment at the top of `.pkgmeta`). `OptionalDeps` here only asks the client to load a standalone copy *first* if the
-  player happens to have one; it never means the player must install anything.
+  player happens to have one; it never means the player must install anything. The same line also
+  names **EllesmereUI**, a third-party UI addon that is **not** vendored and never needed: it is
+  listed only so that, when a player has it, it loads first and can serve as the Skin tab's
+  alternative skin source (`docs/skins.md`, *The EllesmereUI provider*).
 - The Ace3 set vendored is AceAddon, AceEvent, AceTimer, AceConsole, AceDB, AceGUI, **AceConfig-3.0**
   (with its AceConfigRegistry, AceConfigCmd and AceConfigDialog parts) and **AceDBOptions-3.0**
   (the `AceConfig-3.0` and `AceDBOptions-3.0` lines of `BankLedger.toc`). The last two draw the Profiles page (`settings/Profiles.lua`) and nothing
@@ -142,12 +145,19 @@ no Lua code `require`s them:
   and this repo's own `tests/test_lintconfig.lua` (`trackedLua`), and so does the kit's TOC-comment path gate
   (`tests/_kit/toc_paths.lua`, wired as `test_toc_paths`, kit revision 68). All five fail rather than skip when
   git is absent.
+- **`git`, in more gates** — the kit's client-globals gate (`tests/_kit/client_globals.lua`, wired as
+  `test_client_globals`) and typed-value gate (`tests/_kit/skin_values.lua`) list the tracked files
+  with `git -C <root> ls-files` and raise when they cannot; this repo's `tests/test_tooltip_place.lua`
+  runs `git ls-files -co --exclude-standard` and asserts it got an answer; and `tests/test_docs.lua`
+  runs `git ls-files docs/<store>/` to check the Documentation map names every frozen store.
 - **`ls`** — `tests/test_harness.lua`'s `suiteFilesOnDisk` runs `ls tests/test_*.lua` to prove the suite list and the
-  files on disk agree in both directions, and `tests/test_register.lua`'s `glob` lists with `ls -1`.
+  files on disk agree in both directions, `tests/test_register.lua`'s `glob` lists with `ls -1`, and
+  `tests/test_layers.lua` lists `core/`, `modules/` and `settings/` with `ls` for its no-literals scan.
 - **`find`** — `tests/_kit/vendor_sync.lua`'s `localNames` runs `find . -type f` to list a vendored directory
   (Lua 5.1 has no directory API and this repo deliberately does not depend on LuaFileSystem —
   the comment above `localNames` in `tests/_kit/vendor_sync.lua`). A `dir /b /s` fallback in the same function covers cmd.exe only; under
-  WSL2 it is `find` that runs.
+  WSL2 it is `find` that runs. `tests/test_sample_characters.lua`'s `shippedSources` runs `find` (piped
+  through `sort`) to list the shipped `.lua` and `.xml` files outside `libs/` and `tests/`.
 
 All three are present on any Ubuntu install; `git` is the only one that might not be.
 

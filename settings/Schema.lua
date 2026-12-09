@@ -41,16 +41,18 @@ S.Schema = {
   -- question to widest. The PAGE draws them in another order than this array (S.CAPTURE_PAGE_ORDER
   -- below): the quality gate beside the item toggle it depends on, gold on the line under it. The
   -- master switch that used to lead this tab is "Enable Bank Ledger" on Master controls now
-  -- (options-ui-§15): one control, one place.
+  -- (options-ui-§15): one control, one place. So no row may lead the tab unheaded, and the three
+  -- toggles carry the "Items and gold" subsection over them, ahead of "Banks to record"
+  -- (options-ui-§7; settings rework 2026-12-09, D1).
   { path = "settings.trackItems", default = true, type = "bool", widget = "CheckBox",
-    group = "Capture", label = "Record items",
+    group = "Capture", subgroup = "Items and gold", label = "Record items",
     tooltip = "Record items moving between your bags and a bank.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "trackItems") end
     end },
 
   { path = "settings.trackMoney", default = true, type = "bool", widget = "CheckBox",
-    group = "Capture", label = "Record gold",
+    group = "Capture", subgroup = "Items and gold", label = "Record gold",
     tooltip = "Record gold deposited to or withdrawn from " .. C.COIN_BANKS_TEXT .. ". "
       .. "The character bank has no gold slot, so it is never counted.",
     onChange = function()
@@ -58,9 +60,10 @@ S.Schema = {
     end },
 
   { path = "settings.qualityThreshold", default = 0, type = "number", widget = "Dropdown",
-    group = "Capture", label = "Minimum quality", values = C.QualityOptions,
-    tooltip = "Only record items at or above this quality. Gold is not affected. Items on "
-      .. "General > Filters > Whitelist are always recorded.",
+    group = "Capture", subgroup = "Items and gold", label = "Minimum quality",
+    values = C.QualityOptions,
+    tooltip = "Only record items at or above this quality. Needs Record items. Gold is not "
+      .. "affected. Items on General > Filters > Whitelist are always recorded.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "quality") end
     end },
@@ -378,9 +381,10 @@ S.MASTER_SPEC = {
   -- shipped, and the global reset lands on it: a session-only row is restored by name, since a
   -- profile reset cannot reach it (options-ui-§12) -- Sl:ResetEverything closes the console.
   --
-  -- The same holds for test mode, which the composer emits with no default at all: `false` is what
-  -- lets a reset end it (options-ui-§15, standard v2.47.0).
-  defaults  = { debugConsole = false, testMode = false },
+  -- Test mode needs no entry here any more: from LibKa0s v1.130.0 (OptionsComposeMaster minor 2) the
+  -- composed row declares `default = false` itself, which is what lets Reset all settings end it
+  -- (options-ui-§15). Until then this table carried `testMode = false` for the same reason.
+  defaults  = { debugConsole = false },
   -- Verbatim and unprefixed: session state lives outside the block's own prefix.
   debugConsolePath = "state.debugConsole",
   -- The Minimap button checkbox (launcher-§3, LibKa0s v1.39.0), FIRST column of the line below
@@ -541,9 +545,11 @@ function S:ComposeMaster(O)
   -- options-ui-§12's global reset, verbatim: the confirm-gated KA0S_BANKLEDGER_RESETALL popup
   -- (whose text is that rule's first canonical wording, byte for byte), never the deed on the click,
   -- and Yes resets the active profile. Through NS.Slash:RequestResetAll, the single entry point
-  -- the page and footer Defaults and `/bl resetall` share, so every control is one act.
+  -- the page and footer Defaults and `/bl resetall` share, so every control is one act. The library
+  -- refuses this button in combat; the confirm carries the page's origin so its accept refuses too
+  -- (options-ui-§2).
   spec.onResetAll = function()
-    if NS.Slash and NS.Slash.RequestResetAll then NS.Slash:RequestResetAll() end
+    if NS.Slash and NS.Slash.RequestResetAll then NS.Slash:RequestResetAll(NS.Slash.FROM_PANEL) end
   end
 
   local rows, tail = O.MasterControls(spec)
@@ -580,8 +586,9 @@ S.BespokeRows = {
 }
 
 -- The Capture tab's rows in the order the PAGE draws them (item 020, BAN-L06): line 1 Record items |
--- Minimum quality, line 2 Record gold | --, then the store grid under its heading. S.Schema keeps its
--- own order, which `/bl list` prints, so the reorder is the panel copy's alone.
+-- Minimum quality, line 2 Record gold | --, all three under "Items and gold", then the store grid
+-- under its own heading. S.Schema keeps its own order, which `/bl list` prints, so the reorder is
+-- the panel copy's alone.
 S.CAPTURE_PAGE_ORDER = {
   "settings.trackItems", "settings.qualityThreshold", "settings.trackMoney", "settings.excludedStores",
 }

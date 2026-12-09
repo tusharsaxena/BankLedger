@@ -202,17 +202,37 @@ end
 -- rows are never recorded, and a real session opening replaces them.
 --
 -- Per client (C.FEATURE.warbandBank, ruling R1): the Warband Bank is absent on WoW Forever, so there
--- its two rows sit in the character bank and the one gold movement at the guild bank, the only store
--- there that holds coin.
+-- its five rows sit in the character bank and the one gold movement at the guild bank, the only
+-- store there that holds coin.
+--
+-- The items are real, per client (TS-1 of docs/test-sim/2026-12-09/): each row names an id of the
+-- running client's sample table (modules/SampleItems.lua), whose name, type, subtype and quality it
+-- takes, read when the preview is built. Retail leads with Midnight trade goods; WoW Forever's are
+-- classic. Thunderfury and the Hearthstone are both clients'.
+--
+-- FIFTEEN item rows and the gold row (TS-7): more than the thirteen the window shows at its default
+-- 320 px height, so the list overflows and scrolls, as a long visit does, while a resized-up window
+-- still holds them all. Each row is { direction, store, the Retail id, the WoW Forever id, quantity }.
 local WARBAND = C.FEATURE.warbandBank
 local PREVIEW_ITEM_STORE = WARBAND and "WARBAND_BANK" or "BANK"
 local PREVIEW_ROWS = {
-  { "WITHDRAW", "BANK",         2589,   "Linen Cloth",     1, "Tradegoods",    "Cloth",  40 },
-  { "DEPOSIT",  "BANK",         194863, "Serevite Ore",    1, "Tradegoods",    "Metal",  200 },
-  { "DEPOSIT",  PREVIEW_ITEM_STORE, 171276, "Spectral Flask",  3, "Consumable",    "Flask",  4 },
-  { "WITHDRAW", PREVIEW_ITEM_STORE, 19019,  "Thunderfury",     5, "Weapon",        "Swords", 1 },
-  { "DEPOSIT",  "GUILD_BANK",   6948,   "Hearthstone",     1, "Miscellaneous", "Junk",   1 },
+  { "WITHDRAW", "BANK",             237359, 2589,  40 },   -- Refulgent Copper Ore / Linen Cloth
+  { "DEPOSIT",  "BANK",             236963, 2770,  200 },  -- Bright Linen / Copper Ore
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 241323, 13510, 4 },    -- Flask of the Magisters / of the Titans
+  { "WITHDRAW", PREVIEW_ITEM_STORE, 19019,  19019, 1 },    -- Thunderfury
+  { "DEPOSIT",  "GUILD_BANK",       6948,   6948,  1 },    -- Hearthstone
+  { "DEPOSIT",  "BANK",             236761, 4306,  60 },   -- Tranquility Bloom / Silk Cloth
+  { "DEPOSIT",  "BANK",             238511, 2447,  25 },   -- Void-Tempered Leather / Peacebloom
+  { "WITHDRAW", "BANK",             241305, 929,   10 },   -- Silvermoon Health Potion / Healing Potion
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 237015, 12360, 12 },   -- Sunfire Silk / Arcanite Bar
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 237366, 13468, 8 },    -- Dazzling Thorium / Black Lotus
+  { "WITHDRAW", "GUILD_BANK",       242305, 8952,  20 },   -- Silvermoon Standard / Roasted Quail
+  { "DEPOSIT",  "GUILD_BANK",       242553, 7910,  3 },    -- Sanguine Garnet / Star Ruby
+  { "DEPOSIT",  "BANK",             237904, 12620, 1 },    -- a plate helm, Retail's and classic's
+  { "WITHDRAW", "BANK",             238481, 4865,  5 },    -- Glittering Garbage / Ruined Pelt
+  { "DEPOSIT",  PREVIEW_ITEM_STORE, 242608, 12640, 1 },    -- Eversong Diamond / Lionheart Helm
 }
+local PREVIEW_ID = (NS.SAMPLE_CLIENT == "forever") and 4 or 3
 local PREVIEW_GOLD_STORE = WARBAND and "WARBAND_BANK" or "GUILD_BANK"
 
 function SW:BuildPreviewSession()
@@ -220,13 +240,15 @@ function SW:BuildPreviewSession()
   local now = time()
   local out = {}
   for i, r in ipairs(PREVIEW_ROWS) do
+    local id = r[PREVIEW_ID]
+    local item = NS.SampleItems.ByID(id) or {}
     out[#out + 1] = {
       ts = now - (#PREVIEW_ROWS - i) * 20,
       char = NS.Util.PlayerKey(), classFile = classFile,
       kind = C.Kind.ITEM, direction = r[1], store = r[2],
       guild = (r[2] == "GUILD_BANK") and NS.Compat.GetGuildName() or nil,
-      itemID = r[3], itemName = r[4], quality = r[5],
-      itemType = r[6], itemSubType = r[7], quantity = r[8],
+      itemID = id, itemName = item.name, quality = item.quality,
+      itemType = item.itemType, itemSubType = item.itemSubType, quantity = r[5],
     }
   end
   -- One gold movement, at a store that actually holds gold.
@@ -263,6 +285,7 @@ function SW:TogglePreview()
   if SW.previewSession then
     SW.previewSession = false
     NS.State.sessionEntries = {}
+    self:UpdateTestStrip()
     self:Hide()
     tracePreview(false)
     return false
@@ -489,9 +512,44 @@ end
 -- preview-mode, *Where the strip sits*), with the same line (NS.SimHost.MarkerText) and the same
 -- one predicate (Database:DatasetKind() == "sim"). The rows move down by the strip's
 -- strip:BodyOffset(), its height, while it shows.
--- Test mode never reaches this window (its session rows are the real ones), so the strip is the
--- simulation's alone.
+-- Test mode never reaches this window (its session rows are the real ones). `/bl session`'s preview
+-- does: it fills the window with placeholder rows, so while SW.previewSession is on the window wears
+-- the amber TestStrip (kind "test", f.testStrip), docked the same way with its own line and its own
+-- tooltip, and its right-click ends the preview (TS-5 of docs/test-sim/2026-12-09/). A real visit
+-- clears the preview, and a simulation's visit is a real session of the simulation's, so the two
+-- strips never show together.
 local anchorPane
+
+local PREVIEW_LINE = NS.L["SAMPLE: a placeholder banking session, not a real visit."]
+
+-- The preview strip's tooltip: a title, what it shows and what ends it, in the skin's colors (as
+-- the ledger window's NS.Browser.AddStripTip draws its own).
+local function addPreviewTip()
+  local lines = { NS.L["Sample session"], NS.L["Shows: placeholder rows to place this window by, never recorded"],
+    NS.L["Ended by: /bl session, a real bank visit"] }
+  for i, line in ipairs(lines) do
+    local r, g, b = NS.SkinColor(i == 1 and "gtip.title" or "gtip.body")
+    GameTooltip:AddLine(line, r, g, b, i > 1)
+  end
+end
+
+local function buildPreviewStrip(f, titleBar, W)
+  local strip = W.TestStrip(f, { kind = "test", text = PREVIEW_LINE, icon = NS.Icon and NS.Icon("info"),
+    owner = addonName,
+    onEnd = function() if SW.previewSession then SW:TogglePreview() end end,
+    dock = "title", titleBar = titleBar, window = f, onOffset = function() anchorPane() end })
+  strip:EnableMouse(true)
+  strip:HookScript("OnEnter", function(self2)
+    if not GameTooltip then return end
+    local tip = NS.Util.TipOwn(self2)
+    addPreviewTip()
+    tip:Show()
+    NS.Util.TipAttached(tip, self2)   -- chrome: the strip, above it (AD-92-BL)
+  end)
+  strip:HookScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
+  strip:Hide()
+  f.testStrip = strip
+end
 
 local function buildStrip(f, titleBar)
   local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
@@ -509,19 +567,22 @@ local function buildStrip(f, titleBar)
   end)
   strip:HookScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
   f.simStrip = strip
+  buildPreviewStrip(f, titleBar, W)
 end
 
 anchorPane = function()
   local pane = SW.pane
   if not (frame and pane and frame._paneTop) then return end
   local strip = frame.simStrip
+  if not (strip and strip:IsShown()) then strip = frame.testStrip end
   local top = frame._paneTop + ((strip and strip:IsShown() and strip.BodyOffset) and strip:BodyOffset() or 0)
   pane:ClearAllPoints()
   pane:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -top)
   pane:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, 6)
 end
 
---- Show the strip while the dataset is the simulation's, with its line, and make the rows room.
+--- Show the simulation strip while the dataset is the simulation's, with its line, or the preview's
+--- test strip while the preview is on, and make the rows room.
 function SW:UpdateTestStrip()
   if not frame then return end
   local strip = frame.simStrip
@@ -531,6 +592,7 @@ function SW:UpdateTestStrip()
     if on then strip.text:SetText(host and host.MarkerText and host.MarkerText() or "") end
     strip:SetShown(on)
   end
+  if frame.testStrip then frame.testStrip:SetShown(SW.previewSession == true and not on) end
   anchorPane()
 end
 
@@ -594,7 +656,8 @@ local function ensureFrame()
   NS.Skin.Header(frame, { title = title, right = marks or {}, bars = { titleBar } })
 
   -- One pane, straight under the title bar: no tab strip, no filter bar, no footer. It moves down
-  -- by the strip's body offset while the simulation strip shows (SW:UpdateTestStrip).
+  -- by the strip's body offset while the simulation strip or the preview's test strip shows
+  -- (SW:UpdateTestStrip).
   local pane = CreateFrame("Frame", nil, frame)
   SW.pane = pane
   frame._paneTop = (skin.titleBarH or 30) + 8

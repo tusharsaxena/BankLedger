@@ -622,9 +622,9 @@ test("LedgerTable:SetTestMode sets a value rather than flipping one, and a stop 
 end)
 
 -- ── Test mode is a read-only sandbox ───────────────────────────────────────────
--- The sample rows carry synthetic item ids (190001+) and live only in State. Any menu action that
--- WRITES would cross out of the sandbox: blacklisting one puts a fake id into the real, persisted
--- capture filter, and Delete matches nothing in real storage while still firing LedgerChanged.
+-- The sample rows live only in State (real item ids of the client since TS-1, synthetic 190001+
+-- before). Any menu action that WRITES would cross out of the sandbox: blacklisting one puts a
+-- sample's id into the real, persisted capture filter, and Delete matches nothing in real storage while still firing LedgerChanged.
 
 -- Build the menu under a given test-mode state and put State back BEFORE asserting. State.testRecords
 -- is global to the suite, so a failed assertion left mid-test would otherwise leak test mode into
