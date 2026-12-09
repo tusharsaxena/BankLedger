@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "addon": "BankLedger",
+  "addonVersion": "1.3.0",
+  "run": "20261209-220553",
+  "startedAt": "2026-12-09T22:05:53+05:30",
+  "durationMs": 43377,
+  "label": "release-gate",
+  "release": null,
+  "git": { "sha": "f01b5dc86f2c873e0803e86e038083f7d94a6888", "branch": "feat/2026-12-09-addon-polish", "dirty": false },
+  "host": { "lua": "Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio", "luacheck": "Luacheck: 1.2.0", "lizard": "1.24.0", "timingSource": "date +%s%3N" },
+  "suites": {
+    "lint": { "status": "pass", "durationMs": 5368, "warnings": 0, "errors": 0, "files": 138, "gating": true, "gates": { "commit": true, "release": true } },
+    "tests": { "status": "pass", "durationMs": 30669, "passed": 1922, "failed": 0, "skipped": 4, "total": 1926, "gating": true, "gates": { "commit": true, "release": true } },
+    "perf": { "status": "skip", "durationMs": 3, "skipReason": "performance-§12 no-combat-path exemption (ratified; docs/ARCHITECTURE.md -> Documented deviations)", "scenarios": 0, "gating": false, "gates": { "commit": false, "release": true } },
+    "complexity": { "status": "pass", "durationMs": 5109, "warnings": 0, "maxCcn": 15, "nloc": 35986, "functions": 5700, "avgCcn": 2.1, "avgNloc": 6.2, "avgToken": 51.7, "warnFunRatio": 0.00, "warnNlocRatio": 0.00, "bandFiles": 9, "overCapFiles": 0, "blindFiles": 0, "crashedFiles": 0, "gating": false, "gates": { "commit": false, "release": true } }
+  },
+  "verdict": "green"
+}
