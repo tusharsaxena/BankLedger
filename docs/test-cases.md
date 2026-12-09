@@ -340,7 +340,7 @@ Total.
 - Ledger: an unknown window state does NOT disarm the guild bank
 - Compat.IsGuildBankVisible is three-valued
 
-### test_ledger_settling.lua (34)
+### test_ledger_settling.lua (35)
 
 - reEnable leaves the addon's own event registrations standing
 - Ledger:Enable registers every event on a build that has them all
@@ -357,6 +357,7 @@ Total.
 - Ledger:ScheduleReconcile does nothing when no frame is open
 - Ledger:CloseContext runs the pending pass instead of waiting out the debounce
 - Ledger.SnapshotsDiffer spots a change on any side
+- Ledger.HeldBaseline holds exactly the ids that changed on any side and did not settle
 - Ledger: a movement whose halves are SECONDS apart is still recorded
 - Ledger: gold spent at the bank window is not recorded as a warband deposit
 - Ledger: a real gold deposit still records when the store balance lands a pass later
@@ -2218,7 +2219,7 @@ Total.
 | test_ledger.lua | 82 |
 | test_backfill.lua | 15 |
 | test_ledger_guildbank.lua | 26 |
-| test_ledger_settling.lua | 34 |
+| test_ledger_settling.lua | 35 |
 | test_bank_readiness.lua | 29 |
 | test_probe.lua | 21 |
 | test_database.lua | 56 |
@@ -2294,4 +2295,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1921** |
+| **Total** | **1922** |

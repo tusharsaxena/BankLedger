@@ -320,6 +320,13 @@ function Util.ApplyMasterChrome()
   end
 end
 
+-- The combat state VisibilityAllows decides by: the caller's, else the edge pass's, else the client's.
+local function resolveCombat(inCombat)
+  if inCombat == nil then inCombat = Util._edgeCombat end
+  if inCombat == nil then inCombat = (InCombatLockdown and InCombatLockdown()) and true or false end
+  return inCombat
+end
+
 --- Is this addon's display allowed on screen right now (`settings.visibility`)?
 ---
 --- A dropdown and not a boolean, because a boolean can only ever answer two of the four. An
@@ -345,8 +352,7 @@ function Util.VisibilityAllows(inCombat)
   local mode = g.visibility or "always"
   if mode == "never" then return false end
   if mode == "always" then return true end
-  if inCombat == nil then inCombat = Util._edgeCombat end
-  if inCombat == nil then inCombat = (InCombatLockdown and InCombatLockdown()) and true or false end
+  inCombat = resolveCombat(inCombat)
   if mode == "inCombat" then return inCombat end
   if mode == "outOfCombat" then return not inCombat end
   return true

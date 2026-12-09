@@ -165,6 +165,14 @@ local function popups(fn)
   return shown
 end
 
+--- Append every popup shown during `fn` to `into`. The function literal is a plain argument here,
+--- never inside a `for` header: lizard 1.24.0 does not list a literal written in
+--- `for ... in ipairs(popups(function() ... end))`, and the parity check then reads the file as blind.
+local function collect(into, fn)
+  local shown = popups(fn)
+  for _, s in ipairs(shown) do into[#into + 1] = s end
+end
+
 local function filtersTab(listKey)
   local c = ctxFor("General")
   c.activeSubTab = { Filters = listKey }
@@ -212,23 +220,15 @@ test("Confirm combat: every settings-page press hands its confirm the panel orig
     local fromPanel = {}
     for _, key in ipairs({ "blacklist", "whitelist" }) do
       local made, c = filtersTab(key)
-      for _, s in ipairs(popups(function() button(made, CLEAR_ALL):__fire("OnClick") end)) do
-        fromPanel[#fromPanel + 1] = s
-      end
+      collect(fromPanel, function() button(made, CLEAR_ALL):__fire("OnClick") end)
       c.activeSubTab = nil
     end
     local history = renderTab("General", "History")
-    for _, s in ipairs(popups(function() button(history, PURGE):__fire("OnClick") end)) do
-      fromPanel[#fromPanel + 1] = s
-    end
+    collect(fromPanel, function() button(history, PURGE):__fire("OnClick") end)
     local master = renderTab("General", "Master controls")
-    for _, s in ipairs(popups(function() button(master, "Reset all settings"):__fire("OnClick") end)) do
-      fromPanel[#fromPanel + 1] = s
-    end
-    for _, s in ipairs(popups(function() P:RestoreDefaults() end)) do fromPanel[#fromPanel + 1] = s end
-    for _, s in ipairs(popups(function() rawget(panel("General"), "OnDefault")() end)) do
-      fromPanel[#fromPanel + 1] = s
-    end
+    collect(fromPanel, function() button(master, "Reset all settings"):__fire("OnClick") end)
+    collect(fromPanel, function() P:RestoreDefaults() end)
+    collect(fromPanel, function() rawget(panel("General"), "OnDefault")() end)
     assertEqual(#fromPanel, 6, "six settings-page presses, six confirms")
     local names = {}
     for _, s in ipairs(fromPanel) do
@@ -240,8 +240,8 @@ test("Confirm combat: every settings-page press hands its confirm the panel orig
 
     local typed = {}
     run(false, function()
-      for _, s in ipairs(popups(function() NS.Slash:OnSlash("purge") end)) do typed[#typed + 1] = s end
-      for _, s in ipairs(popups(function() NS.Slash:OnSlash("resetall") end)) do typed[#typed + 1] = s end
+      collect(typed, function() NS.Slash:OnSlash("purge") end)
+      collect(typed, function() NS.Slash:OnSlash("resetall") end)
     end)
     assertEqual(#typed, 2, "/bl purge and /bl resetall each open their confirm")
     for _, s in ipairs(typed) do assertEqual(s.data, nil, s.name .. " opened by a slash verb carries the origin") end

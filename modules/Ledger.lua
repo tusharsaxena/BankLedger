@@ -573,16 +573,24 @@ local function snapshotIDs(a, b)
   return unionIDs(maps)
 end
 
+-- Item `id`'s count in one count map, 0 when the map or the id is absent.
+local function countIn(map, id)
+  return (map or {})[id] or 0
+end
+
+-- Snapshot `snap`'s count map for `store`, or nil.
+local function storeMap(snap, store)
+  return (snap.stores or {})[store]
+end
+
 -- Did item `id` change anywhere between the two snapshots?
 local function idChanged(a, b, id)
-  if ((a.bags or {})[id] or 0) ~= ((b.bags or {})[id] or 0) then return true end
+  if countIn(a.bags, id) ~= countIn(b.bags, id) then return true end
   local stores = {}
   for store in pairs(a.stores or {}) do stores[store] = true end
   for store in pairs(b.stores or {}) do stores[store] = true end
   for store in pairs(stores) do
-    if (((a.stores or {})[store] or {})[id] or 0) ~= (((b.stores or {})[store] or {})[id] or 0) then
-      return true
-    end
+    if countIn(storeMap(a, store), id) ~= countIn(storeMap(b, store), id) then return true end
   end
   return false
 end

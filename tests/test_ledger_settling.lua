@@ -314,6 +314,26 @@ test("Ledger.SnapshotsDiffer spots a change on any side", function()
     { bags = { [1] = 1 }, stores = { BANK = { [2] = 1 } }, money = 9 }), "money changed")
 end)
 
+test("Ledger.HeldBaseline holds exactly the ids that changed on any side and did not settle", function()
+  -- red under: an idChanged that misses a change in a store only one snapshot carries, or reads an
+  -- absent count as anything but 0, or a held baseline that keeps a settled or unchanged id back.
+  local HB = NS.Ledger.HeldBaseline
+  local before = { bags = { [1] = 2, [3] = 1 }, stores = { BANK = { [4] = 5 }, GONE = { [6] = 1 } }, money = 7 }
+  local after = { bags = { [1] = 2, [3] = 4 }, stores = { BANK = { [4] = 5 }, NEW = { [8] = 2 } }, money = 7 }
+  assertEqual(HB(before, before, { items = {} }), nil, "nothing changed: nothing held")
+  assertEqual(HB(before, after, { items = {} }), before, "nothing settled: before itself is held")
+  local held = HB(before, after, { items = { [3] = true } })
+  assertTrue(held ~= nil and held ~= before, "a partial settle builds a merged baseline")
+  assertEqual(held.bags[3], 4, "the settled bag id advances to after's count")
+  assertEqual(held.bags[1], 2, "an unchanged bag id keeps its count")
+  assertEqual(held.stores.BANK[4], 5, "an unchanged store id keeps its count")
+  assertEqual(held.stores.NEW[8], nil, "an id only after's new store carries is held back to before's (absent) count")
+  assertEqual(held.stores.GONE, nil, "a store only before carried is not restored")
+  assertEqual(held.money, 7, "the unchanged purse is not held")
+  assertEqual(HB({ bags = {}, stores = { BANK = {} } }, { bags = {}, stores = { BANK = { [9] = 0 } } },
+    { items = {} }), nil, "an absent id and a zero count are the same count")
+end)
+
 test("Ledger: a movement whose halves are SECONDS apart is still recorded", function()
   -- The live repro that debouncing alone could not reach: the bags update, a whole second passes
   -- with several reconcile passes in between, and only then does the warband tab catch up.
