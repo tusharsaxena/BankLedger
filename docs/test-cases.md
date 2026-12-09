@@ -1790,7 +1790,7 @@ Total.
 ### test_sim_panel.lua (27)
 
 - sim panel: the descriptor carries Bank Ledger's presentation fields, and no store
-- sim panel: the descriptor builds the panel with no close mark, and Escape leaves it (TS-3)
+- sim panel: pinned while a session runs, closable while idle (TS-3, Sim minor 8)
 - sim panel: idle, the rows are Start, one per step and Stop, each beside its typed command
 - sim panel: idle, the rows name the same real items the running session then shows (BL-12)
 - sim panel: idle, a bag change shows on the next refresh (BL-12)

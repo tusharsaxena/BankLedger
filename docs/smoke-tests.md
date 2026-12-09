@@ -1387,15 +1387,16 @@ failure.
   of combat, with test mode off and no bank open, open `/bl config` → General → Master controls and
   leave it open. `/bl sim` → the step panel opens idle and the box ticks at once. Untick it → the panel
   closes and the box is unticked. Tick it → the panel opens and the box stays ticked. Press Escape →
-  the panel stays (it has no close button, TS-3); click the minimap button's right-click *Sim mode* →
-  the panel closes and the box unticks at once. `/bl sim start bank`, then close the ledger window
-  while the run plays → the panel stays and the box stays ticked; `/bl sim stop` → the run ends, the
-  panel stays open idle and the box stays ticked. `/bl sim` again, so the panel is open and idle, then open the
+  the idle panel closes and the box unticks at once. Tick it again, then click the minimap button's
+  right-click *Sim mode* → the panel closes and the box unticks at once. `/bl sim start bank`, then
+  close the ledger window while the run plays and press Escape → the panel stays and the box stays
+  ticked; `/bl sim stop` → the run ends, the panel stays open idle and the box stays ticked. `/bl sim` again, so the panel is open and idle, then open the
   minimap button's right-click menu → *Sim mode* is checked; click it → the panel closes, and the box
   and the menu entry both read unchecked. **Fail:** the box or the menu entry unticked while the panel
   is open, ticked with the panel closed and nothing running, a tick that leaves it unticked, an untick
   that leaves the panel open, or a Lua error. Amended 2026-12-09 (TS-3: the pinned panel; last pass
-  owner, 2026-11-04). Result:
+  owner, 2026-11-04); amended again 2026-12-09 (LibKa0s v1.130.0, `close = "session"`: Escape closes
+  the idle panel, never a running one). Result:
 - **SIM-17. Every start shows the step panel (FB2-BL-01, D2; LibKa0s v1.113.0, Sim minor 5).** Out of
   combat, test mode off, no bank open. With the step panel closed, `/bl sim start bank` → the panel
   opens docked beside the ledger window and the run plays. `/bl sim restart` → the panel is still up
@@ -1410,10 +1411,13 @@ failure.
   bank open. `/bl sim start bank` → the step panel opens beside the ledger window with no close
   button in its title band (the settings mark alone). Close the ledger window by its close button,
   then press Escape → the step panel stays on screen, the run keeps playing, and the panel floats
-  where the window was. `/bl sim stop` → the panel stays, idle. Untick Master controls' *Sim mode* →
-  the panel closes. **Fail:** a close button on the panel, the panel closing on Escape or with the
-  ledger window, or a running session with neither the strip nor the panel on screen. Added
-  2026-12-09. Result:
+  where the window was. `/bl sim stop` → the panel stays, idle, and its close button is back in the
+  title band. Press Escape → the idle panel closes. `/bl sim`, then untick Master controls' *Sim mode*
+  → the panel closes. `/bl sim`, and close it by its close button → it closes. **Fail:** a close button
+  on the panel while a session runs, the running panel closing on Escape or with the ledger window, a
+  running session with neither the strip nor the panel on screen, or an idle panel with no close
+  button or deaf to Escape. Added 2026-12-09; amended the same day (LibKa0s v1.130.0, `close =
+  "session"`: the pin lasts only while a session runs). Result:
 
 ## SKIN
 
@@ -2268,4 +2272,6 @@ the window's default height (TS-7): SESS-19 and SESS-20 are new, awaiting the ow
 
 Added by the LibKa0s v1.130.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, its P4
 follow-up), awaiting the owner: PANEL-36 (a settings-page confirmation refused when combat starts
-under it, `O.RefuseInCombat`).
+under it, `O.RefuseInCombat`). The step panel's pin follows the session (`close = "session"`, Sim
+minor 8): SIM-16 and SIM-18 were amended (the idle panel has its close button and Escape back), with
+no pass mark to come off.

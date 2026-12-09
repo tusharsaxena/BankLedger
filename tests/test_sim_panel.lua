@@ -46,19 +46,43 @@ test("sim panel: the descriptor carries Bank Ledger's presentation fields, and n
 end)
 
 -- TS-3 (docs/test-sim/2026-12-09/): the session's strip rides the ledger window, which the player can
--- close mid-run, so the panel is the one marker nothing the player clicks can take away
--- (preview-mode, the step panel staying on screen for the whole session; Sim minor 7 d.panel.close).
--- red under: Host.PANEL without close = false (a close mark, and the frame on UISpecialFrames).
-test("sim panel: the descriptor builds the panel with no close mark, and Escape leaves it (TS-3)", function()
-  assertEqual(Host.PANEL.close, false, "the panel must be pinned: close = false")
-  S.withSession("bank", function(sim)
-    assertTrue(sim:IsPanelShown(), "the premise: the panel is up")
+-- close mid-run, so the panel is the one marker nothing the player clicks can take away while a
+-- session runs (preview-mode, the step panel staying on screen for the whole session). From Sim
+-- minor 8 (LibKa0s v1.130.0, G-21) the pin follows the session: `close = "session"`, so the IDLE
+-- panel has its close mark and Escape back, and a running one has neither.
+-- red under: Host.PANEL with close = false (no close mark idle either) or true (a close mark while a
+-- session runs, and the frame on UISpecialFrames).
+-- The library writes the mock's UISpecialFrames (its chunk env resolves globals through the mock),
+-- never _G's, and it writes the frame's global name. The case this one replaced read
+-- `_G.UISpecialFrames`, which the library never touches, against the mock frame's GetName(), which
+-- is not that string, so its "not on UISpecialFrames" half could not fail.
+local PANEL_NAME = "BankLedgerSimPanel"   -- the frame's global name, the one panelFrame() reads
+local function onSpecial()
+  local n = 0
+  for _, name in ipairs(mocks.UISpecialFrames or {}) do
+    if name == PANEL_NAME then n = n + 1 end
+  end
+  return n
+end
+
+test("sim panel: pinned while a session runs, closable while idle (TS-3, Sim minor 8)", function()
+  assertEqual(Host.PANEL.close, "session", "the panel must pin for the session: close = \"session\"")
+  S.withSession(nil, function(sim)
+    S.chat(function() sim:RunVerb("") end)
     local frame = panelFrame()
-    assertTrue(frame ~= nil, "no sim panel frame")
-    assertEqual(frame.closeButton, nil, "the pinned panel must carry no close mark")
-    for _, name in ipairs(_G.UISpecialFrames or {}) do
-      assertTrue(name ~= frame:GetName(), "the pinned panel is on UISpecialFrames, so Escape closes it")
-    end
+    assertTrue(frame ~= nil and sim:IsPanelShown(), "the premise: the idle panel is up")
+    assertTrue(frame.closeButton ~= nil and frame.closeButton:IsShown(), "the idle panel must carry its close mark")
+    assertEqual(onSpecial(), 1, "the idle panel must be on UISpecialFrames once, so Escape closes it")
+
+    S.chat(function() sim:Start{ scenario = "bank" } end)
+    assertTrue(sim:IsActive() and sim:IsPanelShown(), "the premise: a session runs with the panel up")
+    assertFalse(frame.closeButton:IsShown(), "the running panel must carry no close mark")
+    assertEqual(onSpecial(), 0, "the running panel is on UISpecialFrames, so Escape closes it")
+
+    S.chat(function() sim:Stop("stop") end)
+    assertTrue(sim:IsPanelShown(), "a typed stop leaves the panel open, idle")
+    assertTrue(frame.closeButton:IsShown(), "the stopped panel must get its close mark back")
+    assertEqual(onSpecial(), 1, "the stopped panel must be back on UISpecialFrames, once")
   end)
   NS.Sim:HidePanel()
 end)

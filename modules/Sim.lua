@@ -399,12 +399,14 @@ local PANEL = {
   anchorTo = function() return Host.PanelAnchor() end,
   onShown = function() Host.RepaintSettings() end,
   check = NS.Icon and NS.Icon("confirm") or nil,
-  -- Pinned (Sim minor 7, d.panel.close; preview-mode, the step panel staying up for the whole
-  -- session; TS-3 of docs/test-sim/2026-12-09/): the session's strip rides the ledger window, which
-  -- the player can close mid-run, so the panel is the marker no click takes away. No close mark and
-  -- no Escape. Unticking Sim mode, the launcher's Sim mode entry (NS.ToggleSim) and a stand-down
-  -- stop still hide it through HidePanel; a typed or Stop-row stop leaves it open, idle.
-  close = false,
+  -- Pinned for the session (Sim minor 8, d.panel.close = "session", LibKa0s v1.130.0; preview-mode,
+  -- the step panel staying up for the whole session; TS-3 of docs/test-sim/2026-12-09/): the
+  -- session's strip rides the ledger window, which the player can close mid-run, so while a session
+  -- runs the panel is the marker no click takes away, with no close mark and no Escape. Idle, it is an
+  -- ordinary closable window again: its close mark and Escape come back (Sim minor 7's `false` pinned
+  -- the idle panel too). Unticking Sim mode, the launcher's Sim mode entry (NS.ToggleSim) and a
+  -- stand-down stop still hide it through HidePanel; a typed or Stop-row stop leaves it open, idle.
+  close = "session",
 }
 Host.PANEL = PANEL
 

@@ -156,8 +156,12 @@ how many rows it recorded), the Start and Stop tooltips, and the `confirm` tick.
 by any path (`/bl sim start`, the panel's Start, a Restart, a host's own Start): the library's Start
 shows it once `prepare` has opened the ledger window (LibKa0s v1.113.0, FB2-BL-01). A bare `/bl sim`,
 the Master controls *Sim mode* box and the launcher's *Sim mode* open it too; `/bl sim panel` toggles it. While
-it is shown the Master controls *Sim mode* box reads ticked, and its `OnShow` and `OnHide` repaint an
-open settings page (`NS.SimHost.WatchPanel()`, R7-SIM). It
+it is shown the Master controls *Sim mode* box reads ticked, and the descriptor's `onShown` (Sim minor
+7) repaints an open settings page each time its shown flag changes (R7-SIM). **While a session runs it
+is pinned** (`close = "session"`, Sim minor 8, LibKa0s v1.130.0; TS-3): no close mark and no Escape,
+because the session's strip rides the ledger window, which the player can close mid-run, and the panel
+is then the one marker left. Idle, it is an ordinary closable window: its close mark and Escape are
+back. Unticking *Sim mode*, the launcher's *Sim mode* entry and a stand-down stop hide it either way. It
 **docks** right of the ledger window (8px, top edges aligned), or left when the right has no room, and
 floats when the ledger window is shut (`NS.SimHost.PanelAnchor()` answers the window only while it is
 shown). **Its position is session-only** (OWNER_SCOPE C.11, host contract H10): a dragged point is
