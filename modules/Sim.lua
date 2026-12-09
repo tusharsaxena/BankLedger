@@ -98,10 +98,18 @@ end
 
 -- Each answers its line or nil, checked in this order; the second value is the guard the [Sim] line
 -- names. The library runs the refusal inside NS.SimSeam:Live, so every world read below answers the
--- real client, and it has already refused an unknown scenario and a second session. A real group,
--- an instance and being unguilded are NOT refused: nothing the engine computes reads them, and the
--- guild scenario invents a guild. The group and instance waiver is the preview-mode row in
--- docs/ARCHITECTURE.md's Documented deviations (TS-2), pending standard v2.129.0's ruling.
+-- real client, and it has already refused an unknown scenario and a second session. Being unguilded
+-- is NOT refused: the guild scenario invents a guild.
+--
+-- THE INSTANCE AND GROUP WAIVER (preview-mode, *The in-game simulator*, the refusal bullet, standard
+-- v2.129.0): neither a real group nor an instance is refused, a waiver the standard grants a host whose
+-- simulation computes, shows and fires nothing that reads that state and sends nothing. Both hold
+-- here: the engine reads no party or raid unit, roster, group type, instance type or difficulty
+-- (tests/test_sim_session.lua scans every loaded file but modules/Probe.lua's client report for one),
+-- and the simulator sends nothing and writes no SavedVariables. Players bank in parties and in
+-- instanced hubs, so the two refusals would block a harmless preview at the very bank a party stands
+-- at. A read of either state added to the engine withdraws the waiver: add both checks here, each with
+-- its L line and [Sim] guard, in the same change. Combat stays refused (below).
 local CHECKS = {
   function()
     -- The dispatcher's own line (slash-commands-§7): settings/Slash.lua answers it on both arms.

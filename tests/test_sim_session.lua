@@ -110,6 +110,50 @@ test("Sim session: the refusals apply in order: test mode, combat, a real bank, 
   end)
 end)
 
+-- preview-mode (*The in-game simulator*, the refusal bullet, standard v2.129.0): a host whose
+-- simulation computes, shows and fires nothing that reads group or instance state, and sends nothing,
+-- MAY waive the instance and group refusals, naming the waiver at its refusal checks and in its
+-- simulator spec (modules/Sim.lua's CHECKS comment; docs/ARCHITECTURE.md, *What refuses a start*).
+-- This addon takes both. The two cases below pin the waiver and the condition it stands on.
+test("Sim session: a real group or an instance does not refuse (preview-mode's waiver)", function()
+  -- red under: an instance or group check added to CHECKS without the waiver being withdrawn.
+  local ctx = mocks.__context
+  local saved = { ctx.inGroup, ctx.inRaid, ctx.inInstance, ctx.instanceType }
+  ctx.inGroup, ctx.inRaid, ctx.inInstance, ctx.instanceType = true, true, true, "party"
+  local ok, err = pcall(function()
+    S.withSession(nil, function()
+      local started, lines = tryStart()
+      assertTrue(started, "a group or an instance refused the start: " .. table.concat(lines, " || "))
+      NS.Sim:Stop()
+    end)
+  end)
+  ctx.inGroup, ctx.inRaid, ctx.inInstance, ctx.instanceType = saved[1], saved[2], saved[3], saved[4]
+  if not ok then error(err, 0) end
+end)
+
+test("Sim session: the waiver's condition holds: nothing the simulation runs reads group or instance state", function()
+  -- The waiver lasts only while the engine reads neither (preview-mode: a host whose engine reads the
+  -- state later loses the waiver in the same change). Every file the client loads is scanned but
+  -- modules/Probe.lua, whose `/bl probe` report reads GetInstanceInfo to describe the client and is
+  -- not part of a simulation. red under: any of these reads appearing in a loaded file, which must
+  -- then add the instance and group refusals to CHECKS in the same change.
+  local READS = { "IsInGroup", "IsInRaid", "IsInInstance", "GetNumGroupMembers", "GetNumSubgroupMembers",
+    "GetInstanceInfo", "GetDifficultyInfo", "UnitInParty", "UnitInRaid", "GetRaidRosterInfo",
+    "IsPartyLFG", "GROUP_ROSTER_UPDATE" }
+  local scanned = 0
+  for _, path in ipairs(T.Loader.tocFiles("BankLedger.toc")) do
+    if path ~= "modules/Probe.lua" then
+      local src = T.Loader.readFile(path)
+      scanned = scanned + 1
+      for _, name in ipairs(READS) do
+        assertTrue(src:find(name, 1, true) == nil, path .. " reads " .. name .. ": the instance and group "
+          .. "waiver no longer holds")
+      end
+    end
+  end
+  assertTrue(scanned > 40, "the TOC scan read only " .. scanned .. " files")
+end)
+
 test("Sim session: stood down, Start refuses with the dispatcher's disabled line before anything else", function()
   S.withSession(nil, function()
     NS.State.testRecords = {}

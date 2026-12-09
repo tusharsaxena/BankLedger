@@ -1732,11 +1732,13 @@ Total.
 - SimDrivers: "bonus" names the pool item whose link carries bonus ids
 - SimDrivers: a move the world cannot make fires nothing and says why
 
-### test_sim_session.lua (24)
+### test_sim_session.lua (26)
 
 - Sim session: a real bank frame open refuses, by its context or a live guild frame
 - Sim session: test mode, combat and General visibility each refuse with their own line
 - Sim session: the refusals apply in order: test mode, combat, a real bank, visibility
+- Sim session: a real group or an instance does not refuse (preview-mode's waiver)
+- Sim session: the waiver's condition holds: nothing the simulation runs reads group or instance state
 - Sim session: stood down, Start refuses with the dispatcher's disabled line before anything else
 - Sim session: a second Start while one runs is the library's 'already running'
 - Sim session: a start prints the host's no-save line, builds the world and swaps the dataset
@@ -2263,7 +2265,7 @@ Total.
 | test_sim_world.lua | 19 |
 | test_sample_characters.lua | 12 |
 | test_sim_drivers.lua | 16 |
-| test_sim_session.lua | 24 |
+| test_sim_session.lua | 26 |
 | test_sim_scenario.lua | 9 |
 | test_sim_e2e.lua | 9 |
 | test_sim_panel.lua | 27 |
@@ -2290,4 +2292,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1917** |
+| **Total** | **1919** |
