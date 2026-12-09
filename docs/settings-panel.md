@@ -78,7 +78,10 @@ control heads each kind with a **subsection** heading instead, declared by the r
 those are deliberately not suppressed (`options-ui-§7`). Capture heads its three toggles **Items and
 gold** and its store grid **Banks to record**; Interface heads **Windows** and **Simulator**. Every row
 on those two tabs sits under a heading, because only a leading master switch may go unheaded, and the
-addon's master switch is on Master controls (settings rework 2026-12-09).
+addon's master switch is on Master controls (settings rework 2026-12-09). From LibKa0s v1.130.0
+(OptionsFlow minor 4) the flow engine reports a drawn row with no `subgroup` after a subsection as a
+Lua error when the page opens; `tests/test_panel.lua` opens every page, tab and Filters list with a
+recording handler and wants no report.
 
 | Page | Tab strip, in order | Rows per tab |
 |---|---|---|

@@ -1124,7 +1124,7 @@ Total.
 - bus: without LibKa0s, NS.MSG is the same four names as a plain table
 - bus: no addon file but core/Constants.lua types a message's wire name
 
-### test_panel.lua (38)
+### test_panel.lua (39)
 
 - Panel: every registered canvas frame is handed to the Settings framework
 - Panel: each canvas frame defines OnCommit, OnDefault and OnRefresh
@@ -1164,6 +1164,7 @@ Total.
 - Panel: no settings tab has a note flush on the control below it (LibKa0s#127)
 - Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)
 - Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)
+- Panel: no settings row draws unheaded after a subsection (OptionsFlow minor 4, options-ui-§7)
 
 ### test_panel_filters.lua (43)
 
@@ -2236,7 +2237,7 @@ Total.
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
-| test_panel.lua | 38 |
+| test_panel.lua | 39 |
 | test_panel_filters.lua | 43 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
@@ -2293,4 +2294,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1920** |
+| **Total** | **1921** |

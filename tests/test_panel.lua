@@ -901,3 +901,63 @@ test("Panel: one row gap, not two, between the id list and Clear all (LibKa0s#12
   assertEqual(kids[clear - 1].height, NS.Helpers.ROW_VSPACER, "the gap above Clear all is not the row gap")
   assertFalse(isSpacer(kids[clear - 2]), "two spacers stack above Clear all")
 end)
+
+-- ── OptionsFlow minor 4 (LibKa0s v1.130.0): no row draws unheaded after a subsection ─────────────
+
+-- The flow engine now reports, through geterrorhandler, a drawn row with no `subgroup` that follows
+-- a subsection in the same group: it would draw under that heading, which options-ui-§7 forbids (only
+-- a leading master switch, or the note explaining it, may sit unheaded). In the client that report
+-- is a Lua error on opening the page, so this case opens every page, every General tab and both
+-- Filters lists with a recording handler and wants none. The mock defines no geterrorhandler, so
+-- without one installed here the report would be silent and the case could not fail.
+local function withFlowReports(fn)
+  local reports = {}
+  local handler = function(msg) reports[#reports + 1] = tostring(msg) end
+  local saved = mocks.geterrorhandler
+  mocks.geterrorhandler = function() return handler end
+  local ok, err = pcall(fn)
+  mocks.geterrorhandler = saved
+  if not ok then error(err, 0) end
+  return reports
+end
+
+local function renderEverything()
+  local n = 0
+  for name in pairs(mocks.__settingsPanels) do
+    if name == "General" then
+      for _, tab in ipairs(GENERAL_TABS) do renderTab(name, tab); n = n + 1 end
+      local c = ctxFor("General")
+      for _, key in ipairs(S.FILTER_SUB_TABS) do
+        c.activeSubTab = { Filters = key }
+        renderTab(name, "Filters"); n = n + 1
+      end
+      c.activeSubTab = nil
+      c.activeTab = GENERAL_TABS[1]
+    else
+      S.renderPage(name); n = n + 1
+    end
+  end
+  return n
+end
+
+test("Panel: no settings row draws unheaded after a subsection (OptionsFlow minor 4, options-ui-§7)", function()
+  -- red under: a row losing its `subgroup` below a subsectioned one (the proof below plants one).
+  local n
+  local reports = withFlowReports(function() n = renderEverything() end)
+  assertTrue(n >= 10, "only " .. tostring(n) .. " pages and tabs rendered")
+  assertEqual(#reports, 0, "the flow engine reported: " .. table.concat(reports, " || "))
+
+  -- The proof the case can fail: strike Record gold's subgroup and the engine names exactly it.
+  local row = NS.Schema:FindRow("settings.trackMoney")
+  assertTrue(row ~= nil and row.subgroup ~= nil, "settings.trackMoney has no subgroup to strike")
+  local savedSub = row.subgroup
+  row.subgroup = nil
+  local ok, err = pcall(function()
+    reports = withFlowReports(function() renderTab("General", "Capture") end)
+  end)
+  row.subgroup = savedSub
+  ctxFor("General").activeTab = GENERAL_TABS[1]
+  if not ok then error(err, 0) end
+  assertEqual(#reports, 1, "a planted unheaded row was not reported once: " .. table.concat(reports, " || "))
+  assertTrue(reports[1]:find("settings.trackMoney", 1, true) ~= nil, reports[1])
+end)
