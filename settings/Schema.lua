@@ -381,9 +381,10 @@ S.MASTER_SPEC = {
   -- shipped, and the global reset lands on it: a session-only row is restored by name, since a
   -- profile reset cannot reach it (options-ui-§12) -- Sl:ResetEverything closes the console.
   --
-  -- The same holds for test mode, which the composer emits with no default at all: `false` is what
-  -- lets a reset end it (options-ui-§15, standard v2.47.0).
-  defaults  = { debugConsole = false, testMode = false },
+  -- Test mode needs no entry here any more: from LibKa0s v1.130.0 (OptionsComposeMaster minor 2) the
+  -- composed row declares `default = false` itself, which is what lets Reset all settings end it
+  -- (options-ui-§15). Until then this table carried `testMode = false` for the same reason.
+  defaults  = { debugConsole = false },
   -- Verbatim and unprefixed: session state lives outside the block's own prefix.
   debugConsolePath = "state.debugConsole",
   -- The Minimap button checkbox (launcher-§3, LibKa0s v1.39.0), FIRST column of the line below

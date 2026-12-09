@@ -298,8 +298,8 @@ frameless** and every frame-only row applies.
 - **Test mode** (`state.testMode`, session-only, pairing beside *Minimap button*; standard v2.47.0) is the one switch
   for the **sample ledger**, the same as `/bl test`. It does not touch the session-window preview:
   `/bl session` stays its own verb, which was the owner's call. The composer emits it from
-  `testModePath` with no default, so `S.MASTER_SPEC.defaults.testMode = false` is what lets a reset
-  end it. `S.MASTER_DECOR` binds `get` to `LT:IsTestMode()` and a `set` that acts only when the
+  `testModePath` with `default = false` (OptionsComposeMaster minor 2, LibKa0s v1.130.0), which is
+  what lets a reset end it; until then `S.MASTER_SPEC.defaults.testMode = false` supplied it. `S.MASTER_DECOR` binds `get` to `LT:IsTestMode()` and a `set` that acts only when the
   value differs. Its tooltip is the composer's, then this addon's note, `S.MASTER_SPEC.notes.testMode`
   (compose minor 9): what it shows here, that it is `/bl test`, and *To place the session window,
   use /bl session.* A host never rewrites a composed tooltip; `notes` is the one way to extend it. Every start and stop runs
