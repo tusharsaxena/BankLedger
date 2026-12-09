@@ -252,7 +252,7 @@ sudo luarocks install luacheck
 Syntax-check a single file with `luac -p path/to/file.lua`.
 
 The full toolchain — `lizard` (which does **not** install with `pip` on Ubuntu 24.04), `git` and the
-POSIX `ls` two suites shell out to, and the Python/Pillow the logo art needs — is listed with
+POSIX `ls` and `find` the suites shell out to, and the Python/Pillow the logo art needs — is listed with
 install and verification commands in the root [`DEPENDENCIES.md`](../DEPENDENCIES.md)
 (documentation-§7).
 
@@ -326,18 +326,21 @@ tests/
                            --   assertion reads the kit's recording registry -- registrations,
                            --   timers, shown frames, SavedVariables writes, printed lines --
                            --   and NONE reads a handler's return value, because an early
-                           --   return is exactly what a draw gate does. Eighteen cases:
+                           --   return is exactly what a draw gate does. Twenty-one cases:
                            --   baseline and empty registration set (through the one write
                            --   seam), no armed timer, the prune postponed rather than
-                           --   canceled, the two at-the-bank cases, no shown frame, fire
+                           --   canceled, the skin notice's combat retry canceled, the two
+                           --   at-the-bank cases, no shown frame, fire
                            --   everything at it anyway (registered and unconditionally), the
                            --   CONTROL proving the write and print surveys can see a survivor,
                            --   the slash surface walked over every NS.COMMANDS entry, both
                            --   diagnostics forms reaching RunDiagnostics while down, /bl
                            --   profile listing and switching unrefused (a host live verb), the
-                           --   feature-verb refusal, the launcher's clicks and grayed menu, its
-                           --   tooltip, no host gate on it, restore-from-current-state, the
-                           --   two-hold latch, and the `disabled` hold re-taken at load
+                           --   feature-verb refusal, the launcher's clicks and grayed menu, the
+                           --   Show window key's one refusal line, the launcher's tooltip, no
+                           --   host gate on it, restore-from-current-state, the two-hold latch,
+                           --   the `disabled` hold re-taken at load, and a simulation refused
+                           --   with the disabled line
   test_sample_characters.lua -- the made-up people, all LibKa0s-Sim-1.0's (LibKa0s#87, #104):
                            --   NS.SampleCharacters is Sim.Sample(NS.SAMPLE_CLIENT), no host copy
                            --   of the rows, a crowd character is the seeded Sim.SampleCrowd row

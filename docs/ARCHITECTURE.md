@@ -14,7 +14,7 @@ verify it is `docs/testing.md`. The Ka0s WoW Addon Standard itself is the upstre
 | SavedVariables | `BankLedgerDB`: the recorded ledger, its retention window (owner decision D6) and the Minimap button **account-wide** (`global`), every other setting **per AceDB profile** (`profile`, shared `Default` by default); see [profiles.md](profiles.md) |
 | Slash | `/bl`, aliased `/bankledger` |
 | Chat tag | `NS.PREFIX` — the cyan bracketed `[BL]` tag (`\|cff00ffff[BL]\|r`) |
-| Layout | `core/ defaults/ locales/ modules/ settings/`, 48 source files as measured on 2026-11-27 |
+| Layout | `core/ defaults/ locales/ modules/ settings/`, 49 source files as measured on 2026-12-09 |
 | Substrate | Ace3 + vendored `LibKa0s`, all committed under `libs/` |
 
 ## Overview
@@ -34,7 +34,7 @@ choreography — in **[data-flow.md](data-flow.md)**. What is deliberately out o
 
 ## Module Map
 
-48 source files (as measured on 2026-11-27) across `core/ defaults/ locales/ modules/ settings/`. `core/` holds the bootstrap,
+49 source files (as measured on 2026-12-09) across `core/ defaults/ locales/ modules/ settings/`. `core/` holds the bootstrap,
 the Compat firewall, the AceDB layer and the ten LibKa0s seams; `defaults/` holds the account-wide
 and the per-profile defaults; `modules/` holds the capture engine and every window; `settings/` holds
 the schema, the slash seam and the settings pages (General and Profiles). The root `Bindings.xml`
@@ -622,7 +622,7 @@ its run completes. The kit's prose gate skips both (kit revision 73). This repo 
 
 | Doc | Status | Trigger |
 |---|---|---|
-| `slash-dispatch.md` | Present | 23 verbs in `NS.COMMANDS` as measured on 2026-11-19 (threshold is 8) |
+| `slash-dispatch.md` | Present | 24 verbs in `NS.COMMANDS` as measured on 2026-12-09 (threshold is 8) |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3, client-quirks-§1): the vendored `client-quirks` catalog block, then the addon's own client-version workarounds |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1): the vendored Forever catalog block, then the addon's own WoW Forever workarounds (the bank model, the readiness guard, the warband bank, the keyring, the sockets, the names, the money text, the skin, Wowhead and the seeds) |
 | `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): ten `Result:` lines still empty on 2026-12-08 (`grep -cE 'Result:\s*$' docs/forever-probes.md`). The `/bl probe` verbs, what a probe entry holds, and each probe with the default it settles and a `/run` fallback |
