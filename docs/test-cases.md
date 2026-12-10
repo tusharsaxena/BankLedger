@@ -185,7 +185,7 @@ Total.
 
 - clients: the TOC carries the Retail and the WoW Forever number, and no load-gating line
 - clients: the Forever number arms the kit's missing-globals scan for both clients
-- clients: the README's badge and first sentence name both clients
+- clients: the README's H1, badge and closing sentence name both clients
 - clients: CLAUDE.md, testing.md and DEPENDENCIES.md name both kit profiles in the gate
 - clients: docs/forever-quirks.md carries the vendored Forever catalog and the addon's own section
 - clients: ARCHITECTURE.md's doc map and at-a-glance row read Retail · Forever
