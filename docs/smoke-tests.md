@@ -198,7 +198,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   own color followed by " and above": Poor, Common, Uncommon, Rare, Epic, Legendary. A bare number or
   an uncolored row is the Item seam failing. Rewritten 2026-10-24 (item 020); rewritten again
   2026-12-09 (settings rework: the Items and gold heading), owes a new in-game sign-off.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **PANEL-7. Interface tab.** Interface → a **Windows** heading over *Show session window* alone on
   its line, then *Row stripe opacity · Row hover opacity*, the two sliders side by side on the next
   line, *Use the skin's stripe opacity · Use the skin's hover opacity* under them, then a
@@ -364,7 +364,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   keeps the addon's own rule and the purge runs. **Fail:** a settings-page confirm that acts in combat,
   an addon-worded combat line beside the library's, or a `/bl purge` confirm refused by the settings
   lock.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## PROFILE
 
@@ -633,7 +633,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   over a long tail in Top Items; an evening-leaning hour curve; every store, both directions and
   qualities 0–5 at least once, plus on Retail one Artifact and one Heirloom row; a date range over 14
   days. Amended 2026-12-09 (TS-1, TS-10: every class, the two extra qualities; last pass owner-marked
-  2026-10-10). Result:
+  2026-10-10). Result: pass (owner-marked 2026-12-10)
 - **LEDG-70. The sample ledger's people are the library's sample characters (AD-87-BL, LibKa0s#87;
   FB2-BL-01, LibKa0s#104).** `/bl test`, group by Character → thirteen characters, one per class, each
   named `Sample…` or `Mock…`: `Samplehunter` (hunter), `Mockflame` (mage), `Sampleblade` (paladin),
@@ -645,7 +645,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Company`. **Fail:** a name like `Mage-Ravencrest`, any real realm, the guild `Ka0s`, the retired own
   names (`Mockshade`, `Samplegrove`, `Mocktotem`, `Samplescale`), a missing class, or a different
   thirteen after the reload. Amended 2026-12-09 (TS-10: every class the client has). Rewritten 2026-11-24 (FB2-BL-01: the crowd's
-  four replace the ledger's own names). Result:
+  four replace the ledger's own names). Result: pass (owner-marked 2026-12-10)
 - **LEDG-71. The Character dropdown's selection reads apart from every other row (FB2-BL-01, D3;
   LibKa0s v1.113.0, Dropdown minor 4).** With rows from at least two characters of different classes,
   `/bl show` and open the Character dropdown → *Character: Current* (selected by default) is gold on Ka0s
@@ -664,7 +664,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   and Link to chat because a sample row carries no item link. Then both filter lists on Filters are
   unchanged. **Fail:** any entry live on a sample row, or a filter list changed. Amended 2026-12-09
   (TS-4: Link to chat is live only with an item link, which no sample row carries; last pass
-  owner-marked 2026-10-10). Result:
+  owner-marked 2026-10-10). Result: pass (owner-marked 2026-12-10)
 - **LEDG-24. Back to real data.** `/bl test` again → real data, strip gone (procedure amended for one strip per mode, BL-10, 2026-10-23). Right-click a real row →
   all four entries live; Delete removes the row and the footer count drops.
   Result: pass (owner-marked 2026-10-23)
@@ -799,7 +799,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   **Fail:** an amber strip, a badge, or panes left low. Added 2026-10-23 (BL-10); procedure amended
   for the docked strip and the library footer (AD-88-BL + AD-89-BL, 2026-11-17), and 2026-12-09 for
   the strip's line and tooltip title as the code draws them (TS-4); last pass owner-marked
-  2026-10-23. Result:
+  2026-10-23. Result: pass (owner-marked 2026-12-10)
 - **LEDG-59. A click raises the ledger window (SM-BL-ZS).** Open a bank so the session window shows,
   then `/bl show` and drag the ledger window over it. Click the session window → it comes to the
   front; click the ledger window → it is in front again. With `/bl config` open, drag the ledger
@@ -916,13 +916,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   item's own tooltip with its icon, never *Retrieving item information* or a blank icon. `/bl sim
   stop`. Record the Retail and the WoW Forever results on two lines. **Fail:** a bare id, `Item
   <id>`, a blank icon, a Retail item on WoW Forever, a Wowhead link to a different item, a Linen Cloth
-  in epic purple, or a Lua error. Added 2026-12-09. Result:
+  in epic purple, or a Lua error. Added 2026-12-09. Result: pass (owner-marked 2026-12-10) on Retail
+  Result: pass (owner-marked 2026-12-10) on WoW Forever
 - **LEDG-76. A gold amount too wide for its cell (TS-6).** Client: both. `/bl test`, sort by Qty
   descending → the top gold rows (about 9,876,543 g at the Warband Bank and 2,500,000 g at the Guild
   Bank on Retail; about 213,456 g and 50,000 g at the Guild Bank on WoW Forever) are cut short in the
   Qty cell; hover one → the tooltip's Amount line shows the whole amount in coins. Insights → the gold
   cards read the larger totals in coins, whole. **Fail:** a Qty cell spilling into the next column, a
-  tooltip that truncates too, or a gold card cut short. Added 2026-12-09. Result:
+  tooltip that truncates too, or a gold card cut short. Added 2026-12-09. Result: pass (owner-marked 2026-12-10)
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1106,14 +1107,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   right-click the strip and end it → the preview ends. `/bl session`, then open your bank → the
   strip goes and the window shows the real visit. **Fail:** placeholder rows with no strip, the cyan
   strip in its place, both strips at once, rows under the strip, or the strip left on a real visit.
-  Added 2026-12-09. Result:
+  Added 2026-12-09. Result: pass (owner-marked 2026-12-10)
 - **SESS-20. The preview overflows the window (TS-7).** Client: both. Master controls ▸ Reset
   position, `/reload`, then `/bl session` →
   sixteen rows (fifteen items and one gold movement), more than the window shows at its default
   height: the list scrolls with the mouse wheel to the last row, and no row is cut in half at the
   bottom. Drag the resize grip down until every row shows → the scroll stops. `/bl session` to close.
   **Fail:** every row fitting at the default height, a list that will not scroll to its end, or a
-  half-drawn row. Added 2026-12-09. Result:
+  half-drawn row. Added 2026-12-09. Result: pass (owner-marked 2026-12-10)
 
 ## DIAG
 
@@ -1266,7 +1267,7 @@ failure.
   go, the window shows your real history, and the tooltip's movement count is the number you noted.
   **Fail:** a simulated row left in the real history, a changed count, or the TEST MODE badge.
   Amended 2026-12-09 (TS-4: the strip's line, its place under the title bar and the panel's title as
-  the code draws them; last pass owner-marked 2026-10-23). Result:
+  the code draws them; last pass owner-marked 2026-10-23). Result: pass (owner-marked 2026-12-10)
 - **SIM-2. Each refusal is one line (SM-BL-19).** Try `/bl sim start bank` in each state below → the
   quoted line, nothing opens and no strip appears. In combat (a training dummy): `A simulation cannot
   start in combat.` With `/bl test` on: `Turn test mode off before starting a simulation.` (turn it
@@ -1382,7 +1383,7 @@ failure.
   running or the step panel open, a box that disagrees with "the step panel is open or `/bl sim
   status` says one runs", or a Lua error. Rewritten 2026-11-04 (R7-SIM: the box follows the panel);
   amended 2026-12-09 (TS-3: the step panel has no close button, so it is closed from the launcher;
-  last pass owner, 2026-11-04). Result:
+  last pass owner, 2026-11-04). Result: pass (owner-marked 2026-12-10)
 - **SIM-16. The Sim mode box follows the step panel as well as the run (R7-SIM, LibKa0s R7-L1).** Out
   of combat, with test mode off and no bank open, open `/bl config` → General → Master controls and
   leave it open. `/bl sim` → the step panel opens idle and the box ticks at once. Untick it → the panel
@@ -1396,7 +1397,7 @@ failure.
   is open, ticked with the panel closed and nothing running, a tick that leaves it unticked, an untick
   that leaves the panel open, or a Lua error. Amended 2026-12-09 (TS-3: the pinned panel; last pass
   owner, 2026-11-04); amended again 2026-12-09 (LibKa0s v1.130.0, `close = "session"`: Escape closes
-  the idle panel, never a running one). Result:
+  the idle panel, never a running one). Result: pass (owner-marked 2026-12-10)
 - **SIM-17. Every start shows the step panel (FB2-BL-01, D2; LibKa0s v1.113.0, Sim minor 5).** Out of
   combat, test mode off, no bank open. With the step panel closed, `/bl sim start bank` → the panel
   opens docked beside the ledger window and the run plays. `/bl sim restart` → the panel is still up
@@ -1406,7 +1407,7 @@ failure.
   everything, then tick Master controls' *Sim mode* → the panel opens; and from the minimap button's
   right-click *Sim mode* the same. **Fail:** any start that leaves the panel closed, a panel that
   floats while the ledger window is open, or a Lua error. Added 2026-11-24; amended 2026-12-09 (TS-3:
-  the panel has no close button, so it is closed from the launcher). Result:
+  the panel has no close button, so it is closed from the launcher). Result: pass (owner-marked 2026-12-10)
 - **SIM-18. The step panel stays up for the whole session (TS-3).** Out of combat, test mode off, no
   bank open. `/bl sim start bank` → the step panel opens beside the ledger window with no close
   button in its title band (the settings mark alone). Close the ledger window by its close button,
@@ -1417,7 +1418,7 @@ failure.
   on the panel while a session runs, the running panel closing on Escape or with the ledger window, a
   running session with neither the strip nor the panel on screen, or an idle panel with no close
   button or deaf to Escape. Added 2026-12-09; amended the same day (LibKa0s v1.130.0, `close =
-  "session"`: the pin lasts only while a session runs). Result:
+  "session"`: the pin lasts only while a session runs). Result: pass (owner-marked 2026-12-10)
 
 ## SKIN
 
@@ -1926,7 +1927,7 @@ guild bank it can deposit to, some gold, and a key on its keyring for FOREVER-6.
   `/bl session` → the preview's item rows sit on Character Bank and Guild Bank, and its gold row is
   on Guild Bank with your guild's name. **Fail:** a Warband Bank row, an Evoker, a Retail zone such
   as Valdrakken or Dornogal, a `Name-Realm` character, or a Lua error. Amended 2026-12-09 (TS-4: the
-  sample never had Bags rows; TS-10: every classic class; last pass owner, 2026-11-24). Result:
+  sample never had Bags rows; TS-10: every classic class; last pass owner, 2026-11-24). Result: pass (owner-marked 2026-12-10)
 - **FOREVER-5. The character bank records (probes P1, P2).** Client: WoW Forever. CAPT-1 and CAPT-2
   at a Forever banker: deposit a stack into the first bank tab, then withdraw part of it → a Deposit
   and a Withdraw to Character Bank with the right counts. Repeat in a bought bag tab → the same rows.
@@ -2275,3 +2276,9 @@ follow-up), awaiting the owner: PANEL-36 (a settings-page confirmation refused w
 under it, `O.RefuseInCombat`). The step panel's pin follows the session (`close = "session"`, Sim
 minor 8): SIM-16 and SIM-18 were amended (the idle panel has its close button and Escape back), with
 no pass mark to come off.
+
+On 2026-12-10 the owner reported that every BankLedger check on the 2026-12-09 addon polish smoke
+list passed (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`). Passed, recorded on each
+`Result:` line as `pass (owner-marked 2026-12-10)`: PANEL-6, PANEL-36, LEDG-22, LEDG-23, LEDG-58,
+LEDG-70, LEDG-75 (Retail and WoW Forever), LEDG-76, SESS-19, SESS-20, SIM-1, SIM-15, SIM-16, SIM-17,
+SIM-18 and FOREVER-4.
