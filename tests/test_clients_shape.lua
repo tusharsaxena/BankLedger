@@ -49,14 +49,16 @@ end)
 
 -- ── the player-facing page ───────────────────────────────────────────────────────────────────
 
-test("clients: the README's badge and first sentence name both clients", function()
+test("clients: the README's H1, badge and closing sentence name both clients", function()
   local readme = read("README.md")
-  -- documentation-§1: both clients and both numbers on the badge, then one plain sentence opening
-  -- the description. red under: the Midnight-only badge or the port-pending sentence
+  -- documentation-§1: the H1's clients suffix, both clients and both numbers on the badge, then one
+  -- plain sentence closing the description. red under: the Midnight-only badge, a single-client H1
+  -- or the port-pending sentence
+  assertTrue(readme:find("^# Bank Ledger %(Retail and Forever%)\r?\n") ~= nil, "the H1 names both clients")
   assertTrue(has(readme, "![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)"),
     "the dual-client badge")
-  local body = readme:match("\n\n([^!#\n][^\n]*)")
-  assertTrue(body ~= nil and body:find("^Supports Retail and WoW Forever%. ") ~= nil, tostring(body))
+  local desc = readme:match("%-green%)\r?\n(.-)\r?\n## ")
+  assertTrue(desc ~= nil and desc:find("\r?\n\r?\nSupports Retail and WoW Forever%.\r?\n$") ~= nil, tostring(desc))
   assertTrue(not has(readme, "support is planned"), "no port-pending sentence left")
   -- the one feature WoW Forever lacks is named as Retail's in the player's words (clients-§4)
   assertTrue(has(readme, "warband bank (Retail only)"), "the README names the warband bank Retail only")
