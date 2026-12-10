@@ -1,0 +1,11 @@
+Independent review of BankLedger feat/2026-12-10-v1131-revendor (b58d8d4, one commit, RV-BL) against master: APPROVE, no defects found.
+
+What I checked:
+- Payload: libs/LibKa0s and tests/_kit match `git -C ../LibKa0s archive v1.131.0` when compared ignoring CR. The library differs only by "Only in <tag>" media lines, which are the pruned undeclared icons and sounds. The kit is identical. Nothing exists in libs/ that is not in the tag.
+- Prune: media/icons keeps 21 files, which are the 19 declared Open Iconic .tga files plus CREDITS.txt and the licence. No sounds are kept. The diff stat removes no media, which is consistent because master was already pruned.
+- CLAUDE.md: the provenance line moves from v1.130.1 to v1.131.0. The 19-name icon declaration sits directly under it, unchanged. The kit sentence correctly stays at 74.
+- Bundle: docs/revendor/2026-12-10-v1.131.0/ has 01_DELTA, 02_CANDIDATES, 03_DECISIONS and 05_SUMMARY. It is accurate. The four minor moves match the CHANGELOG version block. Leaving out 04 is explained.
+- Contract claim: `NS.SkinPickerSpec` passes `get = NS.SkinChoice` (core/SkinSetup.lua:335-339). That returns (source, skin), and skin is always `S:Get(SKIN_PATH) or DEFAULT`. The queue's settle runs `pcall(spec.get)` and reads the second return as the skin (OptionsSkinPickerQueue.lua:170), so the new close-settles-default behaviour never fires for this host. The claim holds.
+- Decline: TooltipBlock perfParent. The CHANGELOG names only Item Search, Loot History and Trade Craft as adopters. BankLedger builds no TooltipBlock, pins no moved minor and is not a Perf host, so the decline is justified. The Perf 18 and picker "what a consumer owes" items require nothing here. The preset half of the picker ruling does not apply because BankLedger has no preset picker. Nothing owed was missed.
+- EOL: every committed file is i/lf w/crlf as .gitattributes requires. The only w/lf file is tests/_kit/run-automated-tests.sh, which is correct under the *.sh eol=lf rule. The tree is clean.
+- Gate, rerun through ka0s-bounded: Retail 1922 passed / 0 failed / 4 skipped; Forever 1900 / 0 / 26; luacheck 0 warnings / 0 errors in 138 files. These match the implementer's claims.
