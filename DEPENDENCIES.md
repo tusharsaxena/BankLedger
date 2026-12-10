@@ -14,8 +14,8 @@ install*; [`docs/testing.md`](docs/testing.md) answers *how to verify* — neith
 
 **World of Warcraft: Retail or WoW Forever. Nothing else.**
 
-- One unsuffixed `BankLedger.toc` carries both numbers, `## Interface: 120105, 16001` (Retail
-  Midnight 12.1.5, WoW Forever 1.60.1), and no load-gating line (toc-file-§3, the roster's
+- One unsuffixed `BankLedger.toc` carries both numbers, `## Interface: 120107, 16001` (Retail
+  Midnight 12.1.7, WoW Forever 1.60.1), and no load-gating line (toc-file-§3, the roster's
   `Retail · Forever`). What one client lacks is gated per feature, in `docs/ARCHITECTURE.md`'s
   per-client feature table (clients-§4). There is no Classic build.
 - There is **no** `## Dependencies` line. The `## OptionalDeps` line (`BankLedger.toc`) names

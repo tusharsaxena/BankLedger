@@ -112,7 +112,7 @@ unknown is how a live guild session ends itself halfway through.
 ## Cross-patch here, the client in `CompatClient`
 
 The shims in this file cover **patch-to-patch** differences. The addon ships on Retail and WoW
-Forever (`## Interface: 120105, 16001`), and the client is asked through `NS.Compat.ClientKey()` and
+Forever (`## Interface: 120107, 16001`), and the client is asked through `NS.Compat.ClientKey()` and
 `ForClient` alone, which `core/CompatClient.lua` routes; no other file reads `WOW_PROJECT_ID`
 (`tests/test_compat_client.lua` scans for it). Inside a feature both clients have, a single API gap is
 probed by presence (`if C_Bank and C_Bank.FetchDepositedMoney then …`); whether a whole feature exists

@@ -35,8 +35,8 @@ end
 -- ── the TOC ─────────────────────────────────────────────────────────────────────────────────
 
 test("clients: the TOC carries the Retail and the WoW Forever number, and no load-gating line", function()
-  -- red under: `## Interface: 120105` alone (the port-pending shape), or a gating line (Retail-only)
-  assertEqual(tocField("Interface"), "120105, 16001")
+  -- red under: `## Interface: 120107` alone (the port-pending shape), or a gating line (Retail-only)
+  assertEqual(tocField("Interface"), "120107, 16001")
   assertTrue(tocField("AllowLoadGameType") == nil, "no AllowLoadGameType on a Retail · Forever addon")
   assertTrue(tocField("ExcludeLoadGameType") == nil, "no ExcludeLoadGameType on a Retail · Forever addon")
 end)
@@ -55,7 +55,7 @@ test("clients: the README's H1, badge and closing sentence name both clients", f
   -- plain sentence closing the description. red under: the Midnight-only badge, a single-client H1
   -- or the port-pending sentence
   assertTrue(readme:find("^# Bank Ledger %(Retail and Forever%)\r?\n") ~= nil, "the H1 names both clients")
-  assertTrue(has(readme, "![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)"),
+  assertTrue(has(readme, "![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.7_and_Forever_1.60.1-purple)"),
     "the dual-client badge")
   local desc = readme:match("%-green%)\r?\n(.-)\r?\n## ")
   assertTrue(desc ~= nil and desc:find("\r?\n\r?\nSupports Retail and WoW Forever%.\r?\n$") ~= nil, tostring(desc))
@@ -100,7 +100,7 @@ test("clients: ARCHITECTURE.md's doc map and at-a-glance row read Retail · Fore
   assertTrue(arch:find("\n| `forever%-quirks%.md` | Present |") ~= nil, "forever-quirks.md is Present")
   assertTrue(not has(arch, "Retail (port pending)"), "no port-pending wording left")
   assertTrue(not has(arch, "Retail (Mainline) only"), "the at-a-glance row names both clients")
-  assertTrue(has(arch, "`120105, 16001`"), "the at-a-glance row carries both numbers")
+  assertTrue(has(arch, "`120107, 16001`"), "the at-a-glance row carries both numbers")
   assertTrue(not has(read("docs/scope.md"), "Retail (Mainline) only"), "scope.md names both clients")
 end)
 

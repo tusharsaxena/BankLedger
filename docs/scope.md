@@ -7,7 +7,7 @@ What Bank Ledger is for, and — the load-bearing half — what it deliberately 
 | | |
 |---|---|
 | Folder / TOC `Title` | `BankLedger` / `Ka0s Bank Ledger` |
-| Client | Retail and WoW Forever (`Retail · Forever`) — one unsuffixed TOC, `## Interface:` currently `120105, 16001` |
+| Client | Retail and WoW Forever (`Retail · Forever`) — one unsuffixed TOC, `## Interface:` currently `120107, 16001` |
 | SavedVariables | `BankLedgerDB`: the recorded ledger, its retention window and the Minimap button account-wide, every other setting per AceDB profile ([profiles.md](profiles.md)) |
 | Slash | `/bl`, aliased `/bankledger` |
 | Chat tag | `NS.PREFIX` — the cyan bracketed `[BL]` tag |
