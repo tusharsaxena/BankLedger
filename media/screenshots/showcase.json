@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Bank Ledger",
+    "tagline": "A passbook for your banks",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-history",
+      "file": "01-history.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/bl test",
+        "/bl show",
+        "History tab, Character: All, Group: None"
+      ],
+      "shows": "The ledger window on the History tab with its amber test strip, the filter bar and a full page of sample rows"
+    },
+    {
+      "id": "02-insights",
+      "file": "02-insights.png",
+      "skin": "ka0s",
+      "setup": [
+        "As 01, then click the Insights tab"
+      ],
+      "shows": "The Insights tab: the headline figure cards and the first charts under them"
+    },
+    {
+      "id": "03-session",
+      "file": "03-session.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/bl session"
+      ],
+      "shows": "The Current Banking Session window filled with sample rows and its amber sample strip"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-history",
+      "crop": "auto",
+      "kicker": "BANK HISTORY",
+      "headline": [
+        "Every deposit,",
+        "every withdrawal"
+      ],
+      "body": "One line for each thing you move in or out of your bank,\nthe warband bank or the guild bank, for every character."
+    },
+    {
+      "id": "02-history",
+      "layout": "callouts",
+      "shot": "01-history",
+      "crop": "auto",
+      "kicker": "HISTORY",
+      "headline": [
+        "Find any move",
+        "in seconds"
+      ],
+      "body": "Search by name, filter by date, store, quality or character,\nand sort by any column. Each tab keeps its own view.",
+      "callouts": [
+        {
+          "title": "Search",
+          "text": "Type part of an item's name",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Filters",
+          "text": "Date, direction, store, quality, type, character",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Save, Reset, Clear",
+          "text": "Keep a view and come back to it",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Export",
+          "text": "Either tab as CSV",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Test mode",
+          "text": "Sample rows to try it on",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-insights",
+      "layout": "callouts",
+      "shot": "02-insights",
+      "crop": "auto",
+      "kicker": "INSIGHTS",
+      "headline": [
+        "Your banking",
+        "in numbers"
+      ],
+      "body": "The rows you filtered, turned into totals and charts,\nso both tabs always describe the same history.",
+      "callouts": [
+        {
+          "title": "Headline figures",
+          "text": "Movements, items, gold in and out",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Busiest day",
+          "text": "And the date range it covers",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Deposits vs withdrawals",
+          "text": "The split at a glance",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "By store",
+          "text": "Character, warband and guild bank",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-session",
+      "layout": "callouts",
+      "shot": "03-session",
+      "crop": "auto",
+      "kicker": "AT THE BANK",
+      "headline": [
+        "Watch it write",
+        "as you bank"
+      ],
+      "body": "Current Banking Session opens beside the bank\nand lists each move as you make it. It closes with the bank.",
+      "callouts": [
+        {
+          "title": "Each move",
+          "text": "Item, count and which way it went",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Sample strip",
+          "text": "/bl session shows it with sample rows",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Saved anyway",
+          "text": "Every line lands in History too",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "The ledger, the session window and the debug console follow your skin.\nPreview each one live with /bl skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "the ledger window on the History tab in test mode (/bl test, /bl show); pick each skin in /bl skin, Apply, then capture",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}
