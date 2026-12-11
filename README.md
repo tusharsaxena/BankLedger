@@ -9,8 +9,9 @@
 ![Tests](https://img.shields.io/badge/Tests-1922%2F1922_passing-green)
 
 Bank Ledger is a passbook for your banks. Put something in or take something out, at your own
-bank, the warband bank (Retail only) or the guild bank, and it writes a line: what moved, which way, how much, and
-when. Gold is tracked the same way at the banks that hold gold: the guild bank and, on Retail, the warband bank.
+bank, the warband bank (Retail only) or the guild bank, and it writes a line: what moved, which way,
+how much, and when. Gold is tracked the same way at the banks that hold gold: the guild bank and, on
+Retail, the warband bank.
 
 It records movements, not contents. The game already shows you what is sitting in your bank right
 now. What the game forgets the moment the bank window closes is how it got that way, and that is
@@ -43,85 +44,71 @@ On a fresh install two things appear: the minimap button and a small **Choose a 
 on that below). Left-click the minimap button for the settings, or right-click it for a menu with
 Enabled, Locked, Test mode, Sim mode, Show window and **Open skin selector**. The ledger window and
 the session window both drag by their title bar and resize from the bottom-right corner. **Lock
-frame** on the settings' Master controls tab pins them in place, and so do the padlock in the ledger
-window's title bar and `/bl lock` (`/bl unlock` frees them again). The gear beside either window's
-close button opens the settings.
+frame** on the settings' Master controls tab, the padlock in the ledger window's title bar and
+`/bl lock` all pin them in place, and `/bl unlock` frees them. The gear beside either window's close
+button opens the settings.
 
-Want to see the ledger before you have any history? `/bl test`, or the **Test mode** box on that same
-tab, fills it with a sample, and an amber strip under the window's title bar says so. The sample uses
-real items from your game client (this season's on Retail, classic ones on WoW Forever), a character
-of every class and two gold amounts close to the gold cap, so it looks like a real bank. It turns
-itself off when you enter combat.
+To see the ledger before you have any history, type `/bl test` or tick **Test mode** on that same
+tab. It fills the window with a sample under an amber strip: real items from your client (this
+season's on Retail, classic ones on WoW Forever), a character of every class and two gold amounts
+near the gold cap. It turns itself off when you enter combat.
 
-You don't have to do anything to start recording. A first visit to the bank goes like this.
+Recording needs no setup. A first visit to the bank goes like this.
 
 - Go to a bank. Open your character bank, the warband bank (Retail only) or your guild bank and move
-  something in or out. **Current Banking Session** opens alongside and lists each movement as you
-  make it, then closes when the bank does. It's only a view, and everything in it lands in your
-  history too. To place it without a bank in the way, `/bl session` opens it filled with sample
-  rows, and an amber strip under its title bar says they are a sample.
-- Open the ledger. Type `/bl show`, tick **Show window** in the minimap button's right-click menu,
-  or bind a key to **Toggle ledger window** under Options → Keybindings → Ka0s Bank Ledger (the
-  same binding sits on the Keybindings tab of this addon's settings). There is no default key, and
-  each press opens or closes the window. It opens on the History tab, one line per movement with
-  the newest at the top, and it only shows the character you're logged in as until you pick All.
+  something in or out. **Current Banking Session** opens alongside, lists each movement as you make
+  it and closes with the bank; everything in it lands in your history too. `/bl session` opens it
+  away from a bank, filled with sample rows, so you can place it.
+- Open the ledger. Type `/bl show`, tick **Show window** in the minimap menu, or bind a key to
+  **Toggle ledger window** under Options → Keybindings → Ka0s Bank Ledger (also on the Keybindings
+  tab of this addon's settings; there is no default key). It opens on the History tab, one line per
+  movement, newest first, showing only the character you're logged in as until you pick All.
   `/bl hide`, Escape or the X closes it.
 - Narrow it down. The bar above the table has a search box for item names and dropdowns for date,
-  direction, store, quality, type, sub-type and character. The Group dropdown folds rows into
-  blocks you can collapse, and a click on any column header sorts by it. History and Insights each
-  keep their own filters. **Save** keeps the tab's view as the one that tab opens on. **Clear**
-  brings that tab back to it, and **Reset** sends that tab back to stock. The other tab's filters
-  and saved view are left alone.
-- Act on a row. Hover it for the item's tooltip, or shift-click it to drop the item into chat.
-  Right-click gives you a menu to link it, delete that one line, or blacklist or whitelist the
-  item. The two lists only decide what gets recorded from now on, and what's already in the book
-  stays put.
+  direction, store, quality, type, sub-type and character. The Group dropdown folds rows into blocks
+  you can collapse, and a click on a column header sorts by it. History and Insights keep their own
+  filters: **Save** makes the current view the one that tab opens on, **Clear** brings the tab back
+  to it, and **Reset** sends the tab back to stock.
+- Act on a row. Hover it for the item's tooltip, or shift-click it to link the item in chat.
+  Right-click for a menu to link it, delete that line, or blacklist or whitelist the item. The two
+  lists only decide what gets recorded from now on; what's already in the book stays.
 - Look at the totals. The Insights tab turns whatever you've filtered into headline figures and
-  charts, so the two tabs always describe the same rows. **Export** hands you either tab as CSV,
-  all of it or just the current view, in a box you copy with Ctrl+C. History rows carry a Wowhead
-  link to the item that moved.
+  charts, so both tabs describe the same rows. **Export** gives you either tab as CSV, all of it or
+  just the current view, in a box you copy with Ctrl+C; History rows carry a Wowhead link to the
+  item.
 
-Movements older than 30 days are dropped at login, and **Keep history for** on the settings'
-History tab changes that. `/bl purge` deletes your history and leaves your settings alone.
-`/bl resetall` does the opposite: it puts the current profile's settings, filter lists and saved
-views (one per tab) back to defaults and keeps your history. Both ask before they do anything.
+Movements older than 30 days are dropped at login; **Keep history for** on the settings' History tab
+changes that. `/bl purge` deletes your history and keeps your settings. `/bl resetall` does the
+opposite: it resets the current profile's settings, filter lists and saved views and keeps your
+history. Both ask first.
 
-Your settings live in a profile. Every character shares the one **Default** profile until you
-choose otherwise under Settings → AddOns → Ka0s Bank Ledger → **Profiles**, where you can give a
-character its own. From chat, `/bl profile` lists your profiles, and `/bl profile` followed by a
-profile's name switches to one you already have. The history is never part of a profile: every
-character on every profile reads and writes the same ledger. **Keep history for** is shared the
-same way, so switching, copying or resetting a profile never deletes history.
+Settings, filter lists, saved views and the skin belong to a profile. Every character shares the
+**Default** profile until you give one its own on the **Profiles** page; `/bl profile` lists your
+profiles, and `/bl profile` followed by a name switches to it. The history and **Keep history for**
+are shared by every profile, so switching, copying or resetting a profile never deletes history.
 
-To watch the ledger record a bank visit without touching your real history, type `/bl sim start
-bank`. It plays a visit through the same recording the addon does at a real bank, in a made-up world
-stocked from the items in your own bags. There are four scenarios on Retail and three on WoW Forever: `bank` (two deposits
-and a withdrawal at your character bank), `warband` (Retail only: items and gold put in the warband
-bank, then taken out by an invented alt), `guild` (a guild-bank visit, including guild data that
-arrives while you are away and must not be recorded) and `onesided` (a visit where nothing should be
-recorded, because nothing crossed both ways). The ledger window opens on the simulated rows with a
-cyan strip saying nothing here is saved, and a step panel docks beside it. A started simulation plays
-on its own, a second between steps (**Simulation step delay (seconds)** on the settings' Interface
-tab changes that); Pause holds it, and clicking a row plays it by hand. It won't start in combat, in
-test mode, with a real bank open, while General visibility keeps the window shut, or while the addon
-is disabled. `/bl sim stop` ends it, and so do entering combat, opening a real bank and `/reload`.
-`/bl purge` is refused until it is over.
+To watch the ledger record a bank visit without touching your real history, type
+`/bl sim start bank`. It plays a visit through the same recording a real bank uses, in a made-up
+world stocked from your own bags. The scenarios are `bank` (two deposits and a withdrawal at your
+character bank), `warband` (Retail only: items and gold put in the warband bank, then taken out by
+an invented alt), `guild` (a guild-bank visit, including guild data that arrives while you're away
+and must not be recorded) and `onesided` (a visit where nothing should be recorded). The ledger
+window shows the simulated rows under a cyan strip saying nothing is saved, with a step panel docked
+beside it. Steps play a second apart (**Simulation step delay (seconds)** on the Interface tab);
+Pause holds it, and clicking a row plays it by hand. `/bl sim` alone opens the panel to pick a
+scenario, and the **Sim mode** box on Master controls and the minimap menu entry are the same
+switch. A sim won't start in combat, in test mode, with a real bank open, while General visibility
+keeps the window shut, or while the addon is disabled. `/bl sim stop` ends it, as do combat, opening
+a real bank and `/reload`, and `/bl purge` is refused until it's over.
 
-`/bl sim` on its own opens the step panel so you can pick a scenario. The **Sim mode** box on the
-settings' Master controls tab and the matching entry in the minimap button's menu are the same
-switch: ticked while the step panel is open or a simulation runs, and unticking it stops any running
-simulation and closes the panel. While a simulation runs the panel has no close button and Escape
-leaves it alone, so it stays on screen even if you close the ledger window. Once the simulation is
-over it closes like any other window.
-
-The look is per profile too. The **Choose a skin** window opens once on each profile, and `/bl skin`
-brings it back any time. Hover or select a skin in its list to preview it on the addon's windows,
-and **Apply** keeps it. Close the picker without applying and your old skin comes back. With the ledger window closed, the picker turns test mode on so there is a
-sample ledger to see the skin on; the eye beside the list turns test mode off and on, and closing
-the picker puts test mode back as it was. The settings' Skin tab has the same skins plus the font, texture
-and text outline, and **Copy to every Ka0s addon…** to give your other Ka0s addons the same look.
-Table rows take their stripe and hover shading from the skin until you untick **Use the skin's
-stripe opacity** or **Use the skin's hover opacity** on the Interface tab and set your own.
+`/bl skin` brings back the **Choose a skin** window, which opens once on each profile. Hover or
+select a skin to preview it on the addon's windows; **Apply** keeps it, and closing without applying
+brings your old skin back. With the ledger window closed, the picker turns test mode on so there is
+a ledger to see the skin on (the eye beside the list toggles it) and puts test mode back when it
+closes. The settings' Skin tab has the same skins plus the font, texture and text outline, and
+**Copy to every Ka0s addon…** gives your other Ka0s addons the same look. Table rows take their
+stripe and hover shading from the skin until you untick **Use the skin's stripe opacity** or **Use
+the skin's hover opacity** on the Interface tab.
 
 Everything else is on the addon's page under Settings → AddOns, which a bare `/bl` opens, and
 `/bl help` (or `/bankledger help`) lists every command.
@@ -152,11 +139,10 @@ and questing, never ends up in the book.
 | Does it work on WoW Forever? | Yes, from the same download. WoW Forever has no warband bank, so there it records your character bank and your guild bank, and gold at the guild bank. Keys count as carried: a key moved from your keyring into the bank is a deposit. Characters are listed by their whole name, first name and surname. If a bank misbehaves there, the maintainer may ask you to run `/bl probe start`, which keeps a record of what your client reports about its bags and banks until `/bl probe stop`. |
 | Does it track what's in my bank right now? | No, and that is what a bag addon is for. This one keeps the record of what crossed in and out. |
 | Is my history shared between characters? | Yes. One account-wide ledger, so an alt's deposits and your withdrawals sit in the same list. |
-| Can one character use different settings? | Yes. Settings, the two filter lists and the saved views belong to a profile, and the **Profiles** page lets a character switch to (or create) its own. `/bl profile` followed by a profile's name switches from chat. The history stays shared whatever profile you are on. |
+| Can one character use different settings? | Yes. Settings, the two filter lists and the saved views belong to a profile, and the **Profiles** page lets a character switch to (or create) its own. The history stays shared whatever profile you are on. |
 | Does it record currencies like Valorstones? | No. The book covers items and gold; currencies are deliberately out of scope. |
 | Will it see what other people put in the guild bank? | No. It only sees what your own character does. |
-| What is the small window that opens with my bank? | Current Banking Session, a live list of what you have moved during this visit. It keeps nothing of its own; everything in it is also in your history. Turn it off with **Show session window** on Settings → General → Interface if you would rather it did not appear. |
-| Why does the session window forget everything when I reopen the bank? | Because it covers the visit you are on and nothing else. Anything older is in the main window. |
+| What is the small window that opens with my bank? | Current Banking Session, a live list of what you have moved during this visit. It forgets everything when the bank closes, because everything in it is also in your history. Turn it off with **Show session window** on Settings → General → Interface. |
 | Does it slow the game down? | It only does anything while a bank window is open, and both windows build rows only for what fits on screen. |
 | Why did old history disappear? | By default, movements older than 30 days are removed at login. Keep them longer under Settings → General → History → **Keep history for**; **Always** keeps everything. |
 | Where is my data kept? | In the addon's SavedVariables file, on your own machine. Nothing is sent anywhere. |
@@ -168,11 +154,10 @@ and questing, never ends up in the book.
 | Nothing is recorded | Check **Enable Bank Ledger** is on in Settings → General → Master controls, that **Record items** or **Record gold** is ticked under **Items and gold** on Settings → General → Capture, and that the bank you are using is ticked under **Banks to record** on the same tab. |
 | An item is missing from the list | It may be below **Minimum quality** (Settings → General → Capture → Items and gold), or on the blacklist. Check Settings → General → Filters → Blacklist. |
 | Gold deposits are not showing | Gold is only tracked at the guild bank and, on Retail, the warband bank. The character bank has no gold slot. |
-| Settings won't open in combat | That is deliberate. Blizzard protects the settings panel in combat, so the addon refuses rather than risk breaking it. Run `/bl config` again after the fight. A purge, reset or clear you confirm from the settings after a fight starts does nothing either, so confirm it again once you are out of combat. |
-| The window vanished off-screen | The **Reset position** button on Settings → General → Master controls recenters both windows and changes nothing else. Every reset control (**Defaults**, **Reset all settings** and `/bl resetall`) recenters them too, but it asks first and then resets the current profile's settings, filter lists and saved views (one per tab) as well. Your recorded history is kept; `/bl purge` is what deletes it. |
-| The session window is in the way at the bank | Drag it by its title bar and resize it from the bottom-right corner; it remembers where you put it. `/bl session` opens it away from a bank so you can place it in peace, and **Show session window** on Settings → General → Interface turns it off for good. |
-| The addon switched itself back on after Reset all settings | That is deliberate. **Reset all settings** returns the current profile to its defaults, and a fresh profile is enabled, so a reset made while the addon is disabled turns it back on. Untick **Enable Bank Ledger** again if you want it off. |
-| The addon switched itself off (or on) when I changed profile | **Enable Bank Ledger** is a setting like any other, so it belongs to the profile. Switching to a profile where it is off turns the addon off. Tick it again on that profile, or switch back. |
+| Settings won't open in combat | Blizzard protects the settings panel in combat, so the addon refuses rather than risk breaking it. Run `/bl config` again after the fight. A purge, reset or clear confirmed from the settings after a fight starts does nothing either, so confirm it again out of combat. |
+| The window vanished off-screen | The **Reset position** button on Settings → General → Master controls recenters both windows and changes nothing else. **Defaults**, **Reset all settings** and `/bl resetall` recenter them too, but also reset the current profile's settings, filter lists and saved views (they ask first, and keep your history). |
+| The session window is in the way at the bank | Drag it by its title bar and resize it from the bottom-right corner; it remembers where you put it. `/bl session` opens it away from a bank so you can place it, and **Show session window** on Settings → General → Interface turns it off. |
+| The addon switched itself on or off after a reset or a profile change | **Enable Bank Ledger** belongs to the profile like any other setting. **Reset all settings** returns it to on, and switching to a profile where it is off turns the addon off. Set it again on that profile. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug
