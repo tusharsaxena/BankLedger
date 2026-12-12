@@ -23,7 +23,10 @@
       "file": "02-insights.png",
       "skin": "ka0s",
       "setup": [
-        "As 01, then click the Insights tab"
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/bl test",
+        "/bl show",
+        "Insights tab, Character: All"
       ],
       "shows": "The Insights tab: the headline figure cards and the first charts under them"
     },
