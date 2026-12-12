@@ -101,11 +101,11 @@
           ]
         },
         {
-          "title": "Test mode",
-          "text": "Sample rows to try it on",
+          "title": "One line per move",
+          "text": "What moved, which way, how much, and who",
           "target": [
-            0.322,
-            0.059
+            0.964,
+            0.534
           ]
         }
       ]
