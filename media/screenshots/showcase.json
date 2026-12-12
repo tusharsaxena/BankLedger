@@ -9,7 +9,7 @@
     {
       "id": "01-history",
       "file": "01-history.png",
-      "skin": "ka0s",
+      "skin": "forever",
       "setup": [
         "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
         "/bl test",
@@ -21,16 +21,19 @@
     {
       "id": "02-insights",
       "file": "02-insights.png",
-      "skin": "ka0s",
+      "skin": "forever",
       "setup": [
-        "As 01, then click the Insights tab"
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/bl test",
+        "/bl show",
+        "Insights tab, Character: All"
       ],
       "shows": "The Insights tab: the headline figure cards and the first charts under them"
     },
     {
       "id": "03-session",
       "file": "03-session.png",
-      "skin": "ka0s",
+      "skin": "forever",
       "setup": [
         "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
         "/bl session"
@@ -43,7 +46,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-history",
-      "crop": "auto",
+      "crop": [
+        1094,
+        324,
+        1252,
+        792
+      ],
       "kicker": "BANK HISTORY",
       "headline": [
         "Every deposit,",
@@ -55,7 +63,12 @@
       "id": "02-history",
       "layout": "callouts",
       "shot": "01-history",
-      "crop": "auto",
+      "crop": [
+        1094,
+        324,
+        1252,
+        792
+      ],
       "kicker": "HISTORY",
       "headline": [
         "Find any move",
@@ -67,40 +80,32 @@
           "title": "Search",
           "text": "Type part of an item's name",
           "target": [
-            0.5,
-            0.5
+            0.228,
+            0.165
           ]
         },
         {
           "title": "Filters",
           "text": "Date, direction, store, quality, type, character",
           "target": [
-            0.5,
-            0.5
+            0.779,
+            0.208
           ]
         },
         {
           "title": "Save, Reset, Clear",
           "text": "Keep a view and come back to it",
           "target": [
-            0.5,
-            0.5
+            0.935,
+            0.126
           ]
         },
         {
-          "title": "Export",
-          "text": "Either tab as CSV",
+          "title": "One line per move",
+          "text": "What moved, which way, how much, and who",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Test mode",
-          "text": "Sample rows to try it on",
-          "target": [
-            0.5,
-            0.5
+            0.964,
+            0.534
           ]
         }
       ]
@@ -109,7 +114,12 @@
       "id": "03-insights",
       "layout": "callouts",
       "shot": "02-insights",
-      "crop": "auto",
+      "crop": [
+        1094,
+        324,
+        1252,
+        792
+      ],
       "kicker": "INSIGHTS",
       "headline": [
         "Your banking",
@@ -121,32 +131,40 @@
           "title": "Headline figures",
           "text": "Movements, items, gold in and out",
           "target": [
-            0.5,
-            0.5
+            0.967,
+            0.266
           ]
         },
         {
           "title": "Busiest day",
           "text": "And the date range it covers",
           "target": [
-            0.5,
-            0.5
+            0.967,
+            0.539
           ]
         },
         {
           "title": "Deposits vs withdrawals",
           "text": "The split at a glance",
           "target": [
-            0.5,
-            0.5
+            0.968,
+            0.692
           ]
         },
         {
           "title": "By store",
           "text": "Character, warband and guild bank",
           "target": [
-            0.5,
-            0.5
+            0.967,
+            0.807
+          ]
+        },
+        {
+          "title": "Export",
+          "text": "Either tab as CSV",
+          "target": [
+            0.935,
+            0.208
           ]
         }
       ]
@@ -155,7 +173,12 @@
       "id": "04-session",
       "layout": "callouts",
       "shot": "03-session",
-      "crop": "auto",
+      "crop": [
+        1762,
+        528,
+        924,
+        384
+      ],
       "kicker": "AT THE BANK",
       "headline": [
         "Watch it write",
@@ -167,24 +190,16 @@
           "title": "Each move",
           "text": "Item, count and which way it went",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Sample strip",
-          "text": "/bl session shows it with sample rows",
-          "target": [
-            0.5,
-            0.5
+            0.89,
+            0.326
           ]
         },
         {
           "title": "Saved anyway",
           "text": "Every line lands in History too",
           "target": [
-            0.5,
-            0.5
+            0.89,
+            0.888
           ]
         }
       ]
@@ -212,6 +227,110 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1094,
+        324,
+        1252,
+        792
+      ],
+      "obsidian": [
+        1094,
+        324,
+        1252,
+        792
+      ],
+      "azeroth": [
+        1094,
+        324,
+        1252,
+        792
+      ],
+      "glass": [
+        1095,
+        325,
+        1250,
+        790
+      ],
+      "contrast": [
+        1094,
+        324,
+        1252,
+        792
+      ],
+      "ember": [
+        1094,
+        324,
+        1252,
+        792
+      ],
+      "wow": [
+        1088,
+        320,
+        1264,
+        800
+      ],
+      "midnight": [
+        1094,
+        324,
+        1252,
+        792
+      ],
+      "forever": [
+        1094,
+        324,
+        1252,
+        792
+      ]
+    }
+  },
+  "capture": {
+    "commit": "9136e7dff9f66c9052d23b10b2e8002f1c89de89",
+    "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1629058,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2383607,
+          "file": "showcase.gif",
+          "title": "Bank Ledger: A passbook for your banks",
+          "url": "https://media.forgecdn.net/attachments/2383/607/bankledger-showcase-gif.gif"
+        },
+        {
+          "id": 2383608,
+          "file": "01-hero.jpg",
+          "title": "Every deposit, every withdrawal",
+          "url": "https://media.forgecdn.net/attachments/2383/608/bankledger-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2383609,
+          "file": "02-history.jpg",
+          "title": "Find any move in seconds",
+          "url": "https://media.forgecdn.net/attachments/2383/609/bankledger-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2383610,
+          "file": "03-insights.jpg",
+          "title": "Your banking in numbers",
+          "url": "https://media.forgecdn.net/attachments/2383/610/bankledger-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2383611,
+          "file": "04-session.jpg",
+          "title": "Watch it write as you bank",
+          "url": "https://media.forgecdn.net/attachments/2383/611/bankledger-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2383612,
+          "file": "05-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2383/612/bankledger-showcase-05-jpg.jpg"
+        }
+      ]
     }
   }
 }
