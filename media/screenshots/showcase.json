@@ -195,14 +195,6 @@
           ]
         },
         {
-          "title": "Sample strip",
-          "text": "/bl session shows it with sample rows",
-          "target": [
-            0.407,
-            0.122
-          ]
-        },
-        {
           "title": "Saved anyway",
           "text": "Every line lands in History too",
           "target": [
