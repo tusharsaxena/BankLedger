@@ -1116,11 +1116,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   **Fail:** every row fitting at the default height, a list that will not scroll to its end, or a
   half-drawn row. Added 2026-12-09. Result: pass (owner-marked 2026-12-10)
 - **SESS-21. The preview never names your character (LibKa0s#138).** Client: both. Away from a bank,
-  `/bl session` → every row's Character column reads the sample "you" (`Sampleself-Samplerealm` on
-  Retail, `Sampleself Mockmirror` on WoW Forever) in your own class color; nowhere in the window does
-  your real character name or realm appear. `/bl session` to close. **Fail:** your real name or realm
-  in any row or tooltip, a sample name in another class's color, or a Lua error. Added 2026-12-13
-  (RV-BL, LibKa0s v1.132.0). Result:
+  `/bl session` → the window has no Character column (its rows are keyed to the sample "you",
+  `Sampleself-Samplerealm` on Retail, `Sampleself Mockmirror` on WoW Forever, which it does not
+  draw); hover each row, the amber preview strip and the title → nowhere in the window or its
+  tooltips does your real character name or realm appear. `/bl session` to close. **Fail:** your
+  real name or realm in any row, strip or tooltip, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s
+  v1.132.0); amended 2026-12-14 (BL-REV: the window draws no Character column). Result:
 
 ## DIAG
 
@@ -1426,14 +1427,16 @@ failure.
   button or deaf to Escape. Added 2026-12-09; amended the same day (LibKa0s v1.130.0, `close =
   "session"`: the pin lasts only while a session runs). Result: pass (owner-marked 2026-12-10)
 - **SIM-19. A simulation never names your character (LibKa0s#138).** Client: both. Out of combat,
-  test mode off, no bank open. `/bl sim start bank`, then press Run → every row the session records
-  (in the ledger window and the session window) reads the sample "you" (`Sampleself-Samplerealm` on
-  Retail, `Sampleself Mockmirror` on WoW Forever) in your own class color. On Retail, `/bl sim start
-  warband` and Run → main's rows read the sample "you" and the alt's the sample paladin (or warrior
-  for a paladin). Open the ledger's Character filter during the run → it lists the sample names only.
+  test mode off, no bank open. `/bl sim start bank` and let it play (it runs on its own) → every
+  row the session records reads, in the ledger window's Character column, the sample "you"
+  (`Sampleself-Samplerealm` on Retail, `Sampleself Mockmirror` on WoW Forever) in your own class
+  color; the session window, which has no Character column, names nobody. On Retail, `/bl sim start
+  warband` and let it play → main's rows read the sample "you" and the alt's the sample paladin (or
+  warrior for a paladin). Open the ledger's Character filter during the run → it lists the sample names only.
   `/bl sim stop` → the ledger window shows your saved ledger again, under your real name. **Fail:**
   your real name or realm on any simulated row, filter entry, tooltip or chat line, a sample name in
-  a class color that is not yours, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s v1.132.0). Result:
+  a class color that is not yours, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s v1.132.0);
+  amended 2026-12-14 (BL-REV: the session window draws no Character column). Result:
 
 ## SKIN
 
