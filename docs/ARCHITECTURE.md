@@ -654,6 +654,7 @@ its run completes. The kit's prose gate skips both (kit revision 73). This repo 
 | `skins.md` | How the addon wears the collection's skins: the `LibKa0s-Skin-1.0` seam, the surfaces and what each paints, the gate's host facts and the intentional exceptions |
 | `media.md` | Where the mono face and the shared marks come from, which surfaces draw which mark and what each falls back to, and the logo art set with its regeneration recipe |
 | `declines.md` | The register of adoption declines: each library surface or proposal this addon declined, when, why, its source and its re-check, and which two declines are ratified as deviations instead |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
