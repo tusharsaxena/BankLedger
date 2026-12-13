@@ -1,0 +1,11 @@
+BL-REV independent review of feat/2026-12-13-issue-batch (RV-BL): APPROVED after one docs fix.
+Payload: libs/LibKa0s and tests/_kit match git archive v1.132.0 (0c70eaf4) byte for byte, apart from the declared icon prune (19 names in the LibKa0s icons: line = 19 .tga) and the voice-pack prune (no sounds line); provenance line v1.132.0, kit 75.
+Findings:
+1. CONFIRMED, FIXED (bf44505): smoke SESS-21 asked the owner to read the session window's Character column, which SW.COLUMN_KEYS drops; reworded to check that nothing in the window, strip or tooltips names the player.
+2. CONFIRMED, FIXED (bf44505): SIM-19 said the session window shows the sample you, and said to press Run (the sim plays on its own); reworded.
+3. DISMISSED: Sim main now answers the sample name through the seam rather than only at the display edge. Inside a sim every identity read is the world's; self-detection (Browser Current filter, bankShape) stays consistent, the sim's shape memory is runtime-only, and rows sink to simLog. No SavedVariables write under the sample key.
+4. DISMISSED (owner-noted in bundle): real guild name in the sim world and the preview's guild rows; outside #138's name-and-realm scope.
+5. NOTE: docs/revendor/2026-12-13-v1.132.0/02_CANDIDATES.md also says the session window has a Character column; frozen bundle, left as recorded.
+Mutation check: the new tests fail (9) against master's SimWorld.lua and SessionWindow.lua in a scratch worktree.
+BL-LG-1 (LibKa0s#135): done, windows.md reads SIM, modules/Sim.lua:387.
+Gate at bf44505: Retail 1927 passed/0 failed/4 skipped; Forever 1905/0/26; luacheck 0/0 in 138 files; largest file 1240 lines.
