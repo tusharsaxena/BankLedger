@@ -13,7 +13,7 @@ local HEADER_H = 20
 local ITEM_MIN = 150   -- minimum width of the flex (Item) column
 local COL_GAP = 8      -- horizontal space between columns
 
--- Direction and store colors + the ▲/▼ direction glyphs live in Constants (C.DirectionRGB,
+-- Direction and store colors + the ▲/▼ direction glyphs live in Constants (C.DirectionColor,
 -- C.DirectionGlyph, C.StoreRGB): the filter dropdowns paint their options from the same tables, so
 -- a store or a direction can never read one color in the table and another in the menu.
 --
