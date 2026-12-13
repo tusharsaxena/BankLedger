@@ -235,8 +235,18 @@ local PREVIEW_ROWS = {
 local PREVIEW_ID = (NS.SAMPLE_CLIENT == "forever") and 4 or 3
 local PREVIEW_GOLD_STORE = WARBAND and "WARBAND_BANK" or "GUILD_BANK"
 
+-- The preview's character (LibKa0s#138): the sample "you" (core/SimSetup.lua's NS.SampleYouAs), its
+-- fullName the record key on each client, so the preview never names the real player; the class
+-- stays the player's own. Without the library there is no sample person, and the row is keyed by
+-- its class token, as test mode's are.
+local function previewChar(classFile)
+  local you = NS.SampleYouAs(classFile)
+  return you and you.fullName or classFile or "Unknown"
+end
+
 function SW:BuildPreviewSession()
   local classFile = NS.Compat.PlayerClass()
+  local char = previewChar(classFile)
   local now = time()
   local out = {}
   for i, r in ipairs(PREVIEW_ROWS) do
@@ -244,7 +254,7 @@ function SW:BuildPreviewSession()
     local item = NS.SampleItems.ByID(id) or {}
     out[#out + 1] = {
       ts = now - (#PREVIEW_ROWS - i) * 20,
-      char = NS.Util.PlayerKey(), classFile = classFile,
+      char = char, classFile = classFile,
       kind = C.Kind.ITEM, direction = r[1], store = r[2],
       guild = (r[2] == "GUILD_BANK") and NS.Compat.GetGuildName() or nil,
       itemID = id, itemName = item.name, quality = item.quality,
@@ -253,7 +263,7 @@ function SW:BuildPreviewSession()
   end
   -- One gold movement, at a store that actually holds gold.
   out[#out + 1] = {
-    ts = now, char = NS.Util.PlayerKey(), classFile = classFile,
+    ts = now, char = char, classFile = classFile,
     kind = C.Kind.MONEY, direction = C.Direction.DEPOSIT, store = PREVIEW_GOLD_STORE,
     guild = (PREVIEW_GOLD_STORE == "GUILD_BANK") and NS.Compat.GetGuildName() or nil,
     itemName = "Gold", quantity = 1234567,

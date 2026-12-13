@@ -1115,6 +1115,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   bottom. Drag the resize grip down until every row shows → the scroll stops. `/bl session` to close.
   **Fail:** every row fitting at the default height, a list that will not scroll to its end, or a
   half-drawn row. Added 2026-12-09. Result: pass (owner-marked 2026-12-10)
+- **SESS-21. The preview never names your character (LibKa0s#138).** Client: both. Away from a bank,
+  `/bl session` → every row's Character column reads the sample "you" (`Sampleself-Samplerealm` on
+  Retail, `Sampleself Mockmirror` on WoW Forever) in your own class color; nowhere in the window does
+  your real character name or realm appear. `/bl session` to close. **Fail:** your real name or realm
+  in any row or tooltip, a sample name in another class's color, or a Lua error. Added 2026-12-13
+  (RV-BL, LibKa0s v1.132.0). Result:
 
 ## DIAG
 
@@ -1419,6 +1425,15 @@ failure.
   running session with neither the strip nor the panel on screen, or an idle panel with no close
   button or deaf to Escape. Added 2026-12-09; amended the same day (LibKa0s v1.130.0, `close =
   "session"`: the pin lasts only while a session runs). Result: pass (owner-marked 2026-12-10)
+- **SIM-19. A simulation never names your character (LibKa0s#138).** Client: both. Out of combat,
+  test mode off, no bank open. `/bl sim start bank`, then press Run → every row the session records
+  (in the ledger window and the session window) reads the sample "you" (`Sampleself-Samplerealm` on
+  Retail, `Sampleself Mockmirror` on WoW Forever) in your own class color. On Retail, `/bl sim start
+  warband` and Run → main's rows read the sample "you" and the alt's the sample paladin (or warrior
+  for a paladin). Open the ledger's Character filter during the run → it lists the sample names only.
+  `/bl sim stop` → the ledger window shows your saved ledger again, under your real name. **Fail:**
+  your real name or realm on any simulated row, filter entry, tooltip or chat line, a sample name in
+  a class color that is not yours, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s v1.132.0). Result:
 
 ## SKIN
 
@@ -2282,3 +2297,8 @@ list passed (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`). Pas
 `Result:` line as `pass (owner-marked 2026-12-10)`: PANEL-6, PANEL-36, LEDG-22, LEDG-23, LEDG-58,
 LEDG-70, LEDG-75 (Retail and WoW Forever), LEDG-76, SESS-19, SESS-20, SIM-1, SIM-15, SIM-16, SIM-17,
 SIM-18 and FOREVER-4.
+
+Added by the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, item
+RV-BL), awaiting the owner: SESS-21 (the session preview draws the sample "you") and SIM-19 (a
+simulation draws the sample "you"), LibKa0s#138. The rest of the release reaches this addon with no
+check of its own.

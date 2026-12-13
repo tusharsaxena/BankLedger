@@ -6,10 +6,11 @@ local _, NS = ...
 -- table, NS.SimHost.world (OWNER_SCOPE C.4): never in SavedVariables, never on the library instance
 -- or the seam. The session host (modules/Sim.lua) assigns it and drops it on stop.
 --
--- REAL ITEMS, INVENTED PLACEMENT. `main` is the real player and the item pool is the player's real
--- bag contents, both read with the seam bypassed (NS.SimSeam:Live), so the item facts the pure
--- Compat members answer (GetItemDetails, ItemNameQuality) stay real. `alt` is invented. Where the
--- items sit, and every balance, is the simulator's.
+-- REAL ITEMS, INVENTED PLACEMENT. `main` stands for the player: the player's real class, read with
+-- the seam bypassed (NS.SimSeam:Live), under the sample "you"'s name and realm (LibKa0s#138), so no
+-- simulated row names the real character. The item pool is the player's real bag contents, read the
+-- same way, so the item facts the pure Compat members answer (GetItemDetails, ItemNameQuality) stay
+-- real. `alt` is invented. Where the items sit, and every balance, is the simulator's.
 --
 -- THE PROVIDERS are registered once, at file load, for every wrapped Compat key but the guarded
 -- QueryGuildBankTab (core/SimSetup.lua owns its answer). Each one answers fully from
@@ -159,7 +160,11 @@ function SW.BuildPool()
   return pool, true
 end
 
--- main is the real player; alt is the shared sample character (core/SimSetup.lua's
+-- main is the player as the sample "you" draws them (core/SimSetup.lua's NS.SampleYouAs,
+-- LibKa0s-Sim-1.0's Sim.SampleYouAs, LibKa0s#138): the sample name and realm with the player's real
+-- class, so no simulated row, window or line names the real character; without the library (no
+-- simulator runs then) its name is its class token, as test mode's rows are. alt is the shared
+-- sample character (core/SimSetup.lua's
 -- NS.SampleCharacterOf, LibKa0s-Sim-1.0's Sim.SAMPLE, LibKa0s#87) of a class that is not main's:
 -- Sampleblade-Samplerealm, the sample paladin, or Mockshield-Mockrealm, the sample warrior, for a
 -- paladin. Its name and realm are the set's data, never localized and never the real realm.
@@ -180,8 +185,10 @@ end
 
 local function buildChars()
   local seam = NS.SimSeam
-  local name, realm = seam:Live(NS.Compat.PlayerName)
   local classFile = seam:Live(NS.Compat.PlayerClass)
+  local you = NS.SampleYouAs(classFile)
+  local name, realm
+  if you then name, realm = samplePlayerName(you) else name = classFile or "Unknown" end
   local altClass = ALT_CLASSES[1] == classFile and ALT_CLASSES[2] or ALT_CLASSES[1]
   local altName, altRealm = samplePlayerName(NS.SampleCharacterOf(altClass))
   return {
