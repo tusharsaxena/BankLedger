@@ -1925,6 +1925,14 @@ Total.
 - title bar: every window's settings mark rests in icon.tint and lights text.link, under Ka0s Default and Obsidian
 - title bar degraded: with no HeaderButtons each window keeps its close alone, 6 px in, no settings mark
 
+### test_minimize.lua (5)
+
+- minimize (characterization): the ledger window opens with its chrome, panes and grip shown
+- minimize (characterization): the session window opens with its pane and grip shown
+- minimize (characterization): each window saves the size and point it stands at
+- minimize (characterization): the session preview's test strip shows under the title bar and goes with the preview
+- minimize (characterization): test mode shows the ledger window's amber strip
+
 ### test_tooltip_place.lua (18)
 
 - tooltips: a History row's item tooltip opens beside the ledger window, not off its corner
@@ -2283,6 +2291,7 @@ Total.
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
+| test_minimize.lua | 5 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2300,4 +2309,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1927** |
+| **Total** | **1932** |
