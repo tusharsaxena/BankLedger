@@ -40,6 +40,20 @@ No open question was put to the owner; the instruction above approves every focu
 
 None of the approved rows. The older-feature carry-overs stay DEFERRED as `03_FIX_LIST.md` records.
 
+## Result
+
+- **Gate after the last fix:** `luacheck` 0 warnings / 0 errors in 139 files; Retail 1951 passed,
+  0 failed, 4 skipped; WoW Forever (`KA0S_KIT_CLIENT=forever`) 1929 passed, 0 failed, 26 skipped.
+  Baseline before TS-1: Retail 1943 passed, WoW Forever 1921 passed, both 0 failed.
+- **Focus matrix (23 rows):** headless cases now reach L3-L9 and S3-S9 (14 rows were without one);
+  every focus row has a smoke check (LEDG-77/78, SESS-22/23); L13 is tested under kit secrets.
+- **Smoke rows owed:** LEDG-78 and SESS-23 (Client: both, Results blank).
+- **Side finding fixed in passing:** the README `[tests]` badge read 1922 while `docs/test-cases.md`
+  said 1943; TS-8's regeneration sets both to 1951.
+- **`docs/ARCHITECTURE.md` Documentation map:** `docs/test-sim/` already registered; no edit.
+- **Upstream candidate (not filed):** the folded marker carried by `W.Fold` itself, as `03_FIX_LIST.md`
+  records.
+
 ## Ledger
 
 | ID | Priority | What | Status | Commit |
@@ -49,6 +63,6 @@ None of the approved rows. The older-feature carry-overs stay DEFERRED as `03_FI
 | TS-3 | P3 | Cases: test mode on/off through `LT:SetTestMode` while folded; `/bl session` preview on a folded profile | Done | 5725cd3 |
 | TS-4 | P3 | Case: combat start ends test mode on a folded ledger window | Done | 5725cd3 |
 | TS-5 | P3 | Skin facts: the session window's mode badge as a surface | Done | b44748e |
-| TS-6 | P3 | Smoke rows LEDG-78 and SESS-23 | Done | TS-6 commit |
+| TS-6 | P3 | Smoke rows LEDG-78 and SESS-23 | Done | 4ac7170 |
 | TS-7 | P3 | Case: the fold's geometry guard under kit secrets | Done | 5725cd3 |
-| TS-8 | P3 | Doc lines, testing.md, regenerated test-cases.md and badge | Pending | |
+| TS-8 | P3 | Doc lines, testing.md, regenerated test-cases.md and badge | Done | TS-8 commit (this ledger's last update) |

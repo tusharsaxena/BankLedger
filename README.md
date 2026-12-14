@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1922%2F1922_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1951%2F1951_passing-green)
 
 ![Bank Ledger: A passbook for your banks](https://media.forgecdn.net/attachments/2383/607/bankledger-showcase-gif.gif)
 
@@ -54,7 +54,8 @@ frame** on the settings' Master controls tab, the padlock in the ledger window's
 `/bl lock` all pin them in place, and `/bl unlock` frees them. The gear beside either window's close
 button opens the settings, and the minus mark beside the gear folds the window down to its title bar
 (click it again, now a plus, to bring the window back at its size). A folded window stays folded
-across a `/reload`, and in test mode or a simulation its title bar says so in red.
+across a `/reload`, and in test mode, the `/bl session` preview or a simulation its title bar says so
+in red.
 
 To see the ledger before you have any history, type `/bl test` or tick **Test mode** on that same
 tab. It fills the window with a sample under an amber strip: real items from your client (this
