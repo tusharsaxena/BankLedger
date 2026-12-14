@@ -163,6 +163,31 @@ test("sample characters: without the library test mode keys each row by its clas
   assertEqual(n, #ns.LedgerTable.TEST_SEEDS.classes, "the degraded sample ledger's classes")
 end)
 
+-- ── the sample "you" (LibKa0s#138, Sim minor 9) ───────────────────────────────────────────────
+
+test("sample characters: NS.SampleYouAs is the library's sample you with the class it is given", function()
+  local you = NS.SampleYouAs("HUNTER")
+  local lib = Sim.SampleYou(NS.SAMPLE_CLIENT)
+  assertEqual(you.name, lib.name)
+  assertEqual(you.realm, lib.realm)
+  assertEqual(you.fullName, lib.fullName)
+  assertEqual(you.classFile, "HUNTER", "the player's real class is kept")
+  assertTrue(conventional(you.fullName), "the sample you breaks the convention: " .. tostring(you.fullName))
+  assertEqual(you.specID, nil, "no spec is passed: this addon draws none")
+  assertEqual(you.tree, nil, "no talent tree is passed: this addon draws none")
+end)
+
+test("sample characters: without the library there is no sample you", function()
+  local ns = Env.loadDegraded()
+  assertEqual(ns.SampleYouAs("MAGE"), nil)
+end)
+
+test("sample characters: test mode's sample ledger never names the real player (LibKa0s#138)", function()
+  T.assertNoRealName(mocks, function(guard)
+    for _, x in ipairs(NS.LedgerTable:BuildTestData()) do guard:note("test-mode row", tostring(x.char)) end
+  end)
+end)
+
 test("sample characters: test mode's other classes are the library's seeded crowd", function()
   local seen, classOf = testModeChars(NS.LedgerTable)
   local protagonists = {}

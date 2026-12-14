@@ -155,10 +155,13 @@ local function assertClean(r, before, count, what)
   end
 end
 
--- The identities the rows are stamped with, read live before any session.
+-- The identities the rows are stamped with, read before any session. Main is the sample "you"
+-- (LibKa0s#138, Sim minor 9: Sim.SampleYou's fullName, the record key on each client) with the
+-- player's real class, read live.
+local SimLib = mocks.LibStub("LibKa0s-Sim-1.0", true)
 local function identities()
   local name = NS.Compat.PlayerName()
-  local main = { key = NS.Util.PlayerKey(), class = NS.Compat.PlayerClass() }
+  local main = { key = SimLib.SampleYou(NS.SAMPLE_CLIENT).fullName, class = NS.Compat.PlayerClass() }
   -- The alt is the shared sample character of the other class (Sim.Sample, AD-87-BL).
   local alt = { class = main.class == "PALADIN" and "WARRIOR" or "PALADIN" }
   -- Keyed as the host records it (BL-03): the set's own fullName, "Name-Realm" on Retail and
@@ -226,6 +229,21 @@ test("Sim e2e: guild records 3 GUILD_BANK rows stamped with the guild", function
   assertEqual(#r.window, 3, "the session window did not receive the rows")
   assertEqual(r.recorded[1], 0, "guild data while away recorded a row")
   assertClean(r, before, count, "guild")
+end)
+
+-- LibKa0s#138: a simulated session never draws the player's real name or realm. The kit's guard puts
+-- a sentinel identity behind every player-name reader while the scenario plays, and fails if it
+-- reaches a frame's text, a tooltip, a chat line or a row noted here (each row's character and the
+-- session window's). Bank and guild play on both clients; warband (Retail only) is the alt's case above.
+test("Sim e2e: no row, window line or chat line names the real player (LibKa0s#138)", function()
+  T.assertNoRealName(mocks, function(guard)
+    for _, name in ipairs({ "bank", "guild" }) do
+      local r = play(name)
+      for _, e in ipairs(r.rows) do guard:note("sim row", tostring(e.char)) end
+      for _, e in ipairs(r.window) do guard:note("session window", tostring(e.char)) end
+      for _, line in ipairs(r.lines) do guard:note("debug console", tostring(line)) end
+    end
+  end)
 end)
 
 test("Sim e2e: guild data while away arms no context and records nothing (issue #12)", function()

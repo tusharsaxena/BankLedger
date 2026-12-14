@@ -334,6 +334,21 @@ test("SessionWindow: the preview overflows the window's default height (TS-7)", 
   if not ok then error(err, 0) end
 end)
 
+-- LibKa0s#138 (Sim minor 9): the preview's rows stand for the player as the sample "you", its name
+-- and realm with the player's real class, so a capture of the window never names the real character.
+-- red under: char = NS.Util.PlayerKey() (the real "Name-Realm" / "First Surname").
+test("SessionWindow: the preview names the sample you with the real class, never the player (LibKa0s#138)", function()
+  reset()
+  local you = T.mocks.LibStub("LibKa0s-Sim-1.0", true).SampleYou(NS.SAMPLE_CLIENT)
+  T.assertNoRealName(T.mocks, function(guard)
+    for _, x in ipairs(SW:BuildPreviewSession()) do
+      guard:note("preview row", tostring(x.char))
+      assertEqual(x.char, you.fullName, "a preview row's character")
+      assertEqual(x.classFile, NS.Compat.PlayerClass(), "the player's real class is kept")
+    end
+  end)
+end)
+
 test("SessionWindow:TogglePreview refuses to overwrite a real session", function()
   reset()
   SW:StartSession("BANK_FRAME")

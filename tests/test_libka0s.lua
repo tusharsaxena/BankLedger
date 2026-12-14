@@ -523,9 +523,10 @@ test("LibKa0s-DebugLog: the console's title bar is the library's, at the pitch t
     -- than from a constant.
     --
     -- LibKa0s v1.105.0 (DebugLogWindow minor 5, LibKa0s#86) put the header settings mark between
-    -- Clear and Close, so the marks read Copy | Clear | settings | Close: settings at -30, Clear at
-    -- -54 and Copy at -78. -102 for Copy would mean the folder name never arrived and the library
-    -- fell back to the word "Clear" (-54 - 42 - 6).
+    -- Clear and Close; LibKa0s v1.133.0 (DebugLogWindow minor 6, LibKa0s#139) put the stock minimize
+    -- mark inward of settings, so the marks read Copy | Clear | minimize | settings | Close: settings
+    -- at -30, minimize at -54, Clear at -78 and Copy at -102. -126 for Copy would mean the folder
+    -- name never arrived and the library fell back to the word "Clear" (-78 - 42 - 6).
     --
     -- This addon's mock models SetSize/GetWidth as real state, textures included
     -- (tests/wow_mock.lua, override 1), so Core's `SetSize(18, 18)` is genuinely MEASURED here and
@@ -536,8 +537,8 @@ test("LibKa0s-DebugLog: the console's title bar is the library's, at the pitch t
     assertTrue(off ~= nil, "the library records the computed offsets")
     assertEqual(off.close, -6)
     assertEqual(off.settings, -30, "-6 - 18 - 6 — a 24-wide close button would give -36")
-    assertEqual(off.clear, -54, "-30 - 18 - 6, beside the settings mark")
-    assertEqual(off.copy, -78, "-54 - 18 - 6 — the 42-wide word would give -102")
+    assertEqual(off.clear, -78, "-54 - 18 - 6, beside the minimize mark")
+    assertEqual(off.copy, -102, "-78 - 18 - 6 — the 42-wide word would give -126")
     D:Hide()
   end)
 

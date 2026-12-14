@@ -51,6 +51,7 @@ NS.defaults.profile = {
     alpha            = 1.0,    -- "Master alpha" — NS.Util.ApplyMasterChrome
     locked           = false,  -- "Lock frame"   — NS.Util.ApplyMasterChrome
     window           = {},     -- persisted position/size (standalone-windows carve-out)
+    windowMinimized  = false,  -- the ledger window folded to its title bar (MIN-BL; same carve-out)
 
     -- The pooled-row tint, shared by the History table and the session window. Each opacity
     -- follows the skin (list.stripe's and list.hover's own alpha) while its companion is on, the
@@ -68,6 +69,7 @@ NS.defaults.profile = {
     -- The live "Current Banking Session" window: shown automatically whenever a bank frame is open.
     showSessionWindow = true,
     sessionWindow     = {},    -- its own persisted position/size (same carve-out as `window`)
+    sessionWindowMinimized = false,  -- folded to its title bar (MIN-BL; same carve-out)
 
     -- The simulator's pace: the seconds a playing simulation waits between steps. The one hardcoded copy of the default: modules/Sim.lua's Host.STEP_DELAY and the
     -- schema row read it from here. Read at use by Host.StepDelay, which falls back to this default

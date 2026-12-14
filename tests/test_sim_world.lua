@@ -198,13 +198,15 @@ end)
 -- key is the one the host records it under.
 local FOREVER = T.NS.Compat.ClientKey() == "forever"
 
-test("SimWorld: main is the real player; after Switch the identity members answer the alt", function()
+-- Re-pinned by RV-BL (LibKa0s#138, Sim minor 9): main is the player with the sample "you"'s name and
+-- realm (Sim.SampleYouAs) and the player's real class, so no simulated row names the real character.
+test("SimWorld: main is the sample you with the real class; after Switch the identity members answer the alt", function()
   local ns, _, w, P = built()
   local name, realm = P.PlayerName(live)
-  assertEqual(name, FOREVER and "Mock Mockvault" or "Mock")
-  assertEqual(realm, (not FOREVER) and "Realm" or nil)
-  assertEqual(P.PlayerClass(live), "MAGE")
-  assertEqual(w.chars.main.key, FOREVER and "Mock Mockvault" or "Mock-Realm")
+  assertEqual(name, FOREVER and "Sampleself Mockmirror" or "Sampleself")
+  assertEqual(realm, (not FOREVER) and "Samplerealm" or nil)
+  assertEqual(P.PlayerClass(live), "MAGE", "main keeps the player's real class")
+  assertEqual(w.chars.main.key, FOREVER and "Sampleself Mockmirror" or "Sampleself-Samplerealm")
   ns.SimWorld.Switch("alt")
   name, realm = P.PlayerName(live)
   -- Re-pinned by AD-87-BL (LibKa0s#87): the alt is the shared sample character of its class
@@ -327,7 +329,7 @@ test("SimWorld: Build reads the real world only inside the seam's Live", functio
   local w = ns.SimWorld.Build()
   seam.Live = realLive
   assertEqual(#outside, 0, "the build read the client outside Live: " .. table.concat(outside, ", "))
-  assertEqual(w.chars.main.name, FOREVER and "Mock Mockvault" or "Mock")
+  assertEqual(w.chars.main.name, FOREVER and "Sampleself Mockmirror" or "Sampleself")
   assertFalse(w.poolFallback)
 end)
 
@@ -381,7 +383,7 @@ test("SimWorld: during a session the wrapped Compat answers from the world, not 
   assertEqual(ns.Compat.GetMoney(), 5000 * 10000)
   assertEqual(ns.Compat.IsGuildBankVisible(), false)
   assertEqual(ns.Compat.GetContainerNumSlots(BACKPACK), 20)
-  assertEqual(ns.Compat.PlayerName(), FOREVER and "Mock Mockvault" or "Mock")
+  assertEqual(ns.Compat.PlayerName(), FOREVER and "Sampleself Mockmirror" or "Sampleself")
   sim:Stop()
   assertEqual(ns.Compat.GetMoney(), m.__money, "the stopped seam still answered from the world")
 end)

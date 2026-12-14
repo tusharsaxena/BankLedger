@@ -235,8 +235,18 @@ local PREVIEW_ROWS = {
 local PREVIEW_ID = (NS.SAMPLE_CLIENT == "forever") and 4 or 3
 local PREVIEW_GOLD_STORE = WARBAND and "WARBAND_BANK" or "GUILD_BANK"
 
+-- The preview's character (LibKa0s#138): the sample "you" (core/SimSetup.lua's NS.SampleYouAs), its
+-- fullName the record key on each client, so the preview never names the real player; the class
+-- stays the player's own. Without the library there is no sample person, and the row is keyed by
+-- its class token, as test mode's are.
+local function previewChar(classFile)
+  local you = NS.SampleYouAs(classFile)
+  return you and you.fullName or classFile or "Unknown"
+end
+
 function SW:BuildPreviewSession()
   local classFile = NS.Compat.PlayerClass()
+  local char = previewChar(classFile)
   local now = time()
   local out = {}
   for i, r in ipairs(PREVIEW_ROWS) do
@@ -244,7 +254,7 @@ function SW:BuildPreviewSession()
     local item = NS.SampleItems.ByID(id) or {}
     out[#out + 1] = {
       ts = now - (#PREVIEW_ROWS - i) * 20,
-      char = NS.Util.PlayerKey(), classFile = classFile,
+      char = char, classFile = classFile,
       kind = C.Kind.ITEM, direction = r[1], store = r[2],
       guild = (r[2] == "GUILD_BANK") and NS.Compat.GetGuildName() or nil,
       itemID = id, itemName = item.name, quality = item.quality,
@@ -253,7 +263,7 @@ function SW:BuildPreviewSession()
   end
   -- One gold movement, at a store that actually holds gold.
   out[#out + 1] = {
-    ts = now, char = NS.Util.PlayerKey(), classFile = classFile,
+    ts = now, char = char, classFile = classFile,
     kind = C.Kind.MONEY, direction = C.Direction.DEPOSIT, store = PREVIEW_GOLD_STORE,
     guild = (PREVIEW_GOLD_STORE == "GUILD_BANK") and NS.Compat.GetGuildName() or nil,
     itemName = "Gold", quantity = 1234567,
@@ -321,9 +331,12 @@ function SW:SaveGeometry()
   -- A frame with no anchor yet has nothing worth saving, and writing a point-less table would make
   -- ApplyGeometry fall through to the default and quietly discard the real position.
   if not point then return false end
+  -- Folded, the height written is the expanded one (NS.Browser.SavedHeight, MIN-BL): a fold never
+  -- changes the saved size.
+  local B = NS.Browser
   settings.sessionWindow = {
     point = point, x = x or 0, y = y or 0,
-    w = frame:GetWidth(), h = frame:GetHeight(),
+    w = frame:GetWidth(), h = (B and B.SavedHeight) and B.SavedHeight(frame) or frame:GetHeight(),
   }
   return true
 end
@@ -331,6 +344,7 @@ end
 function SW:ApplyGeometry()
   if not frame then return end
   local g = NS.db and NS.db.profile and NS.db.profile.settings.sessionWindow
+  local sized = false
   frame:ClearAllPoints()
   if g and g.point then
     frame:SetPoint(g.point, UIParent, g.point, g.x or 0, g.y or 0)
@@ -338,11 +352,15 @@ function SW:ApplyGeometry()
     -- (or a hand-edited SavedVariables) must not be able to reopen the window too small to read.
     if type(g.w) == "number" and type(g.h) == "number" then
       frame:SetSize(math.max(self._minW or 0, g.w), math.max(MIN_H, g.h))
+      sized = true
     end
   else
     -- Default: right of center, clear of the bank frame rather than on top of it.
     frame:SetPoint("CENTER", UIParent, "CENTER", 420, 0)
   end
+  -- The folded state is the profile's (settings.sessionWindowMinimized), laid after the size, as the
+  -- ledger window's (NS.Browser.ReapplyFold, MIN-BL).
+  if NS.Browser and NS.Browser.ReapplyFold then NS.Browser.ReapplyFold(frame, sized) end
 end
 
 -- Persist at logout, the one teardown path that does not run OnHide.
@@ -581,19 +599,42 @@ anchorPane = function()
   pane:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, 6)
 end
 
+--- Is the session window folded to its title bar (MIN-BL)?
+function SW:IsMinimized()
+  return (frame and frame.fold and frame.fold:IsFolded()) and true or false
+end
+
 --- Show the simulation strip while the dataset is the simulation's, with its line, or the preview's
---- test strip while the preview is on, and make the rows room.
+--- test strip while the preview is on, and make the rows room. Folded, both strips hide with the body
+--- and the title bar's badge says the mode instead, SIM or SAMPLE (MIN-BL; preview-mode, *A minimized
+--- window keeps a marker*).
 function SW:UpdateTestStrip()
   if not frame then return end
   local strip = frame.simStrip
   local on = NS.Database:DatasetKind() == "sim"
+  local preview = SW.previewSession == true and not on
+  local folded = SW:IsMinimized()
   if strip then
     local host = NS.SimHost
     if on then strip.text:SetText(host and host.MarkerText and host.MarkerText() or "") end
-    strip:SetShown(on)
+    strip:SetShown(on and not folded)
   end
-  if frame.testStrip then frame.testStrip:SetShown(SW.previewSession == true and not on) end
+  if frame.testStrip then frame.testStrip:SetShown(preview and not folded) end
+  local badge = frame.modeBadge
+  if badge then
+    badge:SetText(on and NS.L["SIM"] or NS.L["SAMPLE"])
+    badge:SetShown(folded and (on or preview))
+  end
   anchorPane()
+end
+
+-- The fold's layout (MIN-BL; NS.Browser:NewFold): the height (NS.Browser.FoldHeight), and the mode
+-- strips, which hide with the body (the fold's `body`, the rows' pane) while the title badge says
+-- the mode.
+local function foldLayout(_, down)
+  if not frame then return end
+  NS.Browser.FoldHeight(frame, down)
+  SW:UpdateTestStrip()
 end
 
 -- ── Frame construction ──────────────────────────────────────────────────────────
@@ -635,6 +676,14 @@ local function ensureFrame()
   title:SetText(TITLE)
   frame.title = title
 
+  -- The mode's word in the title bar while the window is folded and its strip with it (MIN-BL;
+  -- SW:UpdateTestStrip), as the ledger window's badge.
+  local modeBadge = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  modeBadge:SetPoint("LEFT", title, "RIGHT", 10, 0)
+  NS.Skin.Text(modeBadge, "sem.modeTest")
+  modeBadge:Hide()
+  frame.modeBadge = modeBadge
+
   -- The title bar through the skin, as the ledger window's. The 1px `dividerBar` under it draws
   -- nothing: no window has a line under its title band (R4-SEP, modules/Browser.lua EnsureFrame).
   NS.Skin.TitleBar(titleBar, { text = title })
@@ -644,12 +693,16 @@ local function ensureFrame()
   divider:SetHeight(1)
   frame.dividerBar = divider
 
-  -- Settings · close, through HeaderButtons (B:HeaderMarks, modules/Browser_Chrome.lua; LibKa0s#86).
-  -- No hideOnSettings: the window and the settings panel are HIGH peers, and the panel raises over it.
-  local marks
+  -- Minimize · settings · close, through HeaderButtons (B:HeaderMarks, modules/Browser_Chrome.lua;
+  -- LibKa0s#86). The minimize mark and its fold because every titled window folds to its title bar
+  -- (MIN-BL, standalone-windows, *The minimize mark*), the state in settings.sessionWindowMinimized;
+  -- the fold's body and grip are filled in once they are built, below. No hideOnSettings: the window
+  -- and the settings panel are HIGH peers, and the panel raises over it.
+  local marks, fold
   if NS.Browser and NS.Browser.HeaderMarks then
+    fold = NS.Browser:NewFold(frame, "sessionWindowMinimized", { onFold = foldLayout })
     local close
-    close, marks = NS.Browser:HeaderMarks(frame, titleBar, function() SW:Hide() end)
+    close, marks = NS.Browser:HeaderMarks(frame, titleBar, function() SW:Hide() end, { fold = fold })
     frame.closeButton = close
   end
   -- The header on the window's band, as the ledger window's (modules/Browser.lua EnsureFrame, R5-WIN).
@@ -707,6 +760,11 @@ local function ensureFrame()
       SW:Refresh()
     end,
   })
+  -- What the fold hides: the rows' pane, and the grip (MIN-BL).
+  if fold then
+    fold.spec.body = { pane }
+    fold.spec.grip = frame.resizeGrip
+  end
 
   -- The skin's window edge (modules/Browser_Chrome.lua B:ApplySkin). That file always loads
   -- first (the TOC), and degraded the Skin seam's Shell draws the pre-library edge, so there is no

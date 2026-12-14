@@ -130,17 +130,20 @@ stored outside the rows is named per `architecture-§5`:
   mutating actions, the default character scope, the tab baseline and the test strip. `Count`,
   `Delete`, `DeleteAt`, `Purge` and `PruneOld` always act on the real ledger, and the session window
   prunes against the sink, never the read path.
-- **Named non-setting state** — four storage carve-outs written outside `NS.Schema:Set`, none with a
+- **Named non-setting state** — six storage carve-outs written outside `NS.Schema:Set`, none with a
   `Documented deviations` row:
   - **Main window geometry**, `db.profile.settings.window`, owned by `NS.Browser`.
   - **Session window geometry**, `db.profile.settings.sessionWindow`, owned by `NS.SessionWindow`.
+  - **The windows' folded states**, `db.profile.settings.windowMinimized` and
+    `db.profile.settings.sessionWindowMinimized`, written only by each window's minimize mark,
+    owned by `NS.Browser` (MIN-BL; [windows.md](windows.md)).
   - **Saved ledger views**, `db.profile.savedViews` (one per ledger-window tab, keyed `History` /
     `Insights`; schema v5 split the single `savedView` into it), owned by `NS.Browser`.
   - **Minimap button position**, `db.global.minimap.minimapPos`, written by LibDBIcon into the
     account-wide table `NS.Launcher` hands it; no profile event reaches it (`launcher-§3`, see
     **Launcher** below).
 
-  The simulator's step panel adds no fifth: its position is session-only (OWNER_SCOPE C.11), held in
+  The simulator's step panel adds no seventh: its position is session-only (OWNER_SCOPE C.11), held in
   the LibKa0s-Sim-1.0 instance's memory and forgotten on `/reload`, so a simulation writes nothing
   to SavedVariables.
 
@@ -512,7 +515,8 @@ while that element still owns it; without the library it hides unconditionally, 
 
 Each tooltip keeps its content. These tooltips are not placed here, and stay as they are:
 
-- **The title-bar marks** (the settings gear and the close × on all three windows). The library's
+- **The title-bar marks** (the settings gear and the close × on all three windows, and the minimize
+  mark on the ledger and session windows). The library's
   `W.HeaderButtons` and `AttachTitleTip` place them by the chrome rule. They are pinned in
   `tests/test_title_bar.lua`.
 - **The minimap button and its LDB display.** The library's Launcher draws that tooltip and places

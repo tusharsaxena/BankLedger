@@ -769,7 +769,7 @@ Total.
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 - mode strips pass sim or onEnd, so the right-click menu has something to end (SF-F1)
 
-### test_sessionwindow.lua (42)
+### test_sessionwindow.lua (43)
 
 - SessionWindow drops the Date, Time and Character columns
 - SessionWindow keeps the seven data columns, in table order
@@ -796,6 +796,7 @@ Total.
 - SessionWindow:TogglePreview shows placeholder rows through the real render path
 - SessionWindow: the preview's items are the running client's own (TS-1)
 - SessionWindow: the preview overflows the window's default height (TS-7)
+- SessionWindow: the preview names the sample you with the real class, never the player (LibKa0s#138)
 - SessionWindow:TogglePreview refuses to overwrite a real session
 - a preview session is never pruned against the live ledger
 - a real session replaces a preview session's rows
@@ -1689,7 +1690,7 @@ Total.
 - SimWorld: warband money answers the world's balance, and Money moves it
 - SimWorld: WoW Forever's world seeds no warband coin, and Money refuses the warband store (skipped: WoW Forever-only: Retail seeds the warband's 20,000g)
 - SimWorld: the purse follows `current` across Switch
-- SimWorld: main is the real player; after Switch the identity members answer the alt
+- SimWorld: main is the sample you with the real class; after Switch the identity members answer the alt
 - SimWorld: a paladin's alt is the shared sample warrior
 - SimWorld: each character's key is the set's fullName and what Util.RecordKey builds
 - SimWorld: the pool is drawn from the player's REAL bags, distinct, links kept
@@ -1701,7 +1702,7 @@ Total.
 - SimWorld: an empty-built world still draws its pool, and no file names NS.db
 - SimWorld: during a session the wrapped Compat answers from the world, not the client
 
-### test_sample_characters.lua (12)
+### test_sample_characters.lua (15)
 
 - sample characters: NS.SampleCharacters answers the library's rows for this client
 - sample characters: the addon keeps no copy of the library's rows (LibKa0s#104)
@@ -1712,6 +1713,9 @@ Total.
 - sample characters: test mode's protagonists are the shared rows, by class
 - sample characters: test mode's guild-bank rows carry the sample guild
 - sample characters: without the library test mode keys each row by its class, naming nobody
+- sample characters: NS.SampleYouAs is the library's sample you with the class it is given
+- sample characters: without the library there is no sample you
+- sample characters: test mode's sample ledger never names the real player (LibKa0s#138)
 - sample characters: test mode's other classes are the library's seeded crowd
 - sample characters: no Sample or Mock name literal lives in the shipped source (LibKa0s#104)
 - sample characters: the literal scan is falsifiable, a planted name is found
@@ -1776,11 +1780,12 @@ Total.
 - Sim gate: a typed step answers 'settling' while it is closed, and plays once it opens
 - Sim gate: each played step stamps rowsBefore, and Host.Recorded counts its rows
 
-### test_sim_e2e.lua (9)
+### test_sim_e2e.lua (10)
 
 - Sim e2e: bank records 3 BANK rows, the bonus link kept, with the saved ledger untouched
 - Sim e2e: warband records main's 2 deposits and the alt's 2 withdrawals through a held baseline
 - Sim e2e: guild records 3 GUILD_BANK rows stamped with the guild
+- Sim e2e: no row, window line or chat line names the real player (LibKa0s#138)
 - Sim e2e: guild data while away arms no context and records nothing (issue #12)
 - Sim e2e: onesided records 0 rows and the close drops the held change
 - Sim e2e: Restart plays every scenario again from the start, to the same end
@@ -1919,6 +1924,25 @@ Total.
 - title bar: each window's settings mark opens this addon's settings, and the window stays up
 - title bar: every window's settings mark rests in icon.tint and lights text.link, under Ka0s Default and Obsidian
 - title bar degraded: with no HeaderButtons each window keeps its close alone, 6 px in, no settings mark
+
+### test_minimize.lua (16)
+
+- minimize (characterization): the ledger window opens with its chrome, panes and grip shown
+- minimize (characterization): the session window opens with its pane and grip shown
+- minimize (characterization): each window saves the size and point it stands at
+- minimize (characterization): the session preview's test strip shows under the title bar and goes with the preview
+- minimize (characterization): test mode shows the ledger window's amber strip
+- minimize: each window carries the stock mark inward of settings; the export modal carries none (D7)
+- minimize: a click folds each window to its title bar, and a second click gives it all back
+- minimize: a fold never changes the saved size or position
+- minimize: a window comes back folded from the profile, at its saved size once expanded
+- minimize: a profile switch lays each window out from the new profile's state
+- minimize: an existing profile starts expanded (the defaults are false)
+- minimize: neither window hosts a secure child, so each folds in combat
+- minimize: the ledger window's mode strip hides with the body and the title bar says the mode
+- minimize: a tab switch while folded keeps every pane down
+- minimize: an expand repaints the Insights pane, which skips its refreshes while folded
+- minimize: the session window's preview strip hides with the body and the title bar says SAMPLE
 
 ### test_tooltip_place.lua (18)
 
@@ -2230,7 +2254,7 @@ Total.
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
-| test_sessionwindow.lua | 42 |
+| test_sessionwindow.lua | 43 |
 | test_insights.lua | 79 |
 | test_export.lua | 45 |
 | test_debuglog.lua | 18 |
@@ -2266,11 +2290,11 @@ Total.
 | test_debug_library.lua | 10 |
 | test_sim_seam.lua | 12 |
 | test_sim_world.lua | 19 |
-| test_sample_characters.lua | 12 |
+| test_sample_characters.lua | 15 |
 | test_sim_drivers.lua | 16 |
 | test_sim_session.lua | 26 |
 | test_sim_scenario.lua | 9 |
-| test_sim_e2e.lua | 9 |
+| test_sim_e2e.lua | 10 |
 | test_sim_panel.lua | 27 |
 | test_sim_checkbox.lua | 11 |
 | test_layers.lua | 13 |
@@ -2278,6 +2302,7 @@ Total.
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
+| test_minimize.lua | 16 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2295,4 +2320,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1922** |
+| **Total** | **1943** |

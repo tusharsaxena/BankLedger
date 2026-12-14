@@ -77,9 +77,11 @@ for member.
   Default's gray and red), and a skin switch repaints it.
 - **The title-bar marks (AD-86-BL, LibKa0s#86; standalone-windows, *Title-bar controls*).** All three
   host windows build their marks with `LibKa0s-Widgets-1.0`'s `W.HeaderButtons`, through one helper,
-  `B:HeaderMarks` (`modules/Browser_Chrome.lua`). Left to right they read **settings · close**,
-  and on the ledger window, the primary window, **lock · settings · close** (AF-HDR-BL;
-  standalone-windows, *Which marks a window owes*, v2.115.0), right-aligned from the bar's corner, `HEADER.PAD` (6) in and `HEADER.GAP` (6) apart, and
+  `B:HeaderMarks` (`modules/Browser_Chrome.lua`). Left to right they read **minimize · settings · close**
+  on the session window, **lock · minimize · settings · close** on the ledger window, the primary
+  window (AF-HDR-BL; standalone-windows, *Which marks a window owes*, v2.115.0), and **close** alone on
+  the export modal; the minimize mark is the library's stock one, laid by each window's fold (MIN-BL,
+  see [windows.md](windows.md)), right-aligned from the bar's corner, `HEADER.PAD` (6) in and `HEADER.GAP` (6) apart, and
   `S.Header` places them on the band at the strip's own offsets (`hb.right`). The close is
   `B:MakeCloseButton`, handed to the strip as its `makeClose`. It stays 24 px under the decline in
   *Documented deviations*, so the settings mark sits 36 px in from the corner. The settings mark is

@@ -157,6 +157,12 @@ end
 -- `opts.lock` adds the lock mark (B:LockMark below) inward of settings: the ledger window's, the
 -- primary window (standalone-windows, *Which marks a window owes*, v2.115.0, AF-HDR-BL).
 --
+-- `opts.fold` adds the library's stock minimize mark (HeaderButtons' `spec.minimize`, WidgetsHeader
+-- minor 5) inward of settings and outward of the lock, carrying the window's one W.Fold (B:NewFold
+-- below; MIN-BL, standalone-windows, *The minimize mark*, WowAddonStandards v2.132.0). Its click pins
+-- the window by its top-left where it stands (B.PinTop) and toggles the fold, so the title bar stays
+-- put. Recorded as `frame.minimizeButton` and `frame.fold`.
+--
 -- Answers the close and what S.Header's `right` takes (the strip's own offsets, outermost first);
 -- records `frame.settingsButton` (and `frame.lockButton`) beside the `frame.headerButtons`
 -- HeaderButtons records. Degraded, with no HeaderButtons, the window keeps the close alone, where it
@@ -171,8 +177,14 @@ function B:HeaderMarks(frame, bar, onClose, opts)
       hideOnSettings = opts.hideOnSettings and frame or nil,
       companion = opts.companion == true or nil,
       extras = opts.lock and { B:LockMark() } or nil,
+      minimize = opts.fold and { fold = opts.fold,
+        onClick = function() B.PinTop(frame); opts.fold:Toggle() end } or nil,
     })
     frame.settingsButton = hb.settings
+    if opts.fold then
+      frame.fold = opts.fold
+      frame.minimizeButton = hb.minimize
+    end
     if opts.lock then
       local lock = hb.extras.lock
       frame.lockButton = lock
@@ -210,15 +222,126 @@ function B:SaveGeometry()
   if not point then return false end
   settings.window = {
     point = point, x = x or 0, y = y or 0,
-    w = frame:GetWidth(), h = frame:GetHeight(),
+    w = frame:GetWidth(), h = B.SavedHeight(frame),
   }
   return true
+end
+
+-- ── The fold (MIN-BL; standalone-windows, *The minimize mark*, WowAddonStandards v2.132.0) ────────
+--
+-- Both of this addon's windows fold to their title bar through LibKa0s-Widgets-1.0's W.Fold, laid by
+-- the stock minimize mark (B:HeaderMarks' `opts.fold`). The folded state is the profile's, like Lock:
+-- `settings.windowMinimized` for the ledger window and `settings.sessionWindowMinimized` for the
+-- session window, both false by default, so every existing profile opens expanded (docs/schema.md,
+-- storage carve-outs). The Export modal and the copy window are companions and carry no mark (D7).
+--
+-- A FOLD NEVER CHANGES THE SAVED SIZE OR POSITION. The fold sets no height itself (`resize = false`):
+-- the host's `onFold` (B.FoldHeight) remembers the expanded height on the frame and takes the title
+-- bar's, and an expand gives it back. SaveGeometry writes the remembered height while folded
+-- (B.SavedHeight), so a /reload, a hide or a profile switch while folded keeps the size the player
+-- chose. ApplyGeometry, which a profile event also runs, sets the saved size first and then re-lays
+-- the fold from the profile (B.ReapplyFold), so the remembered height is always the saved one.
+-- Neither window hosts a secure child, so both fold in combat.
+
+local CompatLib = LibStub and LibStub("LibKa0s-Compat-1.0", true)
+
+--- `v` as a usable number: finite, not a secret (LibKa0s-Compat-1.0's guard), else nil.
+local function coord(v)
+  if CompatLib and CompatLib.IsSecret and CompatLib.IsSecret(v) then return nil end
+  if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then return nil end
+  return v
+end
+
+--- The height a folded window takes: its title bar with the same edge above and below it, measured
+--- off the bar where the frame can say (the bar sits on the skin's band), else the 30 px bar inside
+--- the 1 px edges.
+function B.FoldedHeight(frame)
+  local bar = frame and frame.titleBar
+  local ft = coord(frame and frame.GetTop and frame:GetTop())
+  local bt = bar and coord(bar.GetTop and bar:GetTop())
+  local bb = bar and coord(bar.GetBottom and bar:GetBottom())
+  if ft and bt and bb and bt > bb and ft >= bt then return (bt - bb) + 2 * (ft - bt) end
+  return ((B.SKIN and B.SKIN.titleBarH) or 30) + 2
+end
+
+--- Pin `frame` by its top-left where it already stands, against UIParent's top-left (the same point on
+--- both, the shape ApplyGeometry reads back), so a fold or an expand changes the height under the title
+--- bar and never moves it. A frame already hung from a top point, or one that cannot say where it is,
+--- is left alone.
+function B.PinTop(frame)
+  local point = frame and frame.GetPoint and frame:GetPoint(1)
+  if point == "TOPLEFT" or point == "TOP" or point == "TOPRIGHT" then return end
+  local l, t = coord(frame:GetLeft()), coord(frame:GetTop())
+  local ui = UIParent
+  local ul, ut = ui and coord(ui:GetLeft()), ui and coord(ui:GetTop())
+  if not (l and t and ul and ut) then return end
+  local fs, us = coord(frame:GetEffectiveScale()), coord(ui:GetEffectiveScale())
+  local ratio = (fs and us and fs > 0) and us / fs or 1
+  frame:ClearAllPoints()
+  frame:SetPoint("TOPLEFT", ui, "TOPLEFT", l - ul * ratio, t - ut * ratio)
+end
+
+--- The `onFold` height half: folding remembers the expanded height on the frame and takes the title
+--- bar's; expanding gives the remembered height back.
+function B.FoldHeight(frame, down)
+  local header = B.FoldedHeight(frame)
+  if down then
+    local cur = coord(frame:GetHeight())
+    if cur and math.abs(cur - header) > 0.5 then frame.__expandedH = cur end
+    frame:SetHeight(header)
+  elseif frame.__expandedH then
+    frame:SetHeight(frame.__expandedH)
+    frame.__expandedH = nil
+  end
+end
+
+--- The height SaveGeometry writes: the expanded one while folded, else the frame's own.
+function B.SavedHeight(frame)
+  local fold = frame.fold
+  if fold and fold:IsFolded() and frame.__expandedH then return frame.__expandedH end
+  return frame:GetHeight()
+end
+
+--- After ApplyGeometry set the saved size (`sized`), lay the fold out from the profile: the size just
+--- set is the expanded one, so a stale remembered height from another profile never comes back.
+function B.ReapplyFold(frame, sized)
+  local fold = frame and frame.fold
+  if not fold then return end
+  if sized then frame.__expandedH = nil end
+  fold:Apply()
+end
+
+--- One window's W.Fold, its state the profile's `settings[key]`; nil without the Widgets library's
+--- Fold (WidgetsHeader minor 5), which leaves the window as it was. `spec` takes `onFold`, and the
+--- host fills `body` and `grip` once they are built.
+function B:NewFold(frame, key, spec)
+  local Wd = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+  if not (Wd and type(Wd.Fold) == "function") then return nil end
+  spec = type(spec) == "table" and spec or {}
+  spec.resize = false
+  spec.body = spec.body or {}
+  spec.get = function()
+    local s = NS.db and NS.db.profile and NS.db.profile.settings
+    return (s and s[key]) and true or false
+  end
+  spec.set = function(_, down)
+    local s = NS.db and NS.db.profile and NS.db.profile.settings
+    if s then s[key] = down and true or false end
+  end
+  return Wd.Fold(frame, spec)
+end
+
+--- Is the ledger window folded to its title bar?
+function B:IsMinimized()
+  local frame = B:GetWindow()
+  return (frame and frame.fold and frame.fold:IsFolded()) and true or false
 end
 
 function B:ApplyGeometry()
   local frame = B:GetWindow()
   if not frame then return end
   local w = NS.db and NS.db.profile.settings.window
+  local sized = false
   frame:ClearAllPoints()
   if w and w.point then
     frame:SetPoint(w.point, UIParent, w.point, w.x or 0, w.y or 0)
@@ -226,10 +349,14 @@ function B:ApplyGeometry()
     -- (or a hand-edited SavedVariables) cannot reopen the window too small to read.
     if type(w.w) == "number" and type(w.h) == "number" then
       frame:SetSize(math.max(self._minW or 0, w.w), math.max(self._minH or 0, w.h))
+      sized = true
     end
   else
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
   end
+  -- The folded state is the profile's too (B.ReapplyFold above): laid after the size, so a profile
+  -- switch folds or expands the window to the new profile's answer.
+  B.ReapplyFold(frame, sized)
 end
 
 -- Persist at logout, the one teardown path that does not run OnHide.

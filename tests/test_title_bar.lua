@@ -176,11 +176,13 @@ end
 
 -- The ledger window is the primary window (the launcher's Show window entry opens it), so it also
 -- carries the lock mark as an extra inward of settings (AF-HDR-BL; standalone-windows, *Which marks
--- a window owes*, v2.115.0). The session window is secondary: settings · close. The export modal is a
+-- a window owes*, v2.115.0). Both windows carry the stock minimize mark inward of settings (MIN-BL;
+-- standalone-windows, *The minimize mark*, v2.132.0; tests/test_minimize.lua holds the fold). The
+-- session window is secondary: minimize · settings · close. The export modal is a
 -- companion of the ledger window (FB-BL-01; standalone-windows, *Settings is on every window but a
 -- companion*, v2.119.0): it opens only from the ledger's Export button, shows only its rows and keeps
 -- no position, so it carries the close alone (WidgetsHeader minor 2, `companion = true`).
-local ORDER = { ledger = "lock,settings,close", session = "settings,close", export = "close" }
+local ORDER = { ledger = "lock,minimize,settings,close", session = "minimize,settings,close", export = "close" }
 
 --- The windows that carry the settings mark: every one but the companion export modal.
 local function gearWindows(ns)
@@ -213,15 +215,16 @@ test("title bar: each window's marks are HeaderButtons', settings then close, ri
       assertEqual(hb.offsets.close, -W.HEADER.PAD, w.name .. ": the close's inset from the corner")
       assertEqual(hb.offsets.settings, -(W.HEADER.PAD + 24 + W.HEADER.GAP), w.name .. ": the settings mark's inset")
       assertEqual(hb.settings:GetWidth(), W.HEADER.SIZE, w.name .. ": the settings mark's slot")
-      local marks = w.name == "ledger" and 3 or 2
+      local marks = w.name == "ledger" and 4 or 3
       assertEqual(#controlsOn(built, w.bar), marks, w.name .. ": the title bar carries its marks, nothing else")
       assertTrue(hb.optOut == nil, w.name .. ": the window opted out of the settings mark")
       if w.name == "ledger" then
         local lock = hb.extras.lock
         assertTrue(lock ~= nil and lock.icon ~= nil, "ledger: no lock mark drawn from art")
         assertTrue(w.frame.lockButton == lock, "ledger: the lock mark is not recorded")
-        assertEqual(hb.offsets.lock, -(W.HEADER.PAD + 24 + W.HEADER.GAP + W.HEADER.SIZE + W.HEADER.GAP),
-          "ledger: the lock mark's inset, inward of settings")
+        assertEqual(hb.offsets.lock,
+          -(W.HEADER.PAD + 24 + W.HEADER.GAP + 2 * (W.HEADER.SIZE + W.HEADER.GAP)),
+          "ledger: the lock mark's inset, inward of the minimize mark")
       else
         assertTrue(hb.extras.lock == nil, w.name .. ": a secondary window drew a lock mark")
       end

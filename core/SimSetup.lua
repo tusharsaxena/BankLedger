@@ -178,6 +178,17 @@ function NS.SampleCrowdCharacterOf(classFile, seed)
   return nil
 end
 
+--- The sample "you" (LibKa0s#138, Sim minor 9): the identity the simulator's main character draws
+--- in place of the player's, Sim.SampleYouAs(NS.SAMPLE_CLIENT, classFile) - the sample name and
+--- realm with the player's REAL class (the owner's ruling, 2026-12-13). No spec is passed: this
+--- addon draws no spec. A fresh copy the caller owns; nil without the library (or before Sim 9).
+--- @param classFile string|nil
+--- @return table|nil
+function NS.SampleYouAs(classFile)
+  if not (Sim and type(Sim.SampleYouAs) == "function") then return nil end
+  return Sim.SampleYouAs(NS.SAMPLE_CLIENT, classFile, nil)
+end
+
 -- ── the seam ──────────────────────────────────────────────────────────────────────────────────
 
 if Sim then
