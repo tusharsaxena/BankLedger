@@ -126,7 +126,8 @@ test("LibKa0s-Media: every name this addon draws is declared, and every declared
   -- From LibKa0s v1.75.0 the vendored copy ships only the icons CLAUDE.md's `LibKa0s icons:` line
   -- declares (a re-vendor prunes media/icons to it), so a whole-catalog loop here is red by design.
   -- This checks the COPY against the DECLARATION instead: every mark the host draws (NS.ICON_NAMES)
-  -- and every mark the library draws for it (close, copy, clear) is declared, and each declared
+  -- and every mark the library draws for it (close, copy, clear, and from LibKa0s v1.133.0 the
+  -- console's minimize mark, both faces) is declared, and each declared
   -- name's file opens. The declaration is read with the kit's own parser, never a second one here;
   -- the kit's vendor_sync gate separately holds declared == shipped against the tag.
   --
@@ -144,7 +145,7 @@ test("LibKa0s-Media: every name this addon draws is declared, and every declared
   for _, name in ipairs(decl.names) do declared[name] = true end
   local need, undeclared = {}, {}
   for _, name in ipairs(NS.ICON_NAMES) do need[#need + 1] = name end
-  for _, name in ipairs({ "close", "copy", "clear" }) do need[#need + 1] = name end
+  for _, name in ipairs({ "close", "copy", "clear", "minimise", "expand" }) do need[#need + 1] = name end
   for _, name in ipairs(need) do
     if not declared[name] then undeclared[#undeclared + 1] = name end
   end
