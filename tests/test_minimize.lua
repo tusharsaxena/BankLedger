@@ -302,3 +302,175 @@ test("minimize: the session window's preview strip hides with the body and the t
   assertTrue(not f.modeBadge:IsShown(), "the badge stays beside the strip")
   SW:TogglePreview()
 end)
+
+-- ── the modes through the fold (docs/test-sim/2026-12-14/, TS-1 to TS-4 and TS-7) ─────────────────
+--
+-- The fold draws no data of its own: it hides the body that draws the test, preview and simulation
+-- data and moves the mode's marker into the title bar. So no fold state word or sim step exists (one
+-- would write the profile's fold keys from a mode that must save nothing); these cases run every
+-- existing mode through a fold instead, by the route the player takes. The simulation cases run the
+-- addon's own NS.Sim in the shared environment (tests/sim_support.lua: one seam binds one session for
+-- good), and put both shared windows back expanded whatever happens.
+
+local S = dofile("tests/sim_support.lua")
+local SHARED = T.NS
+
+local function click(f) f.minimizeButton:__fire("OnClick", "LeftButton") end
+
+--- Runs fn, then lays both shared windows back expanded and their profile keys back to false.
+local function sharedFold(fn)
+  local ok, err = pcall(fn)
+  for _, owner in ipairs({ SHARED.Browser, SHARED.SessionWindow }) do
+    local f = owner:GetWindow()
+    if f and f.fold and f.fold:IsFolded() then click(f) end
+  end
+  local s = SHARED.db.profile.settings
+  s.windowMinimized, s.sessionWindowMinimized = false, false
+  if SHARED.SessionWindow:IsShown() then SHARED.SessionWindow:Hide() end
+  if not ok then error(err, 0) end
+end
+
+test("minimize: a simulation on a folded ledger window says SIM in the title bar, the expand brings its strip back, and the stop clears the word (TS-1)",
+  function()
+    -- red under: the badge's folded clause narrowed to test mode (modules/Browser.lua,
+    -- B:UpdateTestStrip), so a folded window under a simulation carries no marker.
+    sharedFold(function()
+      S.withSession(nil, function(sim)
+        local B = SHARED.Browser
+        B:Show()
+        local f = B:GetWindow()
+        click(f)
+        assertTrue(B:IsMinimized(), "the premise: the ledger window folded")
+        assertTrue(not f.testBadge:IsShown(), "a live folded window carries a mode word")
+        S.chat(function() assert(sim:Start{ scenario = "bank" }, "the simulation did not start") end)
+        assertTrue(not f.simStrip:IsShown(), "the simulation strip shows over a folded window")
+        assertTrue(f.testBadge:IsShown(), "a folded window under a simulation carries no marker")
+        assertEqual(f.testBadge:GetText(), SHARED.L["SIM"])
+        click(f)
+        assertTrue(f.simStrip:IsShown(), "the expand did not bring the simulation strip back")
+        assertEqual(f.simStrip.text:GetText(), SHARED.SimHost.MarkerText(), "the strip's line")
+        assertTrue(not f.testBadge:IsShown(), "the SIM word stays beside the strip")
+        click(f)
+        S.chat(function() sim:Stop("stop") end)
+        assertTrue(not f.testBadge:IsShown(), "the SIM word outlived the simulation")
+        click(f)
+        assertTrue(not f.simStrip:IsShown(), "the expand after the stop showed a simulation strip")
+        assertTrue(not f.testStrip:IsShown(), "the expand after the stop showed the test strip")
+      end)
+    end)
+  end)
+
+test("minimize: a simulation opens the session window folded when the player left it folded, says SIM, and the stop clears the word (TS-2)",
+  function()
+    -- red under: SW:UpdateTestStrip's badge ignoring `on` (modules/SessionWindow.lua), so only the
+    -- preview's SAMPLE word reaches a folded title bar.
+    sharedFold(function()
+      local SW = SHARED.SessionWindow
+      -- The player's own fold, then the close: the window and the profile both remember it.
+      SW:Show()
+      local f = SW:GetWindow()
+      click(f)
+      SW:Hide()
+      assertEqual(SHARED.db.profile.settings.sessionWindowMinimized, true, "the premise: a folded profile")
+      S.withSession("bank", function(sim)
+        assertTrue(not SW:IsShown(), "the premise: the session window is closed")
+        S.chat(function() assertTrue(sim:Step() ~= nil, "the OpenBank step did not play") end)
+        S.drain()
+        assertTrue(SW:IsShown(), "the simulated bank visit did not open the session window")
+        assertTrue(SW:IsMinimized(), "the session window opened expanded on a folded profile")
+        assertEqual(f:GetHeight(), HEADER_H, "the session window opened at more than its title bar")
+        assertTrue(not f.simStrip:IsShown(), "the simulation strip shows over a folded window")
+        assertTrue(f.modeBadge:IsShown(), "a folded window under a simulation carries no marker")
+        assertEqual(f.modeBadge:GetText(), SHARED.L["SIM"])
+        click(f)
+        assertTrue(f.simStrip:IsShown(), "the expand did not bring the simulation strip back")
+        assertEqual(f.simStrip.text:GetText(), SHARED.SimHost.MarkerText(), "the strip's line")
+        assertTrue(not f.modeBadge:IsShown(), "the SIM word stays beside the strip")
+        click(f)
+        S.chat(function() sim:Stop("stop") end)
+        assertTrue(not f.modeBadge:IsShown(), "the SIM word outlived the simulation")
+      end)
+    end)
+  end)
+
+test("minimize: test mode turned on and off while the ledger window is folded moves only the title-bar word (TS-3)",
+  function()
+    -- red under: B:OnDatasetChanged no longer repainting the marker (modules/Browser_Views.lua), the
+    -- one call LT:SetTestMode's every route reaches.
+    local ns = fresh()
+    local f = ledger(ns)
+    click(f)
+    assertTrue(not f.testBadge:IsShown(), "a live folded window carries a mode word")
+    ns.LedgerTable:SetTestMode(true)
+    assertTrue(f.testBadge:IsShown(), "test mode turned on while folded put no word in the title bar")
+    assertEqual(f.testBadge:GetText(), "TEST MODE")
+    assertTrue(not f.testStrip:IsShown(), "test mode turned on while folded showed its strip")
+    ns.LedgerTable:SetTestMode(false)
+    assertTrue(not f.testBadge:IsShown(), "the TEST MODE word outlived test mode")
+    click(f)
+    assertTrue(not f.testStrip:IsShown(), "the expand after test mode ended showed its strip")
+  end)
+
+test("minimize: the session preview opened on a folded profile opens folded and says SAMPLE (TS-3)", function()
+  -- red under: SW:UpdateTestStrip's badge ignoring the preview (modules/SessionWindow.lua), so the
+  -- `/bl session` preview opened folded carries no marker.
+  local ns = fresh(function(s) s.sessionWindowMinimized = true end)
+  local SW = ns.SessionWindow
+  assertTrue(SW:TogglePreview(), "the preview did not start")
+  local f = SW:GetWindow()
+  assertTrue(SW:IsShown(), "the preview did not open the window")
+  assertTrue(SW:IsMinimized(), "the preview opened the window expanded on a folded profile")
+  assertEqual(f:GetHeight(), HEADER_H, "the preview opened at more than the title bar")
+  assertTrue(not f.testStrip:IsShown(), "the preview's strip shows over a folded window")
+  assertTrue(f.modeBadge:IsShown(), "a folded preview carries no marker in its title bar")
+  assertEqual(f.modeBadge:GetText(), "SAMPLE")
+  assertTrue(not SW:TogglePreview(), "the second toggle did not end the preview")
+  assertTrue(not SW:IsShown(), "the window outlived the preview")
+  assertTrue(not f.modeBadge:IsShown(), "the SAMPLE word outlived the preview")
+end)
+
+test("minimize: combat start ends test mode on a folded ledger window and the title-bar word goes with it (TS-4)",
+  function()
+    -- red under: the combat path ending test mode without a repaint (core/BankLedger.lua,
+    -- addon:OnCombatChanged, through LT:SetTestMode and B:OnDatasetChanged).
+    local ns = fresh()
+    ns.LedgerTable:SetTestMode(true)
+    local f = ledger(ns)
+    click(f)
+    assertTrue(f.testBadge:IsShown(), "the premise: TEST MODE in the folded title bar")
+    ns.addon:OnCombatChanged("PLAYER_REGEN_DISABLED")
+    assertTrue(not ns.LedgerTable:IsTestMode(), "combat did not end test mode")
+    assertTrue(not f.testBadge:IsShown(), "the TEST MODE word outlived the combat ending")
+    ns.addon:OnCombatChanged("PLAYER_REGEN_ENABLED")
+    click(f)
+    assertTrue(not f.testStrip:IsShown(), "the expand after combat showed the test strip")
+  end)
+
+test("minimize: a secret geometry read never reaches the fold's arithmetic (TS-7)", function()
+  -- red under: `coord` losing its IsSecret check (modules/Browser_Chrome.lua). With the secret's
+  -- type answered as the client answers it (Kit.installSecretType), only that check keeps the
+  -- wrapper out of `bt > bb` and `l - ul * ratio`, where the kit traps it. The window never reads a
+  -- secret in practice (stored rows only); this pins the guard client-quirks' secret geometry entry
+  -- asks for.
+  local ns, m = fresh()
+  local restoreValue = T.installSecretValue(m)
+  local restoreType = T.installSecretType(m)
+  local ok, err = pcall(function()
+    local secret = T.secret
+    local bar = { GetTop = function() return secret(500) end, GetBottom = function() return secret(470) end }
+    local frame = { titleBar = bar, GetTop = function() return secret(501) end }
+    assertEqual(ns.Browser.FoldedHeight(frame), HEADER_H, "a secret read did not fall back to the 32 px fold")
+    local moved = false
+    local pinned = {
+      GetPoint = function() return "CENTER" end,
+      GetLeft = function() return secret(100) end, GetTop = function() return secret(600) end,
+      GetEffectiveScale = function() return 1 end,
+      ClearAllPoints = function() moved = true end, SetPoint = function() moved = true end,
+    }
+    ns.Browser.PinTop(pinned)
+    assertTrue(not moved, "a secret position re-anchored the window")
+  end)
+  restoreType()
+  restoreValue()
+  if not ok then error(err, 0) end
+end)
