@@ -1,0 +1,7 @@
+M6 review (RV133-BL, MIN-BL; no TB-BL owed) of 3ae3954..f728883: PASS after one fix.
+Vendor: libs/LibKa0s and tests/_kit equal git archive v1.133.0 (07813e50) minus the declared icon prune (21 icons) and the opt-in sound prune; provenance line rolled; console offset pin and icon declaration correct.
+Rulings: ledger window lock|minimize|settings|close, session window minimize|settings|close, one W.Fold each through spec.minimize.fold; state in profile (windowMinimized, sessionWindowMinimized, default false); saved height kept while folded (B.SavedHeight), header pinned in place (B.PinTop); no secure children so folds in combat; Export modal and copy window carved out (D7); session strips hide with body; no title-bar hide setting exists (D3 n/a); no per-pass mark repaint, Attach is safe.
+Finding fixed (BL-M6REV 64a8561): expanding the ledger window with Insights active left the pane stale after a ledger change or skin switch while folded (Insights refreshes only while shown); new test red without the fix.
+Notes (no change): PinTop rewrites the saved anchor to TOPLEFT at the same screen spot; a folded state with no saved point (after Reset position) folds centered.
+Gate at 64a8561: Retail 1943/0/4 (1947), Forever 1921/0/26, luacheck 0/0 in 139 files, eol pass, largest file 1279 lines.
+Smoke rows (empty Result): LEDG-77, SESS-22, DIAG-34.
