@@ -48,7 +48,7 @@ None of the approved rows. The older-feature carry-overs stay DEFERRED as `03_FI
 | TS-2 | P3 | Case: session window opened folded by the `bank` simulation's OpenBank step | Done | 5725cd3 |
 | TS-3 | P3 | Cases: test mode on/off through `LT:SetTestMode` while folded; `/bl session` preview on a folded profile | Done | 5725cd3 |
 | TS-4 | P3 | Case: combat start ends test mode on a folded ledger window | Done | 5725cd3 |
-| TS-5 | P3 | Skin facts: the session window's mode badge as a surface | Done | TS-5 commit |
-| TS-6 | P3 | Smoke rows LEDG-78 and SESS-23 | Pending | |
+| TS-5 | P3 | Skin facts: the session window's mode badge as a surface | Done | b44748e |
+| TS-6 | P3 | Smoke rows LEDG-78 and SESS-23 | Done | TS-6 commit |
 | TS-7 | P3 | Case: the fold's geometry guard under kit secrets | Done | 5725cd3 |
 | TS-8 | P3 | Doc lines, testing.md, regenerated test-cases.md and badge | Pending | |
