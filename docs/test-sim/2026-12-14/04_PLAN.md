@@ -45,7 +45,9 @@ None of the approved rows. The older-feature carry-overs stay DEFERRED as `03_FI
 - **Gate after the last fix:** `luacheck` 0 warnings / 0 errors in 139 files; Retail 1951 passed,
   0 failed, 4 skipped; WoW Forever (`KA0S_KIT_CLIENT=forever`) 1929 passed, 0 failed, 26 skipped.
   Baseline before TS-1: Retail 1943 passed, WoW Forever 1921 passed, both 0 failed.
-- **Focus matrix (23 rows):** headless cases now reach L3-L9 and S3-S9 (14 rows were without one);
+- **Focus matrix (23 rows):** headless cases now reach L3-L9 and S3-S8 (13 of the 14 rows that were
+  without one; S9, the badge at the minimum width, is a layout check covered by smoke
+  row SESS-23 alone);
   every focus row has a smoke check (LEDG-77/78, SESS-22/23); L13 is tested under kit secrets.
 - **Smoke rows owed:** LEDG-78 and SESS-23 (Client: both, Results blank).
 - **Side finding fixed in passing:** the README `[tests]` badge read 1922 while `docs/test-cases.md`
