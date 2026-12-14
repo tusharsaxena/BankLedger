@@ -1,0 +1,10 @@
+BankLedger feat/2026-12-14-test-sim review: PASS_AFTER_FIX
+- Data path: no new data set by design (the fold draws no data; a fold state word would write profile keys); cases drive the real routes (NS.Sim Start/Step/Stop via sim_support, LT:SetTestMode, OnCombatChanged, SW:TogglePreview) and assert the live frames' badges and strips.
+- Marker in folded layout: SIM / TEST MODE / SAMPLE verified on both folded windows; strips return on expand.
+- Mutations re-run in a scratch clone: each of the 6 planted defects (ledger badge narrowed, session badge ignoring sim, ignoring preview, OnDatasetChanged without repaint, coord without IsSecret, badge without Skin.Text) turns its new case(s) red.
+- No new names, ids or client-only data; both clients run every new case.
+- Smoke LEDG-78 / SESS-23 Results blank; strings match source (Personal bank, SIM: line).
+- test-cases.md total 1951 matches the table sum and the Retail run; README badge corrected 1922->1951.
+- No libs/ or tests/_kit/ edits; CRLF intact; Lua files under 1500 lines.
+- nit fixed (TS-REV): 04_PLAN result claimed headless cases for S3-S9; S9 is smoke-only.
+- Gate: Retail 1951 passed/0 failed/4 skipped; Forever 1929/0/26; luacheck 0/0 in 139 files.
