@@ -345,7 +345,7 @@ compliance. It has no `Documented deviations` row.
   step panel's position is held in the LibKa0s-Sim-1.0 instance's memory for the session only
   (OWNER_SCOPE C.11).
 
-**Named non-setting state** (`architecture-§5`): four **storage carve-outs** that no control sets
+**Named non-setting state** (`architecture-§5`): six **storage carve-outs** that no settings control sets
 and no row addresses. Each is written outside `NS.Schema:Set` by the writers named below. That
 naming is what makes them compliant, so none has a `Documented deviations` row. A reset below only
 empties the state or puts back the shipped default, and *Save* captures what is on screen, so
@@ -361,6 +361,16 @@ neither chooses a value. The Master controls tab's *Reset position* is one of th
   `NS.SessionWindow` (`modules/SessionWindow.lua`). Writers: `SW:SaveGeometry`, on the same four
   occasions (drag-stop, grip release, `OnHide`, and `PLAYER_LOGOUT` through `SW:OnLogout`), and
   `SW:ResetWindow`, which empties it and is reached by the same route as `B:ResetWindow`.
+- **The windows' folded states** (MIN-BL; standalone-windows, *The minimize mark*, WowAddonStandards
+  v2.132.0). Storage keys `db.profile.settings.windowMinimized` (the ledger window) and
+  `db.profile.settings.sessionWindowMinimized` (the session window), booleans, both `false` in
+  `defaults/Profile.lua`, so every existing profile opens expanded. Owner `NS.Browser`
+  (`modules/Browser_Chrome.lua`'s `B:NewFold`, which builds each window's `W.Fold` with the key as
+  its state). Writer: the fold's `set`, run only by the window's own minimize mark on the title bar
+  (a click toggles the fold); no settings row, verb or reset writes either key, as no row writes the
+  geometry. Kept in the profile like Lock, so a profile event lays each window out from the new
+  profile's value (`ApplyGeometry` re-lays the fold through `B.ReapplyFold`), which writes nothing. A
+  fold never writes the folded height into the geometry above (`B.SavedHeight`).
 - **Saved ledger views.** Storage key `db.profile.savedViews`, one slot per ledger-window tab
   (`History`, `Insights`), absent until the player saves. Owner `NS.Browser`. Writers: `B:SaveView`,
   from the filter bar's **Save** button, which stores the view on screen whole (`B:CaptureView`) in
@@ -380,29 +390,31 @@ neither chooses a value. The Master controls tab's *Reset position* is one of th
 
 `NS.MIGRATIONS[3]` lifted the first three out of `db.global` once (schema v3), and
 `NS.MIGRATIONS[5]` split the saved view into its per-tab slots once (schema v5); no other step
-touches any of the four. AceDB's profile switch, copy and reset replace the first three along with everything
+touches any of the six. AceDB's profile switch, copy and reset replace all but the minimap position along with everything
 else in the profile; the standard does not count a wholesale replacement as a writer to name. **The
-fourth is account-wide**: `db.global.minimap` is in no profile, so no profile event reaches it, and
+minimap position is account-wide**: `db.global.minimap` is in no profile, so no profile event reaches it, and
 both keys in it are per-installation display preferences rather than settings (`launcher-§3` — see
 [ARCHITECTURE.md → Launcher](ARCHITECTURE.md#launcher)).
 
 ## Storage carve-outs
 
-**Storage carve-outs** are `architecture-§5` **named non-setting state**. No control sets them and
+**Storage carve-outs** are `architecture-§5` **named non-setting state**. No settings control sets them and
 no row addresses them, and each is written by its one owner module rather than through
 `Schema:Set`:
 - `settings.window`, the main window's geometry (owner `modules/Browser_Chrome.lua`);
 - `settings.sessionWindow`, the session window's geometry (owner `modules/SessionWindow.lua`);
-- `db.profile.savedViews`, the filter bar's saved baseline per tab (owner `modules/Browser_Views.lua`).
+- `db.profile.savedViews`, the filter bar's saved baseline per tab (owner `modules/Browser_Views.lua`);
+- `settings.windowMinimized` and `settings.sessionWindowMinimized`, the two windows' folded states,
+  written only by each window's minimize mark (owner `modules/Browser_Chrome.lua`, MIN-BL).
 
-`db.global.minimap.minimapPos` is the fourth, with a different writer: LibDBIcon stores the
+`db.global.minimap.minimapPos` is the sixth, with a different writer: LibDBIcon stores the
 button's position there on a drag, in the table **`NS.Launcher`** (`core/LauncherSetup.lua`) hands
 it at `Register` time. That table also holds `hide`, the Minimap button row's stored key (CLI path
 `minimap.shown`), so the addon never replaces it
 whole — and it is account-wide, so *Reset all settings*, a profile reset, never reaches it: both keys
 in it are per-installation display preferences rather than settings (`launcher-§3`). It comes from the AceDB default, and the seam has no seed of its own. `B:SetupMinimap` did
 this until the launcher was adopted (`launcher-§1`). [Registry, recorded data and named-state writers](#registry-recorded-data-and-named-state-writers)
-names every writer of all four and the act that reaches each. That naming is what makes them
+names every writer of all six and the act that reaches each. That naming is what makes them
 compliant, so none has a `Documented deviations` row. A new writer of any of them joins that list.
 
 **The probe record is diagnostic recorded data, not a setting** (`architecture-§5` named non-setting

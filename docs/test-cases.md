@@ -1925,13 +1925,23 @@ Total.
 - title bar: every window's settings mark rests in icon.tint and lights text.link, under Ka0s Default and Obsidian
 - title bar degraded: with no HeaderButtons each window keeps its close alone, 6 px in, no settings mark
 
-### test_minimize.lua (5)
+### test_minimize.lua (15)
 
 - minimize (characterization): the ledger window opens with its chrome, panes and grip shown
 - minimize (characterization): the session window opens with its pane and grip shown
 - minimize (characterization): each window saves the size and point it stands at
 - minimize (characterization): the session preview's test strip shows under the title bar and goes with the preview
 - minimize (characterization): test mode shows the ledger window's amber strip
+- minimize: each window carries the stock mark inward of settings; the export modal carries none (D7)
+- minimize: a click folds each window to its title bar, and a second click gives it all back
+- minimize: a fold never changes the saved size or position
+- minimize: a window comes back folded from the profile, at its saved size once expanded
+- minimize: a profile switch lays each window out from the new profile's state
+- minimize: an existing profile starts expanded (the defaults are false)
+- minimize: neither window hosts a secure child, so each folds in combat
+- minimize: the ledger window's mode strip hides with the body and the title bar says the mode
+- minimize: a tab switch while folded keeps every pane down
+- minimize: the session window's preview strip hides with the body and the title bar says SAMPLE
 
 ### test_tooltip_place.lua (18)
 
@@ -2291,7 +2301,7 @@ Total.
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
-| test_minimize.lua | 5 |
+| test_minimize.lua | 15 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2309,4 +2319,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1932** |
+| **Total** | **1942** |

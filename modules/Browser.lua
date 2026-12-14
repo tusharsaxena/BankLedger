@@ -109,9 +109,11 @@ function B:SelectTab(name)
   if not frame then return end
   local prev = lastTab
   lastTab = name
+  -- A folded window keeps every pane down (MIN-BL): the expand shows the active one (foldLayout).
+  local folded = B:IsMinimized()
   for _, t in ipairs(TABS) do
     local active = (t == name)
-    frame.panes[t]:SetShown(active)
+    frame.panes[t]:SetShown(active and not folded)
     NS.Skin.SetTabSelection(frame.tabs[t], active)
   end
   BuildPane(name)
@@ -702,25 +704,48 @@ end
 -- A synthetic dataset (Database:DatasetKind ~= "live") is marked by one strip per kind under the
 -- title bar: the amber test strip, which always says TEST_LINE, or under a simulation
 -- (BankLedger#24) the cyan simulation strip, saying `SIM: <scenario>. Nothing here is saved.
--- /bl sim stop ends it.` (NS.SimHost.MarkerText). The red title badge is only the degraded fallback: it marks test
--- mode where no strip was built (no Widgets library). All follow the dataset, and the panes make
--- room for the shown strip in the same breath.
+-- /bl sim stop ends it.` (NS.SimHost.MarkerText). The red title badge marks the mode where no strip
+-- shows it: test mode where no strip was built (no Widgets library), and either mode while the
+-- window is folded to its title bar, which hides the strip with the body (MIN-BL; preview-mode, *A
+-- minimized window keeps a marker*). All follow the dataset, and the panes make room for the shown
+-- strip in the same breath.
 local TEST_LINE = NS.L["TEST MODE: a sample ledger, not your bank. Combat ends it."]
 
 function B:UpdateTestStrip()
   if not frame then return end
   local kind = NS.Database:DatasetKind()
-  if frame.testStrip then frame.testStrip:SetShown(kind == "test") end
+  local folded = B:IsMinimized()
+  if frame.testStrip then frame.testStrip:SetShown(kind == "test" and not folded) end
   local sim = frame.simStrip
   if sim then
     if kind == "sim" then
       local host = NS.SimHost
       sim.text:SetText(host and host.MarkerText and host.MarkerText() or "")
     end
-    sim:SetShown(kind == "sim")
+    sim:SetShown(kind == "sim" and not folded)
   end
-  if frame.testBadge then frame.testBadge:SetShown(kind == "test" and frame.testStrip == nil) end
+  local badge = frame.testBadge
+  if badge then
+    badge:SetText(kind == "sim" and NS.L["SIM"] or NS.L["TEST MODE"])
+    badge:SetShown((kind == "test" and frame.testStrip == nil) or (folded and kind ~= "live"))
+  end
   anchorPanes()
+end
+
+-- The fold's layout (MIN-BL; B:NewFold, modules/Browser_Chrome.lua): the height (B.FoldHeight), the
+-- active tab's pane (the fold's `body` takes the tab strip, the filter bar and the footer, but a pane
+-- is the active tab's alone, so it is laid here), and the mode strip, which hides with the body while
+-- the title badge says the mode. Folding closes the popups the body opened.
+local function foldLayout(_, down)
+  if not frame then return end
+  B.FoldHeight(frame, down)
+  for _, t in ipairs(TABS) do frame.panes[t]:SetShown(not down and t == lastTab) end
+  if down then
+    if W then W.CloseMenu() end
+    if NS.LedgerTable and NS.LedgerTable.HideRowMenu then NS.LedgerTable:HideRowMenu() end
+    if B._autocomplete then B._autocomplete:Close() end
+  end
+  B:UpdateTestStrip()
 end
 
 --- The strip's tooltip, for the dataset it marks: a title line, then what it shows and what ends it.
@@ -1034,11 +1059,14 @@ local function EnsureFrame()
   divider:SetHeight(1)
   frame.dividerBar = divider
 
-  -- Lock · settings · close, through HeaderButtons (B:HeaderMarks, modules/Browser_Chrome.lua;
+  -- Lock · minimize · settings · close, through HeaderButtons (B:HeaderMarks, modules/Browser_Chrome.lua;
   -- LibKa0s#86). The lock because this is the primary window (AF-HDR-BL; standalone-windows, *Which
-  -- marks a window owes*, v2.115.0). No hideOnSettings: the window and the settings panel are HIGH
-  -- peers, and the panel raises over it.
-  local close, marks = B:HeaderMarks(frame, titleBar, function() B:Hide() end, { lock = true })
+  -- marks a window owes*, v2.115.0); the minimize mark and its fold because every titled window folds
+  -- to its title bar (MIN-BL, standalone-windows, *The minimize mark*), the state in
+  -- settings.windowMinimized. The fold's body and grip are filled in once they are built, below. No
+  -- hideOnSettings: the window and the settings panel are HIGH peers, and the panel raises over it.
+  local fold = B:NewFold(frame, "windowMinimized", { onFold = foldLayout })
+  local close, marks = B:HeaderMarks(frame, titleBar, function() B:Hide() end, { lock = true, fold = fold })
   frame.closeButton = close
   -- The header on the window's band (S.Band, R5-WIN of the smoke round 5): the bar takes the band's
   -- rect, Shell's own inset and title.height in every skin, so no body color shows between the edge
@@ -1116,6 +1144,12 @@ local function EnsureFrame()
       if NS.LedgerTable and NS.LedgerTable.Refresh then NS.LedgerTable:Refresh() end
     end,
   })
+  -- What the fold hides besides the active pane (foldLayout): the tab strip, the filter bar and the
+  -- footer, with the grip it carries.
+  if fold then
+    fold.spec.body = { frame.tabStrip, filterHost, foot }
+    fold.spec.grip = frame.resizeGrip
+  end
 
   -- The single seam for the [UI] show/hide trace, so it fires once per visibility change whatever
   -- the call path. The dropdown popup is LibKa0s-Widgets-1.0's process-wide singleton, parented to

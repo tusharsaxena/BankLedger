@@ -52,7 +52,9 @@ Enabled, Locked, Test mode, Sim mode, Show window and **Open skin selector**. Th
 the session window both drag by their title bar and resize from the bottom-right corner. **Lock
 frame** on the settings' Master controls tab, the padlock in the ledger window's title bar and
 `/bl lock` all pin them in place, and `/bl unlock` frees them. The gear beside either window's close
-button opens the settings.
+button opens the settings, and the minus mark beside the gear folds the window down to its title bar
+(click it again, now a plus, to bring the window back at its size). A folded window stays folded
+across a `/reload`, and in test mode or a simulation its title bar says so in red.
 
 To see the ledger before you have any history, type `/bl test` or tick **Test mode** on that same
 tab. It fills the window with a sample under an amber strip: real items from your client (this
@@ -194,7 +196,7 @@ lives.
 ## Credits
 
 The icons come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury, under the MIT
-license: the windows' close, settings and padlock marks, the search magnifier, the dropdown chevron
+license: the windows' close, settings, padlock and minimize marks, the search magnifier, the dropdown chevron
 and its tick, the sort arrows and group expanders, the export mark, the debug console's close, copy,
 clear, minimize and expand buttons, the test-mode strip's info mark, the scroll bars' arrows, the skin picker's
 preview eye, settings gear and reset mark, and the move and sound marks of the library's shared

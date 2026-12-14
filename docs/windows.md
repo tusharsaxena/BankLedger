@@ -55,6 +55,34 @@ it re-applies the chrome; `/bl lock` and `/bl unlock` write it too (AF-HDR-BL, s
 [ARCHITECTURE.md](ARCHITECTURE.md) ▸ *The title-bar marks*).
 See [settings-panel.md](settings-panel.md) → *Master controls*.
 
+**Both windows fold to their title bar** (MIN-BL; standalone-windows, *The minimize mark*,
+WowAddonStandards v2.132.0). Each title bar carries `LibKa0s-Widgets-1.0`'s stock minimize mark
+(`HeaderButtons`' `spec.minimize`), laid by one `W.Fold` per window (`B:NewFold` and `B:HeaderMarks`'
+`opts.fold`, `modules/Browser_Chrome.lua`): the ledger window reads lock · minimize · settings · close
+and the session window minimize · settings · close. Folded, a window takes its title band's height
+and hides its body and its resize grip, and stays on screen and draggable by its title bar; the mark
+swaps to the expand face, *Expand window*. The ledger window's body is its tab strip, filter bar,
+active pane and footer; the session window's is its rows' pane. Both windows' mode strips hide with
+the body, and the title bar says the mode in red instead (`TEST MODE` or `SIM` on the ledger window,
+`SIM` or `SAMPLE` on the session window; preview-mode, *A minimized window keeps a marker*). A click
+first pins the window by its top-left where it stands (`B.PinTop`), so the title bar never moves.
+
+- **The folded state is the profile's, like Lock**: `settings.windowMinimized` and
+  `settings.sessionWindowMinimized`, both false by default, so an existing profile opens expanded.
+  A window comes back folded after a hide, a bank close and a `/reload`, and a profile switch lays it
+  out from the new profile (`ApplyGeometry` re-lays the fold, `B.ReapplyFold`).
+- **A fold never changes the saved size or position.** The fold sets no height itself
+  (`resize = false`); its `onFold` remembers the expanded height on the frame (`B.FoldHeight`), and
+  `SaveGeometry` writes that height while folded (`B.SavedHeight`), so every save in the table below
+  keeps the size the player chose.
+- **Neither window hosts a secure child**, so both fold and expand in combat.
+- **Carved out** (ruling D7): the Export modal, a companion of the ledger window, and the library's
+  copy window carry no minimize mark. The library's debug console carries its own (LibKa0s v1.133.0,
+  LK-139), with its state kept for the session.
+
+`tests/test_minimize.lua` pins the mark, the fold and expand, the persisted state, the saved geometry,
+combat, the strips and the tab panes.
+
 **When geometry is written matters as much as what is written**, and the obvious answer is wrong. The
 natural call sites — the end of a drag, the end of a resize — fire at the end of an *interaction*,
 and the resize one is easy to miss outright: releasing the grip a pixel outside a 16×16 button never

@@ -23,11 +23,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 76 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell |
+| LEDG-1 – 77 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
-| SESS-1 – 20 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window |
-| DIAG-1 – 33 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer |
+| SESS-1 – 22 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar |
+| DIAG-1 – 34 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar |
 | SIM-1 – 18 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 17 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat |
@@ -924,6 +924,22 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Qty cell; hover one → the tooltip's Amount line shows the whole amount in coins. Insights → the gold
   cards read the larger totals in coins, whole. **Fail:** a Qty cell spilling into the next column, a
   tooltip that truncates too, or a gold card cut short. Added 2026-12-09. Result: pass (owner-marked 2026-12-10)
+- **LEDG-77. The ledger window folds to its title bar (MIN-BL; standalone-windows, *The minimize
+  mark*).** Client: both. `/bl show`, resize the window taller than its default and drag it somewhere
+  off center → its title bar reads, left to right, the padlock, a minimize mark, the gear and the
+  close. Hover the minimize mark → *Minimize window* above it. Click it → the window shrinks to its
+  title bar where it stood (the title bar does not move), the tabs, the filter bar, the table, the
+  footer and the resize grip are gone, and the mark now reads *Expand window* with a plus face. Drag
+  the folded bar and close it with Escape, then `/bl show` → it opens folded where you left it.
+  `/reload` → still folded. Click the mark → the window comes back at the height you gave it, on the
+  tab you were on, with the other tab's pane hidden. Fold it, tick Test mode → no amber strip shows,
+  and the title bar says TEST MODE in red beside the title; expand → the strip is back and the red
+  word is gone. Untick Test mode. Fold it, switch to another profile (`/bl config` ▸ Profiles) → the
+  window lays out from that profile (expanded on a profile that never folded it). Fold it in combat
+  on a training dummy → it folds and expands (no secure child). The Export dialog and the copy window
+  carry no minimize mark. **Fail:** the title bar moving on a fold, a folded height written as the
+  window's size (it reopens short after an expand and a `/reload`), a pane, the strip or the grip
+  showing while folded, the wrong tab after an expand, or a Lua error. Added 2026-12-14. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1122,6 +1138,18 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   tooltips does your real character name or realm appear. `/bl session` to close. **Fail:** your
   real name or realm in any row, strip or tooltip, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s
   v1.132.0); amended 2026-12-14 (BL-REV: the window draws no Character column). Result:
+- **SESS-22. The session window folds to its title bar (MIN-BL; standalone-windows, *The minimize
+  mark*).** Client: both. At a bank, with a few movements made, resize the Current Banking Session
+  window taller and drag it off center → its title bar reads minimize mark, gear, close. Click the
+  minimize mark → the window shrinks to its title bar where it stood, the rows and the resize grip
+  are gone, and the mark reads *Expand window*. Close the bank and open it again → the window comes
+  back folded. `/reload` at the bank → still folded. Expand → the rows are back at the height you
+  gave it. Away from a bank, `/bl session`, fold the preview → the amber strip is gone and the title
+  bar says SAMPLE in red; expand → the strip is back and the red word is gone; `/bl session` to
+  close. During `/bl sim`, fold the session window → the cyan strip hides and the title bar says SIM;
+  expand → the strip is back. **Fail:** the title bar moving, the window reopening short after an
+  expand and a `/reload`, a strip or the grip showing while folded, no mode word on a folded preview
+  or simulation, or a Lua error. Added 2026-12-14. Result:
 
 ## DIAG
 
@@ -1254,6 +1282,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   scan. Copy pastes them with no `|c` color codes. `/bl session` and `/bl list` still answer in chat
   and open nothing. **Fail:** the scan in chat, a second chat line, the console staying shut, or N
   not matching the lines written. Result:
+- **DIAG-34. The debug console folds to its title bar (LibKa0s v1.133.0, LK-139).** `/bl debug` →
+  the console's title bar reads Copy, Clear, a minimize mark, the gear and the close, each in its own
+  art (no blank square, no `-` or `+` text in place of the mark). Click the minimize mark → the
+  console shrinks to its title bar where it stood and the mark reads *Expand window*; click it again
+  → the log, the footer and the resize grip come back at the height it had. **Fail:** a blank mark,
+  the title bar moving, or a Lua error. Added 2026-12-14 (RV133-BL). Result:
 
 ## SIM
 
@@ -2305,3 +2339,8 @@ Added by the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-
 RV-BL), awaiting the owner: SESS-21 (the session preview draws the sample "you") and SIM-19 (a
 simulation draws the sample "you"), LibKa0s#138. The rest of the release reaches this addon with no
 check of its own.
+
+Added by the LibKa0s v1.133.0 re-vendor and the minimize rollout (Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, items RV133-BL and MIN-BL), awaiting the owner:
+DIAG-34 (the debug console's minimize mark, LK-139), LEDG-77 (the ledger window folds to its title
+bar) and SESS-22 (the session window folds to its title bar).
