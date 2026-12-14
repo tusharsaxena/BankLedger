@@ -204,6 +204,9 @@ return function(T)
     surface("the ledger's title", { build = function() return ledger().title end }),
     surface("the ledger's close control", { build = function() return ledger().closeButton end }),
     surface("the ledger's test badge", { build = function() return ledger().testBadge end }),
+    -- The session window's folded mode word (MIN-BL; docs/test-sim/2026-12-14/ TS-5), the same red
+    -- token as the ledger's badge. red under: the badge created without NS.Skin.Text.
+    surface("the session window's mode badge", { build = function() return session().modeBadge end }),
     surface("a ledger tab", { build = function() return ledger().tabs.History end }),
     surface("the rule under the tabs", { build = function() return ledger().tabRule end }),
     surface("the footer's hairline", { build = function() return band(ledger().footer) end }),

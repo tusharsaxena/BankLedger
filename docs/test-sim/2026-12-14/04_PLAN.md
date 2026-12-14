@@ -33,7 +33,8 @@ No open question was put to the owner; the instruction above approves every focu
 - **Red seen before green.** Each new case was run against a planted defect and failed, then the
   defect was reverted: the ledger badge's folded clause narrowed to test mode (TS-1); the session
   badge ignoring the simulation (TS-2) or the preview (TS-3, second case); `B:OnDatasetChanged`
-  without its marker repaint (TS-3 first case, TS-4); `coord` without its `IsSecret` check (TS-7).
+  without its marker repaint (TS-3 first case, TS-4); `coord` without its `IsSecret` check (TS-7); the
+  session badge built without `NS.Skin.Text` (TS-5, both skin-switch cases).
 
 ## Rows left for later
 
@@ -43,11 +44,11 @@ None of the approved rows. The older-feature carry-overs stay DEFERRED as `03_FI
 
 | ID | Priority | What | Status | Commit |
 |---|---|---|---|---|
-| TS-1 | P3 | Case: folded ledger window under the `bank` simulation (SIM word, strip on expand, stop clears) | Done | TS-1 + TS-2 + TS-3 + TS-4 + TS-7 commit |
-| TS-2 | P3 | Case: session window opened folded by the `bank` simulation's OpenBank step | Done | TS-1 + TS-2 + TS-3 + TS-4 + TS-7 commit |
-| TS-3 | P3 | Cases: test mode on/off through `LT:SetTestMode` while folded; `/bl session` preview on a folded profile | Done | TS-1 + TS-2 + TS-3 + TS-4 + TS-7 commit |
-| TS-4 | P3 | Case: combat start ends test mode on a folded ledger window | Done | TS-1 + TS-2 + TS-3 + TS-4 + TS-7 commit |
-| TS-5 | P3 | Skin facts: the session window's mode badge as a surface | Pending | |
+| TS-1 | P3 | Case: folded ledger window under the `bank` simulation (SIM word, strip on expand, stop clears) | Done | 5725cd3 |
+| TS-2 | P3 | Case: session window opened folded by the `bank` simulation's OpenBank step | Done | 5725cd3 |
+| TS-3 | P3 | Cases: test mode on/off through `LT:SetTestMode` while folded; `/bl session` preview on a folded profile | Done | 5725cd3 |
+| TS-4 | P3 | Case: combat start ends test mode on a folded ledger window | Done | 5725cd3 |
+| TS-5 | P3 | Skin facts: the session window's mode badge as a surface | Done | TS-5 commit |
 | TS-6 | P3 | Smoke rows LEDG-78 and SESS-23 | Pending | |
-| TS-7 | P3 | Case: the fold's geometry guard under kit secrets | Done | TS-1 + TS-2 + TS-3 + TS-4 + TS-7 commit |
+| TS-7 | P3 | Case: the fold's geometry guard under kit secrets | Done | 5725cd3 |
 | TS-8 | P3 | Doc lines, testing.md, regenerated test-cases.md and badge | Pending | |
