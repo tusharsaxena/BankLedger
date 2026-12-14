@@ -735,11 +735,16 @@ end
 -- The fold's layout (MIN-BL; B:NewFold, modules/Browser_Chrome.lua): the height (B.FoldHeight), the
 -- active tab's pane (the fold's `body` takes the tab strip, the filter bar and the footer, but a pane
 -- is the active tab's alone, so it is laid here), and the mode strip, which hides with the body while
--- the title badge says the mode. Folding closes the popups the body opened.
-local function foldLayout(_, down)
+-- the title badge says the mode. Folding closes the popups the body opened. An expand repaints the
+-- Insights pane when it is the active tab: it refreshes only while shown (modules/Insights.lua), so a
+-- ledger change or a skin switch while folded would otherwise leave it stale (BL-M6REV).
+local function foldLayout(_, down, changed)
   if not frame then return end
   B.FoldHeight(frame, down)
   for _, t in ipairs(TABS) do frame.panes[t]:SetShown(not down and t == lastTab) end
+  if not down and changed and lastTab == "Insights" and NS.Insights and NS.Insights.Refresh then
+    NS.Insights:Refresh()
+  end
   if down then
     if W then W.CloseMenu() end
     if NS.LedgerTable and NS.LedgerTable.HideRowMenu then NS.LedgerTable:HideRowMenu() end

@@ -272,6 +272,22 @@ test("minimize: a tab switch while folded keeps every pane down", function()
   ns.Browser:SelectTab("History")
 end)
 
+test("minimize: an expand repaints the Insights pane, which skips its refreshes while folded", function()
+  local ns = fresh()
+  local f = ledger(ns)
+  ns.Browser:SelectTab("Insights")
+  f.minimizeButton:__fire("OnClick", "LeftButton")
+  local I, real, calls = ns.Insights, ns.Insights.Refresh, 0
+  I.Refresh = function(self, ...) calls = calls + 1; return real(self, ...) end
+  local ok, err = pcall(function()
+    f.minimizeButton:__fire("OnClick", "LeftButton")
+    assertTrue(calls >= 1, "the expand showed a stale Insights pane (no refresh)")
+  end)
+  I.Refresh = real
+  ns.Browser:SelectTab("History")
+  if not ok then error(err, 0) end
+end)
+
 test("minimize: the session window's preview strip hides with the body and the title bar says SAMPLE", function()
   local ns = fresh()
   local SW = ns.SessionWindow
