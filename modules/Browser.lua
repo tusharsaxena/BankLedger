@@ -1147,8 +1147,12 @@ local function EnsureFrame()
   -- every OnSizeChanged, so it would rebuild the display list on every drag tick and make
   -- ApplyGeometry write geometry (docs/schema.md). The table re-flows live without it, through the
   -- scroll frame's own OnSizeChanged (modules/LedgerTable.lua).
+  -- `isLocked`: Lock frame hides the grip and refuses a press (R8B-GRIP, Core minor 22), reading the
+  -- same state the drag does; NS.Util.ApplyMasterFrame re-syncs it on every lock route. W.Fold keeps
+  -- a locked grip hidden on expand, and W.Footer's right inset follows the grip's shown state.
   NS.MakeResizable(frame, {
     minWidth = minW, minHeight = minH, owner = addonName, gripParent = foot,
+    isLocked = NS.Util.IsFrameLocked,
     onResizeStop = function()
       B:SaveGeometry()
       if NS.LedgerTable and NS.LedgerTable.Refresh then NS.LedgerTable:Refresh() end

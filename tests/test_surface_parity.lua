@@ -127,6 +127,42 @@ test("Core degraded: NS.MakeResizable still builds a working grip", function()
   assertTrue(degraded.MakeResizable({}, {}) == nil, "a frame that cannot size still got a grip")
 end)
 
+test("Core degraded: NS.MakeResizable honors isLocked (hidden and inert while locked, Sync re-reads)", function()
+  -- R8B-GRIP: the degraded grip follows Lock frame the way Core minor 22's does, so a library-absent
+  -- install does not resize a locked window either. Pinned through the library's surface names:
+  -- `isLocked`, `grip:Sync()`, `grip:IsLocked()`, the OnShow re-read.
+  -- red under: the pre-R8B fallback, which ignored isLocked and sized on every press.
+  local degraded, dm = loadUpTo("core/CoreSetup.lua", false)
+  assertTrue(dm.LibStub("LibKa0s-Core-1.0", true) == nil,
+    "the degraded arm still has the library — this case would prove nothing")
+  local f = dm.CreateFrame("Frame")
+  f:SetSize(500, 300)
+  local sized, stops, locked = 0, 0, true
+  f.StartSizing = function() sized = sized + 1 end
+  local grip = degraded.MakeResizable(f, {
+    isLocked = function(frame) assertTrue(frame == f, "isLocked was not handed the sized frame"); return locked end,
+    onResizeStop = function() stops = stops + 1 end,
+  })
+  assertTrue(not grip:IsShown(), "a grip built locked shows")
+  assertTrue(grip:IsLocked(), "the grip does not read the lock")
+  grip:__fire("OnMouseDown", "LeftButton")
+  grip:__fire("OnMouseUp", "LeftButton")
+  assertEqual(sized, 0, "a press on the locked grip sized the frame")
+  assertEqual(stops, 0, "a refused press ran onResizeStop")
+  locked = false
+  grip:Sync()
+  assertTrue(grip:IsShown(), "Sync did not give the grip back on unlock")
+  grip:__fire("OnMouseDown", "LeftButton")
+  grip:__fire("OnMouseUp", "LeftButton")
+  assertEqual(sized, 1, "a press on the unlocked grip did not size")
+  assertEqual(stops, 1, "the release did not run onResizeStop")
+  locked = true
+  f:Hide()
+  f:Show()
+  f:__fire("OnShow")
+  assertTrue(not grip:IsShown(), "the frame's OnShow did not re-read the lock")
+end)
+
 -- ── LibKa0s-Lifecycle-1.0 ────────────────────────────────────────────────────────────────────
 
 test("LibKa0s-Lifecycle degraded: the fallback carries the whole host latch surface", function()

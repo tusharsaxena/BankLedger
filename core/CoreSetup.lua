@@ -141,8 +141,11 @@ if not lib then
   -- It is the grip modules/Browser.lua and modules/SessionWindow.lua each built for themselves
   -- before the seam, moved byte for byte: 16x16 at -2,2, no pressed art, any button sizes, and
   -- every mouse-up stops sizing and runs onResizeStop. Of the library's options it honors the
-  -- three this addon passes (minWidth, minHeight, onResizeStop) and no other; in particular it
-  -- never runs onResize, which nothing here passes.
+  -- four this addon passes (minWidth, minHeight, onResizeStop, isLocked) and no other; in
+  -- particular it never runs onResize, which nothing here passes. `isLocked` (Core minor 22,
+  -- R8B-GRIP): while it answers true the grip is hidden and a press is refused; the grip answers
+  -- `grip:Sync()` (re-read, from NS.Util.ApplyMasterFrame on every lock route) and
+  -- `grip:IsLocked()`, and the frame's OnShow re-reads it. The fold's `grip.__folded` is honored.
   function NS.MakeResizable(f, opts)
     if type(f) ~= "table" or type(CreateFrame) ~= "function" then return nil end
     if type(f.SetResizable) ~= "function" or type(f.StartSizing) ~= "function" then return nil end
@@ -164,12 +167,29 @@ if not lib then
     grip:SetPoint("BOTTOMRIGHT", -2, 2)
     grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
     grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-    grip:SetScript("OnMouseDown", function() f:StartSizing("BOTTOMRIGHT") end)
+    local isLocked = type(opts.isLocked) == "function" and opts.isLocked or nil
+    local sizing = false
+    function grip.IsLocked() return (isLocked ~= nil and isLocked(f)) and true or false end
+    function grip.Sync(g)
+      if isLocked == nil then return end
+      g:SetShown(not rawget(g, "__folded") and not grip.IsLocked())
+    end
+    grip:SetScript("OnMouseDown", function()
+      if grip.IsLocked() then return end
+      sizing = true
+      f:StartSizing("BOTTOMRIGHT")
+    end)
     grip:SetScript("OnMouseUp", function()
+      if isLocked ~= nil and not sizing then return end
+      sizing = false
       f:StopMovingOrSizing()
       if type(opts.onResizeStop) == "function" then opts.onResizeStop(f:GetWidth(), f:GetHeight()) end
     end)
     f.resizeGrip = grip
+    if isLocked ~= nil then
+      if type(f.HookScript) == "function" then f:HookScript("OnShow", function() grip:Sync() end) end
+      grip:Sync()
+    end
     return grip
   end
 

@@ -1486,11 +1486,12 @@ Total.
 - disabled: the `disabled` hold is taken at LOAD from the stored path
 - disabled: while stood down a simulation refuses with the disabled line, and Fire answers 0
 
-### test_surface_parity.lua (28)
+### test_surface_parity.lua (29)
 
 - LibKa0s-Core degraded: the fallback carries the whole live seam surface
 - Core degraded: NS.RegisterEventSafely isolates a raising RegisterEvent
 - Core degraded: NS.MakeResizable still builds a working grip
+- Core degraded: NS.MakeResizable honors isLocked (hidden and inert while locked, Sync re-reads)
 - LibKa0s-Lifecycle degraded: the fallback carries the whole host latch surface
 - LibKa0s-DebugLog degraded: the stub carries the live surface the addon reaches
 - LibKa0s-Slash degraded: the stub carries the whole live surface
@@ -1951,6 +1952,17 @@ Total.
 - minimize: the folded mode word is the fold's marker, in the strip's color, and no hand-built word is left
 - minimize: a secret geometry read never reaches the fold's arithmetic (TS-7)
 
+### test_grip_lock.lua (8)
+
+- grip lock (characterization): unlocked, each window's grip shows and a press sizes
+- grip lock: Lock frame hides each window's grip and refuses a press
+- grip lock: unlocking gives each window's grip back, and a press sizes again
+- grip lock: fold and expand while locked keeps each window's grip hidden
+- grip lock: locked while the window is closed, the grip stays hidden when it opens
+- grip lock: a window first built while locked has no grip showing
+- grip lock: every lock route moves the grip (the mark, the checkbox, a profile switch)
+- grip lock: the grip reads the same lock state the drag does
+
 ### test_fade.lua (11)
 
 - fade: the General page's Window tab carries the library's three rows, after History, before Skin
@@ -2302,7 +2314,7 @@ Total.
 | test_itemsetup.lua | 12 |
 | test_lifecycle.lua | 13 |
 | test_disabled.lua | 21 |
-| test_surface_parity.lua | 28 |
+| test_surface_parity.lua | 29 |
 | test_register.lua | 1 |
 | test_docs.lua | 4 |
 | test_lintconfig.lua | 4 |
@@ -2326,6 +2338,7 @@ Total.
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
 | test_minimize.lua | 23 |
+| test_grip_lock.lua | 8 |
 | test_fade.lua | 11 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
@@ -2344,4 +2357,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1963** |
+| **Total** | **1972** |

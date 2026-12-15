@@ -748,8 +748,10 @@ local function ensureFrame()
   -- The resize grip is LibKa0s-Core's, through core/CoreSetup.lua's NS.MakeResizable seam, the same
   -- as the ledger window's (modules/Browser.lua says why the save is in `onResizeStop`, once per
   -- release, and never in `onResize`). The rows re-bind live through the scroll's OnSizeChanged.
+  -- `isLocked`: Lock frame hides the grip and refuses a press (R8B-GRIP), as on the ledger window.
   NS.MakeResizable(frame, {
     minWidth = minW, minHeight = MIN_H, owner = addonName,
+    isLocked = NS.Util.IsFrameLocked,
     onResizeStop = function()
       SW:SaveGeometry()
       SW:Refresh()
