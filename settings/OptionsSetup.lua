@@ -323,6 +323,8 @@ NS.Helpers = lib:New(descriptor)
 --
 -- Nothing renders between load and here, so no page can see the un-spliced array.
 NS.Schema:ComposeMaster(NS.Helpers)
+-- The Window tab's three fade rows, composed the same way (S:ComposeWindow, settings/Schema.lua).
+NS.Schema:ComposeWindow(NS.Helpers)
 
 -- settings/Panel.lua hands its landing-page body over here.
 function NS.Helpers.SetMainBuilder(fn) buildMainBody = fn end

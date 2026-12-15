@@ -61,6 +61,11 @@ local STORED_SURFACE = {
   { "settings.rowHoverAlphaFromSkin",  true, "bool" },
   { "settings.sim.stepDelay",     1,        "number", 0.5, 10,  0.5 },
   { "settings.retentionDays",     30,       "number" },
+  -- The General > Window tab's fade (FF-2, LibKa0s#98): the library's three rows (O.FadeRows),
+  -- spliced in front of the Appearance rows so the Window tab sits after History and before Skin.
+  { "settings.fade",              true,     "bool" },
+  { "settings.fadeIn",            0.2,      "number", 0,   1,   0.05 },
+  { "settings.fadeOut",           0.2,      "number", 0,   1,   0.05 },
   -- The skin choice (skinning-§2, the skinning rollout's BL-01): seven new paths under
   -- settings.appearance, declared last so `/bl list` keeps every earlier row where it was; the
   -- eighth, the Font outline (LibKa0s v1.82.0, BL-01 of the skin fonts run), after the overrides.
@@ -316,6 +321,7 @@ local PARTITION = {
     { tab = "Filters",         rows = 1 },
     { tab = "Interface",       rows = 6 },
     { tab = "History",         rows = 1 },
+    { tab = "Window",          rows = 3 },
     { tab = "Appearance",      rows = 8 },
   },
 }
@@ -360,14 +366,15 @@ test("schema: the live and library-absent row counts, and the composed delta", f
   local DS = Env.loadDegraded().Schema
   local live = { schema = #S.Schema, page = #S:PageRows() }
   local degraded = { schema = #DS.Schema, page = #DS:PageRows() }
-  assertEqual(live.schema, 28, "live #S.Schema")
+  assertEqual(live.schema, 31, "live #S.Schema")
   assertEqual(degraded.schema, 19, "library-absent #S.Schema")
-  assertEqual(live.page, 29, "live #S:PageRows()")
+  assertEqual(live.page, 32, "live #S:PageRows()")
   assertEqual(degraded.page, 20, "library-absent #S:PageRows()")
   local why = " — the delta is the Master-controls block S:ComposeMaster gets from "
-    .. "O.MasterControls, which composes nothing without the library"
-  assertEqual(live.schema - degraded.schema, 9, "S.Schema live minus degraded" .. why)
-  assertEqual(live.page - degraded.page, 9, "S:PageRows() live minus degraded" .. why)
+    .. "O.MasterControls and the Window tab's three rows S:ComposeWindow gets from O.FadeRows, "
+    .. "both of which compose nothing without the library"
+  assertEqual(live.schema - degraded.schema, 12, "S.Schema live minus degraded" .. why)
+  assertEqual(live.page - degraded.page, 12, "S:PageRows() live minus degraded" .. why)
 end)
 
 test("Schema: Master controls is the FIRST tab, and holds exactly the canonical rows", function()

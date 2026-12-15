@@ -379,7 +379,7 @@ end
 --- The window the panel docks beside: the ledger window while it is shown, else nil (it floats).
 function Host.PanelAnchor()
   local f = NS.Browser and NS.Browser.GetWindow and NS.Browser:GetWindow()
-  if f and f:IsShown() then return f end
+  if NS.Util.FadeShown(f) then return f end   -- logical: not a window fading out (FF-2)
   return nil
 end
 

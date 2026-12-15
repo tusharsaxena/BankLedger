@@ -1202,7 +1202,8 @@ function B:Show()
     return
   end
   local f = EnsureFrame()
-  f:Show()
+  -- Through the fader (FF-2, LibKa0s#98): a fade-in, or the reversal of a fade-out under way.
+  NS.Util.FadeShow(f)
   -- Eager-build the History pane so the table attaches and matchCount is fresh — the shared footer
   -- then reads correctly even when the window opens straight onto the Insights tab.
   BuildPane("History")
@@ -1214,12 +1215,15 @@ function B:Hide()
   if W then W.CloseMenu() end
   if NS.LedgerTable and NS.LedgerTable.HideRowMenu then NS.LedgerTable:HideRowMenu() end
   if self._autocomplete then self._autocomplete:Close() end
-  if frame then frame:Hide() end
+  -- A fade-out, then the real Hide, whose OnHide saves the geometry (FF-2).
+  if frame then NS.Util.FadeHide(frame) end
 end
 
+-- Reads the LOGICAL state (FF-2, call C5): a window fading out counts as hidden, so a second press
+-- during the fade-out reverses it rather than hiding it again.
 function B:Toggle()
   local f = EnsureFrame()
-  if f:IsShown() then f:Hide() else B:Show() end
+  if NS.Util.FadeShown(f) then B:Hide() else B:Show() end
 end
 
 -- The ledger window frame (or nil if never built). Lets sibling modules anchor popups to it.

@@ -849,19 +849,21 @@ function SW:Show()
   local f = ensureFrame()
   self:UpdateTestStrip()
   self:Refresh()
-  f:Show()
+  -- Through the fader (FF-2, LibKa0s#98): a fade-in, or the reversal of a fade-out under way.
+  NS.Util.FadeShow(f)
 end
 
 function SW:Hide()
-  if frame then frame:Hide() end
+  if frame then NS.Util.FadeHide(frame) end
 end
 
+-- Both read the LOGICAL state (FF-2, call C5): false from the start of a fade-out.
 function SW:Toggle()
-  if frame and frame:IsShown() then self:Hide() else self:Show() end
+  if self:IsShown() then self:Hide() else self:Show() end
 end
 
 function SW:IsShown()
-  return (frame and frame:IsShown()) and true or false
+  return NS.Util.FadeShown(frame)
 end
 
 -- The frame (or nil if never built), so a sibling can anchor to it.

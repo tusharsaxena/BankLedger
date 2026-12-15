@@ -53,6 +53,14 @@ NS.defaults.profile = {
     window           = {},     -- persisted position/size (standalone-windows carve-out)
     windowMinimized  = false,  -- the ledger window folded to its title bar (MIN-BL; same carve-out)
 
+    -- The General > Window tab (LibKa0s#98; FF-2, calls C1-C2): every window this addon draws fades
+    -- in on show and out on hide. The library's defaults (LibKa0s-Options-1.0's FadeDefaults: on,
+    -- 0.2 s, 0.2 s), restated here because NS.Schema:Register resolves every row's path against this
+    -- table. Read by LibKa0s-Widgets-1.0's fader at every show and hide (core/Util.lua registers it).
+    fade             = true,
+    fadeIn           = 0.2,    -- seconds, 0 to 1; 0 = no fade
+    fadeOut          = 0.2,
+
     -- The pooled-row tint, shared by the History table and the session window. Each opacity
     -- follows the skin (list.stripe's and list.hover's own alpha) while its companion is on, the
     -- default (SD-SK-BL.1, the owner's R-2 of 2026-11-20, skinning-§9 *Every option default follows

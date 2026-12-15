@@ -214,8 +214,9 @@ end))
 -- ── the tab ──────────────────────────────────────────────────────────────────────────────────
 
 test("Skin seam: the Skin tab sits after History and before Keybindings, labeled Skin", function()
-  -- skinning-§3 and options-ui-§20: Keybindings stays last; seven tabs, inside options-ui-§13's
-  -- budget. Read off the spec the page hands the library's strip.
+  -- skinning-§3 and options-ui-§20: Keybindings stays last; eight tabs, inside options-ui-§13's
+  -- budget of eight. Window (FF-2, options-ui-§24) sits between History and Skin. Read off the spec
+  -- the page hands the library's strip.
   local O = NS.Helpers
   local real = O.TabStrip
   local spec
@@ -228,9 +229,10 @@ test("Skin seam: the Skin tab sits after History and before Keybindings, labeled
   if not ok then error(err, 0) end
   local at = {}
   for i, t in ipairs(spec.tabs) do at[t.key] = { i = i, label = t.label } end
-  assertEqual(#spec.tabs, 7, "seven tabs")
+  assertEqual(#spec.tabs, 8, "eight tabs")
   assertTrue(at.Appearance ~= nil, "no Appearance tab")
-  assertEqual(at.Appearance.i, at.History.i + 1, "Appearance follows History")
+  assertEqual(at.Window.i, at.History.i + 1, "Window follows History")
+  assertEqual(at.Appearance.i, at.Window.i + 1, "Appearance follows Window")
   assertEqual(at.Keybindings.i, #spec.tabs, "Keybindings stays last")
   assertEqual(at.Appearance.label, "Skin", "the library's label")
   ctxFor("General").activeTab = GENERAL_TABS[1]

@@ -18,16 +18,16 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 35 | Settings panel | Landing page, General's tabs, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
+| PANEL-1 – 37 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 78 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat |
+| LEDG-1 – 80 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
-| SESS-1 – 23 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation |
-| DIAG-1 – 34 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar |
+| SESS-1 – 24 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out |
+| DIAG-1 – 35 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab |
 | SIM-1 – 18 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 17 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat |
@@ -365,6 +365,15 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   an addon-worded combat line beside the library's, or a `/bl purge` confirm refused by the settings
   lock.
   Result: pass (owner-marked 2026-12-10)
+- **PANEL-37. The General page's Window tab (options-ui-§24, LibKa0s#98, FF-2).** Client: both.
+  `/bl config` → General: the strip reads Master controls, Capture, Filters, Interface, History,
+  Window, Skin, Keybindings. Open Window → three rows: **Fade windows and displays** (ticked),
+  **Fade-in duration (s)** and **Fade-out duration (s)** (both 0.20, sliders 0 to 1 in 0.05 steps),
+  each with a tooltip. Untick the box → both sliders gray; tick it → they come back. Set Fade-in to
+  0.5, switch to another profile and back (Profiles) → each profile keeps its own value. *Reset all
+  settings* → ticked, 0.20, 0.20. `/bl set settings.fadeIn 0.3` → the slider follows. **Fail:** the
+  tab missing or out of place, a slider that stays live with the fade off, a value shared across
+  profiles, or a Lua error. Added 2026-12-15. Result:
 
 ## PROFILE
 
@@ -951,6 +960,21 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   two other skins → the word stays red and legible on each title band. **Fail:** a folded window in
   test mode or a simulation with no red word, a red word left after the mode ended, a strip over a
   folded window, or a Lua error. Added 2026-12-14. Result:
+- **LEDG-79. The ledger window fades in and out (LibKa0s#98, FF-2).** Client: both. Defaults on the
+  Window tab (on, 0.20, 0.20). `/bl show` → the window fades in over about a fifth of a second, not
+  popping in. Its close button → it fades out, then is gone. `/bl toggle` twice in quick succession
+  (bind *Toggle ledger window* to a key and double-tap it) → the second press catches the fade-out and
+  the window fades back to full, still open. Set Master alpha to 0.6, close and reopen → the fade-in
+  ends at 0.6, not at full. Set both durations to 1.0 → the fades are slow and plainly visible. Set
+  both to 0 → it opens and closes at once. Untick **Fade windows and displays** with the durations at
+  1.0 → it opens and closes at once. Escape still closes it at once. **Fail:** a pop-in with the fade
+  on, a second press that hides the window, a fade-in ending at full opacity under a lower Master
+  alpha, any fade at 0 s or with the fade off, or a Lua error. Added 2026-12-15. Result:
+- **LEDG-80. The Export dialog fades in and out (LibKa0s#98, FF-2).** Client: both. Open the ledger
+  window, press Export → the dialog fades in over the window. Its close button → it fades out. With
+  both durations at 0, or the fade off, it opens and closes at once. The Data Set menu still closes
+  with the dialog. **Fail:** a pop-in with the fade on, a fade with it off, a menu left floating, or a
+  Lua error. Added 2026-12-15. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1171,6 +1195,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   overlapping neither. Switch skin while folded → the word stays red. **Fail:** a window opened by a
   mode with no red word, the word under the title or the marks, or a Lua error. Added 2026-12-14.
   Result:
+- **SESS-24. The session window fades in and out (LibKa0s#98, FF-2).** Client: both. Open a bank →
+  the Current Banking Session window fades in; close the bank → it fades out. Away from a bank,
+  `/bl session` → it fades in with the sample session; `/bl session` again while it is still fading
+  out after a first close → it comes straight back to full. With both durations at 0, or the fade
+  off, it opens and closes at once. With *Visibility* set to *Only out of combat*, pull a training
+  dummy → it goes (fading) and comes back when combat ends; close it yourself during combat and it
+  stays closed after. **Fail:** a pop-in with the fade on, a second toggle that hides it, a window the
+  player closed coming back after combat, or a Lua error. Added 2026-12-15. Result:
 
 ## DIAG
 
@@ -1309,6 +1341,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   console shrinks to its title bar where it stood and the mark reads *Expand window*; click it again
   → the log, the footer and the resize grip come back at the height it had. **Fail:** a blank mark,
   the title bar moving, or a Lua error. Added 2026-12-14 (RV133-BL). Result:
+- **DIAG-35. The library's windows follow this addon's Window tab (LibKa0s v1.134.0, FF-1/FF-2).**
+  Client: both. Fade on, durations at 1.0: `/bl debug` → the console fades in slowly; its close → it
+  fades out; its Copy → the copy box fades in. `/bl sim` → the step panel fades in; `/bl sim stop` →
+  it fades out. Untick **Fade windows and displays** → each of them opens and closes at once. Ticking
+  Master controls → *Debug console* twice quickly → the second tick brings a fading console back.
+  **Fail:** a library window that ignores this addon's setting, the console checkbox out of step with
+  the console, or a Lua error. Added 2026-12-15. Result:
 
 ## SIM
 
@@ -2371,3 +2410,8 @@ the owner: LEDG-78 (the folded ledger window's mode word through a simulation, t
 and off, combat and other skins) and SESS-23 (the session window opened folded by the `/bl session`
 preview or a simulation, at its narrowest width, and across a skin switch). LEDG-77 and SESS-22 are
 unchanged.
+
+Added by the fade run (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, items FF-1 and
+FF-2, LibKa0s v1.134.0, LibKa0s#98), awaiting the owner: PANEL-37 (the General > Window tab), LEDG-79
+(the ledger window fades), LEDG-80 (the Export dialog fades), SESS-24 (the session window fades) and
+DIAG-35 (the library's windows follow the Window tab).

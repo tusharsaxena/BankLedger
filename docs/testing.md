@@ -405,6 +405,14 @@ tests/
                            --   folded title bar's mode word through a simulation, test mode, the
                            --   session preview and combat, and the geometry guard under kit secrets
                            --   (docs/test-sim/2026-12-14/)
+  test_fade.lua            -- the window fade (FF-2, LibKa0s#98): the Window tab's three rows and
+                           --   their place, the defaults and the registered config, and on each of
+                           --   the ledger window, the session window and the Export dialog the
+                           --   fade-in to Master alpha, the fade-out before the real Hide, the
+                           --   reversal by a second press, 0 s and the switch off as instant, a
+                           --   Master alpha change, the visibility rule's logical read, and the
+                           --   debug console following this owner's config; live fades stepped
+                           --   with W.FadeStep under the paint recorder
   test_vendor_sync.lua     -- one line of adoption over _kit/vendor_sync.lua; docs/test-cases.md
                            --   counts three cases: the two payload cases, plus the runner-mode
                            --   case kit revision 16 adds with no host change

@@ -1950,6 +1950,20 @@ Total.
 - minimize: combat start ends test mode on a folded ledger window and the title-bar word goes with it (TS-4)
 - minimize: a secret geometry read never reaches the fold's arithmetic (TS-7)
 
+### test_fade.lua (11)
+
+- fade: the General page's Window tab carries the library's three rows, after History, before Skin
+- fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fader reads them for this owner
+- fade: addon:OnInitialize registers the config, right after the store exists
+- fade: each window shows at its resting alpha (Master alpha) and hides through the fader
+- fade: each window fades in from 0 to Master alpha over the fade-in time
+- fade: each window fades out and only then hides, its resting alpha put back
+- fade: a second press during a fade-out reverses it rather than re-hiding (the toggle reads the logical state)
+- fade: 0 s is instant and the switch off is instant, both ways
+- fade: a Master alpha change while shown moves the resting alpha the next fade ends at
+- fade: General visibility hides a fading window by the logical state and re-shows only what it took
+- fade: the library's debug console follows this addon's Window tab (the registered config)
+
 ### test_tooltip_place.lua (18)
 
 - tooltips: a History row's item tooltip opens beside the ledger window, not off its corner
@@ -2311,6 +2325,7 @@ Total.
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
 | test_minimize.lua | 22 |
+| test_fade.lua | 11 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2328,4 +2343,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1951** |
+| **Total** | **1962** |
