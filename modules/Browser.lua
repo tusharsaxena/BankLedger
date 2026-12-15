@@ -704,11 +704,12 @@ end
 -- A synthetic dataset (Database:DatasetKind ~= "live") is marked by one strip per kind under the
 -- title bar: the amber test strip, which always says TEST_LINE, or under a simulation
 -- (BankLedger#24) the cyan simulation strip, saying `SIM: <scenario>. Nothing here is saved.
--- /bl sim stop ends it.` (NS.SimHost.MarkerText). The red title badge marks the mode where no strip
--- shows it: test mode where no strip was built (no Widgets library), and either mode while the
--- window is folded to its title bar, which hides the strip with the body (MIN-BL; preview-mode, *A
--- minimized window keeps a marker*). All follow the dataset, and the panes make room for the shown
--- strip in the same breath.
+-- /bl sim stop ends it.` (NS.SimHost.MarkerText). Folded to its title bar, the window hides the
+-- strip with the body and the fold's own marker says the mode in the title bar (FF-3: W.Fold's
+-- `spec.marker`, B.FoldMarker; preview-mode, *A minimized window keeps a marker*); this repaints it
+-- on every dataset change. The red title badge is the library-absent marker alone: test mode where
+-- no strip was built (no Widgets library, so no fold either). All follow the dataset, and the panes
+-- make room for the shown strip in the same breath.
 local TEST_LINE = NS.L["TEST MODE: a sample ledger, not your bank. Combat ends it."]
 
 function B:UpdateTestStrip()
@@ -724,18 +725,15 @@ function B:UpdateTestStrip()
     end
     sim:SetShown(kind == "sim" and not folded)
   end
-  local badge = frame.testBadge
-  if badge then
-    badge:SetText(kind == "sim" and NS.L["SIM"] or NS.L["TEST MODE"])
-    badge:SetShown((kind == "test" and frame.testStrip == nil) or (folded and kind ~= "live"))
-  end
+  if frame.testBadge then frame.testBadge:SetShown(kind == "test" and frame.testStrip == nil) end
+  if frame.fold and frame.fold.RefreshMarker then frame.fold:RefreshMarker() end
   anchorPanes()
 end
 
 -- The fold's layout (MIN-BL; B:NewFold, modules/Browser_Chrome.lua): the height (B.FoldHeight), the
 -- active tab's pane (the fold's `body` takes the tab strip, the filter bar and the footer, but a pane
 -- is the active tab's alone, so it is laid here), and the mode strip, which hides with the body while
--- the title badge says the mode. Folding closes the popups the body opened. An expand repaints the
+-- the fold's marker says the mode. Folding closes the popups the body opened. An expand repaints the
 -- Insights pane when it is the active tab: it refreshes only while shown (modules/Insights.lua), so a
 -- ledger change or a skin switch while folded would otherwise leave it stale (BL-M6REV).
 local function foldLayout(_, down, changed)
@@ -1070,7 +1068,13 @@ local function EnsureFrame()
   -- to its title bar (MIN-BL, standalone-windows, *The minimize mark*), the state in
   -- settings.windowMinimized. The fold's body and grip are filled in once they are built, below. No
   -- hideOnSettings: the window and the settings panel are HIGH peers, and the panel raises over it.
-  local fold = B:NewFold(frame, "windowMinimized", { onFold = foldLayout })
+  -- The folded mode word is the fold's (FF-3): TEST MODE or SIM, whichever dataset is on screen.
+  local fold = B:NewFold(frame, "windowMinimized", { onFold = foldLayout, marker = B.FoldMarker(
+    function()
+      local kind = NS.Database:DatasetKind()
+      return kind ~= "live" and kind or nil
+    end,
+    function(kind) return kind == "sim" and NS.L["SIM"] or NS.L["TEST MODE"] end) })
   local close, marks = B:HeaderMarks(frame, titleBar, function() B:Hide() end, { lock = true, fold = fold })
   frame.closeButton = close
   -- The header on the window's band (S.Band, R5-WIN of the smoke round 5): the bar takes the band's
@@ -1117,6 +1121,7 @@ local function EnsureFrame()
   -- title badge marks test mode instead.
   frame.testStrip = buildModeStrip("test", TEST_LINE)
   frame.simStrip = buildModeStrip("sim", "")
+  if fold then fold.spec.marker.strips = { frame.testStrip, frame.simStrip } end
 
   -- Shared footer (LibKa0s#89): LibKa0s-Widgets-1.0's Footer (standalone-windows, *The footer*),
   -- FOOTER.HEIGHT (24) tall along the window's bottom edge, with no fill of its own, a hairline in
@@ -1202,7 +1207,8 @@ function B:Show()
     return
   end
   local f = EnsureFrame()
-  f:Show()
+  -- Through the fader (FF-2, LibKa0s#98): a fade-in, or the reversal of a fade-out under way.
+  NS.Util.FadeShow(f)
   -- Eager-build the History pane so the table attaches and matchCount is fresh — the shared footer
   -- then reads correctly even when the window opens straight onto the Insights tab.
   BuildPane("History")
@@ -1214,12 +1220,15 @@ function B:Hide()
   if W then W.CloseMenu() end
   if NS.LedgerTable and NS.LedgerTable.HideRowMenu then NS.LedgerTable:HideRowMenu() end
   if self._autocomplete then self._autocomplete:Close() end
-  if frame then frame:Hide() end
+  -- A fade-out, then the real Hide, whose OnHide saves the geometry (FF-2).
+  if frame then NS.Util.FadeHide(frame) end
 end
 
+-- Reads the LOGICAL state (FF-2, call C5): a window fading out counts as hidden, so a second press
+-- during the fade-out reverses it rather than hiding it again.
 function B:Toggle()
   local f = EnsureFrame()
-  if f:IsShown() then f:Hide() else B:Show() end
+  if NS.Util.FadeShown(f) then B:Hide() else B:Show() end
 end
 
 -- The ledger window frame (or nil if never built). Lets sibling modules anchor popups to it.

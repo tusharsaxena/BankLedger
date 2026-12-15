@@ -99,7 +99,8 @@ The runtime is `LibKa0s-Schema-1.0` (adopted at LibKa0s v1.55.0); without the li
 (`options-ui-§1`). A bulk reset logs one line (`debug-logging-§10`), and every reset control reaches
 the one confirm-gated global reset, `Sl:ResetEverything` (`options-ui-§12`). The rows live on the
 tabbed **General** page (`options-ui-§13`): **Master controls** · **Capture** · **Filters** ·
-**Interface** · **History** · **Skin**, then the library's **Keybindings** host tab. The eight Skin
+**Interface** · **History** · **Window** (the fade's three composed rows, `S:ComposeWindow`) · **Skin**,
+then the library's **Keybindings** host tab. The eight Skin
 rows (`settings.appearance.*`, group `Appearance`) are `skipRender`: the library's Skin tab draws
 them through `core/SkinSetup.lua`'s read and write seams, which write through `NS.Schema:Set` like
 every other row (see **Skins** below). The bulk bracket, the reset routes and the tab strip are in

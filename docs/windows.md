@@ -55,6 +55,26 @@ it re-applies the chrome; `/bl lock` and `/bl unlock` write it too (AF-HDR-BL, s
 [ARCHITECTURE.md](ARCHITECTURE.md) ▸ *The title-bar marks*).
 See [settings-panel.md](settings-panel.md) → *Master controls*.
 
+**Fading in and out** (standalone-windows, *Fading in and out*, WowAddonStandards v2.133.0;
+LibKa0s#98, FF-2). The ledger window, the session window and the Export dialog show and hide through
+LibKa0s-Widgets-1.0's fader, by three helpers in `core/Util.lua` that every show and hide in those
+owners goes through: `NS.Util.FadeShow` (a fade-in from 0 to the resting alpha, or the reversal of a
+fade-out under way), `NS.Util.FadeHide` (a fade-out, then the real Hide, whose `OnHide` saves the
+geometry as before) and `NS.Util.FadeShown` (the **logical** state, false from the first frame of a
+fade-out). `B:Toggle`, `SW:Toggle`, `SW:IsShown`, the launcher's *Show window* check, the skin
+picker's preview, the step panel's dock and `NS.Util.ApplyVisibility` all read the logical state, so
+a second press during a fade-out brings the window back rather than hiding it again, and the
+visibility rule never remembers a window the player was already closing. The **resting alpha is
+Master alpha**: each fader is attached with `alpha` reading the clamped `settings.alpha`, and
+`ApplyMasterFrame` tells a faded window through `SetRestingAlpha` instead of a bare `SetAlpha` (which
+the next fade would overwrite). The config is the General > Window tab's three rows
+(`settings.fade`, `settings.fadeIn`, `settings.fadeOut`), registered once by
+`NS.Util.RegisterFadeConfig` from `addon:OnInitialize`; the library's own windows (the debug console,
+its copy box, the step panel, the skin picker) read the same config. None of these windows is secure,
+so each fades both ways in combat too. Escape (`UISpecialFrames`) still hides at once, with no
+fade-out. Without the library, or on a copy older than LibKa0s v1.134.0, the three helpers fall back
+to a plain Show and Hide. Rows, bars and strips inside a window are not windows and never fade.
+
 **Both windows fold to their title bar** (MIN-BL; standalone-windows, *The minimize mark*,
 WowAddonStandards v2.132.0). Each title bar carries `LibKa0s-Widgets-1.0`'s stock minimize mark
 (`HeaderButtons`' `spec.minimize`), laid by one `W.Fold` per window (`B:NewFold` and `B:HeaderMarks`'
@@ -63,8 +83,16 @@ and the session window minimize · settings · close. Folded, a window takes its
 and hides its body and its resize grip, and stays on screen and draggable by its title bar; the mark
 swaps to the expand face, *Expand window*. The ledger window's body is its tab strip, filter bar,
 active pane and footer; the session window's is its rows' pane. Both windows' mode strips hide with
-the body, and the title bar says the mode in red instead (`TEST MODE` or `SIM` on the ledger window,
-`SIM` or `SAMPLE` on the session window; preview-mode, *A minimized window keeps a marker*). A click
+the body, and the fold's own marker says the mode in the title bar instead (`TEST MODE` or `SIM` on
+the ledger window, `SIM` or `SAMPLE` on the session window; preview-mode, *A minimized window keeps a
+marker*). The marker is `W.Fold`'s `spec.marker` (WidgetsHeader minor 6, LibKa0s v1.134.0; FF-3),
+built by `B.FoldMarker` (`modules/Browser_Chrome.lua`) from each window's mode reader and its words
+through `NS.L`: the word sits 10 px right of the title in `GameFontNormalLarge`, in the skin's
+`strip.test` (amber) or `strip.sim` (cyan) color, repainted on a skin switch, and the fold keeps the
+docked strips hidden while it shows. `B:UpdateTestStrip` and `SW:UpdateTestStrip` call
+`fold:RefreshMarker()` on every mode change. Neither window builds a word of its own any more; the
+ledger window's red `TEST MODE` badge is left as the library-absent marker alone (no Widgets, so no
+strip and no fold). A click
 first pins the window by its top-left where it stands (`B.PinTop`), so the title bar never moves.
 
 - **The folded state is the profile's, like Lock**: `settings.windowMinimized` and

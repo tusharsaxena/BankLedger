@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 NS.Util = NS.Util or {}
 local Util = NS.Util
 
@@ -288,13 +288,30 @@ local function masterChrome()
   return scale, alpha, g.locked and true or false
 end
 
+-- LibKa0s-Widgets-1.0 with its fader (WidgetsFade minor 1, LibKa0s v1.134.0), resolved at call time;
+-- nil without the library or on an older copy, where every window shows and hides at once.
+local function fadeLib()
+  local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+  if W and type(W.Fader) == "function" and type(W.FaderOf) == "function" then return W end
+  return nil
+end
+
 --- Apply master scale, master alpha and Lock frame to ONE frame. Called at frame construction and
 --- again whenever one of the three changes, so a window built after a change is not the odd one out.
+--- A window with a fader takes Master alpha as its RESTING alpha (FF-2): the fader puts it on a shown
+--- window at once, ends a running fade-in at it, and a bare SetAlpha here would be overwritten by the
+--- stale resting alpha at the next fade.
 function Util.ApplyMasterFrame(frame)
   if not frame then return end
   local scale, alpha, locked = masterChrome()
   if frame.SetScale then frame:SetScale(scale) end
-  if frame.SetAlpha then frame:SetAlpha(alpha) end
+  local W = fadeLib()
+  local fader = W and W.FaderOf(frame)
+  if fader then
+    fader:SetRestingAlpha(alpha)
+  elseif frame.SetAlpha then
+    frame:SetAlpha(alpha)
+  end
   -- The drag handlers all call StartMoving, which the client makes a no-op on an unmovable frame —
   -- so this is the whole of "Lock frame" and there is no second guard to keep in step.
   if frame.SetMovable then frame:SetMovable(not locked) end
@@ -302,6 +319,69 @@ function Util.ApplyMasterFrame(frame)
   -- mark follows the lock by every route: the mark itself, the verbs, the checkbox, a profile switch.
   local paintLock = type(frame) == "table" and rawget(frame, "paintLockMark") or nil
   if type(paintLock) == "function" then paintLock(locked) end
+end
+
+-- ── The window fade (LibKa0s#98; FF-2 of the 2026-12-15 fade run, calls C1-C5) ──────────────────
+--
+-- Every window this addon draws (the ledger window, the session window, the export modal) shows and
+-- hides through LibKa0s-Widgets-1.0's fader: a fade-in on show, a fade-out and then the real Hide on
+-- hide, a show during a fade-out reverses it. The three below are the one route, so no window holds
+-- its own copy of the fallback. The fader's config is this folder's `settings` table (the General >
+-- Window tab's `settings.fade`, `settings.fadeIn`, `settings.fadeOut`), registered by
+-- Util.RegisterFadeConfig from addon:OnInitialize (options-ui, the Window tab: registered in
+-- OnInitialize). The resting alpha is Master alpha (spec.alpha, read at every fade). None of these
+-- windows is secure, so each fades both ways in and out of combat.
+
+--- Register this folder's fade config with the fader, so it, the library's own windows (the debug
+--- console, its copy box, the sim step panel) and the two sliders' gray-out read the player's three
+--- keys. The source is a closure read at every show and hide, so a write or a profile switch needs
+--- nothing more. Called once, from addon:OnInitialize, right after the store exists.
+function Util.RegisterFadeConfig()
+  local W = fadeLib()
+  if not (W and type(W.RegisterFade) == "function") then return false end
+  W.RegisterFade(addonName, function()
+    return NS.db and NS.db.profile and NS.db.profile.settings or nil
+  end)
+  return true
+end
+
+local function restingAlpha()
+  local _, alpha = masterChrome()
+  return alpha
+end
+
+--- The fader on `frame`, attached on first use for this owner with Master alpha as its resting alpha.
+local function faderFor(frame)
+  local W = fadeLib()
+  if not (W and frame) then return nil end
+  return W.FaderOf(frame) or W.Fader(frame, { owner = addonName, alpha = restingAlpha })
+end
+
+--- Show `frame` with a fade (or reverse its fade-out). Without the fader, a plain Show.
+function Util.FadeShow(frame)
+  if not frame then return end
+  local fader = faderFor(frame)
+  if fader then return fader:Show() end
+  frame:Show()
+  return true
+end
+
+--- Hide `frame` with a fade, the real Hide after it. Without the fader, a plain Hide.
+function Util.FadeHide(frame)
+  if not frame then return end
+  local fader = faderFor(frame)
+  if fader then return fader:Hide() end
+  frame:Hide()
+  return true
+end
+
+--- Whether `frame` is LOGICALLY shown: false from the start of a fade-out (C5), so a toggle's second
+--- press reverses the fade rather than hiding again. Every "is the window up?" read goes through it.
+function Util.FadeShown(frame)
+  if not frame then return false end
+  local W = fadeLib()
+  if W and type(W.FadeShown) == "function" then return W.FadeShown(frame) end
+  return frame:IsShown() and true or false
 end
 
 -- The NS keys of the window owners each pass walks. Module-level NAME lists, resolved against NS at
@@ -388,7 +468,7 @@ function Util.ApplyVisibility(inCombat)
     if not allowed then
       -- Only a window that is actually up is remembered, so the transition back cannot open one
       -- the player never had open.
-      if frame and frame:IsShown() then hidden[key] = true; owner:Hide(); hid = hid + 1 end
+      if Util.FadeShown(frame) then hidden[key] = true; owner:Hide(); hid = hid + 1 end
     elseif hidden[key] then
       hidden[key] = nil
       owner:Show()

@@ -34,6 +34,8 @@ end
 -- face at load time.
 function addon:OnInitialize()
   NS:InitDB()
+  -- The fade's config (FF-2, LibKa0s#98): the fader reads this profile's Window tab keys from here on.
+  if NS.Util and NS.Util.RegisterFadeConfig then NS.Util.RegisterFadeConfig() end
   -- The skin the active profile names (core/SkinSetup.lua), right after the store exists: the
   -- owner registered at file load, before AceDB, and has worn Ka0s Default since. Before any page
   -- or window is built, so the first paint is already the profile's skin.

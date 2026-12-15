@@ -252,7 +252,7 @@ local dataset = "allData"
 local function centerOnBrowser(f)
   f:ClearAllPoints()
   local win = NS.Browser and NS.Browser.GetWindow and NS.Browser:GetWindow()
-  if win and win:IsShown() then
+  if NS.Util.FadeShown(win) then
     f:SetPoint("CENTER", win, "CENTER", 0, 0)
   else
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -404,7 +404,7 @@ local function EnsureFrame()
   local marks
   if NS.Browser and NS.Browser.HeaderMarks then
     local close
-    close, marks = NS.Browser:HeaderMarks(frame, tbar, function() frame:Hide() end, { companion = true })
+    close, marks = NS.Browser:HeaderMarks(frame, tbar, function() NS.Util.FadeHide(frame) end, { companion = true })
     frame.closeBtn = close   -- the suite fires this to prove the close ROUTE, not just Hide()
   end
   -- The header on the modal's band, as the ledger window's (modules/Browser.lua EnsureFrame, R5-WIN).
@@ -481,6 +481,6 @@ function E:Open(cfg)
   NS.Util.ApplyMasterFrame(f)
   if f.titleFS then f.titleFS:SetText(config.title or "Export") end
   centerOnBrowser(f)
-  f:Show()
+  NS.Util.FadeShow(f)   -- through the fader (FF-2, LibKa0s#98)
   return f
 end

@@ -1925,7 +1925,7 @@ Total.
 - title bar: every window's settings mark rests in icon.tint and lights text.link, under Ka0s Default and Obsidian
 - title bar degraded: with no HeaderButtons each window keeps its close alone, 6 px in, no settings mark
 
-### test_minimize.lua (22)
+### test_minimize.lua (23)
 
 - minimize (characterization): the ledger window opens with its chrome, panes and grip shown
 - minimize (characterization): the session window opens with its pane and grip shown
@@ -1948,7 +1948,22 @@ Total.
 - minimize: test mode turned on and off while the ledger window is folded moves only the title-bar word (TS-3)
 - minimize: the session preview opened on a folded profile opens folded and says SAMPLE (TS-3)
 - minimize: combat start ends test mode on a folded ledger window and the title-bar word goes with it (TS-4)
+- minimize: the folded mode word is the fold's marker, in the strip's color, and no hand-built word is left
 - minimize: a secret geometry read never reaches the fold's arithmetic (TS-7)
+
+### test_fade.lua (11)
+
+- fade: the General page's Window tab carries the library's three rows, after History, before Skin
+- fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fader reads them for this owner
+- fade: addon:OnInitialize registers the config, right after the store exists
+- fade: each window shows at its resting alpha (Master alpha) and hides through the fader
+- fade: each window fades in from 0 to Master alpha over the fade-in time
+- fade: each window fades out and only then hides, its resting alpha put back
+- fade: a second press during a fade-out reverses it rather than re-hiding (the toggle reads the logical state)
+- fade: 0 s is instant and the switch off is instant, both ways
+- fade: a Master alpha change while shown moves the resting alpha the next fade ends at
+- fade: General visibility hides a fading window by the logical state and re-shows only what it took
+- fade: the library's debug console follows this addon's Window tab (the registered config)
 
 ### test_tooltip_place.lua (18)
 
@@ -2140,8 +2155,8 @@ Total.
 - skin switch: the ledger's close control changes with the Scope ignored
 - skin switch: the ledger's test badge changes
 - skin switch: the ledger's test badge changes with the Scope ignored
-- skin switch: the session window's mode badge changes
-- skin switch: the session window's mode badge changes with the Scope ignored
+- skin switch: the session window's folded mode word changes
+- skin switch: the session window's folded mode word changes with the Scope ignored
 - skin switch: a ledger tab changes
 - skin switch: a ledger tab changes with the Scope ignored
 - skin switch: the rule under the tabs changes
@@ -2310,7 +2325,8 @@ Total.
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
-| test_minimize.lua | 22 |
+| test_minimize.lua | 23 |
+| test_fade.lua | 11 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2328,4 +2344,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1951** |
+| **Total** | **1963** |

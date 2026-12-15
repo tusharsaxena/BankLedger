@@ -77,7 +77,7 @@ end
 -- The names and their order are shared with Ka0s Loot History, which draws the same strip plus an
 -- AH Price tab after Capture -- two addons a player compares should not name one subject twice.
 local GENERAL_TABS = {
-  "Master controls", "Capture", "Filters", "Interface", "History", "Appearance", "Keybindings",
+  "Master controls", "Capture", "Filters", "Interface", "History", "Window", "Appearance", "Keybindings",
 }
 
 -- The Filters tab's sub-strip, in order. The KEY is the stored list name and the LABEL is what the

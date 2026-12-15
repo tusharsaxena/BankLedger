@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1951%2F1951_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1963%2F1963_passing-green)
 
 ![Bank Ledger: A passbook for your banks](https://media.forgecdn.net/attachments/2383/607/bankledger-showcase-gif.gif)
 
@@ -55,7 +55,7 @@ frame** on the settings' Master controls tab, the padlock in the ledger window's
 button opens the settings, and the minus mark beside the gear folds the window down to its title bar
 (click it again, now a plus, to bring the window back at its size). A folded window stays folded
 across a `/reload`, and in test mode, the `/bl session` preview or a simulation its title bar says so
-in red.
+in the mode's color (amber for test mode and the preview, cyan for a simulation).
 
 To see the ledger before you have any history, type `/bl test` or tick **Test mode** on that same
 tab. It fills the window with a sample under an amber strip: real items from your client (this
@@ -118,6 +118,10 @@ closes. The settings' Skin tab has the same skins plus the font, texture and tex
 **Copy to every Ka0s addon…** gives your other Ka0s addons the same look. Table rows take their
 stripe and hover shading from the skin until you untick **Use the skin's stripe opacity** or **Use
 the skin's hover opacity** on the Interface tab.
+
+Windows fade in when they open and out when they close. The settings' Window tab turns that off
+(**Fade windows and displays**) or sets how long each way takes (**Fade-in duration (s)** and
+**Fade-out duration (s)**, 0.2 seconds by default; 0 means no fade).
 
 Everything else is on the addon's page under Settings → AddOns, which a bare `/bl` opens, and
 `/bl help` (or `/bankledger help`) lists every command.

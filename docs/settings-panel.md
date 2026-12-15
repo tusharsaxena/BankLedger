@@ -10,7 +10,7 @@ only. The finer tree is everything below it.
 
 | Page | Tabs | Covers |
 | --- | --- | ------ |
-| General | Master controls · Capture · Filters · Interface · History · Skin · Keybindings | The whole addon, on one strip |
+| General | Master controls · Capture · Filters · Interface · History · Window · Skin · Keybindings | The whole addon, on one strip |
 | Profiles | none | AceDBOptions' profile controls: choose, create, copy, delete and reset a profile ([profiles.md](profiles.md)) |
 
 | Tab | Covers |
@@ -20,6 +20,7 @@ only. The finer tree is everything below it.
 | Filters | Two lists of items by id, one per sub-tab. Blacklisted items are never recorded; whitelisted items are always recorded, even below your Minimum quality. Add an item by typing its id or its name, or by shift-clicking its link into the box. As you type, a list of matching items drops down under the box — click one (or pick it with Up/Down and Enter) to add it; an item made in several quality ranks shows one row for each rank you carry or your ledger or lists hold, and typing a name several of those ranks share and pressing Enter without picking adds nothing and asks you to pick. If only one rank is known here, Enter adds that rank: the game has no item-name search, so other ranks stay unknown until you carry them. Use the id to add any rank you want. A name works for an item you carry (or carried this session), one on either list, or one your ledger has recorded; for anything else use the id or shift-click a link. Each entry shows an **X** on the left, then the item's icon, name and id — click the X to remove it — and **Clear all…**, below the list, empties it after asking. Both lists only affect what happens from now on — nothing already in your ledger is ever hidden or removed by them. |
 | Interface | What is on screen, under two headings. **Windows**: **Show session window** (whether the Current Banking Session window appears at a bank), then how strongly the tables band their rows and highlight the one under your cursor. **Simulator**: how long a playing simulation waits between steps (**Simulation step delay (seconds)**, 1 second by default). The minimap button is **not** here — it is a Master controls row (`launcher-§3`). |
 | History | How much is kept — 30 days by default, for every profile at once — with a read-out of how many movements you have recorded and roughly how big the database is, and **Purge history…**, which empties the history after asking first. |
+| Window | How the addon's windows come and go: **Fade windows and displays** (on by default), **Fade-in duration (s)** and **Fade-out duration (s)** (0 to 1 second in steps of 0.05, 0.2 by default; 0 is no fade). The ledger window, the session window, the Export dialog and the library's own windows (the debug console, its copy box, the simulator's step panel, the skin picker) fade in when they open and out when they close; opening one while it fades out brings it straight back. Both sliders are grayed while the fade is off. Per profile. |
 | Skin | The skin this addon wears: the skin source (Ka0s skins, or EllesmereUI when it can skin the addon), the nine Ka0s skins with their swatches, **Font and texture** (a **Font** and a **Texture** dropdown over the skin's own, the **Reset font** and **Reset texture** buttons, and the **Font outline** dropdown: All text, HUD text only (the default) or Off), the Scope (**Ignore settings panel**, **Ignore fonts**), **Copy to every Ka0s addon…**, and a note that skins change every visual element. Per profile, like every other setting. |
 | Keybindings | The one key binding, **Toggle ledger window** (`options-ui-§20`). |
 
@@ -86,7 +87,7 @@ recording handler and wants no report.
 | Page | Tab strip, in order | Rows per tab |
 |---|---|---|
 | Landing page | — (exempt: the host's own `buildMain`, `options-ui-§13`) | — |
-| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Skin** · **Keybindings** | 8 · 4 · 1 · 4 · 1 · 7 · 0 |
+| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Window** · **Skin** · **Keybindings** | 9 · 4 · 1 · 6 · 1 · 3 · 8 · 0 |
 
 Inside **Filters** a **secondary** strip (`O.SubTabStrip`, `options-ui-§13`) divides **Blacklist**
 from **Whitelist**. Its selection is `ctx.activeSubTab["Filters"]` — a table keyed by the primary
@@ -118,7 +119,20 @@ Options → Keybindings → Ka0s Bank Ledger and the other way round; it repaint
 and on show, and refuses every write in combat. A key is not a setting: the page's Defaults,
 *Reset all settings* and `/bl reset` never reach one.
 
-**The Skin tab sits after History and before Keybindings, and it is the library's** (skinning-§3).
+**The Window tab sits after History and before Skin** (`options-ui-§24`, WowAddonStandards v2.133.0;
+LibKa0s#98, FF-2). Its three rows are composed, never hand-written: `S:ComposeWindow`
+(`settings/Schema.lua`), called from `settings/OptionsSetup.lua` beside `S:ComposeMaster`, takes
+`O.FadeRows{ base = "settings", owner = <folder name> }` (OptionsAppearance minor 9) and splices them
+in front of the first Appearance row, so the group's tab lands between History and Skin. The rows'
+words, ranges and defaults are the library's (`settings.fade`, `settings.fadeIn`, `settings.fadeOut`;
+on, 0.2 s, 0.2 s); the host adds only its own row shape (`widget`, the `%.2f` format and `tooltip`
+from the library's `desc`). The `owner` grays both sliders while the fade is off, read through the
+fader's config, which `NS.Util.RegisterFadeConfig` registers from `addon:OnInitialize`. No onChange:
+the fader reads the three keys at every show and hide. Without the library the stub's `FadeRows`
+answers no rows and the tab is absent; the three defaults still resolve. How the windows fade is in
+[windows.md](windows.md) ▸ *Fading in and out*.
+
+**The Skin tab sits after the Window tab and before Keybindings, and it is the library's** (skinning-§3).
 Its key is `Appearance` and its label "Skin". `settings/Panel.lua` hands `O.RenderTabbedSchema` a
 second `opts.tabs` entry, `O.AppearanceTab({ owner, get = NS.SkinChoice, set = NS.WriteSkinChoice })`,
 ahead of Keybindings; its key is the group of the eight `skipRender` Appearance rows, declared last in

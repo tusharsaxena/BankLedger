@@ -257,7 +257,7 @@ NS.Launcher = Launcher:New({
   -- key binding's button (above) runs this same call.
   isWindowShown = function()
     local f = NS.Browser and NS.Browser.GetWindow and NS.Browser:GetWindow()
-    return f ~= nil and f:IsShown() and true or false
+    return NS.Util.FadeShown(f)   -- logical: false while it fades out (FF-2)
   end,
   toggleWindow = function() verb("toggle") end,
 

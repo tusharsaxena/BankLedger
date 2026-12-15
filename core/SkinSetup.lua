@@ -443,7 +443,7 @@ end
 --- The ledger window shown? The launcher's `isWindowShown` reads the same.
 local function previewShown()
   local f = NS.Browser and NS.Browser.GetWindow and NS.Browser:GetWindow()
-  return f ~= nil and f:IsShown() and true or false
+  return NS.Util.FadeShown(f)   -- logical: false while it fades out (FF-2)
 end
 
 --- Test mode on through LT:SetTestMode, which opens the ledger window itself; a refused start prints

@@ -43,6 +43,15 @@ every profile, old and new, so each shows the picker once (the rollout's ruling 
 HUD, so the rollout's one-time HUD style reset (O2) adds no migration step here, and the schema
 version does not move.
 
+**The fade** (the General > Window tab, `options-ui-§24`; LibKa0s#98, FF-2) is three profile rows
+under `db.profile.settings`: `fade = true`, `fadeIn = 0.2` and `fadeOut = 0.2` (seconds, 0 to 1 in
+steps of 0.05; 0 is no fade), the library's own defaults restated in `defaults/Profile.lua`. The rows
+are `O.FadeRows`' (composed by `S:ComposeWindow`, so they are absent without the library, the
+defaults still there). `NS.Util.RegisterFadeConfig` hands LibKa0s-Widgets-1.0's fader a closure over
+`db.profile.settings`, read at every show and hide, so a write or a profile switch takes effect at the
+next fade. New keys with defaults: AceDB merges them into every profile, no migration, and the schema
+version does not move.
+
 One ledger entry per movement, appended to `db.global.ledger` (oldest first):
 
 | Field | Notes |
