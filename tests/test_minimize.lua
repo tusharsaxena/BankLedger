@@ -450,6 +450,17 @@ test("minimize: combat start ends test mode on a folded ledger window and the ti
 
 -- ── the marker is the fold's (FF-3, call C6; WidgetsHeader minor 6) ──────────────────────────────
 
+-- R8-BL1 (Ka0sAddonsCommonTasks docs/2026-12-15-OWNER_FEEDBACK_ROUND8): the word is in the title's
+-- own font and size, never the larger GameFontNormalLarge it was built in. red under: B.FoldMarker
+-- naming a font template, which the fold builds the word in instead of copying the title's.
+local function assertSameFont(word, title, which)
+  assertTrue(word.__template ~= "GameFontNormalLarge", which .. " word is in the large face")
+  local tPath, tSize = title:GetFont()
+  local wPath, wSize = word:GetFont()
+  assertEqual(wPath, tPath, which .. " word is not in the title's face")
+  assertEqual(wSize, tSize, which .. " word is not the title's size")
+end
+
 test("minimize: the folded mode word is the fold's marker, in the strip's color, and no hand-built word is left", function()
   -- red under: a hand-built title FontString restored for the folded word (the ledger's testBadge
   -- shown while folded, or a session `modeBadge`), or B.FoldMarker dropped from either fold.
@@ -464,6 +475,7 @@ test("minimize: the folded mode word is the fold's marker, in the strip's color,
   assertTrue(r > 0.9 and g > 0.5 and g < 0.8 and b < 0.3, "the TEST MODE word is not the amber strip color")
   local mp, anchor, rp, gap = f.fold:Marker():GetPoint(1)
   assertTrue(mp == "LEFT" and anchor == f.title and rp == "RIGHT" and gap == 10, "the word after the title, 10 px")
+  assertSameFont(f.fold:Marker(), f.title, "the ledger's")
   click(f)
   ns.LedgerTable:SetTestMode(false)
   local SW = ns.SessionWindow
@@ -473,6 +485,7 @@ test("minimize: the folded mode word is the fold's marker, in the strip's color,
   click(s)
   assertTrue(s.fold:MarkerShown(), "no fold marker on the folded session preview")
   assertEqual(s.fold:Marker():GetText(), "SAMPLE", "the preview's flavor word")
+  assertSameFont(s.fold:Marker(), s.title, "the session window's")
   click(s)
   SW:TogglePreview()
 end)
