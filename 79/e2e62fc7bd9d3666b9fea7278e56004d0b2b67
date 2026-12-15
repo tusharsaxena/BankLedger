@@ -1,0 +1,8 @@
+FF-REV (independent review of master..79e2e62, LibKa0s v1.134.0 fade + folded marker): PASS, no fixes.
+- Routed: ledger window (B:Show/Hide/Toggle), session window (SW:Show/Hide/Toggle/IsShown), Export modal (Open + close) via NS.Util.FadeShow/FadeHide/FadeShown; no other standalone window or HUD display (grep of CreateFrame on UIParent: 3 windows, a never-shown key-binding button, the transient row menu).
+- Toggles and every 'is the window up' read (launcher, skin preview, sim panel anchor, export centering, General visibility) read the logical state; Master alpha is the fader's resting alpha (spec.alpha fn + SetRestingAlpha in ApplyMasterFrame); no secure frames.
+- Window tab: settings.fade/fadeIn/fadeOut (true, 0.2, 0.2) from O.FadeRows, after History and before Skin on General, reset by the profile reset; registered config makes library windows follow it.
+- Fold marker: both folds carry spec.marker (TEST MODE/SIM, SIM/SAMPLE through NS.L), strips listed and hidden while folded, hand-built modeBadge gone, testBadge kept only for the library-absent path.
+- Mutation check: reverting B:Show, SW:Hide, the Export close or B:Toggle's logical read each turns test_fade red.
+- Gate: Retail 1963 passed/4 skipped, Forever 1941 passed/26 skipped, luacheck 0/0; test-cases.md matches --list; badge 1963/1963; smoke rows Result blank; libs/ and tests/_kit/ byte-identical to v1.134.0 apart from the declared icon prune; eol green; largest file 1288 lines.
+- Nit (no change): Diagnostics' window line reads the physical frame:IsShown(), so it reports shown during a fade-out; harmless for a dump.
