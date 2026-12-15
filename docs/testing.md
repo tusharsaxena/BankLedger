@@ -403,7 +403,9 @@ tests/
   test_minimize.lua        -- the minimize mark and the fold on both windows (MIN-BL): the fold and
                            --   expand, the persisted state, the saved geometry, combat, and the
                            --   folded title bar's mode word through a simulation, test mode, the
-                           --   session preview and combat, and the geometry guard under kit secrets
+                           --   session preview and combat (the fold's own marker since FF-3: W.Fold's
+                           --   spec.marker, in the strip's color, no hand-built word), and the
+                           --   geometry guard under kit secrets
                            --   (docs/test-sim/2026-12-14/)
   test_fade.lua            -- the window fade (FF-2, LibKa0s#98): the Window tab's three rows and
                            --   their place, the defaults and the registered config, and on each of

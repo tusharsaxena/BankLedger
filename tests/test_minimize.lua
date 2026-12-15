@@ -14,8 +14,10 @@ local T = _G.BL_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 -- A fresh, fully loaded addon (the shared NS built these windows long ago), with `m` its mocks.
-local function fresh(profile)
+-- `paint`: the kit's paint recorder installed first, so text colors and anchors can be read back.
+local function fresh(profile, paint)
   local m = T.makeMocks()
+  if paint then dofile("tests/_kit/mock_paint.lua")(m) end
   local ns = {}
   T.Loader.loadAll(T.libka0sFiles, ns, m)
   T.Loader.loadAll(T.Loader.tocFiles("BankLedger.toc"), ns, m)
@@ -249,13 +251,13 @@ test("minimize: the ledger window's mode strip hides with the body and the title
   local f = ns.Browser:GetWindow()
   f.minimizeButton:__fire("OnClick", "LeftButton")
   assertTrue(not f.testStrip:IsShown(), "the test strip shows over a folded window")
-  assertTrue(f.testBadge:IsShown(), "a folded window in test mode carries no marker in its title bar")
-  assertEqual(f.testBadge:GetText(), "TEST MODE")
+  assertTrue(f.fold:MarkerShown(), "a folded window in test mode carries no marker in its title bar")
+  assertEqual(f.fold:Marker():GetText(), "TEST MODE")
   ns.Browser:UpdateTestStrip()   -- a dataset change while folded keeps the strip down
   assertTrue(not f.testStrip:IsShown(), "a dataset change re-showed the strip while folded")
   f.minimizeButton:__fire("OnClick", "LeftButton")
   assertTrue(f.testStrip:IsShown(), "the strip is not back after the expand")
-  assertTrue(not f.testBadge:IsShown(), "the badge stays beside the strip")
+  assertTrue(not f.fold:MarkerShown(), "the badge stays beside the strip")
   ns.LedgerTable:SetTestMode(false)
 end)
 
@@ -295,11 +297,11 @@ test("minimize: the session window's preview strip hides with the body and the t
   local f = SW:GetWindow()
   f.minimizeButton:__fire("OnClick", "LeftButton")
   assertTrue(not f.testStrip:IsShown(), "the preview strip shows over a folded window")
-  assertTrue(f.modeBadge ~= nil and f.modeBadge:IsShown(), "a folded preview carries no marker in its title bar")
-  assertEqual(f.modeBadge:GetText(), "SAMPLE")
+  assertTrue(f.fold:MarkerShown(), "a folded preview carries no marker in its title bar")
+  assertEqual(f.fold:Marker():GetText(), "SAMPLE")
   f.minimizeButton:__fire("OnClick", "LeftButton")
   assertTrue(f.testStrip:IsShown(), "the preview strip is not back after the expand")
-  assertTrue(not f.modeBadge:IsShown(), "the badge stays beside the strip")
+  assertTrue(not f.fold:MarkerShown(), "the badge stays beside the strip")
   SW:TogglePreview()
 end)
 
@@ -332,8 +334,8 @@ end
 
 test("minimize: a simulation on a folded ledger window says SIM in the title bar, the expand brings its strip back, and the stop clears the word (TS-1)",
   function()
-    -- red under: the badge's folded clause narrowed to test mode (modules/Browser.lua,
-    -- B:UpdateTestStrip), so a folded window under a simulation carries no marker.
+    -- red under: the ledger fold's marker `mode` narrowed to test mode (modules/Browser.lua,
+    -- B.FoldMarker's mode in EnsureFrame), so a folded window under a simulation carries no marker.
     sharedFold(function()
       S.withSession(nil, function(sim)
         local B = SHARED.Browser
@@ -341,18 +343,18 @@ test("minimize: a simulation on a folded ledger window says SIM in the title bar
         local f = B:GetWindow()
         click(f)
         assertTrue(B:IsMinimized(), "the premise: the ledger window folded")
-        assertTrue(not f.testBadge:IsShown(), "a live folded window carries a mode word")
+        assertTrue(not f.fold:MarkerShown(), "a live folded window carries a mode word")
         S.chat(function() assert(sim:Start{ scenario = "bank" }, "the simulation did not start") end)
         assertTrue(not f.simStrip:IsShown(), "the simulation strip shows over a folded window")
-        assertTrue(f.testBadge:IsShown(), "a folded window under a simulation carries no marker")
-        assertEqual(f.testBadge:GetText(), SHARED.L["SIM"])
+        assertTrue(f.fold:MarkerShown(), "a folded window under a simulation carries no marker")
+        assertEqual(f.fold:Marker():GetText(), SHARED.L["SIM"])
         click(f)
         assertTrue(f.simStrip:IsShown(), "the expand did not bring the simulation strip back")
         assertEqual(f.simStrip.text:GetText(), SHARED.SimHost.MarkerText(), "the strip's line")
-        assertTrue(not f.testBadge:IsShown(), "the SIM word stays beside the strip")
+        assertTrue(not f.fold:MarkerShown(), "the SIM word stays beside the strip")
         click(f)
         S.chat(function() sim:Stop("stop") end)
-        assertTrue(not f.testBadge:IsShown(), "the SIM word outlived the simulation")
+        assertTrue(not f.fold:MarkerShown(), "the SIM word outlived the simulation")
         click(f)
         assertTrue(not f.simStrip:IsShown(), "the expand after the stop showed a simulation strip")
         assertTrue(not f.testStrip:IsShown(), "the expand after the stop showed the test strip")
@@ -362,8 +364,8 @@ test("minimize: a simulation on a folded ledger window says SIM in the title bar
 
 test("minimize: a simulation opens the session window folded when the player left it folded, says SIM, and the stop clears the word (TS-2)",
   function()
-    -- red under: SW:UpdateTestStrip's badge ignoring `on` (modules/SessionWindow.lua), so only the
-    -- preview's SAMPLE word reaches a folded title bar.
+    -- red under: the session fold's marker `mode` ignoring the simulation (modules/SessionWindow.lua,
+    -- ensureFrame), so only the preview's SAMPLE word reaches a folded title bar.
     sharedFold(function()
       local SW = SHARED.SessionWindow
       -- The player's own fold, then the close: the window and the profile both remember it.
@@ -380,15 +382,15 @@ test("minimize: a simulation opens the session window folded when the player lef
         assertTrue(SW:IsMinimized(), "the session window opened expanded on a folded profile")
         assertEqual(f:GetHeight(), HEADER_H, "the session window opened at more than its title bar")
         assertTrue(not f.simStrip:IsShown(), "the simulation strip shows over a folded window")
-        assertTrue(f.modeBadge:IsShown(), "a folded window under a simulation carries no marker")
-        assertEqual(f.modeBadge:GetText(), SHARED.L["SIM"])
+        assertTrue(f.fold:MarkerShown(), "a folded window under a simulation carries no marker")
+        assertEqual(f.fold:Marker():GetText(), SHARED.L["SIM"])
         click(f)
         assertTrue(f.simStrip:IsShown(), "the expand did not bring the simulation strip back")
         assertEqual(f.simStrip.text:GetText(), SHARED.SimHost.MarkerText(), "the strip's line")
-        assertTrue(not f.modeBadge:IsShown(), "the SIM word stays beside the strip")
+        assertTrue(not f.fold:MarkerShown(), "the SIM word stays beside the strip")
         click(f)
         S.chat(function() sim:Stop("stop") end)
-        assertTrue(not f.modeBadge:IsShown(), "the SIM word outlived the simulation")
+        assertTrue(not f.fold:MarkerShown(), "the SIM word outlived the simulation")
       end)
     end)
   end)
@@ -400,20 +402,20 @@ test("minimize: test mode turned on and off while the ledger window is folded mo
     local ns = fresh()
     local f = ledger(ns)
     click(f)
-    assertTrue(not f.testBadge:IsShown(), "a live folded window carries a mode word")
+    assertTrue(not f.fold:MarkerShown(), "a live folded window carries a mode word")
     ns.LedgerTable:SetTestMode(true)
-    assertTrue(f.testBadge:IsShown(), "test mode turned on while folded put no word in the title bar")
-    assertEqual(f.testBadge:GetText(), "TEST MODE")
+    assertTrue(f.fold:MarkerShown(), "test mode turned on while folded put no word in the title bar")
+    assertEqual(f.fold:Marker():GetText(), "TEST MODE")
     assertTrue(not f.testStrip:IsShown(), "test mode turned on while folded showed its strip")
     ns.LedgerTable:SetTestMode(false)
-    assertTrue(not f.testBadge:IsShown(), "the TEST MODE word outlived test mode")
+    assertTrue(not f.fold:MarkerShown(), "the TEST MODE word outlived test mode")
     click(f)
     assertTrue(not f.testStrip:IsShown(), "the expand after test mode ended showed its strip")
   end)
 
 test("minimize: the session preview opened on a folded profile opens folded and says SAMPLE (TS-3)", function()
-  -- red under: SW:UpdateTestStrip's badge ignoring the preview (modules/SessionWindow.lua), so the
-  -- `/bl session` preview opened folded carries no marker.
+  -- red under: the session fold's marker `mode` ignoring the preview (modules/SessionWindow.lua,
+  -- ensureFrame), so the `/bl session` preview opened folded carries no marker.
   local ns = fresh(function(s) s.sessionWindowMinimized = true end)
   local SW = ns.SessionWindow
   assertTrue(SW:TogglePreview(), "the preview did not start")
@@ -422,11 +424,11 @@ test("minimize: the session preview opened on a folded profile opens folded and 
   assertTrue(SW:IsMinimized(), "the preview opened the window expanded on a folded profile")
   assertEqual(f:GetHeight(), HEADER_H, "the preview opened at more than the title bar")
   assertTrue(not f.testStrip:IsShown(), "the preview's strip shows over a folded window")
-  assertTrue(f.modeBadge:IsShown(), "a folded preview carries no marker in its title bar")
-  assertEqual(f.modeBadge:GetText(), "SAMPLE")
+  assertTrue(f.fold:MarkerShown(), "a folded preview carries no marker in its title bar")
+  assertEqual(f.fold:Marker():GetText(), "SAMPLE")
   assertTrue(not SW:TogglePreview(), "the second toggle did not end the preview")
   assertTrue(not SW:IsShown(), "the window outlived the preview")
-  assertTrue(not f.modeBadge:IsShown(), "the SAMPLE word outlived the preview")
+  assertTrue(not f.fold:MarkerShown(), "the SAMPLE word outlived the preview")
 end)
 
 test("minimize: combat start ends test mode on a folded ledger window and the title-bar word goes with it (TS-4)",
@@ -437,14 +439,43 @@ test("minimize: combat start ends test mode on a folded ledger window and the ti
     ns.LedgerTable:SetTestMode(true)
     local f = ledger(ns)
     click(f)
-    assertTrue(f.testBadge:IsShown(), "the premise: TEST MODE in the folded title bar")
+    assertTrue(f.fold:MarkerShown(), "the premise: TEST MODE in the folded title bar")
     ns.addon:OnCombatChanged("PLAYER_REGEN_DISABLED")
     assertTrue(not ns.LedgerTable:IsTestMode(), "combat did not end test mode")
-    assertTrue(not f.testBadge:IsShown(), "the TEST MODE word outlived the combat ending")
+    assertTrue(not f.fold:MarkerShown(), "the TEST MODE word outlived the combat ending")
     ns.addon:OnCombatChanged("PLAYER_REGEN_ENABLED")
     click(f)
     assertTrue(not f.testStrip:IsShown(), "the expand after combat showed the test strip")
   end)
+
+-- ── the marker is the fold's (FF-3, call C6; WidgetsHeader minor 6) ──────────────────────────────
+
+test("minimize: the folded mode word is the fold's marker, in the strip's color, and no hand-built word is left", function()
+  -- red under: a hand-built title FontString restored for the folded word (the ledger's testBadge
+  -- shown while folded, or a session `modeBadge`), or B.FoldMarker dropped from either fold.
+  local ns = fresh(nil, true)
+  ns.LedgerTable:SetTestMode(true)
+  local f = ledger(ns)
+  click(f)
+  assertTrue(f.fold.spec.marker ~= nil, "the ledger fold carries no marker spec")
+  assertTrue(f.fold:MarkerShown(), "no fold marker on the folded ledger window in test mode")
+  assertTrue(not f.testBadge:IsShown(), "the degraded badge shows beside the fold's marker")
+  local r, g, b = f.fold:Marker():GetTextColor()
+  assertTrue(r > 0.9 and g > 0.5 and g < 0.8 and b < 0.3, "the TEST MODE word is not the amber strip color")
+  local mp, anchor, rp, gap = f.fold:Marker():GetPoint(1)
+  assertTrue(mp == "LEFT" and anchor == f.title and rp == "RIGHT" and gap == 10, "the word after the title, 10 px")
+  click(f)
+  ns.LedgerTable:SetTestMode(false)
+  local SW = ns.SessionWindow
+  SW:TogglePreview()
+  local s = SW:GetWindow()
+  assertTrue(rawget(s, "modeBadge") == nil, "the session window still builds its own mode badge")
+  click(s)
+  assertTrue(s.fold:MarkerShown(), "no fold marker on the folded session preview")
+  assertEqual(s.fold:Marker():GetText(), "SAMPLE", "the preview's flavor word")
+  click(s)
+  SW:TogglePreview()
+end)
 
 test("minimize: a secret geometry read never reaches the fold's arithmetic (TS-7)", function()
   -- red under: `coord` losing its IsSecret check (modules/Browser_Chrome.lua). With the secret's

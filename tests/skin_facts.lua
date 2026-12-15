@@ -204,9 +204,16 @@ return function(T)
     surface("the ledger's title", { build = function() return ledger().title end }),
     surface("the ledger's close control", { build = function() return ledger().closeButton end }),
     surface("the ledger's test badge", { build = function() return ledger().testBadge end }),
-    -- The session window's folded mode word (MIN-BL; docs/test-sim/2026-12-14/ TS-5), the same red
-    -- token as the ledger's badge. red under: the badge created without NS.Skin.Text.
-    surface("the session window's mode badge", { build = function() return session().modeBadge end }),
+    -- The session window's folded mode word (MIN-BL; docs/test-sim/2026-12-14/ TS-5), the fold's own
+    -- marker since FF-3 (W.Fold's `spec.marker`, WidgetsHeader minor 6): the skin's strip color, for
+    -- the owner B.FoldMarker names. Built folded on the preview so the word exists. red under: the
+    -- marker spec without `owner`, which paints the fallback amber and never repaints.
+    surface("the session window's folded mode word", { build = function()
+      local f = session()
+      if not ns.SessionWindow.previewSession then ns.SessionWindow:TogglePreview() end
+      if f.fold and not f.fold:IsFolded() then f.minimizeButton:__fire("OnClick", "LeftButton") end
+      return f.fold and f.fold:Marker()
+    end }),
     surface("a ledger tab", { build = function() return ledger().tabs.History end }),
     surface("the rule under the tabs", { build = function() return ledger().tabRule end }),
     surface("the footer's hairline", { build = function() return band(ledger().footer) end }),

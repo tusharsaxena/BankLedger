@@ -606,8 +606,8 @@ end
 
 --- Show the simulation strip while the dataset is the simulation's, with its line, or the preview's
 --- test strip while the preview is on, and make the rows room. Folded, both strips hide with the body
---- and the title bar's badge says the mode instead, SIM or SAMPLE (MIN-BL; preview-mode, *A minimized
---- window keeps a marker*).
+--- and the fold's own marker says the mode in the title bar instead, SIM or SAMPLE (FF-3, W.Fold's
+--- `spec.marker`; preview-mode, *A minimized window keeps a marker*), repainted here.
 function SW:UpdateTestStrip()
   if not frame then return end
   local strip = frame.simStrip
@@ -620,16 +620,12 @@ function SW:UpdateTestStrip()
     strip:SetShown(on and not folded)
   end
   if frame.testStrip then frame.testStrip:SetShown(preview and not folded) end
-  local badge = frame.modeBadge
-  if badge then
-    badge:SetText(on and NS.L["SIM"] or NS.L["SAMPLE"])
-    badge:SetShown(folded and (on or preview))
-  end
+  if frame.fold and frame.fold.RefreshMarker then frame.fold:RefreshMarker() end
   anchorPane()
 end
 
 -- The fold's layout (MIN-BL; NS.Browser:NewFold): the height (NS.Browser.FoldHeight), and the mode
--- strips, which hide with the body (the fold's `body`, the rows' pane) while the title badge says
+-- strips, which hide with the body (the fold's `body`, the rows' pane) while the fold's marker says
 -- the mode.
 local function foldLayout(_, down)
   if not frame then return end
@@ -676,14 +672,6 @@ local function ensureFrame()
   title:SetText(TITLE)
   frame.title = title
 
-  -- The mode's word in the title bar while the window is folded and its strip with it (MIN-BL;
-  -- SW:UpdateTestStrip), as the ledger window's badge.
-  local modeBadge = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-  modeBadge:SetPoint("LEFT", title, "RIGHT", 10, 0)
-  NS.Skin.Text(modeBadge, "sem.modeTest")
-  modeBadge:Hide()
-  frame.modeBadge = modeBadge
-
   -- The title bar through the skin, as the ledger window's. The 1px `dividerBar` under it draws
   -- nothing: no window has a line under its title band (R4-SEP, modules/Browser.lua EnsureFrame).
   NS.Skin.TitleBar(titleBar, { text = title })
@@ -700,7 +688,13 @@ local function ensureFrame()
   -- and the settings panel are HIGH peers, and the panel raises over it.
   local marks, fold
   if NS.Browser and NS.Browser.HeaderMarks then
-    fold = NS.Browser:NewFold(frame, "sessionWindowMinimized", { onFold = foldLayout })
+    -- The folded mode word is the fold's (FF-3): SIM under a simulation, SAMPLE for the preview.
+    fold = NS.Browser:NewFold(frame, "sessionWindowMinimized", { onFold = foldLayout,
+      marker = NS.Browser.FoldMarker(function()
+        if NS.Database:DatasetKind() == "sim" then return "sim" end
+        if SW.previewSession == true then return "test" end
+        return nil
+      end, function(kind) return kind == "sim" and NS.L["SIM"] or NS.L["SAMPLE"] end) })
     local close
     close, marks = NS.Browser:HeaderMarks(frame, titleBar, function() SW:Hide() end, { fold = fold })
     frame.closeButton = close
@@ -715,6 +709,7 @@ local function ensureFrame()
   SW.pane = pane
   frame._paneTop = (skin.titleBarH or 30) + 8
   buildStrip(frame, titleBar)
+  if fold then fold.spec.marker.strips = { frame.simStrip, frame.testStrip } end
   anchorPane()
 
   local header = CreateFrame("Frame", nil, pane)

@@ -311,9 +311,26 @@ function B.ReapplyFold(frame, sized)
   fold:Apply()
 end
 
+--- The fold's mode marker (WidgetsHeader minor 6, LibKa0s v1.134.0; FF-3, call C6): while a window
+--- is folded and `mode()` answers "test" or "sim", the fold itself says the mode in the title bar,
+--- after the title, in the skin's strip color for that mode (amber test, cyan sim), and keeps the
+--- docked strips hidden; expanded the word goes and the strip is the marker (preview-mode, *A
+--- minimized window keeps a marker*). `word(kind)` is the window's own word, through NS.L. The
+--- larger title font and the 10 px gap are where the hand-built title badge stood.
+function B.FoldMarker(mode, word)
+  return {
+    mode = function() return mode() end,
+    word = function(_, kind) return word(kind) end,
+    font = "GameFontNormalLarge",
+    gap = 10,
+    owner = NS.Skin and NS.Skin.owner,
+  }
+end
+
 --- One window's W.Fold, its state the profile's `settings[key]`; nil without the Widgets library's
---- Fold (WidgetsHeader minor 5), which leaves the window as it was. `spec` takes `onFold`, and the
---- host fills `body` and `grip` once they are built.
+--- Fold (WidgetsHeader minor 5), which leaves the window as it was. `spec` takes `onFold` and
+--- `marker` (B.FoldMarker), and the host fills `body`, `grip` and the marker's `strips` once they
+--- are built.
 function B:NewFold(frame, key, spec)
   local Wd = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
   if not (Wd and type(Wd.Fold) == "function") then return nil end
