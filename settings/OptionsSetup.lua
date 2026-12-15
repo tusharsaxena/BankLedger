@@ -287,6 +287,10 @@ if not lib then
     -- options-ui-§2). Without the library there is no settings page and no combat lock to refuse
     -- under, so nothing is refused: false, the live one's unlocked answer.
     RefuseInCombat = function() return false end,
+    -- The Window tab's three fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9, LibKa0s#98).
+    -- Reached by the live arm only (the General page's Window tab); without the library there is
+    -- no fader to configure, so it answers no rows, the live one's shape with nothing in it.
+    FadeRows = function() return {} end,
     RefreshAllPanels = function() end,
     RefreshScalars = function() end,
     RefreshPanel = function() end,
