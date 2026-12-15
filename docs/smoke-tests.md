@@ -979,10 +979,10 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 - **LEDG-81. The folded ledger window's mode word is the fold's own (LibKa0s v1.134.0, FF-3,
   preview-mode, *A minimized window keeps a marker*).** Client: both. Ka0s Default. Tick Test mode,
   fold the ledger window → TEST MODE sits just right of the title, in the amber of the test strip, in
-  the same large font the title bar used before, and no amber strip shows. Expand → the strip is back
+  the title's own font and size, never larger than the title (R8-BL1), and no amber strip shows. Expand → the strip is back
   and the word is gone. `/bl sim`, Personal bank, fold → SIM in the cyan of the sim strip. Switch to
   two other skins while folded → the word repaints in each skin's strip color. **Fail:** a red word
-  (the old hand-built badge), two words at once, a word that keeps the old skin's color, a strip over
+  (the old hand-built badge), a word in a bigger font than the title, two words at once, a word that keeps the old skin's color, a strip over
   the folded window, or a Lua error. Added 2026-12-15. Result:
 ## INS
 
@@ -1214,10 +1214,10 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   player closed coming back after combat, or a Lua error. Added 2026-12-15. Result:
 - **SESS-25. The folded session window's mode word is the fold's own (LibKa0s v1.134.0, FF-3).**
   Client: both. Ka0s Default. Away from a bank, `/bl session`, fold → SAMPLE right of the title in the
-  amber of the preview strip, no strip. Expand → the strip, no word. `/bl session` to close; `/bl sim`,
+  amber of the preview strip, the title's own font and size (R8-BL1), no strip. Expand → the strip, no word. `/bl session` to close; `/bl sim`,
   Personal bank, step until the session window opens, fold → SIM in cyan. Switch skin while folded →
-  the word repaints in the new skin's strip color. **Fail:** a red word, a word over the title or the
-  marks, a strip over the folded window, or a Lua error. Added 2026-12-15. Result:
+  the word repaints in the new skin's strip color. **Fail:** a red word, a word in a bigger font than the
+  title, a word over the title or the marks, a strip over the folded window, or a Lua error. Added 2026-12-15. Result:
 
 ## DIAG
 
@@ -2435,3 +2435,7 @@ Added by the folded marker (same bundle, item FF-3, LibKa0s v1.134.0 WidgetsHead
 the owner: LEDG-81 and SESS-25 (the folded mode word is the fold's own marker, in the strip's color).
 LEDG-77, LEDG-78, SESS-22 and SESS-23 carried no pass mark and are amended: the folded word is amber
 (TEST MODE, SAMPLE) or cyan (SIM), the skin's strip colors, no longer red.
+
+Amended by the owner's feedback round 8 (Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`,
+item R8-BL1), awaiting the owner: LEDG-81 and SESS-25, the folded mode word in the title's own font and
+size, no longer the larger GameFontNormalLarge.

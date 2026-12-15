@@ -316,12 +316,13 @@ end
 --- after the title, in the skin's strip color for that mode (amber test, cyan sim), and keeps the
 --- docked strips hidden; expanded the word goes and the strip is the marker (preview-mode, *A
 --- minimized window keeps a marker*). `word(kind)` is the window's own word, through NS.L. The
---- larger title font and the 10 px gap are where the hand-built title badge stood.
+--- 10 px gap is where the hand-built title badge stood. No `font`: the fold copies the title's font
+--- and size, so the word is never larger than the title (R8-BL1 of Ka0sAddonsCommonTasks
+--- docs/2026-12-15-OWNER_FEEDBACK_ROUND8; GameFontNormalLarge drew it bigger).
 function B.FoldMarker(mode, word)
   return {
     mode = function() return mode() end,
     word = function(_, kind) return word(kind) end,
-    font = "GameFontNormalLarge",
     gap = 10,
     owner = NS.Skin and NS.Skin.owner,
   }
