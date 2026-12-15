@@ -400,6 +400,11 @@ tests/
                            --   and the ARGUMENT, never the appearance, and BOTH rungs of every
                            --   fallback ladder — a texture that does not load draws nothing and
                            --   raises nothing, so no other suite would notice
+  test_minimize.lua        -- the minimize mark and the fold on both windows (MIN-BL): the fold and
+                           --   expand, the persisted state, the saved geometry, combat, and the
+                           --   folded title bar's mode word through a simulation, test mode, the
+                           --   session preview and combat, and the geometry guard under kit secrets
+                           --   (docs/test-sim/2026-12-14/)
   test_vendor_sync.lua     -- one line of adoption over _kit/vendor_sync.lua; docs/test-cases.md
                            --   counts three cases: the two payload cases, plus the runner-mode
                            --   case kit revision 16 adds with no host change

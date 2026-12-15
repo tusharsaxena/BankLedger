@@ -1925,7 +1925,7 @@ Total.
 - title bar: every window's settings mark rests in icon.tint and lights text.link, under Ka0s Default and Obsidian
 - title bar degraded: with no HeaderButtons each window keeps its close alone, 6 px in, no settings mark
 
-### test_minimize.lua (16)
+### test_minimize.lua (22)
 
 - minimize (characterization): the ledger window opens with its chrome, panes and grip shown
 - minimize (characterization): the session window opens with its pane and grip shown
@@ -1943,6 +1943,12 @@ Total.
 - minimize: a tab switch while folded keeps every pane down
 - minimize: an expand repaints the Insights pane, which skips its refreshes while folded
 - minimize: the session window's preview strip hides with the body and the title bar says SAMPLE
+- minimize: a simulation on a folded ledger window says SIM in the title bar, the expand brings its strip back, and the stop clears the word (TS-1)
+- minimize: a simulation opens the session window folded when the player left it folded, says SIM, and the stop clears the word (TS-2)
+- minimize: test mode turned on and off while the ledger window is folded moves only the title-bar word (TS-3)
+- minimize: the session preview opened on a folded profile opens folded and says SAMPLE (TS-3)
+- minimize: combat start ends test mode on a folded ledger window and the title-bar word goes with it (TS-4)
+- minimize: a secret geometry read never reaches the fold's arithmetic (TS-7)
 
 ### test_tooltip_place.lua (18)
 
@@ -2116,7 +2122,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (95)
+### test_skin_switch.lua (97)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -2134,6 +2140,8 @@ Total.
 - skin switch: the ledger's close control changes with the Scope ignored
 - skin switch: the ledger's test badge changes
 - skin switch: the ledger's test badge changes with the Scope ignored
+- skin switch: the session window's mode badge changes
+- skin switch: the session window's mode badge changes with the Scope ignored
 - skin switch: a ledger tab changes
 - skin switch: a ledger tab changes with the Scope ignored
 - skin switch: the rule under the tabs changes
@@ -2302,7 +2310,7 @@ Total.
 | test_skin_windows.lua | 12 |
 | test_skin_chrome.lua | 18 |
 | test_title_bar.lua | 11 |
-| test_minimize.lua | 16 |
+| test_minimize.lua | 22 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2316,8 +2324,8 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 95 |
+| test_skin_switch.lua | 97 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1943** |
+| **Total** | **1951** |

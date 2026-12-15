@@ -81,7 +81,11 @@ first pins the window by its top-left where it stands (`B.PinTop`), so the title
   LK-139), with its state kept for the session.
 
 `tests/test_minimize.lua` pins the mark, the fold and expand, the persisted state, the saved geometry,
-combat, the strips and the tab panes.
+combat, the strips and the tab panes. It also pins the folded title bar's mode word through every mode
+that draws data (`docs/test-sim/2026-12-14/`): a simulation on a folded ledger window, a simulation
+opening the session window folded, test mode turned on and off while folded, the session preview
+opened on a folded profile, combat ending test mode while folded, and the fold's geometry guard under
+kit secrets.
 
 **When geometry is written matters as much as what is written**, and the obvious answer is wrong. The
 natural call sites — the end of a drag, the end of a resize — fire at the end of an *interaction*,

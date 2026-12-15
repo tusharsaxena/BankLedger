@@ -23,10 +23,10 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 12 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 77 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar |
+| LEDG-1 – 78 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
-| SESS-1 – 22 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar |
+| SESS-1 – 23 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation |
 | DIAG-1 – 34 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar |
 | SIM-1 – 18 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
@@ -940,6 +940,17 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   carry no minimize mark. **Fail:** the title bar moving on a fold, a folded height written as the
   window's size (it reopens short after an expand and a `/reload`), a pane, the strip or the grip
   showing while folded, the wrong tab after an expand, or a Lua error. Added 2026-12-14. Result:
+- **LEDG-78. The folded ledger window keeps its marker through a simulation and every mode change
+  (TS-6, `docs/test-sim/2026-12-14/`; preview-mode, *A minimized window keeps a marker*).** Client:
+  both. `/bl show`, fold the window → no red word in the title bar (live data). `/bl sim` and start
+  Personal bank → the folded title bar says SIM in red and no cyan strip shows; expand → the cyan
+  strip reads `SIM: Personal bank. Nothing here is saved. /bl sim stop ends it.` and the red word is
+  gone. Fold it, `/bl sim stop` → the red word goes; expand → no strip. Fold it, tick Test mode →
+  TEST MODE in red; untick → the word goes. Tick Test mode, fold the window, pull a training dummy →
+  test mode ends and the red word goes; out of combat, expand → no strip. Repeat the SIM step under
+  two other skins → the word stays red and legible on each title band. **Fail:** a folded window in
+  test mode or a simulation with no red word, a red word left after the mode ended, a strip over a
+  folded window, or a Lua error. Added 2026-12-14. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1150,6 +1161,16 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   expand → the strip is back. **Fail:** the title bar moving, the window reopening short after an
   expand and a `/reload`, a strip or the grip showing while folded, no mode word on a folded preview
   or simulation, or a Lua error. Added 2026-12-14. Result:
+- **SESS-23. The folded session window keeps its marker when a mode opens it (TS-6,
+  `docs/test-sim/2026-12-14/`; preview-mode, *A minimized window keeps a marker*).** Client: both.
+  Fold the Current Banking Session window and close it. Away from a bank, `/bl session` → it opens
+  folded, with SAMPLE in red in the title bar; `/bl session` closes it. `/bl sim` and start Personal
+  bank → its first step opens the session window folded, with SIM in red; expand → the cyan strip
+  with its `SIM:` line; fold it, `/bl sim stop` → the red word goes. Drag the session window to its
+  narrowest, fold it, `/bl session` → SAMPLE sits between the title and the minimize mark,
+  overlapping neither. Switch skin while folded → the word stays red. **Fail:** a window opened by a
+  mode with no red word, the word under the title or the marks, or a Lua error. Added 2026-12-14.
+  Result:
 
 ## DIAG
 
@@ -2344,3 +2365,9 @@ Added by the LibKa0s v1.133.0 re-vendor and the minimize rollout (Ka0sAddonsComm
 `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, items RV133-BL and MIN-BL), awaiting the owner:
 DIAG-34 (the debug console's minimize mark, LK-139), LEDG-77 (the ledger window folds to its title
 bar) and SESS-22 (the session window folds to its title bar).
+
+Added by the 2026-12-14 test and sim mode re-look (`docs/test-sim/2026-12-14/`, item TS-6), awaiting
+the owner: LEDG-78 (the folded ledger window's mode word through a simulation, test mode turned on
+and off, combat and other skins) and SESS-23 (the session window opened folded by the `/bl session`
+preview or a simulation, at its narrowest width, and across a skin switch). LEDG-77 and SESS-22 are
+unchanged.
