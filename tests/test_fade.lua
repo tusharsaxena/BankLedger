@@ -248,3 +248,58 @@ test("fade: the library's debug console follows this addon's Window tab (the reg
     end)
   end
 end)
+
+-- ── the modes' routes into the fader (TS-1, docs/test-sim/2026-12-16/) ──────────────────────────
+--
+-- Test mode and the skin picker's preview open and close the ledger window through B:Show and
+-- B:Hide, so they fade like every other route, and the preview reads the LOGICAL state when it
+-- decides whether it opened the window it must close again.
+
+test("fade: test mode turned on fades a closed ledger window in, and turned off leaves it up", function()
+  -- red under: LT:SetTestMode opening the window with a bare frame:Show()
+  -- (modules/LedgerTable_TestMode.lua's NS.Browser:Show call), so the window pops in at full alpha.
+  live(function(s) s.alpha = 0.8 end, function(ns, _, W)
+    local LT = ns.LedgerTable
+    local before = ns.Browser:GetWindow()
+    assertTrue(before == nil or not before:IsShown(), "the premise: the ledger window is closed")
+    local on, refusal = LT:SetTestMode(true)
+    assertTrue(on, "test mode refused: " .. tostring(refusal))
+    local f = ns.Browser:GetWindow()
+    assertTrue(f ~= nil and f:IsShown(), "test mode did not open the ledger window")
+    assertEqual(W.FadeIsFading(f), "in", "test mode's open does not fade in")
+    assertTrue(near(f:GetAlpha(), 0), "a fade-in starts at 0, got " .. tostring(f:GetAlpha()))
+    W.FadeStep(0.3)
+    assertTrue(f:IsShown() and near(f:GetAlpha(), 0.8), "not at Master alpha after the fade-in, got "
+      .. tostring(f:GetAlpha()))
+    LT:SetTestMode(false)
+    assertTrue(not LT:IsTestMode(), "test mode still on")
+    assertTrue(f:IsShown(), "turning test mode off closed the window")
+    assertEqual(W.FadeIsFading(f), nil, "turning test mode off started a fade")
+  end)
+end)
+
+test("fade: the skin picker's preview entered during the ledger window's fade-out treats it as closed and its exit closes it",
+  function()
+    -- red under: previewShown reading frame:IsShown() (core/SkinSetup.lua), which counts the window
+    -- fading out as open, so the enter does not note that it opened the window and the exit leaves
+    -- it up.
+    live(nil, function(ns, _, W)
+      ns.Browser:Show()
+      W.FadeFinish()
+      local f = ns.Browser:GetWindow()
+      ns.Browser:Hide()                      -- the player closes it; the fade-out is under way
+      assertEqual(W.FadeIsFading(f), "out", "the premise: the window is fading out")
+      local h = ns.SkinPickerSpec().preview
+      assertTrue(not h.isShown(), "the preview counts a window fading out as shown")
+      assertTrue(h.enter("eye"), "the preview's enter refused")
+      assertTrue(ns.LedgerTable:IsTestMode(), "the enter did not turn test mode on")
+      assertEqual(W.FadeIsFading(f), "in", "the enter did not reverse the fade-out")
+      W.FadeStep(0.3)
+      assertTrue(f:IsShown() and near(f:GetAlpha(), 1), "not back at full after the enter")
+      h.exit("eye")
+      assertTrue(not ns.LedgerTable:IsTestMode(), "the exit left test mode on")
+      assertEqual(W.FadeIsFading(f), "out", "the exit did not fade the window it opened out")
+      W.FadeStep(0.3)
+      assertTrue(not f:IsShown(), "the exit left up a window the preview opened")
+    end)
+  end)
