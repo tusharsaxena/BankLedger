@@ -47,7 +47,8 @@ frame this addon builds — the ledger window, the session window and the export
 `NS.Util.ApplyMasterFrame(frame)` at construction, after its own `SetMovable(true)`, and
 `NS.Util.ApplyMasterChrome()` re-applies all three across the set whenever one changes. `Lock frame`
 *is* `SetMovable(false)`, which the client makes `StartMoving` a no-op against, so there is no second
-guard in any drag handler to keep in step. Master opacity is clamped up to `NS.Constants.MASTER_ALPHA_MIN`
+guard in any drag handler to keep in step; the same pass syncs each window's resize grip, hidden
+while locked (below). Master opacity is clamped up to `NS.Constants.MASTER_ALPHA_MIN`
 on the way in — a stored `0` would be an invisible window with no way back to the panel that set it.
 The ledger window's title bar carries a lock mark onto the same stored value (`lock` art while
 locked, `unlock` while not; its click is `Sl:ToggleLock`), which `ApplyMasterFrame` repaints whenever
@@ -133,16 +134,22 @@ method names:
 | `ApplyGeometry()` | Once, when the frame is built on first show |
 
 **The resize grip is LibKa0s-Core's.** Both windows call `NS.MakeResizable(frame, { minWidth, minHeight,
-onResizeStop })`, the `core/CoreSetup.lua` seam over `Core.MakeResizable`. It makes the frame
+onResizeStop, isLocked })`, the `core/CoreSetup.lua` seam over `Core.MakeResizable`. It makes the frame
 resizable, bounds it at the window's floor and draws the grip in the bottom-right corner, 1px inside
 the edge. The ledger window also passes `gripParent = frame.footer`, so its grip is built on the
 footer, in the footer's corner, which is the window's (LibKa0s#89). *Resize-stop* above is the grip's `onResizeStop`, which runs once per release and runs
 `SaveGeometry()` and then the table refresh. Neither window passes `onResize`: it also runs on every
 `OnSizeChanged`, so a save there would write on every drag tick and make `ApplyGeometry()` and
 *Reset position* write geometry. The tables re-flow live through their scroll frames' own
-`OnSizeChanged`. *Lock frame* gates only the drag, so a locked window still resizes. With the library
-absent, the seam's fallback is the pre-library grip (2px inset, no pressed art), and it still saves
-on release.
+`OnSizeChanged`. **A locked window hides its grip** (R8B-GRIP, the owner's ruling of 2026-12-16;
+standalone-windows, *Locking*; Core minor 22): `isLocked = NS.Util.IsFrameLocked`, the same
+`settings.locked` read the drag's `SetMovable` takes, so while *Lock frame* is on the grip is hidden
+and a press on the corner is refused. `NS.Util.ApplyMasterFrame` calls `grip:Sync()`, so every lock
+route (the padlock, `/bl lock` and `/bl unlock`, the launcher's *Locked*, the checkbox, a profile
+switch, copy or reset) moves it, and the frame's `OnShow` re-reads it, so a window opened while
+locked shows none. `W.Fold` keeps a locked grip hidden on expand, and `W.Footer`'s right inset
+follows the grip's shown state. With the library absent, the seam's fallback is the pre-library grip
+(2px inset, no pressed art); it still saves on release and honors `isLocked` the same way.
 
 `SaveGeometry()` refuses to write a point-less table — one would make `ApplyGeometry()` fall through
 to the default and silently discard a real position — and `ApplyGeometry()` clamps a restored size to

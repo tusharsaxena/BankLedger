@@ -279,9 +279,9 @@ frameless** and every frame-only row applies.
   |---|---|---|
   | General visibility | `settings.visibility` | `NS.Util.VisibilityAllows`, consulted by `B:Show` and `SW:Show`; `NS.Util.ApplyVisibility` re-evaluates it on each combat edge, from `addon:OnCombatChanged`, with the edge's combat state passed in |
   | Master opacity | `settings.alpha` | `NS.Util.ApplyMasterFrame` → `frame:SetAlpha`, at construction and on every settings change |
-  | Lock frame | `settings.locked` | `NS.Util.ApplyMasterFrame` → `frame:SetMovable(not locked)`; every drag handler calls `StartMoving`, which the client makes a no-op on an unmovable frame |
+  | Lock frame | `settings.locked` | `NS.Util.ApplyMasterFrame` → `frame:SetMovable(not locked)`; every drag handler calls `StartMoving`, which the client makes a no-op on an unmovable frame. The same pass calls the resize grip's `Sync`, so a locked window hides its grip and refuses a resize (R8B-GRIP) |
 
-  *Lock frame*'s tooltip is the composer's, then `S.MASTER_SPEC.notes.locked`: *Covers the ledger,
+  *Lock frame*'s tooltip is the composer's (*Stop the frame being dragged or resized.*, OptionsComposeMaster minor 4), then `S.MASTER_SPEC.notes.locked`: *Covers the ledger,
   session and export windows.* (compose minor 9, item 020).
 
 - **General visibility is a dropdown, not a boolean** — `Always` / `Only in combat` / `Only out of

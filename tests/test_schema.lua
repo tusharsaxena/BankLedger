@@ -953,7 +953,7 @@ test("Master controls: Lock frame names the three windows it covers, after the c
   -- BAN-L16: the note goes through MasterControls `notes.locked`, appended after the canonical
   -- sentence, never a decor rewrite.
   local row = S:FindRow("settings.locked")
-  assertEqual(row.tooltip, "Stop the frame being dragged. Covers the ledger, session and export windows.")
+  assertEqual(row.tooltip, "Stop the frame being dragged or resized. Covers the ledger, session and export windows.")
   assertEqual((S.MASTER_DECOR["settings.locked"] or {}).tooltip, nil)
 end)
 

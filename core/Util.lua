@@ -296,6 +296,13 @@ local function fadeLib()
   return nil
 end
 
+--- Is Lock frame on? The one read both the drag (SetMovable below) and each window's resize grip
+--- (its `isLocked`) take, so the two can never disagree.
+function Util.IsFrameLocked()
+  local _, _, locked = masterChrome()
+  return locked
+end
+
 --- Apply master scale, master alpha and Lock frame to ONE frame. Called at frame construction and
 --- again whenever one of the three changes, so a window built after a change is not the odd one out.
 --- A window with a fader takes Master alpha as its RESTING alpha (FF-2): the fader puts it on a shown
@@ -315,6 +322,12 @@ function Util.ApplyMasterFrame(frame)
   -- The drag handlers all call StartMoving, which the client makes a no-op on an unmovable frame —
   -- so this is the whole of "Lock frame" and there is no second guard to keep in step.
   if frame.SetMovable then frame:SetMovable(not locked) end
+  -- The resize grip follows the same lock (R8B-GRIP, the owner's ruling of 2026-12-16): built with
+  -- `isLocked = Util.IsFrameLocked`, it re-reads it here, so every lock route (the mark, the verbs,
+  -- the checkbox, the launcher, a profile switch or reset) hides or shows it. Feature-detected: a
+  -- grip from an older Core (before minor 22) has no Sync.
+  local grip = type(frame) == "table" and rawget(frame, "resizeGrip") or nil
+  if type(grip) == "table" and type(grip.Sync) == "function" then grip:Sync() end
   -- A window whose header carries a lock mark (the ledger window, AF-HDR-BL) repaints it here, so the
   -- mark follows the lock by every route: the mark itself, the verbs, the checkbox, a profile switch.
   local paintLock = type(frame) == "table" and rawget(frame, "paintLockMark") or nil
