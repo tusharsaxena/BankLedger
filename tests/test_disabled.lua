@@ -714,6 +714,33 @@ end)
 
 local menuMock = dofile("tests/menu_mock.lua")(mocks)
 
+--- The registered launcher object. In the serial order tests/test_launcher.lua has registered it over
+--- its inert LibDataBroker / LibDBIcon fakes and left both in place; a `--jobs N` shard that starts
+--- after that suite has neither, and the harness ships no broker library. So the same two inert fakes
+--- are put in place here, only where no suite has, and the launcher registered on them. Idempotent:
+--- the library builds the object once and keeps it.
+local function launcherObject()
+  if not NS.Launcher:Object() then
+    local libs = mocks.__libs
+    if not libs["LibDataBroker-1.1"] then
+      libs["LibDataBroker-1.1"] = {
+        NewDataObject = function(_, name, obj) obj.__name = name; return obj end,
+        GetDataObjectByName = function() return nil end,
+      }
+    end
+    if not libs["LibDBIcon-1.0"] then
+      local registered = {}
+      libs["LibDBIcon-1.0"] = {
+        Register = function(_, name) registered[name] = true end,
+        IsRegistered = function(_, name) return registered[name] == true end,
+        Show = function() end, Hide = function() end, Refresh = function() end,
+      }
+    end
+    NS.Launcher:Register()
+  end
+  return NS.Launcher:Object()
+end
+
 test("disabled: the launcher's LEFT click opens the panel, and the menu grays all but Enabled",
 function()
   -- launcher-§2 as of v2.67.0 (Launcher minor 4). The left click opens the settings panel in
@@ -724,7 +751,7 @@ function()
   --
   -- red under: dropping `isEnabled` from the descriptor in core/LauncherSetup.lua (nothing would
   -- gray), or wiring an entry to anything but the handler its verb runs.
-  local object = NS.Launcher:Object()
+  local object = launcherObject()
   assertTrue(object ~= nil and type(object.OnClick) == "function", "no launcher object to click")
 
   local saved = S:Get(ENABLED_PATH)
@@ -824,7 +851,7 @@ function()
   --
   -- red under: dropping `isEnabled` from the descriptor in core/LauncherSetup.lua (the line would
   -- read Yes).
-  local object = NS.Launcher:Object()
+  local object = launcherObject()
   local saved = S:Get(ENABLED_PATH)
   local function hover()
     local lines = {}
@@ -944,6 +971,8 @@ test("disabled: the `disabled` hold is taken at LOAD from the stored path", func
   --
   -- red under: dropping the NS.SetDisabledHold(not NS.EnabledStored()) read from addon:OnEnable, or
   -- an unguarded NS.StandUp() after it (core/BankLedger.lua).
+  -- The broker libraries present, as in game, so the load path's Register has something to wire.
+  launcherObject()
   baseline()
   disable()
   -- A fresh session: the store still says off, and the latch -- which persists nothing -- starts
