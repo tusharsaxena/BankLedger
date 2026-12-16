@@ -373,7 +373,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   0.5, switch to another profile and back (Profiles) → each profile keeps its own value. *Reset all
   settings* → ticked, 0.20, 0.20. `/bl set settings.fadeIn 0.3` → the slider follows. **Fail:** the
   tab missing or out of place, a slider that stays live with the fade off, a value shared across
-  profiles, or a Lua error. Added 2026-12-15. Result:
+  profiles, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
 
 ## PROFILE
 
@@ -495,7 +495,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   comes back. (4) Close the window, `/bl lock`, `/bl show` → it opens with no grip; `/reload` while
   locked and reopen → still no grip. This replaces SESS-13's "the window still resizes" note for both
   windows. **Fail:** a grip showing on a locked window, a locked corner that resizes, a grip missing
-  on an unlocked window, or a Lua error. Added 2026-12-16. Result:
+  on an unlocked window, or a Lua error. Added 2026-12-16. Result: pass (owner-marked 2026-12-16)
 
 - **STATE-14. A locked session window hides its resize grip (R8B-GRIP).** Run on Retail and on WoW
   Forever. Open a bank (or `/bl session` away from one), unlocked → the grip is in the bottom-right
@@ -504,7 +504,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   minimize and expand the session window → no grip after the expand; unlock → it comes back. (4) Close
   it, `/bl lock`, reopen it → no grip. Switch to a profile with *Lock frame* ticked (Profiles page)
   → no grip; back to an unlocked one → the grip returns. **Fail:** as STATE-13. Added 2026-12-16.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 ## COMBAT
 
 - **COMBAT-1. No panel in combat.** Pull a training dummy, `/bl config` → a gray "cannot open settings
@@ -969,7 +969,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   on a training dummy → it folds and expands (no secure child). The Export dialog and the copy window
   carry no minimize mark. **Fail:** the title bar moving on a fold, a folded height written as the
   window's size (it reopens short after an expand and a `/reload`), a pane, the strip or the grip
-  showing while folded, the wrong tab after an expand, or a Lua error. Added 2026-12-14. Result:
+  showing while folded, the wrong tab after an expand, or a Lua error. Added 2026-12-14. Result: pass (owner-marked 2026-12-16)
 - **LEDG-78. The folded ledger window keeps its marker through a simulation and every mode change
   (TS-6, `docs/test-sim/2026-12-14/`; preview-mode, *A minimized window keeps a marker*).** Client:
   both. `/bl show`, fold the window → no word in the title bar (live data). `/bl sim` and start
@@ -981,7 +981,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   two other skins → the word takes that skin's strip color and stays legible on each title band.
   **Fail:** a folded window in test mode or a simulation with no word, a word left after the mode
   ended, a strip over a folded window, or a Lua error. Added 2026-12-14; colors amended by FF-3 (the
-  word is the fold's marker, LibKa0s v1.134.0). Result:
+  word is the fold's marker, LibKa0s v1.134.0). Result: pass (owner-marked 2026-12-16)
 - **LEDG-79. The ledger window fades in and out (LibKa0s#98, FF-2).** Client: both. Defaults on the
   Window tab (on, 0.20, 0.20). `/bl show` → the window fades in over about a fifth of a second, not
   popping in. Its close button → it fades out, then is gone. `/bl toggle` twice in quick succession
@@ -991,12 +991,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   both to 0 → it opens and closes at once. Untick **Fade windows and displays** with the durations at
   1.0 → it opens and closes at once. Escape still closes it at once. **Fail:** a pop-in with the fade
   on, a second press that hides the window, a fade-in ending at full opacity under a lower Master
-  alpha, any fade at 0 s or with the fade off, or a Lua error. Added 2026-12-15. Result:
+  alpha, any fade at 0 s or with the fade off, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
 - **LEDG-80. The Export dialog fades in and out (LibKa0s#98, FF-2).** Client: both. Open the ledger
   window, press Export → the dialog fades in over the window. Its close button → it fades out. With
   both durations at 0, or the fade off, it opens and closes at once. The Data Set menu still closes
   with the dialog. **Fail:** a pop-in with the fade on, a fade with it off, a menu left floating, or a
-  Lua error. Added 2026-12-15. Result:
+  Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
 - **LEDG-81. The folded ledger window's mode word is the fold's own (LibKa0s v1.134.0, FF-3,
   preview-mode, *A minimized window keeps a marker*).** Client: both. Ka0s Default. Tick Test mode,
   fold the ledger window → TEST MODE sits just right of the title, in the amber of the test strip, in
@@ -1004,7 +1004,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   and the word is gone. `/bl sim`, Personal bank, fold → SIM in the cyan of the sim strip. Switch to
   two other skins while folded → the word repaints in each skin's strip color. **Fail:** a red word
   (the old hand-built badge), a word in a bigger font than the title, two words at once, a word that keeps the old skin's color, a strip over
-  the folded window, or a Lua error. Added 2026-12-15. Result:
+  the folded window, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1202,7 +1202,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   draw); hover each row, the amber preview strip and the title → nowhere in the window or its
   tooltips does your real character name or realm appear. `/bl session` to close. **Fail:** your
   real name or realm in any row, strip or tooltip, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s
-  v1.132.0); amended 2026-12-14 (BL-REV: the window draws no Character column). Result:
+  v1.132.0); amended 2026-12-14 (BL-REV: the window draws no Character column). Result: pass (owner-marked 2026-12-16)
 - **SESS-22. The session window folds to its title bar (MIN-BL; standalone-windows, *The minimize
   mark*).** Client: both. At a bank, with a few movements made, resize the Current Banking Session
   window taller and drag it off center → its title bar reads minimize mark, gear, close. Click the
@@ -1214,7 +1214,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   close. During `/bl sim`, fold the session window → the cyan strip hides and the title bar says SIM;
   expand → the strip is back. **Fail:** the title bar moving, the window reopening short after an
   expand and a `/reload`, a strip or the grip showing while folded, no mode word on a folded preview
-  or simulation, or a Lua error. Added 2026-12-14. Result:
+  or simulation, or a Lua error. Added 2026-12-14. Result: pass (owner-marked 2026-12-16)
 - **SESS-23. The folded session window keeps its marker when a mode opens it (TS-6,
   `docs/test-sim/2026-12-14/`; preview-mode, *A minimized window keeps a marker*).** Client: both.
   Fold the Current Banking Session window and close it. Away from a bank, `/bl session` → it opens
@@ -1224,7 +1224,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   narrowest, fold it, `/bl session` → SAMPLE sits between the title and the minimize mark,
   overlapping neither. Switch skin while folded → the word takes the new skin's strip color. **Fail:**
   a window opened by a mode with no word, the word under the title or the marks, or a Lua error. Added 2026-12-14.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SESS-24. The session window fades in and out (LibKa0s#98, FF-2).** Client: both. Open a bank →
   the Current Banking Session window fades in; close the bank → it fades out. Away from a bank,
   `/bl session` → it fades in with the sample session; `/bl session` again while it is still fading
@@ -1232,13 +1232,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   off, it opens and closes at once. With *Visibility* set to *Only out of combat*, pull a training
   dummy → it goes (fading) and comes back when combat ends; close it yourself during combat and it
   stays closed after. **Fail:** a pop-in with the fade on, a second toggle that hides it, a window the
-  player closed coming back after combat, or a Lua error. Added 2026-12-15. Result:
+  player closed coming back after combat, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
 - **SESS-25. The folded session window's mode word is the fold's own (LibKa0s v1.134.0, FF-3).**
   Client: both. Ka0s Default. Away from a bank, `/bl session`, fold → SAMPLE right of the title in the
   amber of the preview strip, the title's own font and size (R8-BL1), no strip. Expand → the strip, no word. `/bl session` to close; `/bl sim`,
   Personal bank, step until the session window opens, fold → SIM in cyan. Switch skin while folded →
   the word repaints in the new skin's strip color. **Fail:** a red word, a word in a bigger font than the
-  title, a word over the title or the marks, a strip over the folded window, or a Lua error. Added 2026-12-15. Result:
+  title, a word over the title or the marks, a strip over the folded window, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
 
 ## DIAG
 
@@ -1376,14 +1376,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   art (no blank square, no `-` or `+` text in place of the mark). Click the minimize mark → the
   console shrinks to its title bar where it stood and the mark reads *Expand window*; click it again
   → the log, the footer and the resize grip come back at the height it had. **Fail:** a blank mark,
-  the title bar moving, or a Lua error. Added 2026-12-14 (RV133-BL). Result:
+  the title bar moving, or a Lua error. Added 2026-12-14 (RV133-BL). Result: pass (owner-marked 2026-12-16)
 - **DIAG-35. The library's windows follow this addon's Window tab (LibKa0s v1.134.0, FF-1/FF-2).**
   Client: both. Fade on, durations at 1.0: `/bl debug` → the console fades in slowly; its close → it
   fades out; its Copy → the copy box fades in. `/bl sim` → the step panel fades in; `/bl sim stop` →
   it fades out. Untick **Fade windows and displays** → each of them opens and closes at once. Ticking
   Master controls → *Debug console* twice quickly → the second tick brings a fading console back.
   **Fail:** a library window that ignores this addon's setting, the console checkbox out of step with
-  the console, or a Lua error. Added 2026-12-15. Result:
+  the console, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
 
 ## SIM
 
@@ -1566,7 +1566,7 @@ failure.
   `/bl sim stop` → the ledger window shows your saved ledger again, under your real name. **Fail:**
   your real name or realm on any simulated row, filter entry, tooltip or chat line, a sample name in
   a class color that is not yours, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s v1.132.0);
-  amended 2026-12-14 (BL-REV: the session window draws no Character column). Result:
+  amended 2026-12-14 (BL-REV: the session window draws no Character column). Result: pass (owner-marked 2026-12-16)
 
 ## SKIN
 
@@ -2032,7 +2032,7 @@ on the library; the thirteen seams (`core/CoreSetup.lua`, `core/DebugLogSetup.lu
   With `libs/LibKa0s` renamed aside, `/bl show` → the fallback grip is in the corner. `/bl lock` → it is
   gone and the corner does not resize; `/bl unlock` → it is back and resizes. Close the window, `/bl
   lock`, `/bl show` → no grip. Open a bank → the session window shows no grip while locked. **Fail:** a
-  grip on a locked window, a locked corner that resizes, or a Lua error. Added 2026-12-16. Result:
+  grip on a locked window, a locked corner that resizes, or a Lua error. Added 2026-12-16. Result: pass (owner-marked 2026-12-16)
 
 ## WoW Forever
 
