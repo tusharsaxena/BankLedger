@@ -1,0 +1,6 @@
+JOBS verify: PASS (no fix needed)
+- JOBS-1/JOBS-2 reviewed: no assertion or case weakened/skipped/deleted, SUITES order unchanged, no libs/ or tests/_kit/ edits, no addon code changed; test_lifecycle restores picker state before rethrow; eol CRLF intact; luacheck 0/0; counts unchanged (1976 badge, test-cases.md Total 1976).
+- Matrix, retail and forever: serial, --jobs 2,3,4,5,6,7,8,10,13,16,auto all green (retail 1976/0/4, forever 1954/0/26); single-suite sweep --shard I/92 all 92 green on both clients, sums equal serial totals.
+- nit: JOBS-1 message says --shard I/89; SUITES has 92 entries (docs/testing.md states the rule correctly, not a number).
+- nit: test_disabled's launcherObject leaves the inert LibDataBroker/LibDBIcon fakes and the registered launcher in place (same as test_launcher does); no later suite is affected in any slice.
+- note: T.upFirst leaves the addon stood up after its suite; OnEnable is idempotent and every slice is green.
