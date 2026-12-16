@@ -414,7 +414,17 @@ tests/
                            --   reversal by a second press, 0 s and the switch off as instant, a
                            --   Master alpha change, the visibility rule's logical read, and the
                            --   debug console following this owner's config; live fades stepped
-                           --   with W.FadeStep under the paint recorder
+                           --   with W.FadeStep under the paint recorder; and the modes' routes
+                           --   (TS-1, docs/test-sim/2026-12-16/): test mode fading a closed
+                           --   ledger window in, and the skin picker's preview, entered during a
+                           --   fade-out, closing the window it reopened
+  test_sim_panel.lua       -- the simulator's step panel, Bank Ledger's half (BL-12): the
+                           --   presentation fields, the rows and their states, the dock beside the
+                           --   ledger window, the controls, auto-play, every start route showing
+                           --   it, the session-only position; and a simulation's routes into the
+                           --   fader (TS-2, docs/test-sim/2026-12-16/): a start during the ledger
+                           --   window's fade-out reversing it and docking the panel by the logical
+                           --   state, and OpenBank / CloseBank fading the session window
   test_vendor_sync.lua     -- one line of adoption over _kit/vendor_sync.lua; docs/test-cases.md
                            --   counts three cases: the two payload cases, plus the runner-mode
                            --   case kit revision 16 adds with no host change

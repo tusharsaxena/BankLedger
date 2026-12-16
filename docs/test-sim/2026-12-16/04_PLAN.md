@@ -48,6 +48,12 @@ None of the approved rows. The older-feature carry-overs (2026-12-09 TS-8, TS-9,
   26 skipped; `luacheck` 0 warnings / 0 errors in 141 files.
 - **Gate after TS-1 + TS-2:** Retail 1976 passed, 0 failed, 4 skipped; WoW Forever 1954 passed, 0 failed,
   26 skipped; `luacheck` 0 / 0 in 141 files.
+- **Gate after TS-3 and after TS-4:** the same numbers (docs only): Retail 1976 passed, 0 failed,
+  4 skipped; WoW Forever 1954 passed, 0 failed, 26 skipped; `luacheck` 0 / 0 in 141 files.
+- **Matrix (the fade's 11 rows):** before, 5 with a case and a smoke row and 6 (F1-F6) with neither;
+  after, all 11 with a headless case and a smoke check (F1-F6 by TS-1 / TS-2 and LEDG-82 / SIM-20).
+- **Smoke rows owed:** LEDG-82 and SIM-20 (Client: both, Results blank).
+- **`docs/ARCHITECTURE.md` Documentation map:** `docs/test-sim/` already registered; no edit.
 - **Side finding (reported, left alone):** `lua tests/run.lua --jobs auto` (16 shards) fails 6 cases on
   Retail that pass in the serial run, the same 6 with and without this run's cases (seen on the stashed
   tree): *LedgerTable row menu Delete repaints the History table once*, *Schema:Set on a session-only
@@ -61,5 +67,5 @@ None of the approved rows. The older-feature carry-overs (2026-12-09 TS-8, TS-9,
 |---|---|---|---|---|
 | TS-1 | P3 | Cases: test mode fades a closed ledger window in; the skin picker's preview entered during a fade-out treats the window as closed and its exit closes it | Done | aa51f74 |
 | TS-2 | P3 | Cases: a `bank` start during the ledger window's fade-out reverses it and docks the panel; OpenBank / CloseBank fade the session window | Done | aa51f74 |
-| TS-3 | P3 | Smoke rows LEDG-82 and SIM-20 (Client: both, Results blank, listed in *Pending sign-off*; the Index ranges move to LEDG-1 – 82 and SIM-1 – 20) | Done | TS2-2 commit |
-| TS-4 | P3 | Doc lines (windows.md, testing.md), regenerated test-cases.md and badge, Documentation map confirmed | Not done | |
+| TS-3 | P3 | Smoke rows LEDG-82 and SIM-20 (Client: both, Results blank, listed in *Pending sign-off*; the Index ranges move to LEDG-1 – 82 and SIM-1 – 20) | Done | a938ab5 |
+| TS-4 | P3 | Doc lines (windows.md *Fading in and out*, testing.md rows for `test_fade.lua` and a new `test_sim_panel.lua` row), regenerated test-cases.md (1976) and the README badge (1976/1976), Documentation map confirmed (`docs/test-sim/` already registered, no edit) | Done | TS2-3 commit (this ledger's last update) |
