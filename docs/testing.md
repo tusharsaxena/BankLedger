@@ -5,7 +5,7 @@ deliberately carries none of it, only the `[tests]` badge.
 
 ## The green gate
 
-All three must pass **before every commit**. A commit with red tests or lint errors is
+Every command below must pass **before every commit**. A commit with red tests or lint errors is
 forbidden, and a logic change without a covering test is not done. Bank Ledger is `Retail · Forever`
 (the roster's Clients column, clients-§2), so the headless suite runs under both kit profiles, and a
 suite green on one and red on the other is a failing suite (clients-§6):

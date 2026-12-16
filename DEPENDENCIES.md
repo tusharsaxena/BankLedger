@@ -233,12 +233,14 @@ Nothing to install.
 
 ## 4. Am I set up correctly?
 
-Run these from the repo root. The first three are the green gate and must all be clean; the fourth is
+Run these from the repo root. The first five are the green gate and must all be clean; the sixth is
 the release-time report.
 
 ```sh
 lua tests/run.lua                                    # every suite green; non-zero exit on failure
 KA0S_KIT_CLIENT=forever lua tests/run.lua            # the same suite as WoW Forever, must be green too
+lua tests/run.lua --jobs auto                        # sharded: every suite stands on its own (Retail)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and on WoW Forever
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .    # 0 errors, 0 warnings
 bash tests/_kit/run-automated-tests.sh --suite complexity --no-bundle   # sighted complexity (automated-tests-§3)
 ```
