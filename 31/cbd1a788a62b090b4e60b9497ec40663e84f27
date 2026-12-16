@@ -1,0 +1,8 @@
+TS2 review (independent, 2026-12-16): PASS, no fix commit.
+- Gate re-run: Retail 1976 pass/0 fail/4 skip; Forever 1954/0/26; luacheck 0/0 in 141 files.
+- Each of the 4 new cases goes red under its planted defect (bare Show in SetTestMode, previewShown/PanelAnchor on IsShown, EndSession bare Hide), checked in scratch copies.
+- No new data/names/ids; cases drive the real routes (LT:SetTestMode, SkinPickerSpec().preview, sim:Start/Step) into the live fader; no bus or SavedVariables shortcut.
+- Smoke rows LEDG-82 and SIM-20 have blank Results; Index ranges and Pending sign-off updated; no signed-off row edited.
+- docs/test-cases.md matches --list output exactly; badge 1976/1976; no libs/ or tests/_kit/ edits; CRLF intact; 01-03 untouched after TS2-0.
+- pre_existing: --jobs auto fails 6 cases (test_ledgertable, test_schema_runtime, test_lifecycle, test_disabled) on both clients; same 6 on a master snapshot; the new suites pass in their shards. Left for a follow-up.
+- nit: sim-panel TS-2 case 1 leaves the ledger window shown after it; harmless today (serial and sharded green).
