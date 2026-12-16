@@ -407,6 +407,10 @@ tests/
                            --   spec.marker, in the strip's color, no hand-built word), and the
                            --   geometry guard under kit secrets
                            --   (docs/test-sim/2026-12-14/)
+  test_grip_lock.lua       -- a locked window hides its resize grip (R8B-GRIP): on the ledger and
+                           --   session windows the grip hidden and its press refused under Lock
+                           --   frame, every lock route re-syncing it through ApplyMasterFrame,
+                           --   and the fold keeping a locked grip hidden on expand
   test_fade.lua            -- the window fade (FF-2, LibKa0s#98): the Window tab's three rows and
                            --   their place, the defaults and the registered config, and on each of
                            --   the ledger window, the session window and the Export dialog the

@@ -51,7 +51,8 @@ on that below). Left-click the minimap button for the settings, or right-click i
 Enabled, Locked, Test mode, Sim mode, Show window and **Open skin selector**. The ledger window and
 the session window both drag by their title bar and resize from the bottom-right corner. **Lock
 frame** on the settings' Master controls tab, the padlock in the ledger window's title bar and
-`/bl lock` all pin them in place, and `/bl unlock` frees them. The gear beside either window's close
+`/bl lock` all pin them in place and hide the resize corner, and `/bl unlock` frees them. The gear
+beside either window's close
 button opens the settings, and the minus mark beside the gear folds the window down to its title bar
 (click it again, now a plus, to bring the window back at its size). A folded window stays folded
 across a `/reload`, and in test mode, the `/bl session` preview or a simulation its title bar says so
@@ -169,7 +170,7 @@ and questing, never ends up in the book.
 | Gold deposits are not showing | Gold is only tracked at the guild bank and, on Retail, the warband bank. The character bank has no gold slot. |
 | Settings won't open in combat | Blizzard protects the settings panel in combat, so the addon refuses rather than risk breaking it. Run `/bl config` again after the fight. A purge, reset or clear confirmed from the settings after a fight starts does nothing either, so confirm it again out of combat. |
 | The window vanished off-screen | The **Reset position** button on Settings → General → Master controls recenters both windows and changes nothing else. **Defaults**, **Reset all settings** and `/bl resetall` recenter them too, but also reset the current profile's settings, filter lists and saved views (they ask first, and keep your history). |
-| The session window is in the way at the bank | Drag it by its title bar and resize it from the bottom-right corner; it remembers where you put it. `/bl session` opens it away from a bank so you can place it, and **Show session window** on Settings → General → Interface turns it off. |
+| The session window is in the way at the bank | Drag it by its title bar and resize it from the bottom-right corner (`/bl unlock` first if the windows are locked); it remembers where you put it. `/bl session` opens it away from a bank so you can place it, and **Show session window** on Settings → General → Interface turns it off. |
 | The addon switched itself on or off after a reset or a profile change | **Enable Bank Ledger** belongs to the profile like any other setting. **Reset all settings** returns it to on, and switching to a profile where it is off turns the addon off. Set it again on that profile. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
