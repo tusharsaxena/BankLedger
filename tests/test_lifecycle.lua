@@ -124,6 +124,10 @@ test("OnEnterWorld arms the retention prune once per session", function()
   -- red under: dropping the cleanupPending check from addon:OnEnterWorld (core/BankLedger.lua).
   local st, db = NS.State, NS.Database
   local savedDone, savedPending, savedPrune = st.cleanupDone, st.cleanupPending, db.PruneOld
+  -- The first-run skin picker's once-per-session timer is armed by the same handler, so it is marked
+  -- done here, as an earlier PEW in the session leaves it: the timers counted below are the prune's.
+  local savedPickerDone, savedPickerPending = st.pickerDone, st.pickerPending
+  st.pickerDone, st.pickerPending = true, nil
   local pruned = 0
   db.PruneOld = function() pruned = pruned + 1 end
   st.cleanupDone, st.cleanupPending = false, nil
@@ -141,6 +145,7 @@ test("OnEnterWorld arms the retention prune once per session", function()
   if st.cleanupPending and NS.addon.CancelTimer then NS.addon:CancelTimer(st.cleanupPending) end
   db.PruneOld = savedPrune
   st.cleanupDone, st.cleanupPending = savedDone, savedPending
+  st.pickerDone, st.pickerPending = savedPickerDone, savedPickerPending
   mocks.__timers = setmetatable({}, getmetatable(mocks.__timers))
   if not ok then error(err, 0) end
 end)

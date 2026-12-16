@@ -75,6 +75,10 @@ its copy box, the step panel, the skin picker) read the same config. None of the
 so each fades both ways in combat too. Escape (`UISpecialFrames`) still hides at once, with no
 fade-out. Without the library, or on a copy older than LibKa0s v1.134.0, the three helpers fall back
 to a plain Show and Hide. Rows, bars and strips inside a window are not windows and never fade.
+Test mode, the skin picker's preview and a simulation open and close the windows through the same
+`B:Show` / `B:Hide` and `SW:Show` / `SW:Hide`, so they fade too, and the preview's own check and the
+step panel's dock read the logical state: `tests/test_fade.lua`'s two mode-route cases and
+`tests/test_sim_panel.lua`'s two fade cases pin it (TS-1 and TS-2, `docs/test-sim/2026-12-16/`).
 
 **Both windows fold to their title bar** (MIN-BL; standalone-windows, *The minimize mark*,
 WowAddonStandards v2.132.0). Each title bar carries `LibKa0s-Widgets-1.0`'s stock minimize mark

@@ -207,7 +207,7 @@ gates on `Skin:GetIgnore`, decision D-03 of the skin library follow-ups; `|cff80
 either way), built on every render so a skin switch or a Scope change reaches it with the page's
 re-render.
 
-**What the strip partitions is `NS.Schema:PageRows()`, not `NS.Schema.Schema`.** One of the six schema tabs
+**What the strip partitions is `NS.Schema:PageRows()`, not `NS.Schema.Schema`.** One of the seven schema tabs
 has no settings behind it: `S.BespokeRows` declares a single **renderer-only** row for Filters, which
 carries a `group` (so the tab is drawn) and `skipRender` (so the flow engine walks past it) and
 nothing else. It is deliberately not a setting — the lists are an `architecture-§5` structural
@@ -537,9 +537,9 @@ and the recorded ledger, which is account-wide, is kept. `/bl purge` is the act 
 
 ## The General page's tabs and the Filters tab
 
-The twenty-eight schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
+The thirty-one schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
 the array's declaration order is the tab order, and the strip reads **Master controls** (9) ·
-**Capture** (4) · **Filters** · **Interface** (6) · **History** (1) · **Skin** (8, the Appearance group,
+**Capture** (4) · **Filters** · **Interface** (6) · **History** (1) · **Window** (3, composed by `S:ComposeWindow`) · **Skin** (8, the Appearance group,
 drawn by the library's entry), then the library's host tab **Keybindings** (`options-ui-§20`, above). Filters carries no settings at
 all — it is the retired **Filters** page's id-lists, drawn from an `afterGroup` hook under one
 renderer-only row (`S.BespokeRows`) that exists to name a tab and nothing else, which is why

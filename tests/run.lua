@@ -163,9 +163,36 @@ do
   -- skip on WoW Forever, where tests/test_warband_client.lua checks that the store is absent.
   T.WARBAND_ONLY = (not NS.Constants.FEATURE.warbandBank)
     and "Retail-only: the Warband Bank is absent on WoW Forever (C.FEATURE.warbandBank, R1)" or nil
+  -- `test` with the addon STOOD UP before the suite's first case: addon:OnEnable once, as the client
+  -- runs it after OnInitialize. The boot below enables only the Ledger and the session window, so a
+  -- suite that reads the rest of a running addon (the Browser's LedgerChanged repaint, say) used to
+  -- get it only because an earlier suite in the serial order had stood the addon up and left it so.
+  -- A `--jobs N` shard runs from a fresh boot. Every step of OnEnable is idempotent (each module's
+  -- Enable returns early once up, the launcher's Register likewise), so in the serial order the call
+  -- changes nothing. Usage: `local test = T.upFirst(T.test)`.
+  T.upFirst = function(testFn)
+    local up = false
+    return function(name, fn, ...)
+      if type(fn) ~= "function" then return testFn(name, fn, ...) end
+      return testFn(name, function(...)
+        if not up then
+          up = true
+          NS.addon:OnEnable()
+        end
+        return fn(...)
+      end, ...)
+    end
+  end
 end
 
 NS:InitDB()
+-- The skin the profile names, and its exceptions, applied as addon:OnInitialize applies them right
+-- after the store exists (core/BankLedger.lua). Without it the owner kept the file-load answer
+-- (Ka0s Default with the settings panel SKINNED) until some suite's profile act re-applied the
+-- store, so a suite reading the panel's chrome before that act saw a profile nobody has: a new
+-- profile's default is `settings.appearance.ignorePanel = true`. A serial run always had that act
+-- behind it; a `--jobs N` shard that starts later did not (tests/test_panel_filters.lua's X atlas).
+NS.ApplySkinChoice()
 -- Mirror the in-game lifecycle: OnInitialize registers the schema, OnEnable arms the capture
 -- engine. Enabling the Ledger here is what wires its SettingsChanged subscription, so the tests
 -- exercise the real "settings change → re-cache the gate's upvalues" path rather than a fiction.

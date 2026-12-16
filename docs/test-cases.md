@@ -1794,7 +1794,7 @@ Total.
 - Sim pacing: a step moving a blacklisted item does not stall the run
 - Sim pacing: the flask's late item info under a quality threshold does not stall the run
 
-### test_sim_panel.lua (27)
+### test_sim_panel.lua (29)
 
 - sim panel: the descriptor carries Bank Ledger's presentation fields, and no store
 - sim panel: pinned while a session runs, closable while idle (TS-3, Sim minor 8)
@@ -1823,6 +1823,8 @@ Total.
 - sim panel: no schema row and no default hold its position
 - sim panel: a stand-down stop hides it
 - sim panel: a move step names its item from the link, else its id, else the scenario's letter
+- sim panel: a start during the ledger window's fade-out reverses it and docks the panel beside it (TS-2)
+- sim panel: the OpenBank step fades the session window in and CloseBank fades it out (TS-2)
 
 ### test_sim_checkbox.lua (11)
 
@@ -1963,7 +1965,7 @@ Total.
 - grip lock: every lock route moves the grip (the mark, the checkbox, a profile switch)
 - grip lock: the grip reads the same lock state the drag does
 
-### test_fade.lua (11)
+### test_fade.lua (13)
 
 - fade: the General page's Window tab carries the library's three rows, after History, before Skin
 - fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fader reads them for this owner
@@ -1976,6 +1978,8 @@ Total.
 - fade: a Master alpha change while shown moves the resting alpha the next fade ends at
 - fade: General visibility hides a fading window by the logical state and re-shows only what it took
 - fade: the library's debug console follows this addon's Window tab (the registered config)
+- fade: test mode turned on fades a closed ledger window in, and turned off leaves it up
+- fade: the skin picker's preview entered during the ledger window's fade-out treats it as closed and its exit closes it
 
 ### test_tooltip_place.lua (18)
 
@@ -2330,7 +2334,7 @@ Total.
 | test_sim_session.lua | 26 |
 | test_sim_scenario.lua | 9 |
 | test_sim_e2e.lua | 10 |
-| test_sim_panel.lua | 27 |
+| test_sim_panel.lua | 29 |
 | test_sim_checkbox.lua | 11 |
 | test_layers.lua | 13 |
 | test_skinsetup.lua | 19 |
@@ -2339,7 +2343,7 @@ Total.
 | test_title_bar.lua | 11 |
 | test_minimize.lua | 23 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 11 |
+| test_fade.lua | 13 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2357,4 +2361,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1972** |
+| **Total** | **1976** |

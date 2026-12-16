@@ -23,12 +23,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 81 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own |
+| LEDG-1 – 82 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
 | DIAG-1 – 35 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab |
-| SIM-1 – 18 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session |
+| SIM-1 – 20 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session, the sample "you", the windows fading in and out |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 18 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat, the fallback grip following Lock frame |
 | FOREVER-1 – 19 | WoW Forever | The WoW Forever port on the Forever client: the clean install, no Warband Bank in the settings, copy, simulator, test mode or session preview, the character bank, the keyring, no phantom rows while the bank loads, socketed bags ignored, two-word names, the default skin, the Forever Wowhead links, the simulator's bank, the guild bank, the probe verbs, running the rest of the file there; the R8 Retail regression checks: a normal visit, a warband-only banker, a second visit, gold in coins |
@@ -1005,6 +1005,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   two other skins while folded → the word repaints in each skin's strip color. **Fail:** a red word
   (the old hand-built badge), a word in a bigger font than the title, two words at once, a word that keeps the old skin's color, a strip over
   the folded window, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
+- **LEDG-82. Test mode and the skin picker's preview open the ledger window with a fade (FF-2,
+  `docs/test-sim/2026-12-16/` TS-3).** Client: both. General > Window: both durations at 1.0. With the
+  ledger window closed, tick Master controls → *Test mode* → the window fades in slowly with the amber
+  strip. Untick it → the window stays open on your ledger. Close the window and, while it is still
+  fading out, open the skin picker (`/bl skin`) and pick a skin's preview → the window fades back in
+  with test mode's rows. Leave the preview → the window fades out and is gone. Put both durations back.
+  **Fail:** a pop-in, a window left open after the preview it was opened for, or a Lua error. Added
+  2026-12-16. Result:
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1567,6 +1575,15 @@ failure.
   your real name or realm on any simulated row, filter entry, tooltip or chat line, a sample name in
   a class color that is not yours, or a Lua error. Added 2026-12-13 (RV-BL, LibKa0s v1.132.0);
   amended 2026-12-14 (BL-REV: the session window draws no Character column). Result: pass (owner-marked 2026-12-16)
+- **SIM-20. A simulation's windows fade in and out (FF-2, `docs/test-sim/2026-12-16/` TS-3).**
+  Client: both. General > Window: both durations at 1.0; Lock frame ticked. With the ledger window
+  closed, `/bl sim start bank` → the ledger window fades in and the step panel docks beside it; the
+  first step opens the session window with a slow fade-in and no resize grip; the bank-closing step
+  fades it out. `/bl sim stop`. Close the ledger window and, while it is still fading out, `/bl sim
+  start bank` → the window fades back to full and the panel docks beside it, not floating. `/bl sim
+  stop`, untick Lock frame and put both durations back. **Fail:** a pop-in, a panel left floating
+  beside a shown window or docked to one fading out, a grip on the locked session window, or a Lua
+  error. Added 2026-12-16. Result:
 
 ## SKIN
 
@@ -2471,3 +2488,9 @@ Added by the owner's feedback round 8b (Ka0sAddonsCommonTasks `docs/2026-12-15-O
 item R8B-GRIP, LibKa0s v1.135.0 Core minor 22), awaiting the owner on Retail and WoW Forever: STATE-13
 (the ledger window), STATE-14 (the session window) and DEGRADED-18 (the fallback grip), a locked window
 hiding its resize grip. SESS-13's note that a locked window still resizes no longer holds.
+
+Added by the 2026-12-16 test and sim mode re-look (`docs/test-sim/2026-12-16/`, item TS-3), awaiting
+the owner: LEDG-82 (test mode and the skin picker's preview open the ledger window with a fade, and the
+preview closes the window it reopened mid fade-out) and SIM-20 (a simulation's windows fade: the start,
+the panel docking during a fade-out, the OpenBank and CloseBank steps, no grip on the locked session
+window). No signed-off check changed.

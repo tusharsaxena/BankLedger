@@ -501,3 +501,84 @@ test("sim panel: a move step names its item from the link, else its id, else the
   Host.world, Host.PreviewPool, D.ResolveItem = realWorld, realPool, realResolve
   if not ok then error(err, 0) end
 end)
+
+-- ── a simulation's routes into the fader (TS-2, docs/test-sim/2026-12-16/) ─────────────────────
+--
+-- A start opens the ledger window and the OpenBank / CloseBank steps open and close the session
+-- window through B:Show and SW:Show / SW:Hide, so they fade; the panel docks by the LOGICAL state.
+-- The kit runs fades instantly; these cases switch the shared fader to "live", step it by hand and
+-- put the mode and the three fade keys back, whatever the case raised.
+
+--- Run fn(W) with the fader live and this profile's fade on at 0.2 s both ways.
+local function liveFade(fn)
+  local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+  local s = NS.db.profile.settings
+  local saved = { s.fade, s.fadeIn, s.fadeOut }
+  s.fade, s.fadeIn, s.fadeOut = true, 0.2, 0.2
+  W.FadeFinish()
+  W.FadeMode("live")
+  local ok, err = pcall(fn, W)
+  W.FadeFinish()
+  W.FadeMode(nil)
+  s.fade, s.fadeIn, s.fadeOut = saved[1], saved[2], saved[3]
+  if not ok then error(err, 0) end
+end
+
+test("sim panel: a start during the ledger window's fade-out reverses it and docks the panel beside it (TS-2)",
+  function()
+    -- red under: Host.PanelAnchor reading frame:IsShown() (modules/Sim.lua), which answers the window
+    -- while it fades out, so the panel would dock beside a window on its way off screen.
+    NS.Sim:HidePanel()
+    liveFade(function(W)
+      S.withSession(nil, function(sim)
+        NS.Browser:Show()
+        W.FadeFinish()
+        local win = NS.Browser:GetWindow()
+        NS.Browser:Hide()                    -- the player closes it; the fade-out is under way
+        assertEqual(W.FadeIsFading(win), "out", "the premise: the ledger window is fading out")
+        assertEqual(Host.PanelAnchor(), nil, "the anchor answers a window fading out")
+        local started, why = sim:Start{ scenario = "bank" }
+        assertTrue(started, "the simulation did not start: " .. tostring(why))
+        assertEqual(W.FadeIsFading(win), "in", "the start did not reverse the fade-out")
+        assertTrue(Host.PanelAnchor() == win, "the anchor is not the ledger window after the start")
+        assertTrue(sim:IsPanelShown(), "the start did not open the panel")
+        local point, rel, relPoint = panelFrame():GetPoint(1)
+        assertEqual(point .. ">" .. relPoint, "TOPLEFT>TOPRIGHT", "not docked right of the ledger window")
+        assertTrue(rel == win, "the panel floats rather than docking beside the ledger window")
+        W.FadeStep(0.3)
+        assertTrue(win:IsShown() and NS.Util.FadeShown(win), "the ledger window is not up after the fade-in")
+      end)
+    end)
+    NS.Sim:HidePanel()
+  end)
+
+test("sim panel: the OpenBank step fades the session window in and CloseBank fades it out (TS-2)", function()
+  -- red under: SW:EndSession hiding the frame directly (modules/SessionWindow.lua) rather than
+  -- through SW:Hide's fader, so the window drops at once with no fade-out.
+  NS.Sim:HidePanel()
+  liveFade(function(W)
+    S.withSession("bank", function(sim)
+      local SW = NS.SessionWindow
+      S.chat(function() sim:Step() end)    -- OpenBank
+      S.drain()
+      local f = SW:GetWindow()
+      assertTrue(f ~= nil and SW:IsShown(), "the OpenBank step did not open the session window")
+      assertEqual(W.FadeIsFading(f), "in", "the session window did not fade in")
+      W.FadeFinish()
+      for _ = 1, 10 do
+        local st = sim:Status()
+        if st.pos >= st.total then break end
+        S.chat(function() sim:Step() end)
+        S.drain()
+      end
+      local st = sim:Status()
+      assertEqual(st.pos, st.total, "the scenario did not reach its CloseBank step")
+      assertEqual(W.FadeIsFading(f), "out", "the CloseBank step did not fade the session window out")
+      assertTrue(not SW:IsShown(), "the session window is not logically hidden from the fade-out's start")
+      assertTrue(f:IsShown(), "the frame hid before its fade-out ran")
+      W.FadeStep(0.3)
+      assertTrue(not f:IsShown(), "the session window is still up after the fade-out")
+    end)
+  end)
+  NS.Sim:HidePanel()
+end)

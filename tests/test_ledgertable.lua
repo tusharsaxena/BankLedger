@@ -1,8 +1,10 @@
 local T = _G.BL_TEST
 local NS = T.NS
 local mocks = T.mocks
-local test, assertEqual, assertTrue, assertFalse =
-  T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local assertEqual, assertTrue, assertFalse = T.assertEqual, T.assertTrue, T.assertFalse
+-- Stood up first (tests/run.lua's T.upFirst): the row menu's Delete repaints through the Browser's
+-- LedgerChanged subscription, which only NS.StandUp wires.
+local test = T.upFirst(T.test)
 
 local LT = NS.LedgerTable
 local NOW = 1770000000

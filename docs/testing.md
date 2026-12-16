@@ -13,8 +13,13 @@ suite green on one and red on the other is a failing suite (clients-§6):
 ```sh
 lua tests/run.lua                                   # all suites green, the Retail profile (the default)
 KA0S_KIT_CLIENT=forever lua tests/run.lua           # the same suite as WoW Forever (1.60.1, interface 16001)
+lua tests/run.lua --jobs auto                       # sharded: every suite stands on its own (Retail)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto  # and on WoW Forever
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 errors, 0 warnings
 ```
+
+The two `--jobs auto` runs are what catch an order dependency between suites; see
+[Suite order and `--jobs`](#suite-order-and---jobs).
 
 ### Both kit profiles
 
@@ -291,8 +296,8 @@ tests/
                            --   a root TOC comment names resolves to a tracked file; wired as
                            --   test_toc_paths (kit revision 68)
     README.md
-  run.lua                  -- the load list, the lifecycle kick, the suite list and the per-case
-                           --   skin picker takedown (below) — nothing else
+  run.lua                  -- the load list, the lifecycle kick, the suite list, the per-case
+                           --   skin picker takedown and T.upFirst (below) — nothing else
   skin_facts.lua           -- Kit.skinValues and Kit.skinSwitch: the gate's rows and calls, and every
                            --   painted surface, one narrow object each. Not a suite
   wow_mock.lua             -- Bank Ledger's extender over _kit/mock_base.lua (a fresh env per run)
@@ -407,6 +412,10 @@ tests/
                            --   spec.marker, in the strip's color, no hand-built word), and the
                            --   geometry guard under kit secrets
                            --   (docs/test-sim/2026-12-14/)
+  test_grip_lock.lua       -- a locked window hides its resize grip (R8B-GRIP): on the ledger and
+                           --   session windows the grip hidden and its press refused under Lock
+                           --   frame, every lock route re-syncing it through ApplyMasterFrame,
+                           --   and the fold keeping a locked grip hidden on expand
   test_fade.lua            -- the window fade (FF-2, LibKa0s#98): the Window tab's three rows and
                            --   their place, the defaults and the registered config, and on each of
                            --   the ledger window, the session window and the Export dialog the
@@ -414,7 +423,17 @@ tests/
                            --   reversal by a second press, 0 s and the switch off as instant, a
                            --   Master alpha change, the visibility rule's logical read, and the
                            --   debug console following this owner's config; live fades stepped
-                           --   with W.FadeStep under the paint recorder
+                           --   with W.FadeStep under the paint recorder; and the modes' routes
+                           --   (TS-1, docs/test-sim/2026-12-16/): test mode fading a closed
+                           --   ledger window in, and the skin picker's preview, entered during a
+                           --   fade-out, closing the window it reopened
+  test_sim_panel.lua       -- the simulator's step panel, Bank Ledger's half (BL-12): the
+                           --   presentation fields, the rows and their states, the dock beside the
+                           --   ledger window, the controls, auto-play, every start route showing
+                           --   it, the session-only position; and a simulation's routes into the
+                           --   fader (TS-2, docs/test-sim/2026-12-16/): a start during the ledger
+                           --   window's fade-out reversing it and docking the panel by the logical
+                           --   state, and OpenBank / CloseBank fading the session window
   test_vendor_sync.lua     -- one line of adoption over _kit/vendor_sync.lua; docs/test-cases.md
                            --   counts three cases: the two payload cases, plus the runner-mode
                            --   case kit revision 16 adds with no host change
@@ -436,8 +455,10 @@ tests/
 
 - `run.lua` builds the addon environment once by loading every source **in TOC order** — derived
   from the shipped `BankLedger.toc` through `Loader.tocFiles`, never from a second list maintained
-  by hand — then calls `NS:InitDB()`, `NS.Schema:Register()` and `NS.Ledger:Enable()` to mirror the
-  in-game `OnInitialize` / `OnEnable` lifecycle. It exposes `NS`, the mocks and the assertion helpers
+  by hand — then calls `NS:InitDB()`, `NS.ApplySkinChoice()`, `NS.Schema:Register()`,
+  `NS.Ledger:Enable()` and `NS.SessionWindow:Enable()` to mirror the in-game `OnInitialize` /
+  `OnEnable` lifecycle; the rest of `OnEnable` is `T.upFirst`'s (see
+  [Suite order and `--jobs`](#suite-order-and---jobs)). It exposes `NS`, the mocks and the assertion helpers
   to the suites through `_G.BL_TEST` (built by `Kit.expose`, so no suite file changed when the kit
   was adopted), runs each case under `pcall`, and exits non-zero on any failure.
 - `run.lua` also calls `Kit.setSurfaceSource` **before** `Kit.expose`, naming the live
@@ -457,7 +478,7 @@ tests/
   mode on through `spec.preview` when the ledger window is closed; left up, it kept the sample
   dataset on for every later case. It also publishes `BL_TEST.withoutFirstRunPicker(fn)`, which holds
   `NS.MaybeShowSkinPicker` off for a case about a profile act's own lines, repaints or bar, not the
-  picker's. `test_skin_picker.lua` and `test_skin_picker_preview.lua` drive the picker themselves.
+  picker's, and `BL_TEST.upFirst(test)`, which stands the addon up before a suite's first case. `test_skin_picker.lua` and `test_skin_picker_preview.lua` drive the picker themselves.
 - `_kit/loader.lua` reproduces the addon's two-vararg header by calling each chunk as
   `chunk("BankLedger", NS)` under an environment where WoW globals resolve to the mock table first
   and fall back to real `_G`. It also provides `Loader.tocFiles`, which is what removed the
@@ -512,6 +533,35 @@ test("Ledger.Diff: ...", function()
   assertEqual(#NS.Ledger.Diff(before, after, "BANK"), 1)
 end)
 ```
+
+### Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with
+`--shard I/N`. Every shard loads every suite file, so what a suite does at load time happens
+everywhere, but runs only its own contiguous slice of `SUITES`. `auto` picks N from the machine,
+so the slice boundaries move from one machine to the next, and **every suite has to stand on its
+own**: it may not lean on state an earlier suite left behind, and it must not leave behind state
+that breaks a later one. The kit's only hook is `afterSuite`; there is no before-suite hook, so the
+suite that needs a state sets it up itself, and the suite that moves one puts it back.
+
+The boot in `tests/run.lua` mirrors `addon:OnInitialize`'s store and skin steps (`NS:InitDB()`,
+then `NS.ApplySkinChoice()`, so the panel wears a new profile's `ignorePanel = true` from the first
+suite on) but never runs `addon:OnEnable`, which stands the Browser, the launcher and the rest up.
+A suite that reads a running addon wraps its `test` with `T.upFirst`:
+
+```lua
+local test = T.upFirst(T.test)   -- addon:OnEnable() once, before the suite's first case
+```
+
+`OnEnable`'s steps are idempotent, so in a serial run, where an earlier suite has stood the addon
+up, the wrap changes nothing. The same rule covers fixtures: `test_disabled.lua` registers inert
+LibDataBroker / LibDBIcon fakes where `test_launcher.lua` has not, the console row's case in
+`test_schema_runtime.lua` builds the debug console before it observes the seam, and the prune case
+in `test_lifecycle.lua` marks the first-run picker's timer done before it counts timers.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in `SUITES` in `tests/run.lua` and I the suite's place in it (prefix
+`KA0S_KIT_CLIENT=forever` for WoW Forever). Sweeping every I is the full isolation check.
 
 ## Writing tests
 

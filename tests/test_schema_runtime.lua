@@ -99,6 +99,11 @@ end)
 test("Schema:Set on a session-only row calls its own set, reacts and repaints, stores nothing", function()
   local row = S:FindRow("state.debugConsole")
   assertTrue(row ~= nil and row.sessionOnly == true, "precondition: the composed console row")
+  -- The console built before the seam is observed. Its first Show builds the frame, and the build's
+  -- Hide fires the visibility callback (core/DebugLogSetup.lua), one panel repaint that is the
+  -- build's and not the seam's. A serial run always had the console built by an earlier suite.
+  NS.DebugLog:Show()
+  NS.DebugLog:Hide()
   local log = observed(row, function() S:Set("state.debugConsole", true) end)
   S:Set("state.debugConsole", false)
   assertEqual(table.concat(log, " | "),
