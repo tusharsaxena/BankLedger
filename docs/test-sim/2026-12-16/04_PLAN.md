@@ -59,7 +59,7 @@ None of the approved rows. The older-feature carry-overs (2026-12-09 TS-8, TS-9,
 
 | ID | Priority | What | Status | Commit |
 |---|---|---|---|---|
-| TS-1 | P3 | Cases: test mode fades a closed ledger window in; the skin picker's preview entered during a fade-out treats the window as closed and its exit closes it | Done | TS2-1 commit (this ledger's first update) |
-| TS-2 | P3 | Cases: a `bank` start during the ledger window's fade-out reverses it and docks the panel; OpenBank / CloseBank fade the session window | Done | TS2-1 commit (this ledger's first update) |
-| TS-3 | P3 | Smoke rows LEDG-82 and SIM-20 | Not done | |
+| TS-1 | P3 | Cases: test mode fades a closed ledger window in; the skin picker's preview entered during a fade-out treats the window as closed and its exit closes it | Done | aa51f74 |
+| TS-2 | P3 | Cases: a `bank` start during the ledger window's fade-out reverses it and docks the panel; OpenBank / CloseBank fade the session window | Done | aa51f74 |
+| TS-3 | P3 | Smoke rows LEDG-82 and SIM-20 (Client: both, Results blank, listed in *Pending sign-off*; the Index ranges move to LEDG-1 – 82 and SIM-1 – 20) | Done | TS2-2 commit |
 | TS-4 | P3 | Doc lines (windows.md, testing.md), regenerated test-cases.md and badge, Documentation map confirmed | Not done | |
