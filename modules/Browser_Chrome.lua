@@ -264,13 +264,20 @@ function B.FoldedHeight(frame)
   return ((B.SKIN and B.SKIN.titleBarH) or 30) + 2
 end
 
+local TOP_POINTS = { TOPLEFT = true, TOP = true, TOPRIGHT = true }
+
+--- PinTop's guard: true when `frame` already hangs from a top point.
+local function hungFromTop(frame)
+  local point = frame and frame.GetPoint and frame:GetPoint(1)
+  return point ~= nil and TOP_POINTS[point] == true
+end
+
 --- Pin `frame` by its top-left where it already stands, against UIParent's top-left (the same point on
 --- both, the shape ApplyGeometry reads back), so a fold or an expand changes the height under the title
 --- bar and never moves it. A frame already hung from a top point, or one that cannot say where it is,
 --- is left alone.
 function B.PinTop(frame)
-  local point = frame and frame.GetPoint and frame:GetPoint(1)
-  if point == "TOPLEFT" or point == "TOP" or point == "TOPRIGHT" then return end
+  if hungFromTop(frame) then return end
   local l, t = coord(frame:GetLeft()), coord(frame:GetTop())
   local ui = UIParent
   local ul, ut = ui and coord(ui:GetLeft()), ui and coord(ui:GetTop())

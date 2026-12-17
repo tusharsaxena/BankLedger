@@ -187,10 +187,13 @@ test("fade: a second press during a fade-out reverses it rather than re-hiding (
 
 test("fade: 0 s is instant and the switch off is instant, both ways", function()
   -- red under: the window's show not reading this owner's config (the defaults would fade).
-  for _, profile in ipairs({
+  -- Hoisted out of the `for` header: lizard 1.24.0 drops a function literal that opens a multi-line
+  -- table inside a `for ... in` header, and the complexity suite counts that file blind.
+  local profiles = {
     function(s) s.fadeIn, s.fadeOut = 0, 0 end,
     function(s) s.fade = false end,
-  }) do
+  }
+  for _, profile in ipairs(profiles) do
     live(profile, function(ns, _, W)
       for _, w in ipairs(WINDOWS) do
         local f = w.open(ns)
