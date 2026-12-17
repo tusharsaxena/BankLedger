@@ -146,10 +146,8 @@ if not lib then
   -- R8B-GRIP): while it answers true the grip is hidden and a press is refused; the grip answers
   -- `grip:Sync()` (re-read, from NS.Util.ApplyMasterFrame on every lock route) and
   -- `grip:IsLocked()`, and the frame's OnShow re-reads it. The fold's `grip.__folded` is honored.
-  function NS.MakeResizable(f, opts)
-    if type(f) ~= "table" or type(CreateFrame) ~= "function" then return nil end
-    if type(f.SetResizable) ~= "function" or type(f.StartSizing) ~= "function" then return nil end
-    opts = type(opts) == "table" and opts or {}
+  -- MakeResizable's resizable switch and minimum bounds, through whichever setter the client has.
+  local function setResizeBounds(f, opts)
     local minW, minH = opts.minWidth or f:GetWidth(), opts.minHeight or f:GetHeight()
     f:SetResizable(true)
     if f.SetResizeBounds then
@@ -157,12 +155,23 @@ if not lib then
     elseif f.SetMinResize then
       f:SetMinResize(minW, minH)
     end
-    local grip = CreateFrame("Button", nil, f)
-    -- Above the window's content, at the library's GRIP_LEVEL offset (frame-layering-§3: a degraded
-    -- fallback reproduces the library's offsets), so the table rows (window + 3/4) under the
-    -- bottom-right corner cannot take the mouse over it.
+  end
+
+  -- Above the window's content, at the library's GRIP_LEVEL offset (frame-layering-§3: a degraded
+  -- fallback reproduces the library's offsets), so the table rows (window + 3/4) under the
+  -- bottom-right corner cannot take the mouse over it.
+  local function raiseGrip(f, grip)
     local base = type(f.GetFrameLevel) == "function" and f:GetFrameLevel()
     if type(base) == "number" then grip:SetFrameLevel(base + NS.Constants.LAYERS.LEVEL.GRIP) end
+  end
+
+  function NS.MakeResizable(f, opts)
+    if type(f) ~= "table" or type(CreateFrame) ~= "function" then return nil end
+    if type(f.SetResizable) ~= "function" or type(f.StartSizing) ~= "function" then return nil end
+    opts = type(opts) == "table" and opts or {}
+    setResizeBounds(f, opts)
+    local grip = CreateFrame("Button", nil, f)
+    raiseGrip(f, grip)
     grip:SetSize(16, 16)
     grip:SetPoint("BOTTOMRIGHT", -2, 2)
     grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
