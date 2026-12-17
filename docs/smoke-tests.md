@@ -1012,7 +1012,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   fading out, open the skin picker (`/bl skin`) and pick a skin's preview → the window fades back in
   with test mode's rows. Leave the preview → the window fades out and is gone. Put both durations back.
   **Fail:** a pop-in, a window left open after the preview it was opened for, or a Lua error. Added
-  2026-12-16. Result:
+  2026-12-16. Result: pass (owner-marked 2026-12-17)
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -1583,7 +1583,7 @@ failure.
   start bank` → the window fades back to full and the panel docks beside it, not floating. `/bl sim
   stop`, untick Lock frame and put both durations back. **Fail:** a pop-in, a panel left floating
   beside a shown window or docked to one fading out, a grip on the locked session window, or a Lua
-  error. Added 2026-12-16. Result:
+  error. Added 2026-12-16. Result: pass (owner-marked 2026-12-17)
 
 ## SKIN
 
