@@ -23,7 +23,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 82 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade |
+| LEDG-1 – 83 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name |
 | INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
@@ -1013,6 +1013,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   with test mode's rows. Leave the preview → the window fades out and is gone. Put both durations back.
   **Fail:** a pop-in, a window left open after the preview it was opened for, or a Lua error. Added
   2026-12-16. Result: pass (owner-marked 2026-12-17)
+- **LEDG-83. The title bars read the bare name (WT-BL).** Client: both. `/bl show` → the ledger
+  window's title bar reads **Bank Ledger**, not *Ka0s Bank Ledger*. Open a bank → the session window
+  reads **Bank Ledger - Current Banking Session**. `/bl sim` → the step panel reads **Bank Ledger -
+  SIM**. `/bl debug show` → the console reads **Bank Ledger — Debug**. The brand stays where the addon
+  sits beside others: the settings category and page headers, the key-binding header and the broker
+  label still read *Ka0s Bank Ledger*. **Fail:** any of these title bars reading *Ka0s Bank Ledger*,
+  or a Lua error. Added 2026-12-18. Result: pass (owner-marked 2026-12-19)
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
@@ -2494,3 +2501,7 @@ the owner: LEDG-82 (test mode and the skin picker's preview open the ledger wind
 preview closes the window it reopened mid fade-out) and SIM-20 (a simulation's windows fade: the start,
 the panel docking during a fade-out, the OpenBank and CloseBank steps, no grip on the locked session
 window). No signed-off check changed.
+
+Added by the window-titles run (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, 2026-12-18),
+awaiting the owner on both clients: LEDG-83 (the ledger, session, sim panel and debug console title
+bars read the bare name, WT-BL).

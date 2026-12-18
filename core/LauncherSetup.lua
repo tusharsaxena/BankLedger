@@ -83,7 +83,7 @@ NS.LOGO_ICON = ("Interface\\AddOns\\%s\\media\\logos\\%s.logo.128.tga")
 -- THE BRAND NAME, in the one place it is spelled after core/CoreSetup.lua's load-time
 -- missing-library clause (NS.LIBKA0S_MISSING loads before this file). `Ka0s <Name>`, plain text,
 -- no escape sequence of any kind. Every later surface reads it: the tooltip title (the library
--- draws it from `label`), the options parent title, both window titles and the purge popup. Two of
+-- draws it from `label`), the options parent title and the purge popup. Two of
 -- them MUST agree: the LDB object's `label` below (launcher-§1), and the disabled refusal line the
 -- slash gate renders (slash-commands-§7), which drops it into a colored line and can only do so
 -- safely because §1 forbids escapes here.
@@ -93,6 +93,13 @@ NS.LOGO_ICON = ("Interface\\AddOns\\%s\\media\\logos\\%s.logo.128.tga")
 -- leave the degraded arm rendering `nil is disabled` at the one moment a confused player is
 -- reading the line.
 NS.BRAND_NAME = "Ka0s Bank Ledger"
+
+-- THE PLAIN NAME, for every window title bar the addon draws (the ledger window, the Current
+-- Banking Session window and the sim panel): a title bar reads the addon's name without the brand
+-- word (owner, 2026-12-18; standalone-windows). NS.BRAND_NAME above keeps the brand where the addon
+-- is listed beside other addons. core/DebugLogSetup.lua loads before this file and spells the same
+-- plain name as the console's title.
+NS.BRAND_SHORT = "Bank Ledger"
 
 -- THE MENU'S TOGGLES ARE THE SLASH VERBS' OWN HANDLERS. NS.COMMANDS (settings/Schema.lua) is the
 -- one table `/bl` dispatches through, and it loads AFTER this file, so the lookup happens at click

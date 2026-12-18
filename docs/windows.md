@@ -220,7 +220,7 @@ skin's `foot.bg` (`S.Footer`) with its two strings in `text.disabled`.
 **The simulation step panel** (`BankLedgerSimPanel`) is `LibKa0s-Sim-1.0`'s, not this addon's: its
 rows, states, run controls, scenario picker, click-ahead and placement are the library's.
 `modules/Sim.lua` passes only the presentation fields (`NS.SimHost.PANEL`): the title
-*Ka0s Bank Ledger - SIM*, each step's label built from the real item (*Deposit 20 × Linen
+*Bank Ledger - SIM*, each step's label built from the real item (*Deposit 20 × Linen
 Cloth to Warband Bank*, with *(N recorded)* once the engine has recorded rows for it), its tooltip
 (what it moves, a lagged warband half, the client events it fires, and once played what it did and
 how many rows it recorded), the Start and Stop tooltips, and the `confirm` tick. Every start opens it,

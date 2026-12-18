@@ -1110,3 +1110,12 @@ do
     end)
   end)
 end
+-- The title bar reads the addon's name without the brand word (owner, 2026-12-18; WT-BL). The brand
+-- stays where the addon sits in a list beside others (settings, key bindings, the broker label).
+test("Browser: the title bar reads the bare name, Bank Ledger, never the Ka0s brand", function()
+  NS.Browser:Show()
+  local text = NS.Browser:GetWindow().title:GetText()
+  NS.Browser:Hide()
+  assertEqual(text, "Bank Ledger")
+  assertEqual(text, NS.BRAND_SHORT, "read from the one plain-name constant")
+end)

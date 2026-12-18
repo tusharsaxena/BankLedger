@@ -272,7 +272,7 @@ end)
 test("Launcher: the brand literal is spelled at NS.BRAND_NAME and the missing-library clause only",
 function()
   -- BankLedger-R-10. Every surface that shows the brand (the tooltip title, the options parent
-  -- title, the window titles, the purge popup) reads NS.BRAND_NAME. The one other literal is
+  -- title, the purge popup) reads NS.BRAND_NAME; the window titles read NS.BRAND_SHORT (WT-BL). The one other literal is
   -- core/CoreSetup.lua's NS.LIBKA0S_MISSING, which loads before core/LauncherSetup.lua declares the
   -- constant. Comments are stripped first: prose may name the brand, code may not re-spell it.
   --
