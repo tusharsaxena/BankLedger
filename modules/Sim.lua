@@ -384,7 +384,7 @@ function Host.PanelAnchor()
 end
 
 local PANEL = {
-  title = NS.BRAND_NAME .. " - SIM",
+  title = NS.BRAND_SHORT .. " - SIM",
   stepLabel = function(step, i, steps) return Host.StepLabel(step, i, steps) end,
   stepTip = function(step, i) return Host.StepTip(step, i) end,
   startTip = {

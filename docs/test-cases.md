@@ -617,7 +617,7 @@ Total.
 - LedgerTable: the whitelist confirmation names the tab the list actually lives on
 - LedgerTable: blacklisting from the row menu prints one line naming the item and where to manage it
 
-### test_browser.lua (53)
+### test_browser.lua (54)
 
 - Browser.ResolveCharFilter resolves the Current sentinel to the logged-in character
 - Browser.ResolveCharFilter passes ordinary character keys through
@@ -672,6 +672,7 @@ Total.
 - Browser: a simulation shows the sim strip with its scenario line, and never the badge
 - Browser: the strip's tooltip describes the simulation while one runs
 - Browser: a stop repaints the strip through the session listener
+- Browser: the title bar reads the bare name, Bank Ledger, never the Ka0s brand
 
 ### test_browser_views.lua (21)
 
@@ -769,7 +770,7 @@ Total.
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 - mode strips pass sim or onEnd, so the right-click menu has something to end (SF-F1)
 
-### test_sessionwindow.lua (43)
+### test_sessionwindow.lua (44)
 
 - SessionWindow drops the Date, Time and Character columns
 - SessionWindow keeps the seven data columns, in table order
@@ -814,6 +815,7 @@ Total.
 - SessionWindow: a simulation's visit shows the strip under the title bar and moves the rows
 - SessionWindow: the preview session carries the amber test strip, and turning it off hides it (TS-5)
 - SessionWindow: test mode puts no strip on the session window
+- SessionWindow: the title bar reads Bank Ledger - Current Banking Session, never the Ka0s brand
 
 ### test_insights.lua (79)
 
@@ -2288,12 +2290,12 @@ Total.
 | test_database.lua | 56 |
 | test_stats.lua | 52 |
 | test_ledgertable.lua | 66 |
-| test_browser.lua | 53 |
+| test_browser.lua | 54 |
 | test_browser_views.lua | 21 |
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
-| test_sessionwindow.lua | 43 |
+| test_sessionwindow.lua | 44 |
 | test_insights.lua | 79 |
 | test_export.lua | 45 |
 | test_debuglog.lua | 18 |
@@ -2361,4 +2363,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 4 |
-| **Total** | **1976** |
+| **Total** | **1978** |

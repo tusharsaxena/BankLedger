@@ -678,3 +678,13 @@ do
     assertFalse(shown, "test mode marked the session window")
   end)
 end
+-- WT-BL (owner, 2026-12-18): the session window's title is the bare name and its view, no brand.
+test("SessionWindow: the title bar reads Bank Ledger - Current Banking Session, never the Ka0s brand",
+function()
+  reset()
+  SW:StartSession("BANK_FRAME")
+  local f = SW:GetWindow()
+  local text = f and f.title:GetText()
+  SW:EndSession()
+  assertEqual(text, "Bank Ledger - Current Banking Session")
+end)

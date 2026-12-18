@@ -1038,7 +1038,7 @@ local function EnsureFrame()
 
   local title = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   title:SetPoint("CENTER")
-  title:SetText(NS.BRAND_NAME)
+  title:SetText(NS.BRAND_SHORT)
   frame.title = title
 
   local testBadge = titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
