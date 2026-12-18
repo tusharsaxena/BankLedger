@@ -1019,7 +1019,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   SIM**. `/bl debug show` → the console reads **Bank Ledger — Debug**. The brand stays where the addon
   sits beside others: the settings category and page headers, the key-binding header and the broker
   label still read *Ka0s Bank Ledger*. **Fail:** any of these title bars reading *Ka0s Bank Ledger*,
-  or a Lua error. Added 2026-12-18. Result:
+  or a Lua error. Added 2026-12-18. Result: pass (owner-marked 2026-12-19)
 ## INS
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
