@@ -1,0 +1,8 @@
+PL-R-BankLedger review fixes. Lenses: correctness (cache staleness), lifecycle/stand-down, UI state, perf gate stability.
+F1 Export.lua:297 InsightsJob stores stale Stats (medium): CONFIRMED. Fix: memo stamped at job creation, StatsStore only when Database:Fresh(memo, set). Test: Add mid-job -> StatsPeek nil.
+F2 Browser.lua:533 library SearchBox timer survives stand-down (low): CONFIRMED. Fix: onChange skips ApplyFilter when NS.IsStoodDown(), defers to next B:Show. Test: typed+disable -> 0 applies; enable+Show -> 1 apply with text.
+F3 Export.lua:297 duplicate of F1: CONFIRMED, same fix.
+F4 Export.lua:615 E:Open keeps stale build (low): CONFIRMED. Fix: E:Open calls E.CancelBuild. Test: reopen -> not building, button reset, old CSV never shown.
+F5 Export.lua:548 build lands during fade-out (low): CONFIRMED. Fix: close mark cancels before FadeHide; buildDone requires Util.FadeShown(frame). Test: simulated fade-out -> no copy window.
+F6 tests/perf.lua bankingRepaint flake (low): NOT A DEFECT. 6 runs 13.5-17.6 ms vs 32 limit; 61.5 ms spike is machine load; kit factor/KA0S_PERF_FACTOR is the documented slack.
+Gate: retail 2017/0/4, forever 1995/0/26, luacheck 0/0, perf 38 checks 0 over both profiles, max file 1376 lines.
