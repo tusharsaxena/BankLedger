@@ -139,6 +139,7 @@ local CEIL = {
   filterCharacter    = { bytes = 636100, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   searchApply        = { bytes = 665300, api = 45, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   suggestNames       = { bytes = 475100, api = 1471, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  suggestTyping      = { bytes = 86900, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sortColumn         = { bytes = 1001200, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   groupByTypeSub     = { bytes = 499500, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   groupByDay         = { bytes = 642500, api = 290, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -209,9 +210,17 @@ do
   B:SetSearchText("")
 end
 
--- The suggestion list's provider for a typed prefix (T6).
+-- The suggestion list's provider for a typed prefix (T6): the first ask walks the slice, and the
+-- asks while only the text changes rank the names kept from it (PL-R-BankLedger item 7).
 Bud:frame("suggestNames", function() return #B.SuggestNames("perf item 1") end, { iters = 8,
   ceilings = ceil("suggestNames") })
+do
+  local words, i = { "perf item 1", "perf item 12", "perf item 123", "gold", "perf" }, 0
+  Bud:frame("suggestTyping", function()
+    i = i % #words + 1
+    return #B.SuggestNames(words[i])
+  end, { iters = 10, ceilings = ceil("suggestTyping") })
+end
 
 -- A column sort (T8), cycling the item and type columns.
 do

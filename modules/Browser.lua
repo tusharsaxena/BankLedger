@@ -581,20 +581,36 @@ end
 --- The search box's suggestions: the distinct item names (and "Gold", when a gold movement is in
 --- the slice) among the rows the active tab's filter shows with the typed text set aside, each in the
 --- color the table paints it. A name is offered once, colored by the first row that carries it.
+---
+--- The distinct names are kept for the slice they came from (PL-R-BankLedger item 7): while only the
+--- typed text changes, a suggestion ask ranks the kept names instead of walking the slice again. The
+--- key is the filter with the text set aside, under the ledger's revision stamp; a skin switch drops
+--- them, since each carries the color it was built with. The library's list already asks once per
+--- burst of keys, after its own debounce.
+local suggestMemo = {}
+
 function B.SuggestNames(text)
   if trimLower(text) == "" then return {} end
   local f = B:CurrentFilter()
   f.text = nil
-  local seen, items = {}, {}
-  for _, e in ipairs(NS.Database:QueryList(dataset(), f)) do
-    local name = e.itemName
-    if type(name) == "string" and name ~= "" and not seen[name] then
-      seen[name] = true
-      items[#items + 1] = { text = name, value = name, color = suggestColor(e) }
+  local DB, set = NS.Database, dataset()
+  local key = DB.FilterKey(f)
+  if suggestMemo.key ~= key or not DB:Fresh(suggestMemo, set) then
+    local seen, items = {}, {}
+    for _, e in ipairs(DB:QueryList(set, f)) do
+      local name = e.itemName
+      if type(name) == "string" and name ~= "" and not seen[name] then
+        seen[name] = true
+        items[#items + 1] = { text = name, value = name, color = suggestColor(e) }
+      end
     end
+    suggestMemo.items, suggestMemo.key = items, key
+    DB:Stamp(suggestMemo, set)
   end
-  return B._rankSuggestions(items, text, SUGGEST_MAX)
+  return B._rankSuggestions(suggestMemo.items, text, SUGGEST_MAX)
 end
+
+if NS.Skin then NS.Skin.OnLooksChanged(function() suggestMemo.key = nil end) end
 
 --- A picked name: the search box reads exactly that name and the filter applies.
 function B.PickName(item)

@@ -305,3 +305,29 @@ test("costs: a kept pass paints at once, whatever the dataset's size", function(
     end)
   end)
 end)
+
+-- ── Suggestions reuse the slice they were built from (item 7) ──────────────────
+
+test("costs: the search suggestions walk the slice once while only the typed text changes", function()
+  -- red under: a full QueryList per suggestion ask (the audit's T6). The library's list already asks
+  -- once per burst, after its own debounce; this is the provider's half.
+  withWindow(function()
+    local first
+    local n = counting(function()
+      first = B.SuggestNames("li")
+      B.SuggestNames("lin")
+      B.SuggestNames("silk")
+    end)
+    assertEqual(n.queries, 1, "suggestion asks that walked the slice")
+    assertTrue(#first > 0 and first[1].text == "Linen Cloth", "the suggestions still rank the slice")
+    B.activeFilter.store = { GUILD_BANK = true }
+    n = counting(function() B.SuggestNames("li") end)
+    assertEqual(n.queries, 1, "a new filter must walk its own slice")
+    B.activeFilter.store = nil
+    DB:Add({ ts = NOW + 5, char = "Mock-Realm", classFile = "MAGE", kind = "ITEM", direction = "DEPOSIT",
+             store = "BANK", itemID = 9999, itemName = "Lindenwood Plank", quantity = 1 })
+    local names = {}
+    for _, it in ipairs(B.SuggestNames("lind")) do names[#names + 1] = it.text end
+    assertEqual(table.concat(names, ","), "Lindenwood Plank", "a recorded row reached the suggestions")
+  end)
+end)
