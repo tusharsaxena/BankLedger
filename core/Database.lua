@@ -532,6 +532,11 @@ end
 -- place. Never saved: a /reload starts every cache empty.
 local revision = 0
 
+-- The storage estimate's kept walk (Database:StorageStats, below) and the per-entry estimate, ahead
+-- of the writes that keep the estimate as a running total (PL-R-BankLedger item 8).
+local storageMemo = {}
+local estimateEntryBytes
+
 --- Move the revision: every cached view re-reads the ledger on its next ask.
 function Database:Touch()
   revision = revision + 1
@@ -626,9 +631,19 @@ end
 function Database:Add(entry)
   local ledger = self:Sink()
   if NS.State and NS.State.simLog then entry.sim = true end
+  -- The storage estimate is a running total: a row written to the stored ledger adds its own bytes
+  -- to a kept estimate rather than dropping it for a walk (item 8).
+  local keepStorage = ledger == NS.db.global.ledger and self:Fresh(storageMemo, ledger)
   ledger[#ledger + 1] = entry
   local index = #ledger
   revision = revision + 1
+  if keepStorage then
+    storageMemo.bytes = storageMemo.bytes + estimateEntryBytes(entry)
+    if entry.ts and (not storageMemo.firstTs or entry.ts < storageMemo.firstTs) then
+      storageMemo.firstTs = entry.ts
+    end
+    self:Stamp(storageMemo, ledger)
+  end
   if NS.bus then
     NS.bus:SendMessage(NS.MSG.ENTRY_ADDED, entry, index)
   end
@@ -740,9 +755,27 @@ function Database:Export(filter)
   return out
 end
 
+local function announceLedgerChanged()
+  if NS.bus then NS.bus:SendMessage(NS.MSG.LEDGER_CHANGED) end
+end
+
 local function fireLedgerChanged()
   revision = revision + 1
-  if NS.bus then NS.bus:SendMessage(NS.MSG.LEDGER_CHANGED) end
+  announceLedgerChanged()
+end
+
+-- A rebuild-and-swap removal (Delete, PruneOld) under the running storage total: `kept` replaces the
+-- stored ledger, `removedBytes` and `keptFirst` were summed as the rebuild walked it, and the kept
+-- estimate moves by them, stamped BEFORE the message goes out, so a listener that asks for the
+-- figure reads it without a walk. A stale estimate is simply left to the next ask's walk.
+local function swapLedger(kept, removedBytes, keptFirst)
+  local fresh = Database:Fresh(storageMemo, NS.db.global.ledger)
+  NS.db.global.ledger = kept
+  revision = revision + 1
+  if fresh then
+    storageMemo.bytes, storageMemo.firstTs = storageMemo.bytes - removedBytes, keptFirst
+    Database:Stamp(storageMemo, kept)
+  end
 end
 
 -- Public LedgerChanged emitter for non-Database owners of a visible-ledger change (NS.Filters calls
@@ -772,12 +805,18 @@ end
 -- Returns the number removed; fires LedgerChanged.
 function Database:Delete(pred)
   local ledger = NS.db.global.ledger
-  local kept, removed = {}, 0
+  local kept, removed, removedBytes, keptFirst = {}, 0, 0, nil
   for _, e in ipairs(ledger) do
-    if pred(e) then removed = removed + 1 else kept[#kept + 1] = e end
+    if pred(e) then
+      removed = removed + 1
+      removedBytes = removedBytes + estimateEntryBytes(e)
+    else
+      kept[#kept + 1] = e
+      if e.ts and (not keptFirst or e.ts < keptFirst) then keptFirst = e.ts end
+    end
   end
-  NS.db.global.ledger = kept
-  fireLedgerChanged()
+  swapLedger(kept, removedBytes, keptFirst)
+  announceLedgerChanged()
   -- A user-initiated delete of recorded data (the History row menu), so debug-logging-§8 wants it
   -- traced: one line per act, carrying the count, the same [Data] tag DeleteAt and Purge use.
   if NS.State.debug and NS.Debug then
@@ -813,14 +852,24 @@ end
 -- Rough per-entry byte cost as written to the SavedVariables .lua file. WoW gives addons no way to
 -- read the real on-disk file size, so this estimates: a fixed overhead covering key names, table
 -- syntax and numeric fields, plus the length of each string field.
+--
+-- No table per row (PL-R-BankLedger item 8, GC): the eight string fields are added one by one, where
+-- each call used to gather them into a fresh table first (the audit's rank 10).
+-- Written out field by field: a variable-key loop over a name list measured slower than the table
+-- it replaced, and the constant-key reads below are not.
 local ENTRY_OVERHEAD = 192
-local function estimateEntryBytes(e)
+local isType = type   -- one upvalue read per row, not eight global lookups
+function estimateEntryBytes(e)
+  local type = isType
   local n = ENTRY_OVERHEAD
-  local strFields = { e.itemLink, e.itemName, e.zone, e.subzone, e.char, e.itemType,
-                      e.itemSubType, e.guild }
-  for _, s in ipairs(strFields) do
-    if type(s) == "string" then n = n + #s end
-  end
+  local s = e.itemLink if type(s) == "string" then n = n + #s end
+  s = e.itemName if type(s) == "string" then n = n + #s end
+  s = e.zone if type(s) == "string" then n = n + #s end
+  s = e.subzone if type(s) == "string" then n = n + #s end
+  s = e.char if type(s) == "string" then n = n + #s end
+  s = e.itemType if type(s) == "string" then n = n + #s end
+  s = e.itemSubType if type(s) == "string" then n = n + #s end
+  s = e.guild if type(s) == "string" then n = n + #s end
   return n
 end
 
@@ -829,8 +878,9 @@ end
 --
 -- The walk is kept under the ledger's revision stamp (item 3): the footer asks on every open and tab
 -- switch, the settings History tab on every render, and the stored ledger moves far less often.
--- `days` is worked out per ask, since the clock moves when the ledger does not.
-local storageMemo = {}
+-- `days` is worked out per ask, since the clock moves when the ledger does not. Database:Add,
+-- Delete and PruneOld keep it as a running total (item 8), so only a first ask, a /reload or a
+-- write they do not cover (a purge, a profile swap, the backfill's in-place fill) walks again.
 
 --- The walk itself: the earliest timestamp and the byte estimate over the stored ledger.
 function Database:StorageWalk(ledger)
@@ -878,16 +928,24 @@ function Database:PruneOld()
   end
   local cutoff = time() - days * 86400
   local ledger = NS.db.global.ledger
-  local kept = {}
+  local kept, removedBytes, keptFirst = {}, 0, nil
   for _, e in ipairs(ledger) do
-    if (e.ts or 0) >= cutoff then kept[#kept + 1] = e end
+    if (e.ts or 0) >= cutoff then
+      kept[#kept + 1] = e
+      if e.ts and (not keptFirst or e.ts < keptFirst) then keptFirst = e.ts end
+    else
+      removedBytes = removedBytes + estimateEntryBytes(e)
+    end
   end
   local removed = #ledger - #kept
-  NS.db.global.ledger = kept
   -- Only when a row actually went. A retention pass runs on every login and on every retention
   -- change, and a LedgerChanged with nothing changed repaints both windows and the Insights
   -- charts for no reason. The `days == 0` early return above is the other half of the same rule.
-  if removed > 0 then fireLedgerChanged() end
+  -- With nothing removed the stored table stays as it is, so every view kept over it stays good.
+  if removed > 0 then
+    swapLedger(kept, removedBytes, keptFirst)
+    announceLedgerChanged()
+  end
   if NS.State.debug and NS.Debug then
     NS.Debug("Prune", "retention %sd: removed %s entries", tostring(days), tostring(removed))
   end

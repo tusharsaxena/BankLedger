@@ -331,3 +331,57 @@ test("costs: the search suggestions walk the slice once while only the typed tex
     assertEqual(table.concat(names, ","), "Lindenwood Plank", "a recorded row reached the suggestions")
   end)
 end)
+
+-- ── The storage estimate (item 8) ──────────────────────────────────────────────
+
+test("costs: the storage walk builds no table per row", function()
+  -- red under: estimateEntryBytes' per-row { e.itemLink, e.itemName, ... } (the audit's rank 10).
+  local rows = fixture()
+  for i = #rows + 1, 4000 do rows[i] = rows[(i % 30) + 1] end
+  DB:StorageWalk(rows)
+  collectgarbage("collect")
+  collectgarbage("stop")
+  local kb0 = collectgarbage("count")
+  DB:StorageWalk(rows)
+  local kb = collectgarbage("count") - kb0
+  collectgarbage("restart")
+  assertTrue(kb < 8, ("walking 4,000 rows allocated %.0f KB"):format(kb))
+end)
+
+test("costs: a recorded row, a delete and a prune move the estimate with no walk", function()
+  -- red under: every write dropping the kept estimate, so the next ask walks the whole ledger.
+  withWindow(function()
+    local function walked(fn)
+      return counting(function() fn(); DB:StorageStats() end).storage
+    end
+    DB:StorageStats()
+    local function truth()
+      local first, bytes = DB:StorageWalk(NS.db.global.ledger)
+      return first, bytes
+    end
+    assertEqual(walked(function()
+      DB:Add({ ts = NOW + 9, char = "Mock-Realm", classFile = "MAGE", kind = "ITEM",
+               direction = "DEPOSIT", store = "BANK", itemID = 2589, itemName = "Linen Cloth",
+               quantity = 1, zone = "Valdrakken" })
+    end), 0, "walks after a recorded row")
+    local _, bytes = truth()
+    assertEqual(DB:StorageStats().bytes, bytes, "the running total after a recorded row")
+    assertEqual(walked(function() DB:Delete(function(e) return e.store == "GUILD_BANK" end) end), 0,
+      "walks after a delete")
+    _, bytes = truth()
+    assertEqual(DB:StorageStats().bytes, bytes, "the running total after a delete")
+    local savedDays = NS.db.global.settings.retentionDays
+    NS.db.global.settings.retentionDays = 1
+    local ok, err = pcall(function()
+      local w = walked(function() DB:PruneOld() end)
+      assertEqual(w, 0, "walks after a prune")
+      local first
+      first, bytes = truth()
+      assertEqual(DB:StorageStats().bytes, bytes, "the running total after a prune")
+      assertEqual(DB:StorageStats().count, #NS.db.global.ledger, "the count after a prune")
+      assertTrue(first == nil or first >= mocks.time() - 86400, "the earliest row after a prune")
+    end)
+    NS.db.global.settings.retentionDays = savedDays
+    if not ok then error(err, 0) end
+  end)
+end)

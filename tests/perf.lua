@@ -134,7 +134,7 @@ local Bud = PB.new{ counters = {
 -- both kit profiles, the larger of the two) plus about 2%, rounded up. A count that has to grow
 -- moves its row in the same commit, and the commit says why.
 local CEIL = {
-  ledgerFirstOpen    = { bytes = 3658000, api = 738, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
+  ledgerFirstOpen    = { bytes = 2678700, api = 738, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
   ledgerReopen       = { bytes = 400200, api = 50, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   filterCharacter    = { bytes = 636100, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   searchApply        = { bytes = 665300, api = 45, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
@@ -156,6 +156,8 @@ local CEIL = {
   insightsAgain      = { bytes = 1183300, api = 661, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportClick        = { bytes = 138400, api = 2, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   exportLands        = { bytes = 11390700, api = 10451, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 21 },
+  bankingRepaint     = { bytes = 649300, api = 60, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  storageWalk        = { bytes = 0, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 1 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportFirstOpen    = { bytes = 147900, api = 26, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 822700, api = 277, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -374,6 +376,25 @@ do
   if E.__copyWindow then E.__copyWindow:GetFrame():Hide() end
   ef:Hide()
 end
+
+-- The live repaint while banking (T13): one recorded row on History, then the coalesced repaint
+-- its EntryAdded schedules (B:ScheduleLedgerRefresh, a 0 s timer). The storage figure moves as a
+-- running total (PL-R-BankLedger item 8), so the repaint walks nothing for it.
+do
+  local n = 0
+  Bud:transition("bankingRepaint", function()
+    n = n + 1
+    DB:Add({ ts = NOW + n, char = ME, classFile = "MAGE", kind = "ITEM", direction = "DEPOSIT",
+             store = "BANK", itemID = 100001, itemName = "Perf Item 001", quality = 1,
+             itemType = "Tradegoods", itemSubType = "Cloth", quantity = 1, zone = "Perfville" })
+    mocks.__fireTimers()
+  end, { iters = 4, ceilings = ceil("bankingRepaint") })
+end
+
+-- The storage walk on its own (a first ask, the settings History tab after a /reload): no table
+-- per row (item 8).
+Bud:frame("storageWalk", function() DB:StorageWalk(NS.db.global.ledger) end, { iters = 4,
+  ceilings = ceil("storageWalk") })
 
 win:Hide()
 
