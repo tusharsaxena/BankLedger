@@ -385,3 +385,61 @@ test("costs: a recorded row, a delete and a prune move the estimate with no walk
     if not ok then error(err, 0) end
   end)
 end)
+
+-- ── The [TIMING] lines (the baseline's step 4) ─────────────────────────────────
+
+local function timed(fn)
+  local D = NS.DebugLog
+  local before = {}
+  for _, t in ipairs(D:Timings()) do before[t.label] = t.count end
+  fn()
+  local moved = {}
+  for _, t in ipairs(D:Timings()) do
+    if (t.count or 0) > (before[t.label] or 0) then moved[t.label] = (t.count or 0) - (before[t.label] or 0) end
+  end
+  return moved
+end
+
+test("costs: the window opens, tab switches and the export build are timed", function()
+  -- red under: no D:OpenTimer at the opens and transitions the in-game budgets are read from.
+  local moved = timed(function()
+    withWindow(function()
+      B:SelectTab("Insights")
+      B:SelectTab("History")
+      B:OpenExport()
+      local ef = NS.Export:GetWindow()
+      ef:Hide()
+    end)
+  end)
+  assertEqual(moved["ledger window open"], 1, "the ledger window's open")
+  assertEqual(moved["tab Insights"], 1, "the switch to Insights")
+  assertTrue((moved["tab History"] or 0) >= 1, "the switch to History")
+  assertEqual(moved["export open"], 1, "the export dialog's open")
+  assertTrue(not moved["tab nil"], "a stray label")
+  moved = timed(function()
+    muted(function()
+      NS.SessionWindow:Show()
+      NS.SessionWindow:Hide()
+    end)
+  end)
+  if NS.SessionWindow:Enabled() then
+    assertEqual(moved["session window open"], 1, "the session window's open")
+  end
+end)
+
+test("costs: the diagnostics report lists the timing section and the long-frame watch is wanted", function()
+  local names = {}
+  for _, s in ipairs(NS.Diagnostics.Sections()) do names[s[1]] = s[2] end
+  assertTrue(names.timing ~= nil, "no timing section")
+  assertEqual(names.timing, NS.DebugLog.TimingSection)
+  -- The watch costs nothing until logging is on: turning it on sets the OnUpdate, off clears it.
+  local D, was = NS.DebugLog, NS.State.debug
+  muted(function() D:SetEnabled(true) end)
+  local w = D:__longFrameWatcher()
+  local watching = w ~= nil and w:GetScript("OnUpdate") ~= nil
+  muted(function() D:SetEnabled(false) end)
+  local cleared = w == nil or w:GetScript("OnUpdate") == nil
+  NS.State.debug = was   -- the flag as it was, with no OnUpdate left behind for later suites
+  assertTrue(watching, "D:WatchLongFrames(true) was not asked for")
+  assertTrue(cleared, "the watch outlived logging")
+end)

@@ -107,8 +107,20 @@ local function paintIncoming(name, repaint)
   end
 end
 
+-- The [TIMING] lines the in-game budgets are read from (DebugLogTiming 1, LibKa0s v1.137.0): one per
+-- window open and one per tab switch, through D:OpenTimer. A switch inside B:Show is part of the
+-- open's line, not a line of its own (`opening`).
+local opening = false
+local NO_TIMER = { Mark = function() end, Done = function() end }
+local function openTimer(label, kind)
+  local D = NS.DebugLog
+  return (D and D.OpenTimer and D:OpenTimer(label, kind)) or NO_TIMER
+end
+B._openTimer = openTimer
+
 function B:SelectTab(name)
   if not frame then return end
+  local timer = (not opening) and openTimer("tab " .. tostring(name), "transition") or NO_TIMER
   local prev = lastTab
   lastTab = name
   -- A folded window keeps every pane down (MIN-BL): the expand shows the active one (foldLayout).
@@ -132,6 +144,7 @@ function B:SelectTab(name)
   B:UpdateFooter()
   B:UpdateDbSize()
   if NS.State.debug and NS.Debug then NS.Debug("UI", "tab -> %s", tostring(name)) end
+  timer:Done()
 end
 
 local function CreateTabStrip()
@@ -1263,14 +1276,22 @@ function B:Show()
     end
     return
   end
+  local timer = openTimer("ledger window open", "open")
   local f = EnsureFrame()
+  timer:Mark("frame")
   -- Through the fader (FF-2, LibKa0s#98): a fade-in, or the reversal of a fade-out under way.
   NS.Util.FadeShow(f)
   -- Eager-build the History pane so the table attaches and matchCount is fresh — the shared footer
   -- then reads correctly even when the window opens straight onto the Insights tab.
   BuildPane("History")
-  B:SelectTab(lastTab)
+  timer:Mark("history")
+  opening = true
+  local ok, err = pcall(B.SelectTab, B, lastTab)
+  opening = false
+  if not ok then error(err, 0) end
+  timer:Mark("tab")
   B:UpdateTestStrip()
+  timer:Done()
 end
 
 function B:Hide()

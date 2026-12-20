@@ -192,6 +192,11 @@ end })
 
 NS.DebugLog = lib:New(descriptor)
 
+-- The long-frame watch (DebugLogTiming 1, LibKa0s v1.137.0): a [TIMING] line for every frame over
+-- LONG_FRAME_MS (100 ms), naming the last timed open. Wanted for the session; the library sets its
+-- one OnUpdate only while logging is on, so with logging off it costs nothing per frame.
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end
+
 -- The global debug sink, republished under the name all 29 call sites already use. A plain dot
 -- function on the instance, so it needs no self and binds bare.
 NS.Debug = NS.DebugLog.Debug

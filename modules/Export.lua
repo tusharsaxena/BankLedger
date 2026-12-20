@@ -439,18 +439,27 @@ local function startBuild(job)
   return false
 end
 
-local function exportClick()
-  if building then return end
+local function writeNow()
   local job = config.job and config.job(dataset)
   if job then
     local rows = (job.entries and #job.entries) or (job.statsJob and #job.statsJob.set) or 0
     local big = not job.small and rows > E.STEP_ROWS
-    if big and Stepper and startBuild(job) then return end
+    if big and Stepper and startBuild(job) then return "stepped" end
     while not job:Step() do end
-    return showCopy(job.text)
+    showCopy(job.text)
+    return "written"
   end
   local serialize = config.csv or function(d) return E:CSV(d) end
   showCopy(serialize(selectedData()))
+  return "written"
+end
+
+local function exportClick()
+  if building then return end
+  local D = NS.DebugLog
+  local timer = D and D.OpenTimer and D:OpenTimer("export csv", "transition")
+  local how = writeNow()
+  if timer then timer:Done(how) end
 end
 
 -- A flat-skin action button for the export modal, matching the Browser bar buttons.
@@ -605,6 +614,9 @@ function E:GetWindow() return frame end
 
 function E:Open(cfg)
   config = cfg or {}
+  -- Its [TIMING] line (DebugLogTiming 1); the Export click's own is exportClick's, below.
+  local D = NS.DebugLog
+  local timer = D and D.OpenTimer and D:OpenTimer("export open", "open")
   local f = EnsureFrame()
   -- Re-read on every open: the modal is built once and lives for the session, so a master
   -- setting changed while it was closed would otherwise never reach it.
@@ -612,5 +624,6 @@ function E:Open(cfg)
   if f.titleFS then f.titleFS:SetText(config.title or "Export") end
   centerOnBrowser(f)
   NS.Util.FadeShow(f)   -- through the fader (FF-2, LibKa0s#98)
+  if timer then timer:Done() end
   return f
 end

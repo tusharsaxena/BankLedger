@@ -42,6 +42,11 @@ install*; [`docs/testing.md`](docs/testing.md) answers *how to verify* — neith
   `media/fonts/JetBrainsMono-Regular.ttf`; the bytes are `libs/LibKa0s/media/fonts/` now, resolved
   through `core/MediaSetup.lua` and registered with LibSharedMedia by the library. Nothing under
   `media/fonts/` remains.
+- **Large data: none** (performance-§14). Bank Ledger has no LoadOnDemand dependency and reads neither
+  ForeverDB nor QuestieDB, so it schedules no large load and its diagnostics report has no load line.
+  Its one large store is its own ledger (SavedVariables, read by the client at load); the walks over
+  it that could run long are stepped or kept (`docs/performance.md`). `tests/run.lua` declares the
+  kit's `test_foreverdb_loads` suite, which holds the tree to that.
 - The logo art under `media/logos/` is an **asset, not a dependency**: it ships in the package and
   needs no tooling to use.
 

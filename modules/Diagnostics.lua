@@ -319,5 +319,7 @@ function X.Sections()
     { "ledger", X.Ledger }, { "capture", X.Capture }, { "session", X.Session }, { "sim", X.Sim },
     { "scan", X.Scan }, { "windows", X.Windows }, { "launcher", X.Launcher },
     { "environment", X.Environment },
+    -- The [TIMING] counts of this session's timed opens and transitions (DebugLogTiming 1).
+    { "timing", NS.DebugLog and NS.DebugLog.TimingSection or function() end },
   }
 end

@@ -843,11 +843,15 @@ function SW:Show()
   -- General visibility (options-ui-§15), the addon-wide gate. Distinct from :Enabled(), which is
   -- this ONE window's own switch: either alone keeps it off screen.
   if not NS.Util.VisibilityAllows() then return end
+  -- Its [TIMING] line (DebugLogTiming 1), as the ledger window's (modules/Browser.lua).
+  local D = NS.DebugLog
+  local timer = D and D.OpenTimer and D:OpenTimer("session window open", "open")
   local f = ensureFrame()
   self:UpdateTestStrip()
   self:Refresh()
   -- Through the fader (FF-2, LibKa0s#98): a fade-in, or the reversal of a fade-out under way.
   NS.Util.FadeShow(f)
+  if timer then timer:Done() end
 end
 
 function SW:Hide()
