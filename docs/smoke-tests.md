@@ -21,13 +21,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | PANEL-1 – 37 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
-| COMBAT-1 – 9 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
+| COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 84 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
-| INS-1 – 20 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
+| LEDG-1 – 87 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
+| INS-1 – 22 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
-| DIAG-1 – 35 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab |
+| DIAG-1 – 36 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab |
 | SIM-1 – 20 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session, the sample "you", the windows fading in and out |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 18 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat, the fallback grip following Lock frame |
@@ -534,6 +534,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   itself, not on the next event. Leave combat → both come back. Set Only in combat, pull again → the
   ledger window shows at the pull. Set it back to Always. Wrong: a window up through the fight under
   Only out of combat, or none at the pull under Only in combat. Added 2026-12-08. Result:
+- **COMBAT-10. The login retention pass waits for combat (PL-R-BankLedger item 9).** Client: both.
+  Logging is off at every login, so `/reload`, run `/bl debug on` at once and pull a training dummy
+  within five seconds of the load, staying in combat past that mark → no `[Prune]`
+  line while in combat (with logging on in time, a *login retention pass held: in combat* line), and
+  `/bl diagnostics` in combat reads *held for combat=yes* on the retention line. Leave combat → about
+  a second later the `[Prune]` line appears. **Fail:** a `[Prune]` line mid-fight, no prune after
+  combat, or a Lua error. Added 2026-12-20. Result:
 
 ## CAPT
 
@@ -1029,6 +1036,29 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   **Fail:** no "x" with text in the box, an "x" on an empty box, the table lagging a second
   pause after typing or after the click, or a Lua error. Added 2026-12-20. Result:
 ## INS
+- **LEDG-85. A big ledger stays smooth on History (PL-R-BankLedger step 3).** Client: both. Use a
+  ledger of several thousand rows (a long-played account, or `/bl test` for the sample). `/bl show`,
+  close, `/bl show` again → the reopen is instant. Sort by a column, pick a Character, type a search,
+  set Group: Day and fold and unfold a day → each answers without a visible hitch. Group: Day heads
+  each group with the right local date (check a row near midnight against its Time cell), including
+  across a daylight-saving change if the ledger has one. With the bank open, move an item → its row
+  appears and the settings History tab's storage line counts it. **Fail:** a visible stall on a
+  reopen or a fold, a row under the wrong day, a recorded row missing until a reload, or a Lua
+  error. Added 2026-12-20. Result:
+- **LEDG-86. Export builds a big CSV behind "Preparing…" (PL-R-BankLedger item 6).** Client: both.
+  On a ledger of more than 1,000 rows, open Export, pick All Data and press **Export to CSV** → the
+  button reads *Preparing…* for a moment (no freeze), then the copy window opens with every row; a
+  second press while it reads Preparing does nothing. Do it again on Insights → the same, with the
+  Insights CSV. Press it, then close the dialog before the copy window opens → no copy window opens
+  and the button reads *Export to CSV* next time. A small export (Current View with a narrow filter)
+  opens the copy window at once. **Fail:** a freeze on the press, a CSV missing rows, a copy window
+  after the close, the button stuck on Preparing, or a Lua error. Added 2026-12-20. Result:
+- **LEDG-87. Search suggestions keep up with typing (PL-R-BankLedger item 7).** Client: both. On a
+  big ledger, type an item name into the search box letter by letter, then delete back → the list
+  under the box follows without a stutter and still ranks the names as before. Change the Character
+  filter and type again → the list offers only that character's names. Move an item at the bank,
+  then type its name → it is offered. **Fail:** a stutter per key, a name from outside the filter, a
+  newly recorded item missing, or a Lua error. Added 2026-12-20. Result:
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
   (date range, busiest day). Hover each → what it counts. No value or biggest-move card. Result: pass (owner-marked 2026-10-10)
@@ -1089,6 +1119,18 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   the mouse moves over that element. Drag the window to the right edge of the screen → the tips open
   left of it. **Fail:** a tip that follows the cursor, a tip over the charts, or lost text. Added
   2026-11-18. Result:
+- **INS-21. Insights shows a loading state while a big pass runs (PL-R-BankLedger item 4).** Client:
+  both. On a ledger of more than 3,000 rows (`/bl test` is smaller, so use a real one), switch to
+  Insights → the tab answers at once with a loading indicator at the top of the pane, and the cards
+  and charts arrive a moment later with the footer's count; no freeze on the click. Switch back to
+  History and to Insights again → the charts paint at once (kept). Change a filter on Insights → the
+  loading indicator shows again, then the new figures. **Fail:** a freeze on the switch, an indicator
+  that never goes, stale figures after the filter, or a Lua error. Added 2026-12-20. Result:
+- **INS-22. Leaving Insights mid-pass drops it (PL-R-BankLedger item 4).** Client: both. On the same
+  big ledger, switch to Insights and at once back to History, or close the window → nothing paints
+  later and no error appears. Reopen on Insights → the pass starts again and lands. Enter combat
+  while the indicator shows → it holds and finishes after combat. **Fail:** charts drawn on History,
+  a pass that never finishes, or a Lua error. Added 2026-12-20. Result:
 
 ## FILT
 
@@ -1407,6 +1449,15 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Master controls → *Debug console* twice quickly → the second tick brings a fading console back.
   **Fail:** a library window that ignores this addon's setting, the console checkbox out of step with
   the console, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
+- **DIAG-36. [TIMING] lines and the timing section (PL-R-BankLedger, LibKa0s v1.137.0).** Client:
+  both. `/bl debug on`, then `/bl show`, switch to Insights and back, open Export and press Export
+  to CSV, and open the session window (`/bl session` or the bank) → the console has one `[TIMING]`
+  line for each: *ledger window open (first)*, *tab Insights*, *tab History*, *export open*, *export
+  csv* and *session window open*, each with its ms and heap change, and *(over the N ms budget)* only
+  where one ran long. `/bl diagnostics` → the report ends with a *timing* section listing each label
+  with its count. With logging on, a frame over 100 ms adds a *long frame* line naming the last
+  timed open; with logging off nothing is written. **Fail:** a missing line
+  or section, lines written with logging off, or a Lua error. Added 2026-12-20. Result:
 
 ## SIM
 
@@ -2513,3 +2564,9 @@ window). No signed-off check changed.
 Added by the window-titles run (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, 2026-12-18),
 awaiting the owner on both clients: LEDG-83 (the ledger, session, sim panel and debug console title
 bars read the bare name, WT-BL).
+
+Added by the perf loads run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-BankLedger
+step 3, 2026-12-20), awaiting the owner on both clients: LEDG-85 (a big ledger stays smooth on History),
+LEDG-86 (Export behind Preparing…), LEDG-87 (suggestions keep up with typing), INS-21 and INS-22
+(the Insights loading state and leaving it mid-pass), DIAG-36 ([TIMING] lines and the timing
+section) and COMBAT-10 (the login retention pass waits for combat).

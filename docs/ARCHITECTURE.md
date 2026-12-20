@@ -565,6 +565,33 @@ Every visual element paints through the `LibKa0s-Skin-1.0` facade with this addo
 (skinning-§3). The seam, what each surface paints, the gate's facts and the intentional exceptions
 are in **[skins.md](skins.md)**.
 
+## Stepped and kept work (performance-§13)
+
+The owner's budgets (2026-12-19) are a first open within 50 ms, a transition or any later frame
+within 16 ms and a step of stepped work within 5 ms. Three kinds of work keep a 5,000-row ledger
+inside them (PL-R-BankLedger, step 3):
+
+- **Kept by the ledger's revision.** `core/Database.lua` keeps a revision that `Database:Add` and
+  every LedgerChanged bump, plus `Touch`, `Fresh`, `Stamp` and `FilterKey`. The kept Stats passes
+  (`StatsCached`, eight slices), the sorted and filtered History list and its groups
+  (`modules/LedgerTable.lua`), the filter dropdowns' option lists, the search suggestions' names and
+  the storage estimate all answer from what they kept until the revision or their own key moves.
+  The storage estimate is a running total: Add, Delete and PruneOld move it with no walk.
+- **Stepped.** The Insights Stats pass over a dataset past `I.STEP_ROWS` (3,000) runs a step a
+  frame through LibKa0s-Stepper-1.0 behind the pane's `LoadingState`; the Export to CSV build past
+  `E.STEP_ROWS` (1,000) rows does the same while the button reads "Preparing…". Both pause in combat
+  (the Stepper's rule), and closing the window or modal, leaving the tab and the stand-down cancel
+  them. `Database:StatsJob`, `Export:CSVJob` and `Export:InsightsJob` are the jobs; `Stats` and
+  `CSV` run the same job to its end, so one-pass and stepped results match byte for byte.
+- **Cheaper per row.** The day clock (`Util.NewDayClock`, one `date()` read per UTC day rather than
+  per row), the sort's reused key arrays and per-entry key memos, and a storage estimate with no
+  table per row.
+
+The login retention pass waits for combat to end (`addon:ResumeCleanup`). In game the debug console
+writes a `[TIMING]` line for each window open and tab switch (`D:OpenTimer`) and one for every frame
+over 100 ms while logging is on (`D:WatchLongFrames`), and `/bl diagnostics` ends with the
+session's timing counts. Figures and what is not stepped: [performance.md](performance.md).
+
 ## Known Limitations
 
 - **Currency movements are not recorded, and are not planned.**
@@ -597,6 +624,12 @@ are in **[skins.md](skins.md)**.
 - **The simulated warband deposit's event list is unverified on 12.1.5.** `D.EVENTS` in
   `modules/SimDrivers.lua` is built from the best documented knowledge; the real sequence is an
   owner in-client check (`docs/smoke-tests.md` SIM-10), and a difference is a one-line data fix.
+
+- **The History table's own refresh is not stepped.** A new filter, search or sort over a large
+  ledger sorts and groups in one frame; offline at 5,000 rows it measures 14-21 ms
+  ([performance.md](performance.md), *Not stepped*).
+- **The export's copy window holds the whole CSV.** It is neither capped nor paged; a very large
+  export is a few MB of text in one edit box.
 
 Each of these is a decision with its reasoning; see **[scope.md](scope.md)**.
 
