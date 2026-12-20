@@ -439,6 +439,35 @@ test("LedgerTable:GroupEntries emits the exact key and label for every group mod
   end
 end)
 
+test("LedgerTable:GroupEntries by Day asks date() about the days, not twice a row", function()
+  -- PL-R-BankLedger item 1: the Day arm called FormatDate and date("%Y-%m-%d") per row (the audit's
+  -- rank 4, 44 ms at 5,000 rows). The day clock reads the offset once per UTC day block.
+  -- Dies under: the per-row date() pair back in GROUP_OF.day.
+  local saved, calls = mocks.date, 0
+  mocks.date = function(...) calls = calls + 1 return saved(...) end
+  local rows = {}
+  for i = 1, 400 do rows[i] = e({ ts = NOW - i * 1800 }) end   -- 400 rows over about 8 days
+  local ok, list = pcall(function()
+    local out
+    withGroup("day", function() out = LT:GroupEntries(rows) end)
+    return out
+  end)
+  mocks.date = saved
+  assertTrue(ok, tostring(list))
+  assertTrue(calls <= 2 * 10 + 2 * 10, "grouping 400 rows by Day asked date() " .. calls .. " times")
+  -- And the groups are the calendar days date() names, labeled as the Date column labels them.
+  for _, item in ipairs(list) do
+    if item.kind == "header" then
+      local first
+      for _, r in ipairs(rows) do
+        if "day\001" .. os.date("%Y-%m-%d", r.ts) == item.key then first = r break end
+      end
+      assertTrue(first ~= nil, "a Day group no row belongs to: " .. item.key)
+      assertEqual(item.label, "Day: " .. NS.Util.FormatDate(first.ts))
+    end
+  end
+end)
+
 test("LedgerTable:GroupEntries defaults a missing group value rather than dropping the entry",
 function()
   local cases = {

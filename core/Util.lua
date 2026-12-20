@@ -28,6 +28,76 @@ function Util.FormatDate(ts)
   return date("%d-%b-%Y", ts or 0)
 end
 
+-- ── The day clock: local day, hour and weekday from arithmetic (PL-R-BankLedger, CACHE + GC) ──
+-- Database:Stats and the table's group-by-Day arm asked the client's date() once or twice PER ROW
+-- (about 3 us a call; at 20,000 rows that was ~118 ms of a 174 ms Stats pass, the audit's rank 1).
+-- What a row needs is its LOCAL calendar day, its hour and its weekday, and those are arithmetic
+-- once the local offset is known: local = ts + offset. The offset only moves at a daylight-saving
+-- switch, so it is read once per UTC day block (two date() calls, at the block's first and last
+-- second), and a block the switch falls inside asks date() per row as before. Exact everywhere,
+-- half-hour and 45-minute zones included, since nothing is rounded to an hour.
+--
+-- The day's two strings are pure functions of the local day number, so they are memoized for the
+-- session: DAY_KEY ("2026-07-11", the stats and group key) and DAY_LABEL (FormatDate's "11-Jul-2026").
+-- Both are formatted in UTC ("!") from the day's own midnight, which is the same calendar day.
+
+-- Days from 1970-01-01 to the civil date y-m-d (proleptic Gregorian; H. Hinnant's days_from_civil).
+local dayFloor = math.floor
+local function daysFromCivil(y, m, d)
+  if m <= 2 then y = y - 1 end
+  local era = dayFloor(y / 400)
+  local yoe = y - era * 400
+  local doy = dayFloor((153 * ((m + 9) % 12) + 2) / 5) + d - 1
+  return era * 146097 + yoe * 365 + dayFloor(yoe / 4) - dayFloor(yoe / 100) + doy - 719468
+end
+
+-- The local offset in seconds at `ts`, as the client's own date("*t") reads it.
+local function localOffset(ts)
+  local t = date("*t", ts)
+  return daysFromCivil(t.year, t.month, t.day) * 86400 + t.hour * 3600 + t.min * 60 + t.sec - ts
+end
+Util._localOffset = localOffset   -- tests/test_util.lua
+
+local DAY_KEY, DAY_LABEL = {}, {}
+
+--- The ISO key ("%Y-%m-%d") of local day number `dayNum`, memoized.
+function Util.DayKey(dayNum)
+  local s = DAY_KEY[dayNum]
+  if not s then s = date("!%Y-%m-%d", dayNum * 86400); DAY_KEY[dayNum] = s end
+  return s
+end
+
+--- FormatDate's label ("%d-%b-%Y") of local day number `dayNum`, memoized.
+function Util.DayLabel(dayNum)
+  local s = DAY_LABEL[dayNum]
+  if not s then s = date("!%d-%b-%Y", dayNum * 86400); DAY_LABEL[dayNum] = s end
+  return s
+end
+
+local DayClock = {}
+DayClock.__index = DayClock
+
+--- A day clock for ONE pass (a Stats pass, a grouping): its offset memo starts empty, so a zone the
+--- player changed mid-session is read afresh by the next pass.
+function Util.NewDayClock()
+  return setmetatable({ offsets = {} }, DayClock)
+end
+
+--- `ts` -> local day number, hour (0..23) and weekday (0..6, Sunday 0), as date("*t", ts) gives them.
+function DayClock:Fields(ts)
+  local block = dayFloor(ts / 86400)
+  local off = self.offsets[block]
+  if off == nil then
+    local a = localOffset(block * 86400)
+    off = (a == localOffset(block * 86400 + 86399)) and a or false
+    self.offsets[block] = off
+  end
+  local loc = ts + (off or localOffset(ts))
+  local dayNum = dayFloor(loc / 86400)
+  -- 1970-01-01 was a Thursday: day 0 is weekday 4.
+  return dayNum, dayFloor((loc - dayNum * 86400) / 3600), (dayNum + 4) % 7
+end
+
 -- A date-range key → a `from` epoch timestamp (nil = no lower bound / "all"). "today" is the
 -- current calendar day; "7d"/"30d" are rolling windows. Shared by the Browser date filter and the
 -- Insights range selector so the two can't drift.

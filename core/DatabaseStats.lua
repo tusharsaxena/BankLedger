@@ -36,6 +36,7 @@ local function newAccumulator()
     firstTs = nil, lastTs = nil,
     itemsDeposited = 0, itemsWithdrawn = 0,
     moneyIn = 0, moneyOut = 0,
+    clock = NS.Util.NewDayClock(),
   }
 end
 
@@ -135,21 +136,20 @@ local function accumulateItem(A, e, store, dir, qty)
 end
 
 -- Day, hour-of-day and weekday buckets plus the first/last timestamp span.
+-- The local day, hour and weekday come from the pass's day clock (NS.Util.NewDayClock): the local
+-- offset is read once per UTC day block, not date() twice a row (PL-R-BankLedger item 1).
 local function accumulateTime(A, e, qty)
   if not e.ts then return end
-  local day = date("%Y-%m-%d", e.ts)
+  local dayNum, hour, wd = A.clock:Fields(e.ts)
+  local day = NS.Util.DayKey(dayNum)
   A.byDay[day] = (A.byDay[day] or 0) + 1
   if e.kind == "MONEY" then A.moneyByDay[day] = (A.moneyByDay[day] or 0) + qty end
   if not A.firstTs or e.ts < A.firstTs then A.firstTs = e.ts end
   if not A.lastTs or e.ts > A.lastTs then A.lastTs = e.ts end
-  -- Hour-of-day and weekday, for the "when do I actually visit the bank" strips. `wday` is
-  -- 1-based with Sunday = 1; normalized to 0..6 so it indexes a plain weekday-label array.
-  local t = date("*t", e.ts)
-  if t then
-    A.byHour[t.hour] = (A.byHour[t.hour] or 0) + 1
-    local wd = (t.wday or 1) - 1
-    A.byWeekday[wd] = (A.byWeekday[wd] or 0) + 1
-  end
+  -- Hour-of-day and weekday, for the "when do I actually visit the bank" strips. The weekday is
+  -- 0..6 with Sunday = 0, so it indexes a plain weekday-label array.
+  A.byHour[hour] = (A.byHour[hour] or 0) + 1
+  A.byWeekday[wd] = (A.byWeekday[wd] or 0) + 1
 end
 
 local function accumulateChar(A, e, store, dir)

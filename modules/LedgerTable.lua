@@ -252,6 +252,10 @@ end
 -- MODULE-LEVEL, built once at file load: groupOf runs once per entry inside BuildDisplayList, over
 -- a ledger that can be thousands of rows, so the dispatch must allocate nothing per call. It also
 -- replaces up to eight string comparisons with one hash lookup.
+-- The day clock of the grouping under way: GroupEntries makes a fresh one per pass (a zone change
+-- reaches the next pass), and the Day arm reads it.
+local dayClock
+
 local GROUP_OF = {
   store = function(e)
     return C.StoreLabel[e.store] or e.store or "Unknown", e.store or "?"
@@ -275,9 +279,12 @@ local GROUP_OF = {
     local c = e.char or "Unknown"
     return c, c
   end,
-  -- The key stays ISO (stable, unique per calendar day); the label matches the Date column.
+  -- The key stays ISO (stable, unique per calendar day); the label matches the Date column. Both
+  -- come off GroupEntries' day clock (dayClock below): the offset once per UTC day block and each
+  -- day's two strings once, never date() twice a row (PL-R-BankLedger item 1).
   day = function(e)
-    return NS.Util.FormatDate(e.ts or 0), date("%Y-%m-%d", e.ts or 0)
+    local dayNum = dayClock:Fields(e.ts or 0)
+    return NS.Util.DayLabel(dayNum), NS.Util.DayKey(dayNum)
   end,
 }
 
@@ -395,6 +402,7 @@ function LT:GroupEntries(entries)
   local sortFn = col and col.sortFn
   local prefix = GROUP_PREFIX[groupBy] or "?"
 
+  if groupBy == "day" then dayClock = NS.Util.NewDayClock() end
   local order, byKey = {}, {}
   for _, e in ipairs(entries) do
     local key, valueLabel, groupOrder = groupOf(groupBy, e)

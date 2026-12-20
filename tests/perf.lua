@@ -141,6 +141,8 @@ local CEIL = {
   suggestNames       = { bytes = 475100, api = 1471, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   sortColumn         = { bytes = 2676800, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   groupByTypeSub     = { bytes = 2777400, api = 41, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  groupByDay         = { bytes = 2920600, api = 290, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  statsPass          = { bytes = 1417200, api = 125, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
   groupFold          = { bytes = 2776700, api = 41, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   windowFold         = { bytes = 10000, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -210,9 +212,17 @@ do
   end, { iters = 6, ceilings = ceil("sortColumn") })
 end
 
--- Group by Type & Sub-type (T7); group by Day is over budget and arrives with its fix.
+-- Group by Type & Sub-type (T7).
 Bud:repaint("groupByTypeSub", function() LT:SetGroupBy("typesub") end, { iters = 4,
   setup = function() LT:SetGroupBy("none") end, ceilings = ceil("groupByTypeSub") })
+
+-- Group by Day (T7): the day clock's arm (PL-R-BankLedger item 1), no date() per row.
+Bud:repaint("groupByDay", function() LT:SetGroupBy("day") end, { iters = 4,
+  setup = function() LT:SetGroupBy("none") end, ceilings = ceil("groupByDay") })
+LT:SetGroupBy("typesub")
+
+-- One Stats pass over the whole ledger, on its own: the figure every Insights row is built on.
+Bud:frame("statsPass", function() DB:Stats({}) end, { iters = 4, ceilings = ceil("statsPass") })
 
 -- A group header fold and unfold (T9), on the grouping above.
 do
