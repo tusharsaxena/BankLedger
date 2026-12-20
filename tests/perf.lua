@@ -153,6 +153,8 @@ local CEIL = {
   insightsStatsStepped = { bytes = 1278600, api = 151, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
   historyReturn      = { bytes = 396900, api = 53, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   insightsAgain      = { bytes = 1183300, api = 661, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  exportClick        = { bytes = 138400, api = 2, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  exportLands        = { bytes = 11390700, api = 10451, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 21 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportFirstOpen    = { bytes = 147900, api = 26, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 822700, api = 277, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -345,11 +347,23 @@ do
   LT:HideRowMenu()
 end
 
--- The Export dialog's first open (W4): the dialog alone; the Copy click's build is step 3's.
+-- The Export dialog's first open (W4), then its Export to CSV click over All Data (5,000 rows):
+-- the click's own frame starts the stepped build (PL-R-BankLedger item 6), and every frame until the
+-- copy window shows is held to the 16 ms frame budget. The last of them joins the text and hands it
+-- to the copy window; the client's EditBox SetText of a few MB is not in the mock's figure.
 Bud:open("exportFirstOpen", function() B:OpenExport() end, { ceilings = ceil("exportFirstOpen") })
 do
-  local ef = NS.Export:GetWindow()
-  if ef then ef:Hide() end
+  local E = NS.Export
+  local ef = E:GetWindow()
+  local function building() return E.IsBuilding ~= nil and E.IsBuilding() end
+  Bud:transition("exportClick", function() ef.csvBtn:GetScript("OnClick")(ef.csvBtn) end, {
+    ceilings = ceil("exportClick") })
+  Bud:stepped("exportLands", function()
+    clientFrame()
+    return not building()
+  end, { budget = PB.BUDGETS.frame, ceilings = ceil("exportLands") })
+  if E.__copyWindow then E.__copyWindow:GetFrame():Hide() end
+  ef:Hide()
 end
 
 win:Hide()

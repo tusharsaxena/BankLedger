@@ -179,7 +179,7 @@ local BUS_MODULES = { "Ledger", "Browser", "SessionWindow", "Insights" }
 -- AceTimer level alone is not enough: each module remembers its own handle and refuses to schedule
 -- while one is outstanding, so a handle left behind a stand-down is a debounce that never fires
 -- again after the stand-up.
-local TIMER_MODULES = { "Ledger", "Browser", "Insights", "Backfill" }
+local TIMER_MODULES = { "Ledger", "Browser", "Insights", "Backfill", "Export" }
 
 -- 1. EVERY TIMER. AceTimer's own cancel-all takes the handles, and each module drops the handle it
 --    remembers so the next stand-up can schedule again. The retention prune's handle is the addon
