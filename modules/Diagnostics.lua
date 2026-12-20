@@ -76,8 +76,8 @@ function X.State(out)
   local st = NS.State or {}
   out:add("State", "test mode=%s sample rows=%s", testMode(),
     type(st.testRecords) == "table" and #st.testRecords or 0)
-  out:add("State", "retention prune: done this session=%s armed=%s", yn(st.cleanupDone),
-    yn(st.cleanupPending ~= nil))
+  out:add("State", "retention prune: done this session=%s armed=%s held for combat=%s",
+    yn(st.cleanupDone), yn(st.cleanupPending ~= nil), yn(st.cleanupCombat))
   out:add("State", "simulation=%s dataset=%s", yn(NS.Sim and NS.Sim:IsActive()),
     NS.Database and NS.Database:DatasetKind() or "?")
 end

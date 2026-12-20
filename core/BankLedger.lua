@@ -186,7 +186,9 @@ local TIMER_MODULES = { "Ledger", "Browser", "Insights", "Backfill", "Export" }
 --    object's own, so it is dropped here: the next PEW after a stand-up re-arms it.
 local function cancelTimers(ad)
   if ad and ad.CancelAllTimers then ad:CancelAllTimers() end
-  if NS.State then NS.State.cleanupPending, NS.State.pickerPending = nil, nil end
+  if NS.State then
+    NS.State.cleanupPending, NS.State.pickerPending, NS.State.cleanupCombat = nil, nil, nil
+  end
   -- The skin notice's combat retry (core/SkinSetup.lua): the cancel-all took its handle, and this
   -- drops the wait with it, so the notice can wait again after the stand-up (BLS-4).
   if NS.CancelSkinNotice then NS.CancelSkinNotice() end
@@ -341,6 +343,37 @@ function addon:OnCombatChanged(event)
   if entering and NS.Sim then NS.Sim:Stop("combat") end
   local hid, shown = NS.Util.ApplyVisibility(entering)
   traceCombat(entering, hid, shown, endedTest)
+  if not entering then self:ResumeCleanup() end
+end
+
+-- The login's retention pass (PruneOld, then the backfill) walks and rewrites the stored ledger, so
+-- it never runs in combat (performance-§14, PL-R-BankLedger item 9): a timer that falls due in combat
+-- marks the pass held and returns, and PLAYER_REGEN_ENABLED arms it again on a short timer, so the
+-- walk never lands in the regen frame itself (performance-§13).
+local CLEANUP_DELAY, CLEANUP_AFTER_COMBAT = 5, 1
+
+local function runCleanup()
+  local st = NS.State
+  st.cleanupPending = nil
+  if NS.IsStoodDown and NS.IsStoodDown() then return end
+  if InCombatLockdown and InCombatLockdown() then
+    st.cleanupCombat = true
+    if debugOn() then NS.Debug("Prune", "login retention pass held: in combat") end
+    return
+  end
+  st.cleanupDone = true
+  if NS.Database and NS.Database.PruneOld then NS.Database:PruneOld() end
+  -- After the prune, so it never resolves a row the prune is about to take (BankLedger#2).
+  if NS.Backfill and NS.Backfill.Run then NS.Backfill:Run() end
+end
+
+--- Arm the held retention pass again once combat has ended (no-op when none is held).
+function addon:ResumeCleanup()
+  local st = NS.State
+  if not (st and st.cleanupCombat) or st.cleanupDone or st.cleanupPending then return end
+  if not self.ScheduleTimer then return end
+  st.cleanupCombat = nil
+  st.cleanupPending = self:ScheduleTimer(runCleanup, CLEANUP_AFTER_COMBAT)
 end
 
 -- Retention cleanup and the first-run skin picker's check run once per session, deferred off the
@@ -365,14 +398,9 @@ function addon:OnEnterWorld()
   -- latch is set only when the prune actually runs, so a stand-down inside the five seconds
   -- POSTPONES the prune to the next PLAYER_ENTERING_WORLD rather than skipping it for the session.
   -- PruneOld writes SavedVariables, so the body still checks the latch as a belt behind the cancel.
-  st.cleanupPending = self:ScheduleTimer(function()
-    st.cleanupPending = nil
-    if NS.IsStoodDown and NS.IsStoodDown() then return end
-    st.cleanupDone = true
-    if NS.Database and NS.Database.PruneOld then NS.Database:PruneOld() end
-    -- After the prune, so it never resolves a row the prune is about to take (BankLedger#2).
-    if NS.Backfill and NS.Backfill.Run then NS.Backfill:Run() end
-  end, 5)
+  -- In combat when it falls due, the pass is held for PLAYER_REGEN_ENABLED (runCleanup, above).
+  if st.cleanupCombat then return end
+  st.cleanupPending = self:ScheduleTimer(runCleanup, CLEANUP_DELAY)
   -- Deferred work, held (debug-logging-§8). Its flush is PruneOld's own [Prune] line, which it
   -- writes on every run, retention off included; a stand-down inside the window says "postponed".
   if debugOn() then NS.Debug("Prune", "login retention pass armed: runs in 5s") end

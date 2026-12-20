@@ -316,3 +316,35 @@ test("backfill: a ledger with nothing to fill writes no line (quiet steady state
     assertFalse(hasLine(lines, "[Backfill]"), table.concat(lines, " | "))
   end)
 end)
+
+test("backfill: a login into combat holds the prune and the pass until combat ends", function()
+  -- PL-R-BankLedger item 9 (performance-§14: a login timer that walks SavedVariables is
+  -- combat-gated). red under: the 5 s timer pruning and backfilling mid-fight. The deferred pass
+  -- runs on a timer after PLAYER_REGEN_ENABLED, never in the regen frame itself (performance-§13).
+  local st, db, bf = NS.State, NS.Database, NS.Backfill
+  local saved = { st.cleanupDone, st.cleanupPending, st.cleanupCombat, db.PruneOld, bf.Run,
+                  mocks.InCombatLockdown }
+  local order, inCombat = {}, true
+  db.PruneOld = function() order[#order + 1] = "prune" end
+  bf.Run = function() order[#order + 1] = "backfill" end
+  mocks.InCombatLockdown = function() return inCombat end
+  st.cleanupDone, st.cleanupPending, st.cleanupCombat = false, nil, nil
+  clearQueue()
+  local ok, err = pcall(function()
+    NS.addon:OnEnterWorld()
+    mocks.__fireTimers()
+    assertEqual(#order, 0, "the login pass ran in combat")
+    inCombat = false
+    NS.addon:OnCombatChanged("PLAYER_REGEN_ENABLED")
+    assertEqual(#order, 0, "the held pass ran in the regen frame")
+    mocks.__fireTimers()
+    assertEqual(table.concat(order, ","), "prune,backfill", "the held pass after combat")
+    NS.addon:OnCombatChanged("PLAYER_REGEN_ENABLED")
+    mocks.__fireTimers()
+    assertEqual(#order, 2, "the pass ran twice")
+  end)
+  db.PruneOld, bf.Run, mocks.InCombatLockdown = saved[4], saved[5], saved[6]
+  st.cleanupDone, st.cleanupPending, st.cleanupCombat = saved[1], saved[2], saved[3]
+  clearQueue()
+  if not ok then error(err, 0) end
+end)
