@@ -52,6 +52,9 @@ local SUITES = {
   -- Kit revision 68's TOC-comment path gate (toc-file-§5): every core/modules/settings path a
   -- comment line of a root TOC names resolves to a tracked file.
   { name = "test_toc_paths", dir = "tests/_kit/" },
+  -- Kit revision 78's ForeverDB load gate (performance-§14): no own LoadAddOn of ForeverDB; the
+  -- library's scheduler is the one caller.
+  { name = "test_foreverdb_loads", dir = "tests/_kit/" },
 }
 
 -- The vendored library, every file of libs/LibKa0s/LibKa0s.xml in XML order. DERIVED FROM THE XML

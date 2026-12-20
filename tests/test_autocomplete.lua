@@ -73,10 +73,13 @@ local function texts(items)
 end
 
 -- Type into the real search box as a player would: the text lands, the client fires
--- OnTextChanged with userInput, and the debounces run out.
+-- OnTextChanged with userInput, and the debounces run out. The library's own typing debounce
+-- (Widgets SearchBox, LibKa0s v1.137.0) is flushed first, so the host's 0.2 s one is armed before
+-- the timers run, the same order the client's clock gives.
 local function typeText(text)
   B._search:SetText(text)
   B._search:__fire("OnTextChanged", true)
+  mocks.LibStub("LibKa0s-Widgets-1.0").SearchFlush(B._search)
   mocks.__fireTimers()
 end
 
