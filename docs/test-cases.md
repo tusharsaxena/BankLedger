@@ -626,7 +626,7 @@ Total.
 - LedgerTable:SortEntries lowers a text key once per entry until the ledger moves
 - LedgerTable:GroupEntries folds a group without grouping the list again
 
-### test_browser.lua (55)
+### test_browser.lua (56)
 
 - Browser.ResolveCharFilter resolves the Current sentinel to the logged-in character
 - Browser.ResolveCharFilter passes ordinary character keys through
@@ -656,6 +656,7 @@ Total.
 - one grip implementation per arm: neither window hand-builds a grip
 - Browser:ExportWidth leaves the Export button a usable width
 - Browser: a burst of search keystrokes costs ONE filter application, on the box's debounce
+- Browser: a search typed just before the stand-down applies nothing once stood down
 - Browser: a view swap and a picked name each cost ONE filter application
 - Browser: the search box carries the library's clear mark, and a click clears the search at once
 - Browser: a 20-stack deposit repaints the window once, not twenty times
@@ -930,7 +931,7 @@ Total.
 - InsightsWidgets.BuildBackToBackRows characterization: the three opts hooks
 - InsightsWidgets.BuildBackToBackRows characterization: nothing in, nothing out
 
-### test_export.lua (49)
+### test_export.lua (52)
 
 - Export:CSV emits a header row even with no data
 - Export:CSV emits one row per entry
@@ -981,6 +982,9 @@ Total.
 - Export: a large export builds a step a frame behind Preparing, then shows the copy window
 - Export: closing the modal cancels the build, and a small export is written at once
 - Export: the Insights job reuses the kept Stats pass and writes InsightsCSV's text
+- Export: an Insights job whose ledger moved under it does not file its pass as fresh
+- Export: reopening the modal for another tab drops the build under way
+- Export: a build that lands while the modal fades out shows nothing
 
 ### test_debuglog.lua (18)
 
@@ -2331,7 +2335,7 @@ Total.
 | test_database.lua | 56 |
 | test_stats.lua | 56 |
 | test_ledgertable.lua | 70 |
-| test_browser.lua | 55 |
+| test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
 | test_browser_costs.lua | 18 |
 | test_autocomplete.lua | 17 |
@@ -2339,7 +2343,7 @@ Total.
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
 | test_insights.lua | 79 |
-| test_export.lua | 49 |
+| test_export.lua | 52 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 61 |
 | test_schema_runtime.lua | 18 |
@@ -2406,4 +2410,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2013** |
+| **Total** | **2017** |

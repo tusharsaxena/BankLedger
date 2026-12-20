@@ -500,6 +500,8 @@ end
 -- setSearchQuiet, which mutes onChange for the one call. The library's SetText path drops any
 -- typed change still waiting, so nothing stale runs later either.
 local searchMuted = false
+-- A typed change that landed while stood down: applied by the next B:Show.
+local searchDeferred = false
 
 local function setSearchQuiet(box, text)
   if not box then return end
@@ -946,6 +948,10 @@ function B:BuildFilterBar(bar)
     onChange = function(t)
       if searchMuted then return end
       B.activeFilter.text = searchClause(t)
+      -- The box's debounce is a library timer the stand-down's CancelPending cannot reach: a change
+      -- typed just before it keeps the text and skips the query on a stood-down addon; the next
+      -- B:Show applies it (PL-R-BankLedger review fixes).
+      if NS.IsStoodDown and NS.IsStoodDown() then searchDeferred = true; return end
       ApplyFilter()
     end,
   })
@@ -1290,6 +1296,7 @@ function B:Show()
   opening = false
   if not ok then error(err, 0) end
   timer:Mark("tab")
+  if searchDeferred then searchDeferred = false; ApplyFilter() end
   B:UpdateTestStrip()
   timer:Done()
 end

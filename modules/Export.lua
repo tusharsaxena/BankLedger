@@ -278,15 +278,18 @@ end
 
 --- The Insights CSV as a job: the kept Stats pass for `filter` when there is one, else a stepped
 --- Database:StatsJob, then the (small) sectioned document. `job.small` marks one with nothing left
---- to step, which the modal writes at once.
+--- to step, which the modal writes at once. A stepped pass is kept (Database:StatsStore) only when
+--- the ledger stood still while it ran (`memo`), as Insights' own stepped pass checks.
 local InsightsJob = {}
 InsightsJob.__index = InsightsJob
 
 function E:InsightsJob(filter)
   local DB = NS.Database
   local kept = DB.StatsPeek and DB:StatsPeek(filter)
-  return setmetatable({ filter = filter, stats = kept, small = kept ~= nil,
-                        statsJob = (not kept) and DB:StatsJob(filter) or nil }, InsightsJob)
+  local statsJob = (not kept) and DB:StatsJob(filter) or nil
+  return setmetatable({ filter = filter, stats = kept, small = kept ~= nil, statsJob = statsJob,
+                        memo = statsJob and DB.Stamp and DB:Stamp({}, statsJob.set) or nil },
+                      InsightsJob)
 end
 
 function InsightsJob:Step(budgetMs)
@@ -294,7 +297,10 @@ function InsightsJob:Step(budgetMs)
   if not self.stats then
     if not self.statsJob:Step(budgetMs) then return false end
     self.stats = self.statsJob.result
-    if NS.Database.StatsStore then NS.Database:StatsStore(self.filter, self.stats) end
+    local DB = NS.Database
+    if DB.StatsStore and self.memo and DB:Fresh(self.memo, self.statsJob.set) then
+      DB:StatsStore(self.filter, self.stats)
+    end
     if budgetMs then return false end
   end
   self.text = E:InsightsCSV(self.stats)
@@ -405,7 +411,8 @@ local function buildDone()
   local job = building
   building = nil
   setPreparing(false)
-  if job and job.text then showCopy(job.text) end
+  -- Not for a modal already closing: a fade-out runs before OnHide (and its cancel) fires.
+  if job and job.text and NS.Util.FadeShown(frame) then showCopy(job.text) end
 end
 
 --- Whether a stepped build is under way.
@@ -545,7 +552,10 @@ local function EnsureFrame()
   local marks
   if NS.Browser and NS.Browser.HeaderMarks then
     local close
-    close, marks = NS.Browser:HeaderMarks(frame, tbar, function() NS.Util.FadeHide(frame) end, { companion = true })
+    close, marks = NS.Browser:HeaderMarks(frame, tbar, function()
+      E.CancelBuild()   -- now, not when the fade-out ends and OnHide fires
+      NS.Util.FadeHide(frame)
+    end, { companion = true })
     frame.closeBtn = close   -- the suite fires this to prove the close ROUTE, not just Hide()
   end
   -- The header on the modal's band, as the ledger window's (modules/Browser.lua EnsureFrame, R5-WIN).
@@ -613,6 +623,8 @@ end
 function E:GetWindow() return frame end
 
 function E:Open(cfg)
+  -- A build under way belongs to the config it was started for (a reopen from the other tab).
+  E.CancelBuild()
   config = cfg or {}
   -- Its [TIMING] line (DebugLogTiming 1); the Export click's own is exportClick's, below.
   local D = NS.DebugLog

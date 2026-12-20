@@ -471,6 +471,34 @@ test("Browser: a burst of search keystrokes costs ONE filter application, on the
   assertEqual(B.ScheduleApplyFilter, nil, "the host's own typing debounce is still there")
 end)
 
+-- The box's debounce is a library C_Timer.After the stand-down's CancelPending walk cannot reach
+-- (PL-R-BankLedger review fixes). A change typed just before a stand-down must not run the filter
+-- (a full query, sort and group) on the stood-down addon's hidden window.
+test("Browser: a search typed just before the stand-down applies nothing once stood down", function()
+  -- red under: onChange calling ApplyFilter with no stand-down check.
+  B:Show()
+  local box = B._search
+  local total = countingFilter(function()
+    mocks.__timers = setmetatable({}, getmetatable(mocks.__timers))
+    typeKey(box, "linen")
+    NS.Schema:Set("settings.enabled", false)
+    mocks.__now = (mocks.__now or 0) + 1
+    mocks.__fireTimers()
+  end)
+  NS.Schema:Set("settings.enabled", true)
+  local text
+  local onShow = countingFilter(function()
+    B:Show()
+    text = B.activeFilter.text
+  end)
+  B:SetSearchText("")
+  mocks.__timers = setmetatable({}, getmetatable(mocks.__timers))
+  B:Hide()
+  assertEqual(total, 0, "the typed change applied on a stood-down addon")
+  assertEqual(onShow, 1, "the next open did not apply the text the box held")
+  assertEqual(text, "linen")
+end)
+
 -- In the client SetText fires OnTextChanged (userInput false), which the box hands to onChange at
 -- once. The mock does not, so the echo is put back here for the cases that set the box from code.
 local function withClientEcho(box, fn)

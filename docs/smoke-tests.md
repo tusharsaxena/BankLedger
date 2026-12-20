@@ -1033,7 +1033,8 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   "x" → a "Clear" tooltip. Click it → the box empties, keeps the keys, the "x" goes and the table
   shows every row at once. Set a filter and a search, then press the bar's **Clear** → the whole tab
   view resets as before (it stays the view reset). Pick a suggested name → it applies at once.
-  **Fail:** no "x" with text in the box, an "x" on an empty box, the table lagging a second
+  Type a search and at once `/bl disable`, then `/bl enable` and `/bl show` → the table is filtered
+  by the text the box holds. **Fail:** no "x" with text in the box, an "x" on an empty box, the table lagging a second
   pause after typing or after the click, or a Lua error. Added 2026-12-20. Result:
 ## INS
 - **LEDG-85. A big ledger stays smooth on History (PL-R-BankLedger step 3).** Client: both. Use a
@@ -1050,7 +1051,9 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   button reads *Preparing…* for a moment (no freeze), then the copy window opens with every row; a
   second press while it reads Preparing does nothing. Do it again on Insights → the same, with the
   Insights CSV. Press it, then close the dialog before the copy window opens → no copy window opens
-  and the button reads *Export to CSV* next time. A small export (Current View with a narrow filter)
+  and the button reads *Export to CSV* next time. Press it on History, then (still Preparing) click
+  the Insights tab and the bar's **Export** → the dialog reads *Export Insights*, the button *Export
+  to CSV*, and no History CSV opens. A small export (Current View with a narrow filter)
   opens the copy window at once. **Fail:** a freeze on the press, a CSV missing rows, a copy window
   after the close, the button stuck on Preparing, or a Lua error. Added 2026-12-20. Result:
 - **LEDG-87. Search suggestions keep up with typing (PL-R-BankLedger item 7).** Client: both. On a
