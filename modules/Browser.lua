@@ -119,6 +119,10 @@ function B:SelectTab(name)
     NS.Skin.SetTabSelection(frame.tabs[t], active)
   end
   BuildPane(name)
+  -- A stepped Insights pass belongs to the tab it was started for (PL-R-BankLedger item 4).
+  if name ~= "Insights" and NS.Insights and NS.Insights.CancelStepped then
+    NS.Insights:CancelStepped()
+  end
   -- After lastTab moves, so the incoming tab's filter is applied as that tab's (ApplyFilter reads
   -- lastTab), and after the pane is built, so Insights has somewhere to paint it.
   B:SwapTabState(prev, name)
@@ -1242,6 +1246,9 @@ end
 
 function B:Hide()
   if W then W.CloseMenu() end
+  -- Nothing paints a closed window: the reopen's re-select starts the pass again, or paints from
+  -- the cache (PL-R-BankLedger item 4).
+  if NS.Insights and NS.Insights.CancelStepped then NS.Insights:CancelStepped() end
   if NS.LedgerTable and NS.LedgerTable.HideRowMenu then NS.LedgerTable:HideRowMenu() end
   if self._autocomplete then self._autocomplete:Close() end
   -- A fade-out, then the real Hide, whose OnHide saves the geometry (FF-2).

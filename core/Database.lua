@@ -593,6 +593,24 @@ function Database:StatsCached(filter)
   return s
 end
 
+--- The kept pass for `filter`, or nil, without running one (Insights decides how to run a miss).
+function Database:StatsPeek(filter)
+  if not self:Fresh(statsMemo) then return nil end
+  return statsMemo.byKey[Database.FilterKey(filter)]
+end
+
+--- Keep `stats`, a pass over `filter` that ran elsewhere (the stepped Insights pass), as if
+--- StatsCached had run it. The caller has checked the ledger did not move under the pass.
+function Database:StatsStore(filter, stats)
+  if not self:Fresh(statsMemo) or statsMemo.kept >= STATS_KEEP then
+    self:Stamp(statsMemo)
+    statsMemo.byKey, statsMemo.kept = {}, 0
+  end
+  local key = Database.FilterKey(filter)
+  if not statsMemo.byKey[key] then statsMemo.kept = statsMemo.kept + 1 end
+  statsMemo.byKey[key] = stats
+end
+
 -- The REAL ledger, whatever the sink or the read path is.
 function Database:Count()
   return #NS.db.global.ledger
@@ -672,19 +690,26 @@ end
 --   text (case-insensitive substring on itemName)
 -- An empty/nil filter returns everything. Kept generic (not tied to the live ledger) so the browser
 -- can filter its test dataset through exactly the same code.
-function Database:QueryList(entries, filter)
+--
+-- Database:Matcher is the same test as a predicate over one entry, for a walk that is not one call:
+-- the stepped Stats job (core/DatabaseStats.lua) filters as it accumulates, a slice a step.
+function Database:Matcher(filter)
   filter = filter or {}
   local qSet = type(filter.quality) == "table" and filter.quality or nil
   local qExact = type(filter.quality) == "number" and filter.quality or nil
   local from, to = filter.from, filter.to
   local text = filter.text and filter.text:lower() or nil
+  return function(e)
+    return matchesSetFields(filter, e) and qualityOK(e, qSet, qExact)
+      and rangeOK(e, from, to) and textOK(e, text)
+  end
+end
 
+function Database:QueryList(entries, filter)
+  local match = self:Matcher(filter)
   local out = {}
   for _, e in ipairs(entries) do
-    if matchesSetFields(filter, e) and qualityOK(e, qSet, qExact)
-      and rangeOK(e, from, to) and textOK(e, text) then
-      out[#out + 1] = e
-    end
+    if match(e) then out[#out + 1] = e end
   end
   return out
 end

@@ -222,3 +222,86 @@ test("costs: StatsCached keys on the filter and on the ledger's revision", funct
     assertTrue(DB:StatsCached({ store = { BANK = true } }) ~= a, "a touched ledger kept a stale pass")
   end)
 end)
+
+-- ── Insights steps a large pass behind its loading state (item 4) ──────────────
+-- The fixture is 31 rows; STEP_ROWS drops to 10 and the job's row cap to 8, so a pass takes several
+-- steps. A "frame" is one timer pass with the clock moved, as LibKa0s' own stepper suite runs one.
+local function frame()
+  mocks.__now = mocks.__now + 0.016
+  mocks.__fireTimers()
+end
+
+local function withSmallSteps(fn)
+  local I = NS.Insights
+  local savedRows, savedJob = I.STEP_ROWS, DB.STATS_JOB_ROWS
+  I.STEP_ROWS, DB.STATS_JOB_ROWS = 10, 8
+  local ok, err = pcall(fn)
+  I.STEP_ROWS, DB.STATS_JOB_ROWS = savedRows, savedJob
+  if I.CancelStepped then I:CancelStepped() end
+  if not ok then error(err, 0) end
+end
+
+local function runFrames(max)
+  for _ = 1, max do
+    if not NS.Insights.IsStepping() then return end
+    frame()
+  end
+end
+
+test("costs: Insights over a large dataset steps its pass behind the loading state", function()
+  -- red under: the whole Stats pass in the switch's frame (the audit's T1, rank 1).
+  withWindow(function()
+    withSmallSteps(function()
+      DB:Touch()
+      local I = NS.Insights
+      local n = counting(function() muted(function() B:SelectTab("Insights") end) end)
+      assertEqual(n.stats, 0, "a Stats pass ran in the switch's own frame")
+      assertTrue(I.IsStepping and I.IsStepping(), "no stepped pass is under way")
+      assertTrue(I.loading and I.loading:IsShown(), "the loading state is not shown")
+      runFrames(20)
+      assertTrue(not I.IsStepping(), "the pass did not finish in 20 frames")
+      assertTrue(not I.loading:IsShown(), "the loading state outlived the pass")
+      local want = DB:Stats(B:CurrentFilter())
+      assertEqual(I.stats.totals.entries, want.totals.entries, "the stepped pass's count")
+      assertEqual(I.stats.totals.moneyIn, want.totals.moneyIn, "the stepped pass's gold in")
+      assertEqual(B._foot.left:GetText(),
+        ("Showing %d of %d"):format(want.totals.entries, #NS.db.global.ledger), "the footer")
+    end)
+  end)
+end)
+
+test("costs: a new filter restarts the stepped pass, and leaving the tab cancels it", function()
+  withWindow(function()
+    withSmallSteps(function()
+      local I = NS.Insights
+      DB:Touch()
+      muted(function() B:SelectTab("Insights") end)
+      frame()
+      B.activeFilter.store = { GUILD_BANK = true }
+      B:ApplyFilterNow()
+      runFrames(20)
+      assertEqual(I.stats.totals.entries, DB:Stats(B:CurrentFilter()).totals.entries,
+        "the pass painted the filter it started under, not the new one")
+      DB:Touch()
+      B.activeFilter.store = nil
+      B:ApplyFilterNow()
+      assertTrue(I.IsStepping(), "the new filter did not start a pass")
+      muted(function() B:SelectTab("History") end)
+      assertTrue(not I.IsStepping(), "leaving the tab left the pass running")
+      assertTrue(not I.loading:IsShown(), "leaving the tab left the loading state up")
+    end)
+  end)
+end)
+
+test("costs: a kept pass paints at once, whatever the dataset's size", function()
+  withWindow(function()
+    withSmallSteps(function()
+      local I = NS.Insights
+      DB:Touch()
+      muted(function() B:SelectTab("Insights") end)
+      runFrames(20)
+      muted(function() B:SelectTab("History"); B:SelectTab("Insights") end)
+      assertTrue(not I.IsStepping(), "an unchanged ledger stepped its pass again")
+    end)
+  end)
+end)

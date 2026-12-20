@@ -34,7 +34,7 @@ exclude_files = { "libs/", "docs/audits/", "docs/reviews/", "_dev/", "tests/_kit
 -- anywhere in this addon's own Lua.
 read_globals = {
   -- Core Lua/WoW globals
-  "_G", "LibStub", "CreateFrame", "GetTime", "time", "date", "unpack",
+  "_G", "LibStub", "CreateFrame", "GetTime", "time", "date", "unpack", "debugprofilestop",
   "UnitName", "UnitClass", "UnitGUID", "GetRealmName", "GetNormalizedRealmName",
   "GetZoneText", "GetSubZoneText", "GetGuildInfo", "GetMoney",
   "InCombatLockdown", "PlaySound", "GetLocale", "C_Timer", "hooksecurefunc",

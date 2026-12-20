@@ -308,25 +308,30 @@ end
 --
 -- The per-entry work lives in the accumulate* helpers above and the rankings in the derive*
 -- helpers; both split the loop *body* and the tail, not the single pass.
-function Database:Stats(filter)
-  local entries = self:Query(filter or {})
-  local A = newAccumulator()
+--
+-- ONE CODE PATH, TWO PACES (PL-R-BankLedger item 4). The pass is a job (Database:StatsJob) that
+-- filters and accumulates a slice of the dataset per Step, then derives the rankings in a step of
+-- its own. Database:Stats runs the job to its end in the caller's frame, as it always did; the
+-- Insights pane runs it a step a frame through LibKa0s-Stepper-1.0 once the dataset passes its
+-- threshold (modules/Insights.lua), so both paces answer exactly the same table.
 
-  for _, e in ipairs(entries) do
-    local qty   = e.quantity or 1
-    local store = e.store or "BAGS"
-    local dir   = e.direction or "DEPOSIT"
+-- One entry into every bucket.
+local function accumulateEntry(A, e)
+  local qty   = e.quantity or 1
+  local store = e.store or "BAGS"
+  local dir   = e.direction or "DEPOSIT"
 
-    accumulateCore(A, e, store, dir)
-    if e.kind == "MONEY" then
-      accumulateMoney(A, store, dir, qty)
-    else
-      accumulateItem(A, e, store, dir, qty)
-    end
-    accumulateTime(A, e, qty)
-    accumulateChar(A, e, store, dir)
+  accumulateCore(A, e, store, dir)
+  if e.kind == "MONEY" then
+    accumulateMoney(A, store, dir, qty)
+  else
+    accumulateItem(A, e, store, dir, qty)
   end
+  accumulateTime(A, e, qty)
+  accumulateChar(A, e, store, dir)
+end
 
+local function finishStats(A, entries)
   local topItems, topItemsByQuantity, topItemsIn, topItemsOut,
         topItemsByQuantityIn, topItemsByQuantityOut = deriveTopItems(A)
   local topZones, topZonesIn, topZonesOut = deriveTopZones(A)
@@ -353,7 +358,7 @@ function Database:Stats(filter)
     topItemsByStore = topItemsByStore,
     topItemsByStoreIn = topItemsByStoreIn, topItemsByStoreOut = topItemsByStoreOut,
     totals = {
-      entries = #entries, distinctItems = A.distinctItems, distinctChars = A.distinctChars,
+      entries = entries, distinctItems = A.distinctItems, distinctChars = A.distinctChars,
       firstTs = A.firstTs, lastTs = A.lastTs, activeDays = activeDays, busiestDay = busiestDay,
       itemsDeposited = A.itemsDeposited, itemsWithdrawn = A.itemsWithdrawn,
       -- Net items is signed the same way netMoney is: positive means you are a net saver.
@@ -364,4 +369,58 @@ function Database:Stats(filter)
       topStore = deriveTopStore(A),
     },
   }
+end
+
+-- A step reads at most JOB_ROWS rows, and checks the clock every CHECK_ROWS: it stops at the first
+-- check past its budget, and with no clock (debugprofilestop missing) the row cap is its budget.
+-- At ~3.5 us a row offline, 1,500 rows is about the 5 ms step budget.
+local JOB_ROWS, CHECK_ROWS = 1500, 250
+Database.STATS_JOB_ROWS = JOB_ROWS   -- read per step, so a suite can shrink it
+
+local Job = {}
+Job.__index = Job
+
+--- A Stats pass over `set` (the ActiveLedger by default) under `filter`, to be run by Step.
+function Database:StatsJob(filter, set)
+  set = set or self:ActiveLedger()
+  return setmetatable({ set = set, i = 0, n = 0, A = newAccumulator(),
+                        match = self:Matcher(filter or {}) }, Job)
+end
+
+--- About `budgetMs` of the pass (nil: the row cap alone). True once `job.result` holds the table
+--- Database:Stats answers. The rankings are derived in a step of their own when the rows' step has
+--- already used half its budget.
+function Job:Step(budgetMs)
+  if self.result then return true end
+  local set, A, match = self.set, self.A, self.match
+  local total, i = #set, self.i
+  local last = math.min(total, i + (Database.STATS_JOB_ROWS or JOB_ROWS))
+  local clock = budgetMs and debugprofilestop
+  local t0 = clock and clock()
+  while i < last do
+    local stop = math.min(last, i + CHECK_ROWS)
+    for j = i + 1, stop do
+      local e = set[j]
+      if match(e) then
+        self.n = self.n + 1
+        accumulateEntry(A, e)
+      end
+    end
+    i = stop
+    if t0 and clock() - t0 >= budgetMs then break end
+  end
+  self.i = i
+  if i < total then return false end
+  if t0 and self.walked == nil and i > 0 and clock() - t0 >= budgetMs / 2 then
+    self.walked = true
+    return false
+  end
+  self.result = finishStats(A, self.n)
+  return true
+end
+
+function Database:Stats(filter)
+  local job = self:StatsJob(filter)
+  while not job:Step() do end
+  return job.result
 end

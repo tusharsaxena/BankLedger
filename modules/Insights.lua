@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 NS.Insights = NS.Insights or {}
 local I = NS.Insights
 local C = NS.Constants
@@ -167,6 +167,14 @@ function I:Attach(pane, noPaint)
   NS.Skin.Text(self.emptyText, "disabled")
   self.emptyText:Hide()
 
+  -- The wait while a stepped Stats pass runs (I:Refresh below): LibKa0s-Widgets-1.0's LoadingState,
+  -- anchored at the top so the last paint stays readable under it. nil without the library, and
+  -- then there is no stepping either.
+  local LW = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+  if LW and LW.LoadingState then
+    self.loading = LW.LoadingState(pane, { owner = addonName, anchor = "TOP" })
+  end
+
   if not noPaint then self:Refresh() end
 end
 
@@ -184,17 +192,89 @@ function I.SummaryLine(scope, count)
   return ("computed scope=%s, %s movements"):format(tostring(scope), tostring(count))
 end
 
-function I:Refresh()
-  if not self.content then return end
-  local filter = currentFilter()
-  -- Reused while the ledger and the filter are unchanged (PL-R-BankLedger item 3): a tab return or
-  -- a reopen repaints from the last pass.
-  self.stats = NS.Database:StatsCached(filter)
+-- ── The paint, at once or a step a frame (PL-R-BankLedger items 3 and 4) ───────────────────────
+-- A Stats pass over a few thousand rows runs past the 16 ms frame budget (the audit's ranks 1 and 2:
+-- 51 ms at 5,000 rows before the day clock, ~20 ms after). So a pass the cache cannot answer, over a
+-- dataset past STEP_ROWS, runs as a Database:StatsJob a step a frame through LibKa0s-Stepper-1.0
+-- (5 ms a step, paused in combat, stopped at the stand-down). Meanwhile the last paint stays up
+-- under the pane's loading state, and the pass paints once when it lands. A new filter restarts the
+-- pass; leaving the tab or closing the window cancels it (I:CancelStepped). A smaller dataset, or a
+-- client without the Stepper or the loading state, paints at once as before.
+I.STEP_ROWS = 3000
+
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+local stepper   -- built on the first stepped pass
+local job       -- the pass under way: { job = Database:StatsJob, filter = ..., memo = stamp }
+
+local function debugSink(tag, message)
+  if NS.State.debug and NS.Debug then NS.Debug(tag, "%s", message) end
+end
+
+local function paint(self, stats, filter)
+  self.stats = stats
   self:Layout()
   if NS.State.debug and NS.Debug then
     NS.Debug("Insights", "%s",
-      I.SummaryLine(next(filter) and "filtered" or "all", (self.stats.totals or {}).entries or 0))
+      I.SummaryLine(next(filter) and "filtered" or "all", (stats.totals or {}).entries or 0))
   end
+end
+
+local function stepJob(budget)
+  if not job then return true end
+  return job.job:Step(budget)
+end
+
+local function jobDone()
+  local done = job
+  job = nil
+  if I.loading then I.loading:Hide() end
+  if not (done and done.job.result) then return end
+  -- A write during the pass moved the revision: what it read is stale, so it runs again.
+  if not NS.Database:Fresh(done.memo, done.job.set) then return I:Refresh() end
+  NS.Database:StatsStore(done.filter, done.job.result)
+  paint(I, done.job.result, done.filter)
+  if NS.Browser and NS.Browser.UpdateFooter then NS.Browser:UpdateFooter() end
+end
+
+local function startStepped(self, filter, set)
+  if not stepper then
+    stepper = Stepper:New{ name = "Insights stats", step = stepJob, onDone = jobDone,
+                           lifecycle = NS.Lifecycle, debug = debugSink }
+  end
+  job = { job = NS.Database:StatsJob(filter, set), filter = filter,
+          memo = NS.Database:Stamp({}, set) }
+  if self.loading then self.loading:Show() end
+  if not stepper:Start() then
+    -- The latch is down or the client has no C_Timer: paint at once rather than wait for nothing.
+    job = nil
+    if self.loading then self.loading:Hide() end
+    return false
+  end
+  return true
+end
+
+--- Whether a stepped pass is under way.
+function I.IsStepping() return job ~= nil end
+
+--- Drop the pass under way and its loading state (a tab switch away, the window closing, the
+--- stand-down). The next Refresh starts afresh or paints from the cache.
+function I:CancelStepped()
+  if stepper then stepper:Cancel() end
+  job = nil
+  if self.loading then self.loading:Hide() end
+end
+
+function I:Refresh()
+  if not self.content then return end
+  local filter = currentFilter()
+  local DB = NS.Database
+  local cached = DB:StatsPeek(filter)
+  local set = DB:ActiveLedger()
+  if not cached and Stepper and self.loading and #set > I.STEP_ROWS then
+    if startStepped(self, filter, set) then return end
+  end
+  if job then self:CancelStepped() end
+  paint(self, cached or DB:StatsCached(filter), filter)
 end
 
 -- ── Card values ────────────────────────────────────────────────────────────────
@@ -726,6 +806,7 @@ function I.CancelPending()
     addon:CancelTimer(pendingRefreshTimer)
   end
   pendingRefreshTimer = nil
+  I:CancelStepped()
 end
 
 function I:Enable()

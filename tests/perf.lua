@@ -142,14 +142,16 @@ local CEIL = {
   sortColumn         = { bytes = 2676800, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   groupByTypeSub     = { bytes = 1233700, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   groupByDay         = { bytes = 1376900, api = 290, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  statsPass          = { bytes = 1417200, api = 125, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
   groupFold          = { bytes = 1233100, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   windowFold         = { bytes = 10000, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   viewClear          = { bytes = 618100, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  insightsFirst      = { bytes = 5612900, api = 1926, frames = 404, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
-  insightsFilter     = { bytes = 2162400, api = 736, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
-  historyReturn      = { bytes = 1131200, api = 53, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  insightsFirst      = { bytes = 604400, api = 108, frames = 47, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  insightsFilter     = { bytes = 1157000, api = 652, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  insightsFirstLands = { bytes = 5008400, api = 1866, frames = 358, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 4 },
+  insightsFilterLands = { bytes = 1235800, api = 577, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 4 },
+  insightsStatsStepped = { bytes = 1278600, api = 150, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 4 },
+  historyReturn      = { bytes = 1131300, api = 53, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   insightsAgain      = { bytes = 1183300, api = 661, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportFirstOpen    = { bytes = 147900, api = 26, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -225,9 +227,6 @@ Bud:repaint("groupByDay", function() LT:SetGroupBy("day") end, { iters = 4,
   setup = function() LT:SetGroupBy("none") end, ceilings = ceil("groupByDay") })
 LT:SetGroupBy("typesub")
 
--- One Stats pass over the whole ledger, on its own: the figure every Insights row is built on.
-Bud:frame("statsPass", function() DB:Stats({}) end, { iters = 4, ceilings = ceil("statsPass") })
-
 -- A group header fold and unfold (T9), on the grouping above.
 do
   local key = LT.displayList and LT.displayList[1] and LT.displayList[1].key
@@ -260,12 +259,44 @@ Bud:transition("viewClear", function() B:ClearFilters() end, { iters = 4,
 B:ApplyView(nil, "all")
 
 -- ── The Insights tab ────────────────────────────────────────────────────────────────────────────
--- The first switch (T1): the pane's build and ONE Stats pass, the hidden table left alone.
+-- Past Insights.STEP_ROWS (the fixture's 5,000 rows are) a Stats pass the cache cannot answer runs
+-- a step a frame through LibKa0s-Stepper-1.0 (PL-R-BankLedger item 4): the click's own frame builds
+-- or re-shows the pane and starts the pass, and the pass paints when it lands. One client frame here
+-- is one timer pass with the mock clock moved, as LibKa0s' stepper suite runs one.
+local I = NS.Insights
+local function clientFrame()
+  mocks.__now = mocks.__now + 0.016
+  mocks.__fireTimers()
+end
+local function drain()
+  local n = 0
+  while I.IsStepping() do
+    n = n + 1
+    assert(n < 1000, "the stepped Insights pass never finished")
+    clientFrame()
+  end
+end
+-- Every frame of a running pass, the landing paint included, as one `stepped` check judged against
+-- the 16 ms FRAME budget (each "step" here is a whole client frame, not the job's 5 ms step).
+local function framesUntilLanded(name, budget)
+  Bud:stepped(name, function()
+    clientFrame()
+    return not I.IsStepping()
+  end, { budget = budget or PB.BUDGETS.frame, ceilings = ceil(name) })
+end
+
+-- The first switch (T1): the pane's build and the pass's start, the hidden table left alone. Then
+-- the frames until it lands: the steps, and the first paint's frames in the landing frame.
 Bud:transition("insightsFirst", function() B:SelectTab("Insights") end, {
   ceilings = ceil("insightsFirst") })
+-- The landing frame builds the pane's bars and lists for the first time (~360 frames), so it is
+-- judged as the pane's first open (50 ms); every later landing re-uses them (insightsFilterLands).
+framesUntilLanded("insightsFirstLands", PB.BUDGETS.open)
 B:ApplyView(nil, "all")
+drain()
 
--- A filter pick on Insights (T4): the Store dropdown between All and the bank.
+-- A filter pick on Insights (T4): the Store dropdown between All and the bank. Each pick's frame
+-- starts (or restarts) the pass; the second pick of each pair is answered from the kept pass.
 do
   local dd, on = B._dd.store, false
   Bud:repaint("insightsFilter", function()
@@ -274,8 +305,25 @@ do
     dd:SetSelected(set)
     dd.onMultiSelect(set)
   end, { iters = 6, ceilings = ceil("insightsFilter") })
+  drain()
+  -- A pick no pass is kept for, and its frames until it lands: the steps, then one Layout over the
+  -- pooled bars, each within the 16 ms frame budget.
+  dd:SetSelected({ GUILD_BANK = true })
+  dd.onMultiSelect({ GUILD_BANK = true })
+  framesUntilLanded("insightsFilterLands")
   dd:SetSelected({})
   dd.onMultiSelect({})
+  drain()
+end
+
+-- The stepped Stats pass on its own: the whole job run to its end, the largest step against the
+-- 5 ms step budget. The mock's debugprofilestop stands still, so each step reads the job's row cap
+-- (Database.STATS_JOB_ROWS): the step count is deterministic.
+do
+  local job
+  Bud:stepped("insightsStatsStepped", function(budget) return job:Step(budget) end, {
+    start = function() job = DB:StatsJob(B:CurrentFilter()) end,
+    ceilings = ceil("insightsStatsStepped") })
 end
 
 -- Back to History (T3), then Insights again (T2): each tab's own state comes back.
