@@ -807,3 +807,74 @@ test("LedgerTable: blacklisting from the row menu prints one line naming the ite
   assertEqual(fireMenuItem("Blacklist item", { itemID = 2589 }),
     "|cff00ffff[BL]|r blacklisted item 2589" .. route .. "Blacklist.")
 end)
+
+-- ── Cheaper sort and group (PL-R-BankLedger item 5: GC + CACHE) ────────────────
+-- A sort decorated every row with a { r, i, k } table and lowered the item and type keys per row
+-- per sort; a group fold re-grouped the whole list. These pin the cheaper shapes.
+
+local function bigList(n)
+  local list = {}
+  for i = 1, n do
+    list[i] = e({ ts = NOW - i, itemName = ("Item %04d"):format((i * 37) % n), quantity = i % 7 })
+  end
+  return list
+end
+
+test("LedgerTable:SortEntries builds no table per row", function()
+  -- Dies under: the per-row { r = ..., i = ..., k = ... } decoration back in SortEntries.
+  local list = bigList(4000)
+  withSort("qty", true, function()
+    LT:SortEntries(list)   -- warm the reused index arrays
+    collectgarbage("collect")
+    collectgarbage("stop")
+    local kb0 = collectgarbage("count")
+    local out = LT:SortEntries(list)
+    local kb = collectgarbage("count") - kb0
+    collectgarbage("restart")
+    assertEqual(#out, 4000)
+    -- The answer array itself is ~64 KB for 4,000 slots; a table per row added ~250 KB more.
+    assertTrue(kb < 120, ("sorting 4,000 rows allocated %.0f KB"):format(kb))
+  end)
+end)
+
+test("LedgerTable:SortEntries lowers a text key once per entry until the ledger moves", function()
+  -- Dies under: the item column's sortFn (a :lower() per row) called on every sort.
+  local list = bigList(300)
+  local col
+  for _, c in ipairs(LT.COLUMNS) do if c.key == "item" then col = c end end
+  local real, calls = col.sortFn, 0
+  col.sortFn = function(x) calls = calls + 1 return real(x) end
+  local ok, err = pcall(function()
+    withSort("item", true, function()
+      LT:SortEntries(list)
+      local first = calls
+      LT:SortEntries(list)
+      assertEqual(calls, first, "the second sort re-read every key")
+      NS.Database:Touch()
+      LT:SortEntries(list)
+      assertEqual(calls, first * 2, "a moved ledger kept stale keys")
+    end)
+  end)
+  col.sortFn = real
+  if not ok then error(err, 0) end
+end)
+
+test("LedgerTable:GroupEntries folds a group without grouping the list again", function()
+  -- Dies under: ToggleCollapse re-running the group pass over every row (the audit's T9).
+  local list = bigList(200)
+  withGroup("quality", function()
+    local first = LT:GroupEntries(list)
+    local real, groups = LT.BuildGroups, 0
+    assertTrue(real ~= nil, "LT.BuildGroups is the group pass")
+    LT.BuildGroups = function(...) groups = groups + 1 return real(...) end
+    local ok, err = pcall(function()
+      LT.collapsed[first[1].key] = true
+      local folded = LT:GroupEntries(list)
+      assertEqual(groups, 0, "the fold grouped the list again")
+      assertEqual(folded[1].collapsed, true)
+      assertTrue(#folded < #first, "the folded group's rows still show")
+    end)
+    LT.BuildGroups = real
+    if not ok then error(err, 0) end
+  end)
+end)

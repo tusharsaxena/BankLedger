@@ -537,6 +537,11 @@ function Database:Touch()
   revision = revision + 1
 end
 
+--- The revision itself, for a memo keyed per entry rather than per dataset (the table's sort keys).
+function Database:Revision()
+  return revision
+end
+
 --- Whether `memo`'s stamp still holds for `set` (the ActiveLedger by default).
 function Database:Fresh(memo, set)
   set = set or self:ActiveLedger()

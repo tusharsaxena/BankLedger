@@ -134,24 +134,24 @@ local Bud = PB.new{ counters = {
 -- both kit profiles, the larger of the two) plus about 2%, rounded up. A count that has to grow
 -- moves its row in the same commit, and the commit says why.
 local CEIL = {
-  ledgerFirstOpen    = { bytes = 3911900, api = 738, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
-  ledgerReopen       = { bytes = 1134600, api = 50, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  filterCharacter    = { bytes = 2646200, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  searchApply        = { bytes = 2487600, api = 45, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  ledgerFirstOpen    = { bytes = 3658000, api = 738, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
+  ledgerReopen       = { bytes = 400200, api = 50, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  filterCharacter    = { bytes = 636100, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  searchApply        = { bytes = 665300, api = 45, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   suggestNames       = { bytes = 475100, api = 1471, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  sortColumn         = { bytes = 2676800, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  groupByTypeSub     = { bytes = 1233700, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  groupByDay         = { bytes = 1376900, api = 290, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  groupFold          = { bytes = 1233100, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  sortColumn         = { bytes = 1001200, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  groupByTypeSub     = { bytes = 499500, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  groupByDay         = { bytes = 642500, api = 290, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  groupFold          = { bytes = 369500, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   windowFold         = { bytes = 10000, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  viewClear          = { bytes = 618100, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  viewClear          = { bytes = 289300, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   insightsFirst      = { bytes = 604400, api = 108, frames = 47, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   insightsFilter     = { bytes = 1157000, api = 652, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  insightsFirstLands = { bytes = 5008400, api = 1866, frames = 358, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 4 },
-  insightsFilterLands = { bytes = 1235800, api = 577, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 4 },
-  insightsStatsStepped = { bytes = 1278600, api = 150, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 4 },
-  historyReturn      = { bytes = 1131300, api = 53, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  insightsFirstLands = { bytes = 5009600, api = 1877, frames = 358, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
+  insightsFilterLands = { bytes = 1236900, api = 588, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
+  insightsStatsStepped = { bytes = 1278600, api = 151, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
+  historyReturn      = { bytes = 396900, api = 53, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   insightsAgain      = { bytes = 1183300, api = 661, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportFirstOpen    = { bytes = 147900, api = 26, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -164,7 +164,9 @@ local CEIL = {
   settingsFiltersSub = { bytes = 297900, api = 5, frames = 2, rows = 0, widgets = 13, queries = 0, stats = 0, storage = 0 },
   reportDiagnostics  = { bytes = 429200, api = 1054, frames = 17, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 134 },
   reportPanel        = { bytes = 4900, api = 3, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 2 },
-  reportScan         = { bytes = 38100, api = 909, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 53 },
+  -- reportScan's bytes vary run to run by about 4 KB (37.3 to 41.0 KB seen on one machine, same
+  -- code), so its ceiling sits over that spread rather than at the first figure plus 2%.
+  reportScan         = { bytes = 42000, api = 909, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 53 },
 }
 
 local function ceil(name) return assert(CEIL[name], "no ceilings for " .. name) end

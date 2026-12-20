@@ -91,7 +91,7 @@ LT.COLUMNS = {
     valueFn = function(e)
       return e.itemName or (e.itemID and ("Item " .. e.itemID)) or "?"
     end,
-    sortFn = function(e) return (e.itemName or ""):lower() end },
+    sortFn = function(e) return (e.itemName or ""):lower() end, keyMemo = true },
   { key = "qty", label = "Qty", width = 92, align = "RIGHT",
     desc = "How many moved — the stack size for an item, the amount for a gold movement.",
     valueFn = function(e)
@@ -110,11 +110,11 @@ LT.COLUMNS = {
   { key = "type", label = "Type", width = 86, align = "LEFT",
     desc = "Item type. Gold movements are typed as Gold.",
     valueFn = function(e) return NS.Util.EntryType(e) end,
-    sortFn = function(e) return NS.Util.EntryType(e):lower() end },
+    sortFn = function(e) return NS.Util.EntryType(e):lower() end, keyMemo = true },
   { key = "subtype", label = "Sub-type", width = 92, align = "LEFT",
     desc = "Item sub-type (Cloth, Potion, Swords, …). Gold movements are sub-typed as Gold.",
     valueFn = function(e) return NS.Util.EntrySubType(e) end,
-    sortFn = function(e) return NS.Util.EntrySubType(e):lower() end },
+    sortFn = function(e) return NS.Util.EntrySubType(e):lower() end, keyMemo = true },
   -- Character is always the last column (see the order note above).
   { key = "char", label = "Character", width = 144, align = "LEFT",
     desc = CHAR_COLUMN_DESC,
@@ -310,23 +310,56 @@ local GROUP_PREFIX = { store = "Store", direction = "Direction", kind = "Item/Go
 
 -- Stable sort by the active column into a NEW array (entries are never mutated). Lua 5.1's
 -- table.sort is not stable, so equal keys tiebreak on the original index to keep their prior order.
+--
+-- No table per row (PL-R-BankLedger item 5, GC): the keys go in one reused array and an index
+-- array is sorted against it by two module-level comparators, where each sort used to decorate
+-- every row with a { r, i, k } table and build a fresh comparator closure. A column flagged
+-- `keyMemo` (the lowered text keys: Item, Type, Sub-type) keeps each entry's key in a weak side
+-- table, never on the entry and so never in SavedVariables, until the ledger's revision moves.
+local sortKeys, sortIdx = {}, {}
+local keyMemo, keyMemoRev = {}, nil
+
+local function ascending(a, b)
+  local ka, kb = sortKeys[a], sortKeys[b]
+  if ka ~= kb then return ka < kb end
+  return a < b
+end
+
+local function descending(a, b)
+  local ka, kb = sortKeys[a], sortKeys[b]
+  if ka ~= kb then return ka > kb end
+  return a < b
+end
+
+-- The column's per-entry key memo, dropped whole when the ledger's revision moved.
+local function memoFor(col)
+  local rev = NS.Database:Revision()
+  if keyMemoRev ~= rev then keyMemo, keyMemoRev = {}, rev end
+  local m = keyMemo[col.key]
+  if not m then m = setmetatable({}, { __mode = "k" }); keyMemo[col.key] = m end
+  return m
+end
+
 function LT:SortEntries(entries)
   local col = COLUMN_BY_KEY[self.sortKey]
   if not col or not col.sortFn then return entries end
-  local keyFn, asc = col.sortFn, self.sortAsc
-  local deco = {}
-  for i = 1, #entries do
-    deco[i] = { r = entries[i], i = i, k = keyFn(entries[i]) }
-  end
-  table.sort(deco, function(a, b)
-    if a.k ~= b.k then
-      if asc then return a.k < b.k end
-      return a.k > b.k
+  local keyFn, n = col.sortFn, #entries
+  local memo = col.keyMemo and memoFor(col)
+  for i = 1, n do
+    local e = entries[i]
+    local k
+    if memo then
+      k = memo[e]
+      if k == nil then k = keyFn(e); memo[e] = k end
+    else
+      k = keyFn(e)
     end
-    return a.i < b.i
-  end)
+    sortKeys[i], sortIdx[i] = k, i
+  end
+  for i = n + 1, #sortIdx do sortKeys[i], sortIdx[i] = nil, nil end
+  table.sort(sortIdx, self.sortAsc and ascending or descending)
   local out = {}
-  for i = 1, #deco do out[i] = deco[i].r end
+  for i = 1, n do out[i] = entries[sortIdx[i]] end
   return out
 end
 
@@ -389,14 +422,24 @@ end
 -- a { kind = "row" } item; with grouping, entries are partitioned under { kind = "header" } items
 -- labeled "<Column>: <Value>" with a count. A collapsed group emits only its header. The active
 -- row sort still holds within each group.
-function LT:GroupEntries(entries)
-  local list = {}
-  local groupBy = self.groupBy
-  if not groupBy or groupBy == "none" then
-    for _, e in ipairs(entries) do list[#list + 1] = { kind = "row", entry = e } end
-    return list
-  end
+--
+-- Split in two (PL-R-BankLedger item 5, GC + CACHE): LT:BuildGroups partitions and orders the
+-- groups, and is kept for the list, mode and order it ran on; the flattening below re-runs on every
+-- call. A group fold or unfold changes only the flattening, so it re-uses the kept groups rather
+-- than grouping every row again. A row's display item is one small table per ENTRY, kept in a weak
+-- side table, rather than a new one per row per repaint.
+local rowItems = setmetatable({}, { __mode = "k" })
 
+local function rowItem(e)
+  local item = rowItems[e]
+  if not item then item = { kind = "row", entry = e }; rowItems[e] = item end
+  return item
+end
+
+--- The ordered groups of an (already-sorted) entry array under the active group-by: each
+--- { key, label, rows, sortKey }. Pure apart from the Day arm's clock.
+function LT:BuildGroups(entries)
+  local groupBy = self.groupBy
   local colKey = GROUP_COLUMN[groupBy]
   local col = colKey and COLUMN_BY_KEY[colKey]
   local sortFn = col and col.sortFn
@@ -417,13 +460,31 @@ function LT:GroupEntries(entries)
   end
 
   table.sort(order, (self.groupAsc ~= false) and groupAscending or groupDescending)
+  return order
+end
 
-  for _, g in ipairs(order) do
+local groupMemo = {}
+
+function LT:GroupEntries(entries)
+  local list = {}
+  local groupBy = self.groupBy
+  if not groupBy or groupBy == "none" then
+    for i, e in ipairs(entries) do list[i] = rowItem(e) end
+    return list
+  end
+
+  local asc = self.groupAsc ~= false
+  local m = groupMemo
+  if m.entries ~= entries or m.groupBy ~= groupBy or m.asc ~= asc then
+    m.order, m.entries, m.groupBy, m.asc = self:BuildGroups(entries), entries, groupBy, asc
+  end
+
+  for _, g in ipairs(m.order) do
     local collapsed = self.collapsed[g.key] or false
     list[#list + 1] = { kind = "header", key = g.key, label = g.label,
                         count = #g.rows, collapsed = collapsed }
     if not collapsed then
-      for _, e in ipairs(g.rows) do list[#list + 1] = { kind = "row", entry = e } end
+      for _, e in ipairs(g.rows) do list[#list + 1] = rowItem(e) end
     end
   end
   return list

@@ -373,8 +373,8 @@ end
 
 -- A step reads at most JOB_ROWS rows, and checks the clock every CHECK_ROWS: it stops at the first
 -- check past its budget, and with no clock (debugprofilestop missing) the row cap is its budget.
--- At ~3.5 us a row offline, 1,500 rows is about the 5 ms step budget.
-local JOB_ROWS, CHECK_ROWS = 1500, 250
+-- At ~3.5 us a row offline, 1,000 rows is about 3.5 ms, inside the 5 ms step budget.
+local JOB_ROWS, CHECK_ROWS = 1000, 250
 Database.STATS_JOB_ROWS = JOB_ROWS   -- read per step, so a suite can shrink it
 
 local Job = {}
@@ -388,8 +388,8 @@ function Database:StatsJob(filter, set)
 end
 
 --- About `budgetMs` of the pass (nil: the row cap alone). True once `job.result` holds the table
---- Database:Stats answers. The rankings are derived in a step of their own when the rows' step has
---- already used half its budget.
+--- Database:Stats answers. Under a budget the rankings (about twenty sorts) are derived in a step of
+--- their own, after the last rows' step.
 function Job:Step(budgetMs)
   if self.result then return true end
   local set, A, match = self.set, self.A, self.match
@@ -411,7 +411,7 @@ function Job:Step(budgetMs)
   end
   self.i = i
   if i < total then return false end
-  if t0 and self.walked == nil and i > 0 and clock() - t0 >= budgetMs / 2 then
+  if budgetMs and not self.walked then
     self.walked = true
     return false
   end
