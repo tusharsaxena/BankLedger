@@ -27,14 +27,15 @@
 -- 60 days, one row in ten a gold movement), built here from made-up names. Nothing is copied from
 -- a player's SavedVariables.
 --
--- WHAT IS NOT HERE YET. The audit (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS,
--- inputs/audit/BankLedger.md) measured some rows over budget at 5k rows: the first switch to
--- Insights (T1), Insights again (T2), a filter or search on Insights (T4/T5), the History tab back
--- from Insights (T3), group by Day (T7), the live repaint while banking (T13) and the Export Copy
--- click's CSV build (W4). Test mode's start and end with the window up (S-4) measured over too
--- (19-35 ms here, three ledger queries, a Stats pass and two StorageStats walks for a start). The
--- kit cannot mark a check as expected-over, so each of those scenarios arrives with its fix, in
--- PL-R-BankLedger's step 3. Nothing here is stepped yet.
+-- WHAT STEP 3 CHANGED (PL-R-BankLedger, Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS).
+-- The audit (inputs/audit/BankLedger.md) measured rows over budget at 5k rows: the first switch to
+-- Insights (T1), Insights again (T2), a filter or search on Insights (T4/T5), History back from
+-- Insights (T3), group by Day (T7), the live repaint while banking (T13), the Export Copy click (W4)
+-- and test mode's start and end with the window up (S-4). Each now has its scenario here, held to
+-- its budget: the Insights Stats pass and the CSV build are stepped (insightsStatsStepped,
+-- insightsFirstLands, insightsFilterLands, exportLands, each frame under 16 ms), and the rest answer
+-- from views kept by the ledger's revision (core/Database.lua Fresh/Stamp). The History table's own
+-- refresh is not stepped: docs/performance.md records why and what it measures.
 
 local PB     = dofile("tests/_kit/perf_budget.lua")
 local Loader = dofile("tests/_kit/loader.lua")
@@ -158,6 +159,8 @@ local CEIL = {
   exportLands        = { bytes = 11390700, api = 10451, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 21 },
   bankingRepaint     = { bytes = 649300, api = 60, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   storageWalk        = { bytes = 0, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 1 },
+  testModeStart      = { bytes = 2759200, api = 119, frames = 0, rows = 40, widgets = 0, queries = 2, stats = 0, storage = 0 },
+  testModeEnd        = { bytes = 312900, api = 64, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportFirstOpen    = { bytes = 149700, api = 29, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 814000, api = 280, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -395,6 +398,17 @@ end
 -- per row (item 8).
 Bud:frame("storageWalk", function() DB:StorageWalk(NS.db.global.ledger) end, { iters = 4,
   ceilings = ceil("storageWalk") })
+
+-- Test mode's start and end with the window up (the audit's S-4): the sample set swapped in and
+-- out and History repainted over it. Measured over before step 3 (three ledger queries, a Stats
+-- pass and two storage walks for a start); OnDatasetChanged no longer refreshes a hidden Insights
+-- and the kept views answer, so neither walks the stored ledger now.
+do
+  Bud:transition("testModeStart", function() LT:SetTestMode(true) end, {
+    setup = function() LT:SetTestMode(false) end, iters = 4, ceilings = ceil("testModeStart") })
+  Bud:transition("testModeEnd", function() LT:SetTestMode(false) end, {
+    setup = function() LT:SetTestMode(true) end, iters = 4, ceilings = ceil("testModeEnd") })
+end
 
 win:Hide()
 
