@@ -114,7 +114,7 @@ local function countCalls(owner, key, counter)
 end
 countCalls(DB, "QueryList", "queries")
 countCalls(DB, "Stats", "stats")
-countCalls(DB, "StorageStats", "storage")
+countCalls(DB, DB.StorageWalk and "StorageWalk" or "StorageStats", "storage")
 countCalls(LT, "BindRow", "rows")
 
 local function counter(name) return function() return counts[name] end end
@@ -134,31 +134,31 @@ local Bud = PB.new{ counters = {
 -- both kit profiles, the larger of the two) plus about 2%, rounded up. A count that has to grow
 -- moves its row in the same commit, and the commit says why.
 local CEIL = {
-  ledgerFirstOpen    = { bytes = 5142100, api = 752, frames = 86, rows = 40, widgets = 0, queries = 2, stats = 0, storage = 2 },
-  ledgerReopen       = { bytes = 3669100, api = 65, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 1 },
+  ledgerFirstOpen    = { bytes = 3911900, api = 738, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
+  ledgerReopen       = { bytes = 1134600, api = 50, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   filterCharacter    = { bytes = 2646200, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   searchApply        = { bytes = 2487600, api = 45, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   suggestNames       = { bytes = 475100, api = 1471, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   sortColumn         = { bytes = 2676800, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  groupByTypeSub     = { bytes = 2777400, api = 41, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  groupByDay         = { bytes = 2920600, api = 290, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  groupByTypeSub     = { bytes = 1233700, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  groupByDay         = { bytes = 1376900, api = 290, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   statsPass          = { bytes = 1417200, api = 125, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
-  groupFold          = { bytes = 2776700, api = 41, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  groupFold          = { bytes = 1233100, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   windowFold         = { bytes = 10000, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   viewClear          = { bytes = 618100, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  insightsFirst      = { bytes = 6592000, api = 1930, frames = 413, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 1 },
-  insightsFilter     = { bytes = 2577000, api = 777, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
-  historyReturn      = { bytes = 3665700, api = 67, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 1 },
-  insightsAgain      = { bytes = 3578900, api = 786, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 1 },
+  insightsFirst      = { bytes = 5612900, api = 1926, frames = 404, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
+  insightsFilter     = { bytes = 2162400, api = 736, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
+  historyReturn      = { bytes = 1131200, api = 53, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  insightsAgain      = { bytes = 1183300, api = 661, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportFirstOpen    = { bytes = 147900, api = 26, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 822700, api = 277, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  simStart           = { bytes = 2599600, api = 183, frames = 36, rows = 0, widgets = 0, queries = 2, stats = 0, storage = 2 },
+  simStart           = { bytes = 638200, api = 183, frames = 36, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   settingsFirstOpen  = { bytes = 487400, api = 14, frames = 10, rows = 0, widgets = 25, queries = 0, stats = 0, storage = 0 },
   settingsTabCapture = { bytes = 268500, api = 2, frames = 0, rows = 0, widgets = 18, queries = 0, stats = 0, storage = 0 },
   settingsTabFilters = { bytes = 368400, api = 616, frames = 2, rows = 0, widgets = 13, queries = 0, stats = 0, storage = 0 },
-  settingsTabHistory = { bytes = 1158000, api = 3, frames = 0, rows = 0, widgets = 9, queries = 0, stats = 0, storage = 1 },
+  settingsTabHistory = { bytes = 178700, api = 3, frames = 0, rows = 0, widgets = 9, queries = 0, stats = 0, storage = 0 },
   settingsFiltersSub = { bytes = 297900, api = 5, frames = 2, rows = 0, widgets = 13, queries = 0, stats = 0, storage = 0 },
   reportDiagnostics  = { bytes = 429200, api = 1054, frames = 17, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 134 },
   reportPanel        = { bytes = 4900, api = 3, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 2 },

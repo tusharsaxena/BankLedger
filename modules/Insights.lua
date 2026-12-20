@@ -187,7 +187,9 @@ end
 function I:Refresh()
   if not self.content then return end
   local filter = currentFilter()
-  self.stats = NS.Database:Stats(filter)
+  -- Reused while the ledger and the filter are unchanged (PL-R-BankLedger item 3): a tab return or
+  -- a reopen repaints from the last pass.
+  self.stats = NS.Database:StatsCached(filter)
   self:Layout()
   if NS.State.debug and NS.Debug then
     NS.Debug("Insights", "%s",

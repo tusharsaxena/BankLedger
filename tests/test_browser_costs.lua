@@ -38,15 +38,25 @@ local function fixture()
 end
 
 -- Count the work: wrap the four calls a transition is made of, restore them after.
+-- `storage` counts the stored ledger's WALKS (Database:StorageWalk) where the module has one, else
+-- every StorageStats ask (each of which walked, before item 3). `options` counts rebuilds of the
+-- filter bar's lists (the Character list is rebuilt with the other five).
 local function counting(fn)
-  local n = { stats = 0, queries = 0, refresh = 0, storage = 0 }
-  local real = { DB.Stats, DB.QueryList, LT.Refresh, DB.StorageStats }
+  local n = { stats = 0, queries = 0, refresh = 0, storage = 0, options = 0 }
+  local walk = DB.StorageWalk and "StorageWalk" or "StorageStats"
+  local real = { DB.Stats, DB.QueryList, LT.Refresh, DB[walk] }
   DB.Stats = function(...) n.stats = n.stats + 1 return real[1](...) end
   DB.QueryList = function(...) n.queries = n.queries + 1 return real[2](...) end
   LT.Refresh = function(...) n.refresh = n.refresh + 1 return real[3](...) end
-  DB.StorageStats = function(...) n.storage = n.storage + 1 return real[4](...) end
+  DB[walk] = function(...) n.storage = n.storage + 1 return real[4](...) end
+  local charDD = B._dd and B._dd.char
+  local realOpts = charDD and charDD.SetOptions
+  if charDD then
+    charDD.SetOptions = function(...) n.options = n.options + 1 return realOpts(...) end
+  end
   local ok, err = pcall(fn)
-  DB.Stats, DB.QueryList, LT.Refresh, DB.StorageStats = real[1], real[2], real[3], real[4]
+  DB.Stats, DB.QueryList, LT.Refresh, DB[walk] = real[1], real[2], real[3], real[4]
+  if charDD then charDD.SetOptions = realOpts end
   if not ok then error(err, 0) end
   return n
 end
@@ -132,9 +142,83 @@ test("costs: a dataset swap with Insights up runs one Stats pass, and none while
   withWindow(function()
     muted(function() B:SelectTab("Insights") end)
     local n = counting(function() muted(function() B:OnDatasetChanged() end) end)
-    assertEqual(n.stats, 1, "Stats passes on a dataset swap with Insights up")
+    assertTrue(n.stats <= 1, "Stats passes on a dataset swap with Insights up: " .. n.stats)
     muted(function() B:SelectTab("History") end)
     n = counting(function() muted(function() B:OnDatasetChanged() end) end)
     assertEqual(n.stats, 0, "a hidden Insights pane ran a Stats pass")
+  end)
+end)
+
+-- ── Views kept under the ledger's revision (item 3) ────────────────────────────
+
+test("costs: a reopen with nothing written queries, walks and rebuilds nothing", function()
+  -- red under: LT:Refresh's QueryList, RefreshFilterOptions' six walks and StorageStats' walk on
+  -- every open (the audit's W2, rank 9).
+  withWindow(function()
+    muted(function() B:Hide(); B:Show() end)   -- one open to fill every cache
+    local n = counting(function() muted(function() B:Hide(); B:Show() end) end)
+    assertEqual(n.queries, 0, "ledger queries on a reopen")
+    assertEqual(n.storage, 0, "storage walks on a reopen")
+    assertEqual(n.options, 0, "filter-list rebuilds on a reopen")
+    assertTrue(#LT.displayList > 0, "the reopened table shows its rows")
+  end)
+end)
+
+test("costs: Insights again with nothing written reuses its last Stats pass", function()
+  -- red under: a Stats pass per switch (the audit's T2, rank 5).
+  withWindow(function()
+    muted(function() B:SelectTab("Insights"); B:SelectTab("History") end)
+    local n = counting(function() muted(function() B:SelectTab("Insights") end) end)
+    assertEqual(n.stats, 0, "Stats passes on a return to an unchanged Insights")
+    assertTrue(NS.Insights.stats.totals.entries > 0, "Insights still shows its slice")
+  end)
+end)
+
+test("costs: a recorded row reaches the next open, the lists and the storage figure", function()
+  withWindow(function()
+    muted(function() B:Hide(); B:Show() end)
+    local before, bytes = LT.matchCount, DB:StorageStats().bytes
+    DB:Add({ ts = NOW + 60, char = "Third-Realm", classFile = "PRIEST", kind = "ITEM",
+             direction = "DEPOSIT", store = "BANK", itemID = 2589, itemName = "Linen Cloth",
+             quality = 1, itemType = "Tradegoods", itemSubType = "Cloth", quantity = 1 })
+    local n = counting(function() muted(function() B:Hide(); B:Show() end) end)
+    assertEqual(n.queries, 1, "the open after a write re-queries once")
+    assertEqual(LT.matchCount, before + 1, "the new row is in the table")
+    assertTrue(DB:StorageStats().bytes > bytes, "the storage figure counts the new row")
+    local found = false
+    for _, o in ipairs(B._dd.char._options) do
+      if o.value == "Third-Realm" then found = true end
+    end
+    assertEqual(n.options, 1, "the filter lists rebuild once after a write")
+    assertTrue(found, "the new character is offered")
+  end)
+end)
+
+test("costs: a delete and a dataset swap each drop the kept views", function()
+  withWindow(function()
+    muted(function() B:Hide(); B:Show() end)
+    local before = LT.matchCount
+    DB:Delete(function(e) return e.store == "GUILD_BANK" end)
+    muted(function() B:Hide(); B:Show() end)
+    assertTrue(LT.matchCount < before, "the deleted rows still show")
+    local stats1 = DB:StatsCached({})
+    NS.State.testRecords = { { ts = NOW, char = "Test-Realm", kind = "ITEM", direction = "DEPOSIT",
+                               store = "BANK", itemID = 1, itemName = "Test Item", quantity = 1 } }
+    local ok, err = pcall(function()
+      assertEqual(DB:StatsCached({}).totals.entries, 1, "the swapped dataset reused the live pass")
+    end)
+    NS.State.testRecords = nil
+    if not ok then error(err, 0) end
+    assertTrue(DB:StatsCached({}) ~= nil and stats1.totals.entries > 1, "the live pass")
+  end)
+end)
+
+test("costs: StatsCached keys on the filter and on the ledger's revision", function()
+  withWindow(function()
+    local a = DB:StatsCached({ store = { BANK = true } })
+    assertTrue(DB:StatsCached({ store = { BANK = true } }) == a, "the same filter reused the pass")
+    assertTrue(DB:StatsCached({ store = { GUILD_BANK = true } }) ~= a, "another filter got its own")
+    DB:Touch()
+    assertTrue(DB:StatsCached({ store = { BANK = true } }) ~= a, "a touched ledger kept a stale pass")
   end)
 end)

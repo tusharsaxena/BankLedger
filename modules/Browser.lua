@@ -636,10 +636,18 @@ function B:UpdateDbSize()
   self._foot:SetRight(("Database ~%s"):format(NS.Util.FormatBytes(bytes)))
 end
 
--- Recompute the data-driven dropdowns from the current dataset.
+-- Recompute the data-driven dropdowns from the current dataset: six walks of it and four sorts. Kept
+-- under the ledger's revision stamp (PL-R-BankLedger item 3), so an open, a tab switch or a ledger
+-- message with nothing written since the last build keeps the lists it has. A skin switch repaints
+-- the two colored lists itself (below), whatever the stamp says.
+local optionsMemo = {}
+
 function B:RefreshFilterOptions()
   local dd = self._dd
   if not dd then return end
+  local set = dataset()
+  if NS.Database:Fresh(optionsMemo, set) then return end
+  NS.Database:Stamp(optionsMemo, set)
   dd.direction:SetOptions(directionOptions())
   dd.store:SetOptions(storeOptions())
   dd.type:SetOptions(typeOptions())

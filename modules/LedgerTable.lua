@@ -437,10 +437,29 @@ end
 -- Filter → sort → group into the flat display list the virtualizer binds. matchCount is the number
 -- of entries that passed the filter (the "X" the footer shows), captured before grouping inserts
 -- header items.
+--
+-- The filtered and sorted list is kept under the ledger's revision stamp with its (filter, sort) key
+-- (PL-R-BankLedger item 3): a reopen, a tab return or a group-by change with nothing else moved
+-- re-groups the list it already has instead of re-querying and re-sorting the whole ledger.
+local sortedMemo = {}
+
+function LT:SortedFilteredEntries()
+  local DB = NS.Database
+  local set = self:CurrentEntries()
+  local key = DB.FilterKey(self.filter) .. "\003" .. tostring(self.sortKey) .. "\003"
+    .. tostring(self.sortAsc)
+  if sortedMemo.key ~= key or not DB:Fresh(sortedMemo, set) then
+    local entries = DB:QueryList(set, self.filter)
+    sortedMemo.list, sortedMemo.key = self:SortEntries(entries), key
+    DB:Stamp(sortedMemo, set)
+  end
+  return sortedMemo.list
+end
+
 function LT:BuildDisplayList()
-  local entries = NS.Database:QueryList(self:CurrentEntries(), self.filter)
-  self.matchCount = #entries
-  return self:GroupEntries(self:SortEntries(entries))
+  local sorted = self:SortedFilteredEntries()
+  self.matchCount = #sorted
+  return self:GroupEntries(sorted)
 end
 
 function LT:SetFilter(filter)

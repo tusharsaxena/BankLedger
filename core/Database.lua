@@ -521,6 +521,78 @@ function Database:DatasetKind()
   return (st.simLog and "sim") or (st.testRecords and "test") or "live"
 end
 
+-- ── The ledger revision (PL-R-BankLedger item 3, CACHE) ──────────────────────────────────────
+-- Every read view (the table's filtered and sorted list, the filter bar's option lists, a Stats
+-- pass, the storage estimate) re-walked the whole ledger on every open and tab switch, with nothing
+-- changed since the last walk. A view now keeps its last answer with a STAMP, and reuses it while
+-- the stamp holds: the dataset table it read (live, test or sim: a swap is a new table), that
+-- table's length, and this counter. The counter moves on every write this module or its callers
+-- know of: Database:Add, every LedgerChanged (delete, purge, prune, a profile swap, a filter-list
+-- edit, the backfill's finish) and Database:Touch, which the backfill calls as it fills rows in
+-- place. Never saved: a /reload starts every cache empty.
+local revision = 0
+
+--- Move the revision: every cached view re-reads the ledger on its next ask.
+function Database:Touch()
+  revision = revision + 1
+end
+
+--- Whether `memo`'s stamp still holds for `set` (the ActiveLedger by default).
+function Database:Fresh(memo, set)
+  set = set or self:ActiveLedger()
+  return memo.rev == revision and memo.set == set and memo.n == #set
+end
+
+--- Stamp `memo` with the current revision of `set` (the ActiveLedger by default).
+function Database:Stamp(memo, set)
+  set = set or self:ActiveLedger()
+  memo.rev, memo.set, memo.n = revision, set, #set
+  return memo
+end
+
+--- A filter's identity as one string: keys sorted, a set's members sorted, so two equal filters
+--- built in different orders share a key. The resolved `from`/`to` timestamps are part of it, so a
+--- rolling date range ("7d") keys anew as the clock moves.
+function Database.FilterKey(filter)
+  local keys = {}
+  for k in pairs(filter or {}) do keys[#keys + 1] = k end
+  table.sort(keys)
+  local parts = {}
+  for _, k in ipairs(keys) do
+    local v = filter[k]
+    if type(v) == "table" then
+      local m = {}
+      for member, on in pairs(v) do if on then m[#m + 1] = tostring(member) end end
+      table.sort(m)
+      v = "{" .. table.concat(m, "\002") .. "}"
+    end
+    parts[#parts + 1] = k .. "=" .. tostring(v)
+  end
+  return table.concat(parts, "\001")
+end
+
+-- The last Stats answers, by filter key, under one stamp: a tab return or a reopen with nothing
+-- changed reuses the pass instead of re-aggregating. A new stamp drops them all; STATS_KEEP bounds
+-- how many filters are kept at once.
+local STATS_KEEP = 8
+local statsMemo = { kept = 0, byKey = {} }
+
+--- Database:Stats(filter), reused while the ledger's revision and the filter are unchanged.
+function Database:StatsCached(filter)
+  if not self:Fresh(statsMemo) or statsMemo.kept >= STATS_KEEP then
+    self:Stamp(statsMemo)
+    statsMemo.byKey, statsMemo.kept = {}, 0
+  end
+  local key = Database.FilterKey(filter)
+  local s = statsMemo.byKey[key]
+  if not s then
+    s = self:Stats(filter)
+    statsMemo.byKey[key] = s
+    statsMemo.kept = statsMemo.kept + 1
+  end
+  return s
+end
+
 -- The REAL ledger, whatever the sink or the read path is.
 function Database:Count()
   return #NS.db.global.ledger
@@ -533,6 +605,7 @@ function Database:Add(entry)
   if NS.State and NS.State.simLog then entry.sim = true end
   ledger[#ledger + 1] = entry
   local index = #ledger
+  revision = revision + 1
   if NS.bus then
     NS.bus:SendMessage(NS.MSG.ENTRY_ADDED, entry, index)
   end
@@ -638,6 +711,7 @@ function Database:Export(filter)
 end
 
 local function fireLedgerChanged()
+  revision = revision + 1
   if NS.bus then NS.bus:SendMessage(NS.MSG.LEDGER_CHANGED) end
 end
 
@@ -722,13 +796,29 @@ end
 
 -- Storage summary for the settings panel: entry count, span in days since the earliest entry, and
 -- an ESTIMATED SavedVariables byte size. `now` is injectable for tests; it defaults to time().
-function Database:StorageStats(now)
-  local ledger = NS.db.global.ledger
+--
+-- The walk is kept under the ledger's revision stamp (item 3): the footer asks on every open and tab
+-- switch, the settings History tab on every render, and the stored ledger moves far less often.
+-- `days` is worked out per ask, since the clock moves when the ledger does not.
+local storageMemo = {}
+
+--- The walk itself: the earliest timestamp and the byte estimate over the stored ledger.
+function Database:StorageWalk(ledger)
   local firstTs, bytes = nil, 0
   for _, e in ipairs(ledger) do
     if e.ts and (not firstTs or e.ts < firstTs) then firstTs = e.ts end
     bytes = bytes + estimateEntryBytes(e)
   end
+  return firstTs, bytes
+end
+
+function Database:StorageStats(now)
+  local ledger = NS.db.global.ledger
+  if not self:Fresh(storageMemo, ledger) then
+    storageMemo.firstTs, storageMemo.bytes = self:StorageWalk(ledger)
+    self:Stamp(storageMemo, ledger)
+  end
+  local firstTs, bytes = storageMemo.firstTs, storageMemo.bytes
   local days = 0
   if firstTs then
     now = now or time()

@@ -87,6 +87,8 @@ local function fillRows(rows, id)
       resolved = false
     end
   end
+  -- Rows were filled in place: every cached read view re-reads them (core/Database.lua's revision).
+  if filled > 0 and NS.Database and NS.Database.Touch then NS.Database:Touch() end
   return filled, resolved
 end
 
