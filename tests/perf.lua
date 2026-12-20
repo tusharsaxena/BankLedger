@@ -1,0 +1,340 @@
+-- tests/perf.lua -- offline frame-budget scenarios (performance-§13, LibKa0s#149, PL-R-BankLedger).
+-- Run from the repo root:  lua tests/perf.lua   (KA0S_KIT_CLIENT=forever for the Forever profile)
+--
+-- WHY AN EXEMPT ADDON SHIPS THIS FILE. Bank Ledger holds the performance-§12 no-combat-path
+-- exemption (docs/performance.md), which drops the combat harness: nothing here runs in combat. It
+-- does NOT drop the §13 frame budgets. The ledger window, its tabs, filter bar and views, the
+-- session window, the Export dialog, the settings page's host-drawn blocks, the report verbs that
+-- walk SavedVariables and the test and sim starts are all frames a player causes out of combat,
+-- which is what §13 measures (performance-§12, *What the exemption suspends*). There is no bracket,
+-- so there is no zero-overhead scenario either.
+--
+-- OUTSIDE the green gate as a commit gate: `run-automated-tests.sh` records it, and it gates the tag.
+-- Every check goes through the kit's tests/_kit/perf_budget.lua, so each prints one `budget:` line
+-- and the run exits 1 on any breach.
+--
+-- WHAT IS JUDGED HOW. Wall clock (`ms`, the largest iteration) is held to the owner's budgets times
+-- the kit's machine factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms.
+-- The deterministic figures are held strictly to the ceilings below, which are the figures measured
+-- when the scenario was added plus about 2%: bytes allocated (gross, the collector stopped), client
+-- API calls, frames created, and this addon's own work counters: `queries` (Database:QueryList
+-- walks of the ledger), `stats` (Database:Stats passes), `storage` (Database:StorageStats walks),
+-- `rows` (table rows bound) and, for the reports, the console `lines` written. The frames are the
+-- kit's MOCK, so the ms is the Lua logic alone; the counts are what carries the in-client cost, and
+-- a count that grows is the regression this file exists to catch.
+--
+-- THE FIXTURE. An invented ledger of LEDGER_ROWS rows (the audit's 5k: six characters, 800 item ids,
+-- 60 days, one row in ten a gold movement), built here from made-up names. Nothing is copied from
+-- a player's SavedVariables.
+--
+-- WHAT IS NOT HERE YET. The audit (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS,
+-- inputs/audit/BankLedger.md) measured some rows over budget at 5k rows: the first switch to
+-- Insights (T1), Insights again (T2), a filter or search on Insights (T4/T5), the History tab back
+-- from Insights (T3), group by Day (T7), the live repaint while banking (T13) and the Export Copy
+-- click's CSV build (W4). Test mode's start and end with the window up (S-4) measured over too
+-- (19-35 ms here, three ledger queries, a Stats pass and two StorageStats walks for a start). The
+-- kit cannot mark a check as expected-over, so each of those scenarios arrives with its fix, in
+-- PL-R-BankLedger's step 3. Nothing here is stepped yet.
+
+local PB     = dofile("tests/_kit/perf_budget.lua")
+local Loader = dofile("tests/_kit/loader.lua")
+local mocks  = dofile("tests/wow_mock.lua")()
+
+-- Frames created, counted at the source: wrapped BEFORE the load, so a file that caches
+-- `local CreateFrame = CreateFrame` caches the counted one.
+local framesMade = 0
+do
+  local create = mocks.CreateFrame
+  mocks.CreateFrame = function(...)
+    framesMade = framesMade + 1
+    return create(...)
+  end
+end
+
+-- The client's boot: every file in load order, then OnInitialize (the store, the skin, the schema,
+-- the slash command, the settings category) and OnEnable (the latch stands the addon up).
+Loader.addonName = "BankLedger"
+local NS = {}
+Loader.loadAll(Loader.xmlFiles("libs/LibKa0s/LibKa0s.xml"), NS, mocks)
+Loader.loadAll(Loader.tocFiles("BankLedger.toc"), NS, mocks)
+NS.addon:OnInitialize()
+NS.addon:OnEnable()
+mocks.__timers = {}
+if NS.HideSkinPicker then NS.HideSkinPicker() end
+-- No fades: a fade is a timer, and the scenarios measure the work, not the clock.
+NS.db.profile.settings.fadeIn, NS.db.profile.settings.fadeOut = 0, 0
+
+-- ── The invented ledger ─────────────────────────────────────────────────────────────────────────
+local LEDGER_ROWS = 5000
+local DAYS, ITEMS = 60, 800
+local ME = NS.Util.PlayerKey()
+local CHARS = { ME }
+for i = 1, 5 do CHARS[#CHARS + 1] = ("Perfalt%d-Testrealm"):format(i) end
+local CLASSES = { "MAGE", "WARRIOR", "PRIEST", "ROGUE", "HUNTER", "DRUID" }
+local STORES = { "BANK", "GUILD_BANK", "BANK", "BANK" }
+local TYPES = { { "Tradeskill", "Cloth" }, { "Tradeskill", "Herb" }, { "Consumable", "Potion" },
+  { "Armor", "Plate" }, { "Weapon", "Sword" }, { "Miscellaneous", "Junk" }, { "Recipe", "Book" } }
+local NOW = mocks.__now or os.time()
+do
+  local ledger = {}
+  for i = 1, LEDGER_ROWS do
+    local c = (i % #CHARS) + 1
+    local e = {
+      ts = NOW - math.floor((i * 86400 * DAYS) / LEDGER_ROWS) - (i % 3600),
+      char = CHARS[c], classFile = CLASSES[c],
+      direction = (i % 2 == 0) and "DEPOSIT" or "WITHDRAW",
+      store = STORES[(i % #STORES) + 1],
+      zone = "Perfville", mapID = 1000 + (i % 7),
+    }
+    if i % 10 == 0 then
+      e.kind, e.itemName, e.quantity = "MONEY", "Gold", 10000 + i
+    else
+      local id = 100000 + (i * 7919) % ITEMS
+      local t = TYPES[(id % #TYPES) + 1]
+      e.kind, e.itemID, e.quantity = "ITEM", id, 1 + (i % 20)
+      e.itemName = ("Perf Item %03d"):format(id % ITEMS)
+      e.quality = id % 5
+      e.itemType, e.itemSubType = t[1], t[2]
+    end
+    if e.store == "GUILD_BANK" then e.guild = "Perf Guild" end
+    ledger[i] = e
+  end
+  NS.db.global.ledger = ledger
+end
+
+-- ── Counters ────────────────────────────────────────────────────────────────────────────────────
+local DB, LT, B = NS.Database, NS.LedgerTable, NS.Browser
+local counts = { queries = 0, stats = 0, storage = 0, rows = 0 }
+local function countCalls(owner, key, counter)
+  local real = owner[key]
+  owner[key] = function(...)
+    counts[counter] = counts[counter] + 1
+    return real(...)
+  end
+end
+countCalls(DB, "QueryList", "queries")
+countCalls(DB, "Stats", "stats")
+countCalls(DB, "StorageStats", "storage")
+countCalls(LT, "BindRow", "rows")
+
+local function counter(name) return function() return counts[name] end end
+local AceGUI = mocks.__libs["AceGUI-3.0"]
+local api = PB.countCalls(mocks)
+local Bud = PB.new{ counters = {
+  api     = api.count,
+  frames  = function() return framesMade end,
+  queries = counter("queries"),
+  stats   = counter("stats"),
+  storage = counter("storage"),
+  rows    = counter("rows"),
+  widgets = function() return #AceGUI.__created end,
+} }
+
+-- THE CEILINGS, one row per check: the figures measured when the scenario was added (2026-12-20,
+-- both kit profiles, the larger of the two) plus about 2%, rounded up. A count that has to grow
+-- moves its row in the same commit, and the commit says why.
+local CEIL = {
+  ledgerFirstOpen    = { bytes = 5142100, api = 752, frames = 86, rows = 40, widgets = 0, queries = 2, stats = 0, storage = 2 },
+  ledgerReopen       = { bytes = 3669100, api = 65, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 1 },
+  filterCharacter    = { bytes = 2646200, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  searchApply        = { bytes = 2487600, api = 45, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  suggestNames       = { bytes = 475100, api = 1471, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  sortColumn         = { bytes = 2676800, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  groupByTypeSub     = { bytes = 2777400, api = 41, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  groupFold          = { bytes = 2776700, api = 41, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  windowFold         = { bytes = 10000, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  viewClear          = { bytes = 618100, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  exportFirstOpen    = { bytes = 147900, api = 26, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  sessionFirstOpen   = { bytes = 822700, api = 277, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  simStart           = { bytes = 2599600, api = 183, frames = 36, rows = 0, widgets = 0, queries = 2, stats = 0, storage = 2 },
+  settingsFirstOpen  = { bytes = 487400, api = 14, frames = 10, rows = 0, widgets = 25, queries = 0, stats = 0, storage = 0 },
+  settingsTabCapture = { bytes = 268500, api = 2, frames = 0, rows = 0, widgets = 18, queries = 0, stats = 0, storage = 0 },
+  settingsTabFilters = { bytes = 368400, api = 616, frames = 2, rows = 0, widgets = 13, queries = 0, stats = 0, storage = 0 },
+  settingsTabHistory = { bytes = 1158000, api = 3, frames = 0, rows = 0, widgets = 9, queries = 0, stats = 0, storage = 1 },
+  settingsFiltersSub = { bytes = 297900, api = 5, frames = 2, rows = 0, widgets = 13, queries = 0, stats = 0, storage = 0 },
+  reportDiagnostics  = { bytes = 429200, api = 1054, frames = 17, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 134 },
+  reportPanel        = { bytes = 4900, api = 3, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 2 },
+  reportScan         = { bytes = 38100, api = 909, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 53 },
+}
+
+local function ceil(name) return assert(CEIL[name], "no ceilings for " .. name) end
+
+-- ── The ledger window ───────────────────────────────────────────────────────────────────────────
+Bud:open("ledgerFirstOpen", function() B:Show() end, { ceilings = ceil("ledgerFirstOpen") })
+local win = B:GetWindow()
+assert(win and win:IsShown(), "the first open showed the ledger window")
+-- Every later check reads the whole invented ledger: Character: All.
+B:ApplyView(nil, "all")
+
+Bud:open("ledgerReopen", function() B:Show() end, { iters = 5,
+  setup = function() win:Hide() end, ceilings = ceil("ledgerReopen") })
+
+-- A filter dropdown pick on History (T4): Character between All and the current character.
+do
+  local dd, on = B._dd.char, false
+  Bud:repaint("filterCharacter", function()
+    on = not on
+    local set = on and { [ME] = true } or {}
+    dd:SetSelected(set)
+    dd.onMultiSelect(set)
+  end, { iters = 6, ceilings = ceil("filterCharacter") })
+  dd:SetSelected({})
+  dd.onMultiSelect({})
+end
+
+-- A search on History (T5): the box's typed change, applied when its debounce runs out.
+do
+  local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+  local box, words, i = B._search, { "perf item 1", "perf item 2", "gold", "perf" }, 0
+  Bud:repaint("searchApply", function()
+    i = i % #words + 1
+    box:SetText(words[i])
+    box:__fire("OnTextChanged", true)
+    W.SearchFlush(box)
+  end, { iters = 8, ceilings = ceil("searchApply") })
+  B:SetSearchText("")
+end
+
+-- The suggestion list's provider for a typed prefix (T6).
+Bud:frame("suggestNames", function() return #B.SuggestNames("perf item 1") end, { iters = 8,
+  ceilings = ceil("suggestNames") })
+
+-- A column sort (T8), cycling the item and type columns.
+do
+  local keys, i = { "item", "type", "date" }, 0
+  Bud:repaint("sortColumn", function()
+    i = i % #keys + 1
+    LT:SetSort(keys[i])
+  end, { iters = 6, ceilings = ceil("sortColumn") })
+end
+
+-- Group by Type & Sub-type (T7); group by Day is over budget and arrives with its fix.
+Bud:repaint("groupByTypeSub", function() LT:SetGroupBy("typesub") end, { iters = 4,
+  setup = function() LT:SetGroupBy("none") end, ceilings = ceil("groupByTypeSub") })
+
+-- A group header fold and unfold (T9), on the grouping above.
+do
+  local key = LT.displayList and LT.displayList[1] and LT.displayList[1].key
+  assert(key, "the grouped view has a first group to fold")
+  Bud:transition("groupFold", function() LT:ToggleCollapse(key) end, { iters = 6,
+    ceilings = ceil("groupFold") })
+  if LT.collapsed and LT.collapsed[key] then LT:ToggleCollapse(key) end
+  LT:SetGroupBy("none")
+end
+
+-- A scroll step (T10): one Bind of the visible rows.
+do
+  local scroll, step = LT.scroll, 0
+  Bud:frame("scrollBind", function()
+    step = (step + 1) % 40
+    scroll.__offset = step
+    LT:Bind()
+  end, { iters = 20, ceilings = ceil("scrollBind") })
+end
+
+-- The window's fold and unfold (T11).
+Bud:transition("windowFold", function()
+  win.minimizeButton:__fire("OnClick", "LeftButton")
+end, { iters = 6, ceilings = ceil("windowFold") })
+if win.minimizeButton:GetMinimized() then win.minimizeButton:__fire("OnClick", "LeftButton") end
+
+-- The bar's Clear (T12): the whole tab view back to its baseline.
+Bud:transition("viewClear", function() B:ClearFilters() end, { iters = 4,
+  setup = function() B:ApplyView(nil, "all") end, ceilings = ceil("viewClear") })
+B:ApplyView(nil, "all")
+
+-- The row context menu's first open (W5).
+do
+  local row = LT.activeRows and LT.activeRows[1]
+  local entry = row and row.entry or NS.db.global.ledger[1]
+  Bud:open("rowMenuFirstOpen", function() LT:ShowRowMenu(row or win, entry) end, {
+    ceilings = ceil("rowMenuFirstOpen") })
+  LT:HideRowMenu()
+end
+
+-- The Export dialog's first open (W4): the dialog alone; the Copy click's build is step 3's.
+Bud:open("exportFirstOpen", function() B:OpenExport() end, { ceilings = ceil("exportFirstOpen") })
+do
+  local ef = NS.Export:GetWindow()
+  if ef then ef:Hide() end
+end
+
+win:Hide()
+
+-- ── The session window ──────────────────────────────────────────────────────────────────────────
+Bud:open("sessionFirstOpen", function() NS.SessionWindow:TogglePreview() end, {
+  ceilings = ceil("sessionFirstOpen") })
+NS.SessionWindow:TogglePreview()
+
+-- ── The simulator's start ───────────────────────────────────────────────────────────────────────
+-- `/bl sim start bank`: the session, the panel, the sim dataset on the ledger's sink.
+do
+  local started, why
+  -- No real bank or guild vault open (the mock's guild frame starts shown): a session refuses
+  -- beside one.
+  mocks.__guildVisible = false
+  NS.State.openContext, NS.State.lastSnapshot = nil, nil
+  Bud:transition("simStart", function() started, why = NS.Sim:Start{ scenario = "bank" } end, {
+    ceilings = ceil("simStart") })
+  assert(started, "the simulation did not start: " .. tostring(why))
+  NS.Sim:Stop("stop")
+  NS.Sim:HidePanel()
+  mocks.__timers = {}
+end
+
+-- ── The settings page: first draw, and each tab ─────────────────────────────────────────────────
+local P = NS.Panel
+local general = mocks.__settingsPanels["General"]
+assert(general, "the General settings page is registered")
+local ctx
+for _, c in ipairs(P.__pagesForTest()) do if c.panel == general then ctx = c end end
+assert(ctx, "the General page has a ctx")
+-- As the client shows a canvas: the frame shown, then its OnShow (the mock's Show fires none).
+Bud:open("settingsFirstOpen", function() general:Show(); general:__fire("OnShow") end, {
+  ceilings = ceil("settingsFirstOpen") })
+
+-- The strip's order (tests/panel_support.lua's GENERAL_TABS is the suites' copy). A click is
+-- checked by the tab it selected, so a reordered strip fails here rather than measuring another tab.
+local TAB_INDEX = { ["Master controls"] = 1, Capture = 2, Filters = 3, History = 5 }
+local function clickTab(label)
+  ctx.__tabLayout.buttons[TAB_INDEX[label]]:__fire("OnClick")
+  assert(ctx.activeTab == label, "the click selected " .. tostring(ctx.activeTab) .. ", not " .. label)
+end
+-- The tabs whose body this addon draws itself (an afterGroup block): Capture's store grid,
+-- Filters' secondary strip over the two id lists, History's storage read-out. Each reached from
+-- Master controls, the strip's first tab.
+for _, tab in ipairs({ "Capture", "Filters", "History" }) do
+  Bud:transition("settingsTab" .. tab, function() clickTab(tab) end, { iters = 4,
+    setup = function() clickTab("Master controls") end, ceilings = ceil("settingsTab" .. tab) })
+end
+-- The Filters tab's secondary strip: Blacklist to Whitelist.
+clickTab("Filters")
+Bud:transition("settingsFiltersSub", function()
+  ctx.__subTabKids[2]:__fire("OnClick")
+  assert(ctx.activeSubTab.Filters == "whitelist", "the sub-tab click did not select the whitelist")
+end, { iters = 4, setup = function() ctx.__subTabKids[1]:__fire("OnClick") end,
+  ceilings = ceil("settingsFiltersSub") })
+clickTab("Master controls")
+general:Hide()
+
+-- ── The report verbs that walk SavedVariables ───────────────────────────────────────────────────
+local D = NS.DebugLog
+local function lines() return #D.buffer end
+local function chatless(fn)
+  local saved = mocks.DEFAULT_CHAT_FRAME.AddMessage
+  mocks.DEFAULT_CHAT_FRAME.AddMessage = function() end
+  local ok, err = pcall(fn)
+  mocks.DEFAULT_CHAT_FRAME.AddMessage = saved
+  if not ok then error(err, 0) end
+end
+for _, verb in ipairs({ "diagnostics", "panel", "scan" }) do
+  Bud:frame("report" .. verb:sub(1, 1):upper() .. verb:sub(2), function()
+    chatless(function() NS.Slash:OnSlash("debug " .. verb) end)
+  end, { counters = { lines = lines }, ceilings = ceil("report" .. verb:sub(1, 1):upper() .. verb:sub(2)) })
+  if D:IsShown() then D:Hide() end
+end
+
+api.restore()
+Bud:finish()

@@ -34,8 +34,9 @@ Start here, then read the docs:
   release-time complexity checkpoint.
 - **`DEPENDENCIES.md`** (root) — what to install to build, run, test or release this addon, with
   WSL2/Ubuntu commands and a verification line per tool (documentation-§7).
-- **`docs/performance.md`** — what this addon costs, and why it wires no performance harness: the
-  committed sweep behind its ratified `performance-§12` no-combat-path exemption.
+- **`docs/performance.md`** — what this addon costs, and why it wires no combat performance harness:
+  the committed sweep behind its ratified `performance-§12` no-combat-path exemption, plus the
+  `performance-§13` frame budgets `tests/perf.lua` measures (`lua tests/perf.lua`, both kit profiles).
 - Topic detail in `docs/` — **Tier 1 is always present**: `scope.md`, `module-map.md`, `schema.md`, `settings-panel.md`, `data-flow.md`, `common-tasks.md`. Conditional and addon-specific docs vary; `docs/ARCHITECTURE.md` → `## Documentation map` lists every page under `docs/` and says which conditional ones do not apply here (`documentation-§3`).
 
 Green gate before every commit: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua`
