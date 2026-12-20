@@ -88,7 +88,9 @@ local function BuildPane(name)
   if name == "History" then
     if NS.LedgerTable and NS.LedgerTable.Attach then NS.LedgerTable:Attach(pane) end
   elseif name == "Insights" then
-    if NS.Insights and NS.Insights.Attach then NS.Insights:Attach(pane) end
+    -- Built unpainted: whoever selected the tab paints it once (SwapTabState's ApplyView on a
+    -- switch, paintIncoming on a re-select), so the build adds no Stats pass of its own (item 2).
+    if NS.Insights and NS.Insights.Attach then NS.Insights:Attach(pane, true) end
   end
 end
 
@@ -435,20 +437,29 @@ function B.ResolveCharFilter(set, playerKey)
   return n > 0 and copy or nil
 end
 
--- Push the current filter to the table and refresh the footer. B.activeFilter is the ACTIVE TAB's
--- filter (each tab keeps its own; B:SwapTabState trades them on a switch): it always drives the
--- table, keeping matchCount and the footer current on either tab, and it drives the Insights charts
--- live while Insights is the tab on screen. Switching back to History re-applies History's own.
+-- Push the current filter to the view on screen and refresh the footer. B.activeFilter is the
+-- ACTIVE TAB's filter (each tab keeps its own; B:SwapTabState trades them on a switch). On History
+-- it repaints the table. On Insights it drives the charts, and the table underneath only STORES it
+-- (LT:StoreFilter): repainting a table nobody can see cost a full query, decorate-sort and group on
+-- every Insights filter (the audit's T1/T4, PL-R-BankLedger item 2). Switching back to History
+-- re-applies History's own filter, which repaints it then; the footer reads Insights' own count.
+local function insightsOnScreen()
+  return lastTab == "Insights" and NS.Insights and NS.Insights.Refresh and NS.Insights.pane
+end
+
 local function ApplyFilter()
   -- A COPY, not the live table. Handing over B.activeFilter itself meant a later dropdown toggle
   -- mutated the filter the table was already painting under, so the table could show results for
   -- criteria that had never been applied (F-013). Insights always got a copy; both consumers now
   -- have the same guarantee.
-  if NS.LedgerTable then NS.LedgerTable:SetFilter(B:CurrentFilter()) end
-  B:UpdateFooter()
-  if lastTab == "Insights" and NS.Insights and NS.Insights.Refresh and NS.Insights.pane then
+  local LT = NS.LedgerTable
+  if insightsOnScreen() then
+    if LT then LT:StoreFilter(B:CurrentFilter()) end
     NS.Insights:Refresh()
+  elseif LT then
+    LT:SetFilter(B:CurrentFilter())
   end
+  B:UpdateFooter()
 end
 
 -- The immediate path, by name — what a dropdown selection, the search box's onChange and the tests
@@ -600,9 +611,17 @@ B._SUGGEST_MAX = SUGGEST_MAX
 B._GROUP_W, B._SEARCH_MIN, B._DROPDOWNS_W, B._DD_GAP = GROUP_W, SEARCH_MIN, DROPDOWNS_W, DD_GAP
 B._CHAR_DD_W, B._CHAR_DD_W_BY_CLIENT = CHAR_DD_W, CHAR_DD_W_BY_CLIENT
 
+-- The "X" of "Showing X of Y": the slice the tab on screen shows. Insights counts its own Stats pass,
+-- since the table underneath is not re-queried while Insights is up (ApplyFilter above).
+local function shownCount()
+  local I = NS.Insights
+  if insightsOnScreen() and I.stats and I.stats.totals then return I.stats.totals.entries or 0 end
+  return (NS.LedgerTable and NS.LedgerTable.matchCount) or 0
+end
+
 function B:UpdateFooter()
   if not self._foot then return end
-  local shown = (NS.LedgerTable and NS.LedgerTable.matchCount) or 0
+  local shown = shownCount()
   local total = #dataset()
   self._foot:SetLeft(("Showing %d of %d"):format(shown, total))
 end

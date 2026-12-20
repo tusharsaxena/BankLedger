@@ -298,5 +298,6 @@ function B:OnDatasetChanged()
   self:UpdateFooter()
   self:UpdateDbSize()
   self:UpdateTestStrip()
-  if NS.Insights and NS.Insights.Refresh then NS.Insights:Refresh() end
+  -- No Insights:Refresh here: with Insights on screen the baseline's ApplyView just painted it, and
+  -- a hidden pane is painted by the switch that shows it (PL-R-BankLedger item 2).
 end

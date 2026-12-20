@@ -115,7 +115,9 @@ local POOL_KEYS = {
 
 -- ── Build ──────────────────────────────────────────────────────────────────────
 
-function I:Attach(pane)
+-- `noPaint`: build the chrome only. The ledger window's tab switch paints the pane itself once, so
+-- a paint here was a second Stats pass on the first switch (PL-R-BankLedger item 2).
+function I:Attach(pane, noPaint)
   if self.pane then return end
   self.pane = pane
 
@@ -165,7 +167,7 @@ function I:Attach(pane)
   NS.Skin.Text(self.emptyText, "disabled")
   self.emptyText:Hide()
 
-  self:Refresh()
+  if not noPaint then self:Refresh() end
 end
 
 -- Which filter the view computes against: the Insights tab's own filter state, which the Browser's

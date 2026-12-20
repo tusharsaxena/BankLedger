@@ -448,6 +448,13 @@ function LT:SetFilter(filter)
   self:Refresh()
 end
 
+--- Take `filter` without repainting: the table is hidden under the Insights tab, and the switch back
+--- to History applies History's own filter, which repaints it then (PL-R-BankLedger item 2). A
+--- Refresh in between (a ledger change, Export's Current View) reads this filter.
+function LT:StoreFilter(filter)
+  self.filter = filter or {}
+end
+
 -- The filtered entries in the current sort/group order (group headers dropped) — the "Current View"
 -- dataset the Export modal serializes, so what you export is what you see.
 function LT:OrderedFilteredEntries()

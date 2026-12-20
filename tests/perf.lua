@@ -147,6 +147,10 @@ local CEIL = {
   scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   windowFold         = { bytes = 10000, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   viewClear          = { bytes = 618100, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  insightsFirst      = { bytes = 6592000, api = 1930, frames = 413, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 1 },
+  insightsFilter     = { bytes = 2577000, api = 777, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 0 },
+  historyReturn      = { bytes = 3665700, api = 67, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 1 },
+  insightsAgain      = { bytes = 3578900, api = 786, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 1, storage = 1 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   exportFirstOpen    = { bytes = 147900, api = 26, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 822700, api = 277, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
@@ -253,6 +257,33 @@ if win.minimizeButton:GetMinimized() then win.minimizeButton:__fire("OnClick", "
 -- The bar's Clear (T12): the whole tab view back to its baseline.
 Bud:transition("viewClear", function() B:ClearFilters() end, { iters = 4,
   setup = function() B:ApplyView(nil, "all") end, ceilings = ceil("viewClear") })
+B:ApplyView(nil, "all")
+
+-- ── The Insights tab ────────────────────────────────────────────────────────────────────────────
+-- The first switch (T1): the pane's build and ONE Stats pass, the hidden table left alone.
+Bud:transition("insightsFirst", function() B:SelectTab("Insights") end, {
+  ceilings = ceil("insightsFirst") })
+B:ApplyView(nil, "all")
+
+-- A filter pick on Insights (T4): the Store dropdown between All and the bank.
+do
+  local dd, on = B._dd.store, false
+  Bud:repaint("insightsFilter", function()
+    on = not on
+    local set = on and { BANK = true } or {}
+    dd:SetSelected(set)
+    dd.onMultiSelect(set)
+  end, { iters = 6, ceilings = ceil("insightsFilter") })
+  dd:SetSelected({})
+  dd.onMultiSelect({})
+end
+
+-- Back to History (T3), then Insights again (T2): each tab's own state comes back.
+Bud:transition("historyReturn", function() B:SelectTab("History") end, { iters = 4,
+  setup = function() B:SelectTab("Insights") end, ceilings = ceil("historyReturn") })
+Bud:transition("insightsAgain", function() B:SelectTab("Insights") end, { iters = 4,
+  setup = function() B:SelectTab("History") end, ceilings = ceil("insightsAgain") })
+B:SelectTab("History")
 B:ApplyView(nil, "all")
 
 -- The row context menu's first open (W5).
