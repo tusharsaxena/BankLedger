@@ -617,7 +617,7 @@ Total.
 - LedgerTable: the whitelist confirmation names the tab the list actually lives on
 - LedgerTable: blacklisting from the row menu prints one line naming the item and where to manage it
 
-### test_browser.lua (54)
+### test_browser.lua (55)
 
 - Browser.ResolveCharFilter resolves the Current sentinel to the logged-in character
 - Browser.ResolveCharFilter passes ordinary character keys through
@@ -646,8 +646,9 @@ Total.
 - the footer is the library's W.Footer, FOOTER.HEIGHT tall, and the panes end above it
 - one grip implementation per arm: neither window hand-builds a grip
 - Browser:ExportWidth leaves the Export button a usable width
-- Browser: a burst of search keystrokes costs ONE filter application
-- Browser: the debounced filter still applies when there is no timer library
+- Browser: a burst of search keystrokes costs ONE filter application, on the box's debounce
+- Browser: a view swap and a picked name each cost ONE filter application
+- Browser: the search box carries the library's clear mark, and a click clears the search at once
 - Browser: a 20-stack deposit repaints the window once, not twenty times
 - Browser hands the table a filter COPY, not its own mutable one
 - Browser: MakeDropdown injects this addon's chevron, tick and mono face
@@ -2296,7 +2297,7 @@ Total.
 | test_database.lua | 56 |
 | test_stats.lua | 52 |
 | test_ledgertable.lua | 66 |
-| test_browser.lua | 54 |
+| test_browser.lua | 55 |
 | test_browser_views.lua | 21 |
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
@@ -2370,4 +2371,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **1981** |
+| **Total** | **1982** |

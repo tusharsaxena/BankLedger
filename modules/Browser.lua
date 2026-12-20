@@ -451,40 +451,34 @@ local function ApplyFilter()
   end
 end
 
--- The immediate path, by name — what a dropdown selection and the tests use, as against the
--- debounced B:ScheduleApplyFilter the search box goes through.
+-- The immediate path, by name — what a dropdown selection, the search box's onChange and the tests
+-- use.
 function B:ApplyFilterNow()
   ApplyFilter()
 end
 
--- Coalesce a BURST of filter edits into one recompute. Applying a filter costs a full
--- Database:Query on History and a full Database:Stats (roughly twenty sorts) on Insights, and the
--- search box fires OnTextChanged per keystroke — so typing "linen" used to pay that five times, four
--- of them for a prefix the user was already past. Same idiom as Ledger's reconcile debounce.
+-- A BURST of typed keys costs one recompute. Applying a filter costs a full Database:Query on
+-- History and a full Database:Stats (roughly twenty sorts) on Insights, and the search box fires
+-- OnTextChanged per keystroke, so typing "linen" once paid that five times (F-004). The coalescing
+-- is the search box's own since LibKa0s v1.137.0 (Widgets SearchBox, PL-LK-X2): a typed change
+-- reaches onChange once, SEARCH_BOX.DEBOUNCE (0.15 s) after the last key, and Enter, the clear mark
+-- and a SetText reach it at once. So onChange applies at once. This file's own 0.2 s timer stacked
+-- a second delay behind the box's, and the clear mark waited on it (PL-R-BankLedger).
 --
--- Only the SEARCH BOX goes through here. A dropdown selection is a single deliberate act and must
--- feel instant, so those keep calling ApplyFilter directly (C3: a debounce applied too broadly is a
--- worse experience than the cost it saves).
-local FILTER_DEBOUNCE = 0.20
-local pendingFilterTimer
+-- A dropdown selection is a single deliberate act and is immediate too (C3).
+--
+-- Code that sets the box itself (a view swap, a picked name) resolves the filter and applies it
+-- once; the box's echo of that SetText must not apply a second time, so it goes through
+-- setSearchQuiet, which mutes onChange for the one call. The library's SetText path drops any
+-- typed change still waiting, so nothing stale runs later either.
+local searchMuted = false
 
--- Drop an armed typing debounce. An apply made NOW (a pick, a view swap) already covers the text the
--- debounce was waiting on, and letting it run would pay for the same filter a second time.
-local function dropFilterDebounce()
-  local addon = NS.addon
-  if pendingFilterTimer and addon and addon.CancelTimer then addon:CancelTimer(pendingFilterTimer) end
-  pendingFilterTimer = nil
-end
-
-function B:ScheduleApplyFilter()
-  local addon = NS.addon
-  -- No timer library (a headless run): apply inline rather than silently drop the edit.
-  if not (addon and addon.ScheduleTimer) then return ApplyFilter() end
-  if pendingFilterTimer and addon.CancelTimer then addon:CancelTimer(pendingFilterTimer) end
-  pendingFilterTimer = addon:ScheduleTimer(function()
-    pendingFilterTimer = nil
-    ApplyFilter()
-  end, FILTER_DEBOUNCE)
+local function setSearchQuiet(box, text)
+  if not box then return end
+  searchMuted = true
+  local ok, err = pcall(box.SetText, box, text)
+  searchMuted = false
+  if not ok then error(err, 0) end
 end
 
 -- One repaint per burst of recorded entries. A reconcile pass records one entry per moved stack, so
@@ -505,11 +499,10 @@ end
 
 -- The active filter as a plain copy, for Insights. It shares the exact field shape
 -- Database:QueryList consumes, so the two views can never filter by different criteria.
---- The stand-down's uniform name (core/BankLedger.lua): drop both debounce handles so the next
---- stand-up can schedule again. The handles are file locals, so AceTimer's own cancel-all cannot
---- reach them and a handle left behind is a debounce that never fires for the rest of the session.
+--- The stand-down's uniform name (core/BankLedger.lua): drop the repaint debounce handle so the
+--- next stand-up can schedule again. The handle is a file local, so AceTimer's own cancel-all cannot
+--- reach it and a handle left behind is a debounce that never fires for the rest of the session.
 function B:CancelPending()
-  dropFilterDebounce()
   local addon = NS.addon
   if pendingRefreshTimer and addon and addon.CancelTimer then addon:CancelTimer(pendingRefreshTimer) end
   pendingRefreshTimer = nil
@@ -594,13 +587,12 @@ function B.PickName(item)
 end
 
 --- Put `text` in the search box and apply it NOW, once. In the client SetText fires the box's
---- OnTextChanged, which arms the typing debounce; that pending apply is dropped here and the filter
---- applied immediately instead, so a pick neither waits out the debounce nor pays for two queries.
+--- OnTextChanged, which the box hands to onChange at once; setSearchQuiet mutes that echo, so a pick
+--- pays for one query, not two.
 function B:SetSearchText(text)
   text = text or ""
-  if self._search then self._search:SetText(text) end
+  setSearchQuiet(self._search, text)
   self.activeFilter.text = searchClause(text)
-  dropFilterDebounce()
   ApplyFilter()
 end
 
@@ -654,10 +646,10 @@ end
 -- needs, handed over by name through one explicit table rather than as globals; lastTab is not
 -- among them -- that file reads it through B:ActiveTab(), so only this file ever writes it.
 B._viewSeam = {
-  CURRENT_CHAR       = CURRENT_CHAR,
-  setToFilter        = setToFilter,
-  searchClause       = searchClause,
-  dropFilterDebounce = dropFilterDebounce,
+  CURRENT_CHAR   = CURRENT_CHAR,
+  setToFilter    = setToFilter,
+  searchClause   = searchClause,
+  setSearchQuiet = setSearchQuiet,
 }
 
 -- ── The mode strips' body offset (BankLedger#23, #24; LibKa0s#88) ─────────────────────────────
@@ -892,8 +884,9 @@ function B:BuildFilterBar(bar)
     hint     = "Search items…",
     icon     = NS.Icon and NS.Icon("search"),
     onChange = function(t)
+      if searchMuted then return end
       B.activeFilter.text = searchClause(t)
-      B:ScheduleApplyFilter()
+      ApplyFilter()
     end,
   })
   search:SetPoint("TOPLEFT", dd.group, "TOPRIGHT", 8, 0)

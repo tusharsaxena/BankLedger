@@ -12,12 +12,12 @@ local print = NS.Print   -- secret-safe, [BL]-prefixed shared printer (events-fr
 -- What it needs of Browser.lua's file locals comes through ONE explicit seam table,
 -- B._viewSeam, which Browser.lua publishes at file load -- never a new global. The tab on screen is
 -- read through the public B:ActiveTab(), so lastTab stays owned (and written) by Browser.lua alone,
--- and the typing debounce handle stays there behind dropFilterDebounce. LOAD-BEARING order: this
+-- and the search box's quiet setter stays there behind setSearchQuiet. LOAD-BEARING order: this
 -- file extends NS.Browser and captures B._viewSeam at file load, so it must load after
 -- modules/Browser.lua (BankLedger.toc).
 local seam = B._viewSeam
 local CURRENT_CHAR, setToFilter = seam.CURRENT_CHAR, seam.setToFilter
-local searchClause, dropFilterDebounce = seam.searchClause, seam.dropFilterDebounce
+local searchClause, setSearchQuiet = seam.searchClause, seam.setSearchQuiet
 
 -- The Character filter's DEFAULT selection: the character you are on. Opening the ledger answers
 -- "what did I move?" far more often than "what did all eleven of my alts move?", so the window
@@ -188,12 +188,9 @@ function B:ApplyView(view, scope)
   applyTableState(view)
   local sets = viewSets(view)
   paintDropdowns(self._dd, view, sets, date, chars)
-  -- Set the box before rebuilding activeFilter: OnTextChanged fires on SetText and writes
-  -- activeFilter.text itself, so doing it the other way round would let the widget clobber the
-  -- value we just resolved.
-  if self._search then self._search:SetText(search) end
-  -- That SetText armed the typing debounce in the client; the apply below covers it.
-  dropFilterDebounce()
+  -- Set the box quietly: in the client SetText fires OnTextChanged, which the box hands to onChange
+  -- at once; muted, it neither writes activeFilter.text nor applies a filter the apply below repeats.
+  setSearchQuiet(self._search, search)
 
   self.activeFilter = buildActiveFilter(chars, sets, date, search)
   B:ApplyFilterNow()

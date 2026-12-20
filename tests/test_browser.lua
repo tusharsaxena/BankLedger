@@ -438,34 +438,96 @@ local function countingFilter(fn)
   return calls
 end
 
-test("Browser: a burst of search keystrokes costs ONE filter application", function()
+-- The typing debounce is the search box's own since LibKa0s v1.137.0 (Widgets SearchBox, PL-LK-X2,
+-- 0.15 s): onChange runs once a burst, so the host applies at once inside it. The host's own 0.2 s
+-- timer stacked a second delay behind the first (PL-R-BankLedger), and is gone.
+local function typeKey(box, text)
+  box:SetText(text)
+  box:__fire("OnTextChanged", true)
+end
+
+test("Browser: a burst of search keystrokes costs ONE filter application, on the box's debounce", function()
   -- F-004: OnTextChanged fires per character, and each application is a full Database:Query plus,
   -- on Insights, a full Database:Stats. Typing "linen" paid for five.
-  local duringTyping
+  B:Show()
+  local box = B._search
+  local duringTyping, afterFlush
   local total = countingFilter(function(count)
     mocks.__timers = {}
-    B:ScheduleApplyFilter()
-    B:ScheduleApplyFilter()
-    B:ScheduleApplyFilter()
-    B:ScheduleApplyFilter()
-    B:ScheduleApplyFilter()
+    for _, t in ipairs({ "l", "li", "lin", "line", "linen" }) do typeKey(box, t) end
     duringTyping = count()
+    mocks.LibStub("LibKa0s-Widgets-1.0").SearchFlush(box)
+    afterFlush = count()
     mocks.__fireTimers()
   end)
+  local text = B.activeFilter.text
+  B:SetSearchText("")
+  mocks.__timers = {}
+  B:Hide()
   assertEqual(duringTyping, 0, "nothing recomputed while the user is still typing")
-  assertEqual(total, 1, "five keystrokes, one recompute")
+  assertEqual(afterFlush, 1, "the box's debounce ran out and the filter did not apply at once")
+  assertEqual(total, 1, "five keystrokes, one recompute (no second host timer behind the box's)")
+  assertEqual(text, "linen")
+  assertEqual(B.ScheduleApplyFilter, nil, "the host's own typing debounce is still there")
 end)
 
-test("Browser: the debounced filter still applies when there is no timer library", function()
-  -- Headless, and any load order where AceTimer is missing: dropping the edit silently would be
-  -- far worse than paying for it inline.
-  local saved = NS.addon
-  local total = countingFilter(function()
-    NS.addon = nil
-    B:ScheduleApplyFilter()
+-- In the client SetText fires OnTextChanged (userInput false), which the box hands to onChange at
+-- once. The mock does not, so the echo is put back here for the cases that set the box from code.
+local function withClientEcho(box, fn)
+  local real = box.SetText
+  box.SetText = function(self, v)
+    real(self, v)
+    self:__fire("OnTextChanged", false)
+  end
+  local ok, err = pcall(fn)
+  box.SetText = real
+  if not ok then error(err, 0) end
+end
+
+test("Browser: a view swap and a picked name each cost ONE filter application", function()
+  -- ApplyView and SetSearchText set the box, then apply what they resolved. The box's echo of that
+  -- SetText must not apply a second time (it used to arm the host's timer, which they dropped).
+  B:Show()
+  local box = B._search
+  local swap, pick
+  withClientEcho(box, function()
+    swap = countingFilter(function() B:ApplyView({ search = "silk" }, "all") end)
+    pick = countingFilter(function() B:SetSearchText("Linen Cloth") end)
   end)
-  NS.addon = saved
-  assertEqual(total, 1, "applied inline rather than dropped")
+  local text = B.activeFilter.text
+  B:ApplyView(nil, "all")
+  mocks.__timers = {}
+  B:Hide()
+  assertEqual(swap, 1, "a view swap applied the filter more than once")
+  assertEqual(pick, 1, "a picked name applied the filter more than once")
+  assertEqual(text, "Linen Cloth")
+end)
+
+test("Browser: the search box carries the library's clear mark, and a click clears the search at once", function()
+  -- PL-LK-148, the owner's ruling of 2026-12-19: every window search box has an "x" while it holds
+  -- text. The bar's Clear button is a whole-view reset and stays; it is not a search-text clear.
+  B:Show()
+  local box = B._search
+  local mark = box.clear
+  local shownWithText, applied, text
+  local ok, err = pcall(function()
+    assertTrue(mark ~= nil, "the search box has no clear mark")
+    typeKey(box, "silk")
+    mocks.LibStub("LibKa0s-Widgets-1.0").SearchFlush(box)
+    shownWithText = mark:IsShown()
+    withClientEcho(box, function()
+      applied = countingFilter(function() mark:__fire("OnClick") end)
+    end)
+    text = B.activeFilter.text
+  end)
+  B:ApplyView(nil, "all")
+  mocks.__timers = {}
+  B:Hide()
+  if not ok then error(err, 0) end
+  assertTrue(shownWithText, "the clear mark is hidden while the box holds text")
+  assertEqual(applied, 1, "the clear mark did not apply the cleared search exactly once")
+  assertEqual(text, nil, "the search clause survived the clear mark")
+  assertFalse(mark:IsShown(), "the clear mark stayed up on an empty box")
 end)
 
 test("Browser: a 20-stack deposit repaints the window once, not twenty times", function()
