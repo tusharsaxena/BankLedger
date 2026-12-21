@@ -36,6 +36,7 @@ local function newAccumulator()
     firstTs = nil, lastTs = nil,
     itemsDeposited = 0, itemsWithdrawn = 0,
     moneyIn = 0, moneyOut = 0,
+    clock = NS.Util.NewDayClock(),
   }
 end
 
@@ -135,21 +136,20 @@ local function accumulateItem(A, e, store, dir, qty)
 end
 
 -- Day, hour-of-day and weekday buckets plus the first/last timestamp span.
+-- The local day, hour and weekday come from the pass's day clock (NS.Util.NewDayClock): the local
+-- offset is read once per UTC day block, not date() twice a row (PL-R-BankLedger item 1).
 local function accumulateTime(A, e, qty)
   if not e.ts then return end
-  local day = date("%Y-%m-%d", e.ts)
+  local dayNum, hour, wd = A.clock:Fields(e.ts)
+  local day = NS.Util.DayKey(dayNum)
   A.byDay[day] = (A.byDay[day] or 0) + 1
   if e.kind == "MONEY" then A.moneyByDay[day] = (A.moneyByDay[day] or 0) + qty end
   if not A.firstTs or e.ts < A.firstTs then A.firstTs = e.ts end
   if not A.lastTs or e.ts > A.lastTs then A.lastTs = e.ts end
-  -- Hour-of-day and weekday, for the "when do I actually visit the bank" strips. `wday` is
-  -- 1-based with Sunday = 1; normalized to 0..6 so it indexes a plain weekday-label array.
-  local t = date("*t", e.ts)
-  if t then
-    A.byHour[t.hour] = (A.byHour[t.hour] or 0) + 1
-    local wd = (t.wday or 1) - 1
-    A.byWeekday[wd] = (A.byWeekday[wd] or 0) + 1
-  end
+  -- Hour-of-day and weekday, for the "when do I actually visit the bank" strips. The weekday is
+  -- 0..6 with Sunday = 0, so it indexes a plain weekday-label array.
+  A.byHour[hour] = (A.byHour[hour] or 0) + 1
+  A.byWeekday[wd] = (A.byWeekday[wd] or 0) + 1
 end
 
 local function accumulateChar(A, e, store, dir)
@@ -308,25 +308,30 @@ end
 --
 -- The per-entry work lives in the accumulate* helpers above and the rankings in the derive*
 -- helpers; both split the loop *body* and the tail, not the single pass.
-function Database:Stats(filter)
-  local entries = self:Query(filter or {})
-  local A = newAccumulator()
+--
+-- ONE CODE PATH, TWO PACES (PL-R-BankLedger item 4). The pass is a job (Database:StatsJob) that
+-- filters and accumulates a slice of the dataset per Step, then derives the rankings in a step of
+-- its own. Database:Stats runs the job to its end in the caller's frame, as it always did; the
+-- Insights pane runs it a step a frame through LibKa0s-Stepper-1.0 once the dataset passes its
+-- threshold (modules/Insights.lua), so both paces answer exactly the same table.
 
-  for _, e in ipairs(entries) do
-    local qty   = e.quantity or 1
-    local store = e.store or "BAGS"
-    local dir   = e.direction or "DEPOSIT"
+-- One entry into every bucket.
+local function accumulateEntry(A, e)
+  local qty   = e.quantity or 1
+  local store = e.store or "BAGS"
+  local dir   = e.direction or "DEPOSIT"
 
-    accumulateCore(A, e, store, dir)
-    if e.kind == "MONEY" then
-      accumulateMoney(A, store, dir, qty)
-    else
-      accumulateItem(A, e, store, dir, qty)
-    end
-    accumulateTime(A, e, qty)
-    accumulateChar(A, e, store, dir)
+  accumulateCore(A, e, store, dir)
+  if e.kind == "MONEY" then
+    accumulateMoney(A, store, dir, qty)
+  else
+    accumulateItem(A, e, store, dir, qty)
   end
+  accumulateTime(A, e, qty)
+  accumulateChar(A, e, store, dir)
+end
 
+local function finishStats(A, entries)
   local topItems, topItemsByQuantity, topItemsIn, topItemsOut,
         topItemsByQuantityIn, topItemsByQuantityOut = deriveTopItems(A)
   local topZones, topZonesIn, topZonesOut = deriveTopZones(A)
@@ -353,7 +358,7 @@ function Database:Stats(filter)
     topItemsByStore = topItemsByStore,
     topItemsByStoreIn = topItemsByStoreIn, topItemsByStoreOut = topItemsByStoreOut,
     totals = {
-      entries = #entries, distinctItems = A.distinctItems, distinctChars = A.distinctChars,
+      entries = entries, distinctItems = A.distinctItems, distinctChars = A.distinctChars,
       firstTs = A.firstTs, lastTs = A.lastTs, activeDays = activeDays, busiestDay = busiestDay,
       itemsDeposited = A.itemsDeposited, itemsWithdrawn = A.itemsWithdrawn,
       -- Net items is signed the same way netMoney is: positive means you are a net saver.
@@ -364,4 +369,58 @@ function Database:Stats(filter)
       topStore = deriveTopStore(A),
     },
   }
+end
+
+-- A step reads at most JOB_ROWS rows, and checks the clock every CHECK_ROWS: it stops at the first
+-- check past its budget, and with no clock (debugprofilestop missing) the row cap is its budget.
+-- At ~3.5 us a row offline, 1,000 rows is about 3.5 ms, inside the 5 ms step budget.
+local JOB_ROWS, CHECK_ROWS = 1000, 250
+Database.STATS_JOB_ROWS = JOB_ROWS   -- read per step, so a suite can shrink it
+
+local Job = {}
+Job.__index = Job
+
+--- A Stats pass over `set` (the ActiveLedger by default) under `filter`, to be run by Step.
+function Database:StatsJob(filter, set)
+  set = set or self:ActiveLedger()
+  return setmetatable({ set = set, i = 0, n = 0, A = newAccumulator(),
+                        match = self:Matcher(filter or {}) }, Job)
+end
+
+--- About `budgetMs` of the pass (nil: the row cap alone). True once `job.result` holds the table
+--- Database:Stats answers. Under a budget the rankings (about twenty sorts) are derived in a step of
+--- their own, after the last rows' step.
+function Job:Step(budgetMs)
+  if self.result then return true end
+  local set, A, match = self.set, self.A, self.match
+  local total, i = #set, self.i
+  local last = math.min(total, i + (Database.STATS_JOB_ROWS or JOB_ROWS))
+  local clock = budgetMs and debugprofilestop
+  local t0 = clock and clock()
+  while i < last do
+    local stop = math.min(last, i + CHECK_ROWS)
+    for j = i + 1, stop do
+      local e = set[j]
+      if match(e) then
+        self.n = self.n + 1
+        accumulateEntry(A, e)
+      end
+    end
+    i = stop
+    if t0 and clock() - t0 >= budgetMs then break end
+  end
+  self.i = i
+  if i < total then return false end
+  if budgetMs and not self.walked then
+    self.walked = true
+    return false
+  end
+  self.result = finishStats(A, self.n)
+  return true
+end
+
+function Database:Stats(filter)
+  local job = self:StatsJob(filter)
+  while not job:Step() do end
+  return job.result
 end

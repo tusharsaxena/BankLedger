@@ -427,3 +427,107 @@ test("Stats: a store with no withdrawals has an empty per-store Out list", funct
   assertEqual(#s.topItemsByStoreOut.WARBAND_BANK, 0,
     "an empty list, not a nil -- the panel decides whether to draw a column")
 end)
+
+-- ── The day clock (PL-R-BankLedger item 1: CACHE + GC) ─────────────────────────
+-- Stats asked date() twice per row. It now reads the local offset once per UTC day block, and the
+-- day, hour and weekday are arithmetic. These cases pin the two halves: the buckets match what
+-- date() would say for every row, under a zone with a daylight-saving switch and under a half-hour
+-- zone, and the pass asks date() about the DAYS, not the rows.
+local mocks = T.mocks
+
+-- A fake client clock: local = UTC + offset(ts), formatted through the UTC branch of os.date.
+local function withZone(offsetAt, fn)
+  local saved = mocks.date
+  local calls = 0
+  mocks.date = function(fmt, ts)
+    calls = calls + 1
+    ts = ts or 0
+    if fmt:sub(1, 1) == "!" then return os.date(fmt, ts) end
+    return os.date("!" .. fmt, ts + offsetAt(ts))
+  end
+  local ok, err = pcall(fn, function() return calls end)
+  mocks.date = saved
+  if not ok then error(err, 0) end
+end
+
+-- Eastern time: UTC-5, then UTC-4 from SWITCH (mid-afternoon UTC, inside a UTC day block).
+local SWITCH = 1772900000
+local function eastern(ts) return ts < SWITCH and -5 * 3600 or -4 * 3600 end
+local function india() return 5 * 3600 + 1800 end
+
+-- 600 rows, one every 37 minutes and 11 seconds, across about 15 days around the switch.
+local function spreadLedger()
+  local rows = {}
+  for i = 1, 600 do
+    rows[i] = { ts = SWITCH - 7 * 86400 + i * 2231, char = "Mock-Realm", classFile = "MAGE",
+                kind = "MONEY", direction = "DEPOSIT", store = "BANK", itemName = "Gold",
+                quantity = 1 }
+  end
+  return rows
+end
+
+-- What date() itself says, row by row: the reference the buckets must equal.
+local function reference(rows)
+  local byDay, byHour, byWeekday = {}, {}, {}
+  for _, e in ipairs(rows) do
+    local day = mocks.date("%Y-%m-%d", e.ts)
+    local t = mocks.date("*t", e.ts)
+    byDay[day] = (byDay[day] or 0) + 1
+    byHour[t.hour] = (byHour[t.hour] or 0) + 1
+    byWeekday[t.wday - 1] = (byWeekday[t.wday - 1] or 0) + 1
+  end
+  return byDay, byHour, byWeekday
+end
+
+local function sameCounts(a, b, what)
+  for k, v in pairs(a) do assertEqual(b[k], v, what .. " bucket " .. tostring(k)) end
+  for k, v in pairs(b) do assertEqual(a[k], v, what .. " bucket " .. tostring(k)) end
+end
+
+for _, zone in ipairs({ { "a daylight-saving switch", eastern }, { "a half-hour zone", india } }) do
+  test("Stats: the day, hour and weekday buckets match date() under " .. zone[1], function()
+    local rows = spreadLedger()
+    withZone(zone[2], function()
+      local saved = NS.db.global.ledger
+      NS.db.global.ledger = rows
+      local ok, s = pcall(NS.Database.Stats, NS.Database, {})
+      NS.db.global.ledger = saved
+      assertTrue(ok, tostring(s))
+      local byDay, byHour, byWeekday = reference(rows)
+      sameCounts(s.byDay, byDay, "byDay")
+      sameCounts(s.byHour, byHour, "byHour")
+      sameCounts(s.byWeekday, byWeekday, "byWeekday")
+    end)
+  end)
+end
+
+test("Stats: one pass asks date() about the days it spans, not once or twice a row", function()
+  -- Dies under: date("%Y-%m-%d", e.ts) and date("*t", e.ts) back in accumulateTime (1,200 calls).
+  local rows = spreadLedger()
+  withZone(eastern, function(calls)
+    local saved = NS.db.global.ledger
+    NS.db.global.ledger = rows
+    local before = calls()
+    local ok, err = pcall(NS.Database.Stats, NS.Database, {})
+    NS.db.global.ledger = saved
+    assertTrue(ok, tostring(err))
+    local used = calls() - before
+    -- 16 UTC blocks at two reads each, one block read per row inside the switch's block (at most
+    -- 39 rows), and one formatted key per local day (at most 17).
+    assertTrue(used <= 2 * 16 + 39 + 17, "Stats asked date() " .. used .. " times for 600 rows")
+  end)
+end)
+
+test("Util day clock: a local day's key and label are the strings date() gives", function()
+  withZone(india, function()
+    local clock = NS.Util.NewDayClock()
+    for _, ts in ipairs({ 0, 86399, 1770000000, 1770016199, 1770016200, SWITCH }) do
+      local day, hour, wday = clock:Fields(ts)
+      assertEqual(NS.Util.DayKey(day), mocks.date("%Y-%m-%d", ts), "key at " .. ts)
+      assertEqual(NS.Util.DayLabel(day), mocks.date("%d-%b-%Y", ts), "label at " .. ts)
+      local t = mocks.date("*t", ts)
+      assertEqual(hour, t.hour, "hour at " .. ts)
+      assertEqual(wday, t.wday - 1, "weekday at " .. ts)
+    end
+  end)
+end)

@@ -521,6 +521,106 @@ function Database:DatasetKind()
   return (st.simLog and "sim") or (st.testRecords and "test") or "live"
 end
 
+-- ── The ledger revision (PL-R-BankLedger item 3, CACHE) ──────────────────────────────────────
+-- Every read view (the table's filtered and sorted list, the filter bar's option lists, a Stats
+-- pass, the storage estimate) re-walked the whole ledger on every open and tab switch, with nothing
+-- changed since the last walk. A view now keeps its last answer with a STAMP, and reuses it while
+-- the stamp holds: the dataset table it read (live, test or sim: a swap is a new table), that
+-- table's length, and this counter. The counter moves on every write this module or its callers
+-- know of: Database:Add, every LedgerChanged (delete, purge, prune, a profile swap, a filter-list
+-- edit, the backfill's finish) and Database:Touch, which the backfill calls as it fills rows in
+-- place. Never saved: a /reload starts every cache empty.
+local revision = 0
+
+-- The storage estimate's kept walk (Database:StorageStats, below) and the per-entry estimate, ahead
+-- of the writes that keep the estimate as a running total (PL-R-BankLedger item 8).
+local storageMemo = {}
+local estimateEntryBytes
+
+--- Move the revision: every cached view re-reads the ledger on its next ask.
+function Database:Touch()
+  revision = revision + 1
+end
+
+--- The revision itself, for a memo keyed per entry rather than per dataset (the table's sort keys).
+function Database:Revision()
+  return revision
+end
+
+--- Whether `memo`'s stamp still holds for `set` (the ActiveLedger by default).
+function Database:Fresh(memo, set)
+  set = set or self:ActiveLedger()
+  return memo.rev == revision and memo.set == set and memo.n == #set
+end
+
+--- Stamp `memo` with the current revision of `set` (the ActiveLedger by default).
+function Database:Stamp(memo, set)
+  set = set or self:ActiveLedger()
+  memo.rev, memo.set, memo.n = revision, set, #set
+  return memo
+end
+
+--- A filter's identity as one string: keys sorted, a set's members sorted, so two equal filters
+--- built in different orders share a key. The resolved `from`/`to` timestamps are part of it, so a
+--- rolling date range ("7d") keys anew as the clock moves.
+function Database.FilterKey(filter)
+  local keys = {}
+  for k in pairs(filter or {}) do keys[#keys + 1] = k end
+  table.sort(keys)
+  local parts = {}
+  for _, k in ipairs(keys) do
+    local v = filter[k]
+    if type(v) == "table" then
+      local m = {}
+      for member, on in pairs(v) do if on then m[#m + 1] = tostring(member) end end
+      table.sort(m)
+      v = "{" .. table.concat(m, "\002") .. "}"
+    end
+    parts[#parts + 1] = k .. "=" .. tostring(v)
+  end
+  return table.concat(parts, "\001")
+end
+
+-- The last Stats answers, by filter key, under one stamp: a tab return or a reopen with nothing
+-- changed reuses the pass instead of re-aggregating. A new stamp drops them all; STATS_KEEP bounds
+-- how many filters are kept at once.
+local STATS_KEEP = 8
+local statsMemo = { kept = 0, byKey = {} }
+
+--- Database:Stats(filter), reused while the ledger's revision and the filter are unchanged.
+function Database:StatsCached(filter)
+  if not self:Fresh(statsMemo) or statsMemo.kept >= STATS_KEEP then
+    self:Stamp(statsMemo)
+    statsMemo.byKey, statsMemo.kept = {}, 0
+  end
+  local key = Database.FilterKey(filter)
+  local s = statsMemo.byKey[key]
+  if not s then
+    s = self:Stats(filter)
+    statsMemo.byKey[key] = s
+    statsMemo.kept = statsMemo.kept + 1
+  end
+  return s
+end
+
+--- The kept pass for `filter`, or nil, without running one (Insights decides how to run a miss).
+function Database:StatsPeek(filter)
+  if not self:Fresh(statsMemo) then return nil end
+  return statsMemo.byKey[Database.FilterKey(filter)]
+end
+
+--- Keep `stats`, a pass over `filter` that ran elsewhere (the stepped Insights pass), as if
+--- StatsCached had run it. The caller has checked the ledger did not move under the pass.
+function Database:StatsStore(filter, stats)
+  if not self:Fresh(statsMemo) or statsMemo.kept >= STATS_KEEP then
+    self:Stamp(statsMemo)
+    statsMemo.byKey, statsMemo.kept = {}, 0
+  end
+  local key = Database.FilterKey(filter)
+  if not statsMemo.byKey[key] then statsMemo.kept = statsMemo.kept + 1 end
+  statsMemo.byKey[key] = stats
+end
+
 -- The REAL ledger, whatever the sink or the read path is.
 function Database:Count()
   return #NS.db.global.ledger
@@ -531,8 +631,19 @@ end
 function Database:Add(entry)
   local ledger = self:Sink()
   if NS.State and NS.State.simLog then entry.sim = true end
+  -- The storage estimate is a running total: a row written to the stored ledger adds its own bytes
+  -- to a kept estimate rather than dropping it for a walk (item 8).
+  local keepStorage = ledger == NS.db.global.ledger and self:Fresh(storageMemo, ledger)
   ledger[#ledger + 1] = entry
   local index = #ledger
+  revision = revision + 1
+  if keepStorage then
+    storageMemo.bytes = storageMemo.bytes + estimateEntryBytes(entry)
+    if entry.ts and (not storageMemo.firstTs or entry.ts < storageMemo.firstTs) then
+      storageMemo.firstTs = entry.ts
+    end
+    self:Stamp(storageMemo, ledger)
+  end
   if NS.bus then
     NS.bus:SendMessage(NS.MSG.ENTRY_ADDED, entry, index)
   end
@@ -599,19 +710,26 @@ end
 --   text (case-insensitive substring on itemName)
 -- An empty/nil filter returns everything. Kept generic (not tied to the live ledger) so the browser
 -- can filter its test dataset through exactly the same code.
-function Database:QueryList(entries, filter)
+--
+-- Database:Matcher is the same test as a predicate over one entry, for a walk that is not one call:
+-- the stepped Stats job (core/DatabaseStats.lua) filters as it accumulates, a slice a step.
+function Database:Matcher(filter)
   filter = filter or {}
   local qSet = type(filter.quality) == "table" and filter.quality or nil
   local qExact = type(filter.quality) == "number" and filter.quality or nil
   local from, to = filter.from, filter.to
   local text = filter.text and filter.text:lower() or nil
+  return function(e)
+    return matchesSetFields(filter, e) and qualityOK(e, qSet, qExact)
+      and rangeOK(e, from, to) and textOK(e, text)
+  end
+end
 
+function Database:QueryList(entries, filter)
+  local match = self:Matcher(filter)
   local out = {}
   for _, e in ipairs(entries) do
-    if matchesSetFields(filter, e) and qualityOK(e, qSet, qExact)
-      and rangeOK(e, from, to) and textOK(e, text) then
-      out[#out + 1] = e
-    end
+    if match(e) then out[#out + 1] = e end
   end
   return out
 end
@@ -637,8 +755,27 @@ function Database:Export(filter)
   return out
 end
 
-local function fireLedgerChanged()
+local function announceLedgerChanged()
   if NS.bus then NS.bus:SendMessage(NS.MSG.LEDGER_CHANGED) end
+end
+
+local function fireLedgerChanged()
+  revision = revision + 1
+  announceLedgerChanged()
+end
+
+-- A rebuild-and-swap removal (Delete, PruneOld) under the running storage total: `kept` replaces the
+-- stored ledger, `removedBytes` and `keptFirst` were summed as the rebuild walked it, and the kept
+-- estimate moves by them, stamped BEFORE the message goes out, so a listener that asks for the
+-- figure reads it without a walk. A stale estimate is simply left to the next ask's walk.
+local function swapLedger(kept, removedBytes, keptFirst)
+  local fresh = Database:Fresh(storageMemo, NS.db.global.ledger)
+  NS.db.global.ledger = kept
+  revision = revision + 1
+  if fresh then
+    storageMemo.bytes, storageMemo.firstTs = storageMemo.bytes - removedBytes, keptFirst
+    Database:Stamp(storageMemo, kept)
+  end
 end
 
 -- Public LedgerChanged emitter for non-Database owners of a visible-ledger change (NS.Filters calls
@@ -668,12 +805,18 @@ end
 -- Returns the number removed; fires LedgerChanged.
 function Database:Delete(pred)
   local ledger = NS.db.global.ledger
-  local kept, removed = {}, 0
+  local kept, removed, removedBytes, keptFirst = {}, 0, 0, nil
   for _, e in ipairs(ledger) do
-    if pred(e) then removed = removed + 1 else kept[#kept + 1] = e end
+    if pred(e) then
+      removed = removed + 1
+      removedBytes = removedBytes + estimateEntryBytes(e)
+    else
+      kept[#kept + 1] = e
+      if e.ts and (not keptFirst or e.ts < keptFirst) then keptFirst = e.ts end
+    end
   end
-  NS.db.global.ledger = kept
-  fireLedgerChanged()
+  swapLedger(kept, removedBytes, keptFirst)
+  announceLedgerChanged()
   -- A user-initiated delete of recorded data (the History row menu), so debug-logging-§8 wants it
   -- traced: one line per act, carrying the count, the same [Data] tag DeleteAt and Purge use.
   if NS.State.debug and NS.Debug then
@@ -709,26 +852,53 @@ end
 -- Rough per-entry byte cost as written to the SavedVariables .lua file. WoW gives addons no way to
 -- read the real on-disk file size, so this estimates: a fixed overhead covering key names, table
 -- syntax and numeric fields, plus the length of each string field.
+--
+-- No table per row (PL-R-BankLedger item 8, GC): the eight string fields are added one by one, where
+-- each call used to gather them into a fresh table first (the audit's rank 10).
+-- Written out field by field: a variable-key loop over a name list measured slower than the table
+-- it replaced, and the constant-key reads below are not.
 local ENTRY_OVERHEAD = 192
-local function estimateEntryBytes(e)
+local isType = type   -- one upvalue read per row, not eight global lookups
+function estimateEntryBytes(e)
+  local type = isType
   local n = ENTRY_OVERHEAD
-  local strFields = { e.itemLink, e.itemName, e.zone, e.subzone, e.char, e.itemType,
-                      e.itemSubType, e.guild }
-  for _, s in ipairs(strFields) do
-    if type(s) == "string" then n = n + #s end
-  end
+  local s = e.itemLink if type(s) == "string" then n = n + #s end
+  s = e.itemName if type(s) == "string" then n = n + #s end
+  s = e.zone if type(s) == "string" then n = n + #s end
+  s = e.subzone if type(s) == "string" then n = n + #s end
+  s = e.char if type(s) == "string" then n = n + #s end
+  s = e.itemType if type(s) == "string" then n = n + #s end
+  s = e.itemSubType if type(s) == "string" then n = n + #s end
+  s = e.guild if type(s) == "string" then n = n + #s end
   return n
 end
 
 -- Storage summary for the settings panel: entry count, span in days since the earliest entry, and
 -- an ESTIMATED SavedVariables byte size. `now` is injectable for tests; it defaults to time().
-function Database:StorageStats(now)
-  local ledger = NS.db.global.ledger
+--
+-- The walk is kept under the ledger's revision stamp (item 3): the footer asks on every open and tab
+-- switch, the settings History tab on every render, and the stored ledger moves far less often.
+-- `days` is worked out per ask, since the clock moves when the ledger does not. Database:Add,
+-- Delete and PruneOld keep it as a running total (item 8), so only a first ask, a /reload or a
+-- write they do not cover (a purge, a profile swap, the backfill's in-place fill) walks again.
+
+--- The walk itself: the earliest timestamp and the byte estimate over the stored ledger.
+function Database:StorageWalk(ledger)
   local firstTs, bytes = nil, 0
   for _, e in ipairs(ledger) do
     if e.ts and (not firstTs or e.ts < firstTs) then firstTs = e.ts end
     bytes = bytes + estimateEntryBytes(e)
   end
+  return firstTs, bytes
+end
+
+function Database:StorageStats(now)
+  local ledger = NS.db.global.ledger
+  if not self:Fresh(storageMemo, ledger) then
+    storageMemo.firstTs, storageMemo.bytes = self:StorageWalk(ledger)
+    self:Stamp(storageMemo, ledger)
+  end
+  local firstTs, bytes = storageMemo.firstTs, storageMemo.bytes
   local days = 0
   if firstTs then
     now = now or time()
@@ -758,16 +928,24 @@ function Database:PruneOld()
   end
   local cutoff = time() - days * 86400
   local ledger = NS.db.global.ledger
-  local kept = {}
+  local kept, removedBytes, keptFirst = {}, 0, nil
   for _, e in ipairs(ledger) do
-    if (e.ts or 0) >= cutoff then kept[#kept + 1] = e end
+    if (e.ts or 0) >= cutoff then
+      kept[#kept + 1] = e
+      if e.ts and (not keptFirst or e.ts < keptFirst) then keptFirst = e.ts end
+    else
+      removedBytes = removedBytes + estimateEntryBytes(e)
+    end
   end
   local removed = #ledger - #kept
-  NS.db.global.ledger = kept
   -- Only when a row actually went. A retention pass runs on every login and on every retention
   -- change, and a LedgerChanged with nothing changed repaints both windows and the Insights
   -- charts for no reason. The `days == 0` early return above is the other half of the same rule.
-  if removed > 0 then fireLedgerChanged() end
+  -- With nothing removed the stored table stays as it is, so every view kept over it stays good.
+  if removed > 0 then
+    swapLedger(kept, removedBytes, keptFirst)
+    announceLedgerChanged()
+  end
   if NS.State.debug and NS.Debug then
     NS.Debug("Prune", "retention %sd: removed %s entries", tostring(days), tostring(removed))
   end

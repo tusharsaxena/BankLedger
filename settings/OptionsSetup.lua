@@ -291,6 +291,10 @@ if not lib then
     -- Reached by the live arm only (the General page's Window tab); without the library there is
     -- no fader to configure, so it answers no rows, the live one's shape with nothing in it.
     FadeRows = function() return {} end,
+    -- Kept tabs (LibKa0s v1.137.0, OptionsTabbed minor 4). Without the library no tab body is
+    -- kept: a view switch just runs its function, and there is nothing to forget.
+    ViewSwitch = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end,
+    ForgetTabs = function() end,
     RefreshAllPanels = function() end,
     RefreshScalars = function() end,
     RefreshPanel = function() end,

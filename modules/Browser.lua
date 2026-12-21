@@ -88,7 +88,9 @@ local function BuildPane(name)
   if name == "History" then
     if NS.LedgerTable and NS.LedgerTable.Attach then NS.LedgerTable:Attach(pane) end
   elseif name == "Insights" then
-    if NS.Insights and NS.Insights.Attach then NS.Insights:Attach(pane) end
+    -- Built unpainted: whoever selected the tab paints it once (SwapTabState's ApplyView on a
+    -- switch, paintIncoming on a re-select), so the build adds no Stats pass of its own (item 2).
+    if NS.Insights and NS.Insights.Attach then NS.Insights:Attach(pane, true) end
   end
 end
 
@@ -105,8 +107,20 @@ local function paintIncoming(name, repaint)
   end
 end
 
+-- The [TIMING] lines the in-game budgets are read from (DebugLogTiming 1, LibKa0s v1.137.0): one per
+-- window open and one per tab switch, through D:OpenTimer. A switch inside B:Show is part of the
+-- open's line, not a line of its own (`opening`).
+local opening = false
+local NO_TIMER = { Mark = function() end, Done = function() end }
+local function openTimer(label, kind)
+  local D = NS.DebugLog
+  return (D and D.OpenTimer and D:OpenTimer(label, kind)) or NO_TIMER
+end
+B._openTimer = openTimer
+
 function B:SelectTab(name)
   if not frame then return end
+  local timer = (not opening) and openTimer("tab " .. tostring(name), "transition") or NO_TIMER
   local prev = lastTab
   lastTab = name
   -- A folded window keeps every pane down (MIN-BL): the expand shows the active one (foldLayout).
@@ -117,6 +131,10 @@ function B:SelectTab(name)
     NS.Skin.SetTabSelection(frame.tabs[t], active)
   end
   BuildPane(name)
+  -- A stepped Insights pass belongs to the tab it was started for (PL-R-BankLedger item 4).
+  if name ~= "Insights" and NS.Insights and NS.Insights.CancelStepped then
+    NS.Insights:CancelStepped()
+  end
   -- After lastTab moves, so the incoming tab's filter is applied as that tab's (ApplyFilter reads
   -- lastTab), and after the pane is built, so Insights has somewhere to paint it.
   B:SwapTabState(prev, name)
@@ -126,6 +144,7 @@ function B:SelectTab(name)
   B:UpdateFooter()
   B:UpdateDbSize()
   if NS.State.debug and NS.Debug then NS.Debug("UI", "tab -> %s", tostring(name)) end
+  timer:Done()
 end
 
 local function CreateTabStrip()
@@ -435,56 +454,61 @@ function B.ResolveCharFilter(set, playerKey)
   return n > 0 and copy or nil
 end
 
--- Push the current filter to the table and refresh the footer. B.activeFilter is the ACTIVE TAB's
--- filter (each tab keeps its own; B:SwapTabState trades them on a switch): it always drives the
--- table, keeping matchCount and the footer current on either tab, and it drives the Insights charts
--- live while Insights is the tab on screen. Switching back to History re-applies History's own.
+-- Push the current filter to the view on screen and refresh the footer. B.activeFilter is the
+-- ACTIVE TAB's filter (each tab keeps its own; B:SwapTabState trades them on a switch). On History
+-- it repaints the table. On Insights it drives the charts, and the table underneath only STORES it
+-- (LT:StoreFilter): repainting a table nobody can see cost a full query, decorate-sort and group on
+-- every Insights filter (the audit's T1/T4, PL-R-BankLedger item 2). Switching back to History
+-- re-applies History's own filter, which repaints it then; the footer reads Insights' own count.
+local function insightsOnScreen()
+  return lastTab == "Insights" and NS.Insights and NS.Insights.Refresh and NS.Insights.pane
+end
+
 local function ApplyFilter()
   -- A COPY, not the live table. Handing over B.activeFilter itself meant a later dropdown toggle
   -- mutated the filter the table was already painting under, so the table could show results for
   -- criteria that had never been applied (F-013). Insights always got a copy; both consumers now
   -- have the same guarantee.
-  if NS.LedgerTable then NS.LedgerTable:SetFilter(B:CurrentFilter()) end
-  B:UpdateFooter()
-  if lastTab == "Insights" and NS.Insights and NS.Insights.Refresh and NS.Insights.pane then
+  local LT = NS.LedgerTable
+  if insightsOnScreen() then
+    if LT then LT:StoreFilter(B:CurrentFilter()) end
     NS.Insights:Refresh()
+  elseif LT then
+    LT:SetFilter(B:CurrentFilter())
   end
+  B:UpdateFooter()
 end
 
--- The immediate path, by name — what a dropdown selection and the tests use, as against the
--- debounced B:ScheduleApplyFilter the search box goes through.
+-- The immediate path, by name — what a dropdown selection, the search box's onChange and the tests
+-- use.
 function B:ApplyFilterNow()
   ApplyFilter()
 end
 
--- Coalesce a BURST of filter edits into one recompute. Applying a filter costs a full
--- Database:Query on History and a full Database:Stats (roughly twenty sorts) on Insights, and the
--- search box fires OnTextChanged per keystroke — so typing "linen" used to pay that five times, four
--- of them for a prefix the user was already past. Same idiom as Ledger's reconcile debounce.
+-- A BURST of typed keys costs one recompute. Applying a filter costs a full Database:Query on
+-- History and a full Database:Stats (roughly twenty sorts) on Insights, and the search box fires
+-- OnTextChanged per keystroke, so typing "linen" once paid that five times (F-004). The coalescing
+-- is the search box's own since LibKa0s v1.137.0 (Widgets SearchBox, PL-LK-X2): a typed change
+-- reaches onChange once, SEARCH_BOX.DEBOUNCE (0.15 s) after the last key, and Enter, the clear mark
+-- and a SetText reach it at once. So onChange applies at once. This file's own 0.2 s timer stacked
+-- a second delay behind the box's, and the clear mark waited on it (PL-R-BankLedger).
 --
--- Only the SEARCH BOX goes through here. A dropdown selection is a single deliberate act and must
--- feel instant, so those keep calling ApplyFilter directly (C3: a debounce applied too broadly is a
--- worse experience than the cost it saves).
-local FILTER_DEBOUNCE = 0.20
-local pendingFilterTimer
+-- A dropdown selection is a single deliberate act and is immediate too (C3).
+--
+-- Code that sets the box itself (a view swap, a picked name) resolves the filter and applies it
+-- once; the box's echo of that SetText must not apply a second time, so it goes through
+-- setSearchQuiet, which mutes onChange for the one call. The library's SetText path drops any
+-- typed change still waiting, so nothing stale runs later either.
+local searchMuted = false
+-- A typed change that landed while stood down: applied by the next B:Show.
+local searchDeferred = false
 
--- Drop an armed typing debounce. An apply made NOW (a pick, a view swap) already covers the text the
--- debounce was waiting on, and letting it run would pay for the same filter a second time.
-local function dropFilterDebounce()
-  local addon = NS.addon
-  if pendingFilterTimer and addon and addon.CancelTimer then addon:CancelTimer(pendingFilterTimer) end
-  pendingFilterTimer = nil
-end
-
-function B:ScheduleApplyFilter()
-  local addon = NS.addon
-  -- No timer library (a headless run): apply inline rather than silently drop the edit.
-  if not (addon and addon.ScheduleTimer) then return ApplyFilter() end
-  if pendingFilterTimer and addon.CancelTimer then addon:CancelTimer(pendingFilterTimer) end
-  pendingFilterTimer = addon:ScheduleTimer(function()
-    pendingFilterTimer = nil
-    ApplyFilter()
-  end, FILTER_DEBOUNCE)
+local function setSearchQuiet(box, text)
+  if not box then return end
+  searchMuted = true
+  local ok, err = pcall(box.SetText, box, text)
+  searchMuted = false
+  if not ok then error(err, 0) end
 end
 
 -- One repaint per burst of recorded entries. A reconcile pass records one entry per moved stack, so
@@ -505,11 +529,10 @@ end
 
 -- The active filter as a plain copy, for Insights. It shares the exact field shape
 -- Database:QueryList consumes, so the two views can never filter by different criteria.
---- The stand-down's uniform name (core/BankLedger.lua): drop both debounce handles so the next
---- stand-up can schedule again. The handles are file locals, so AceTimer's own cancel-all cannot
---- reach them and a handle left behind is a debounce that never fires for the rest of the session.
+--- The stand-down's uniform name (core/BankLedger.lua): drop the repaint debounce handle so the
+--- next stand-up can schedule again. The handle is a file local, so AceTimer's own cancel-all cannot
+--- reach it and a handle left behind is a debounce that never fires for the rest of the session.
 function B:CancelPending()
-  dropFilterDebounce()
   local addon = NS.addon
   if pendingRefreshTimer and addon and addon.CancelTimer then addon:CancelTimer(pendingRefreshTimer) end
   pendingRefreshTimer = nil
@@ -573,20 +596,36 @@ end
 --- The search box's suggestions: the distinct item names (and "Gold", when a gold movement is in
 --- the slice) among the rows the active tab's filter shows with the typed text set aside, each in the
 --- color the table paints it. A name is offered once, colored by the first row that carries it.
+---
+--- The distinct names are kept for the slice they came from (PL-R-BankLedger item 7): while only the
+--- typed text changes, a suggestion ask ranks the kept names instead of walking the slice again. The
+--- key is the filter with the text set aside, under the ledger's revision stamp; a skin switch drops
+--- them, since each carries the color it was built with. The library's list already asks once per
+--- burst of keys, after its own debounce.
+local suggestMemo = {}
+
 function B.SuggestNames(text)
   if trimLower(text) == "" then return {} end
   local f = B:CurrentFilter()
   f.text = nil
-  local seen, items = {}, {}
-  for _, e in ipairs(NS.Database:QueryList(dataset(), f)) do
-    local name = e.itemName
-    if type(name) == "string" and name ~= "" and not seen[name] then
-      seen[name] = true
-      items[#items + 1] = { text = name, value = name, color = suggestColor(e) }
+  local DB, set = NS.Database, dataset()
+  local key = DB.FilterKey(f)
+  if suggestMemo.key ~= key or not DB:Fresh(suggestMemo, set) then
+    local seen, items = {}, {}
+    for _, e in ipairs(DB:QueryList(set, f)) do
+      local name = e.itemName
+      if type(name) == "string" and name ~= "" and not seen[name] then
+        seen[name] = true
+        items[#items + 1] = { text = name, value = name, color = suggestColor(e) }
+      end
     end
+    suggestMemo.items, suggestMemo.key = items, key
+    DB:Stamp(suggestMemo, set)
   end
-  return B._rankSuggestions(items, text, SUGGEST_MAX)
+  return B._rankSuggestions(suggestMemo.items, text, SUGGEST_MAX)
 end
+
+if NS.Skin then NS.Skin.OnLooksChanged(function() suggestMemo.key = nil end) end
 
 --- A picked name: the search box reads exactly that name and the filter applies.
 function B.PickName(item)
@@ -594,13 +633,12 @@ function B.PickName(item)
 end
 
 --- Put `text` in the search box and apply it NOW, once. In the client SetText fires the box's
---- OnTextChanged, which arms the typing debounce; that pending apply is dropped here and the filter
---- applied immediately instead, so a pick neither waits out the debounce nor pays for two queries.
+--- OnTextChanged, which the box hands to onChange at once; setSearchQuiet mutes that echo, so a pick
+--- pays for one query, not two.
 function B:SetSearchText(text)
   text = text or ""
-  if self._search then self._search:SetText(text) end
+  setSearchQuiet(self._search, text)
   self.activeFilter.text = searchClause(text)
-  dropFilterDebounce()
   ApplyFilter()
 end
 
@@ -608,9 +646,17 @@ B._SUGGEST_MAX = SUGGEST_MAX
 B._GROUP_W, B._SEARCH_MIN, B._DROPDOWNS_W, B._DD_GAP = GROUP_W, SEARCH_MIN, DROPDOWNS_W, DD_GAP
 B._CHAR_DD_W, B._CHAR_DD_W_BY_CLIENT = CHAR_DD_W, CHAR_DD_W_BY_CLIENT
 
+-- The "X" of "Showing X of Y": the slice the tab on screen shows. Insights counts its own Stats pass,
+-- since the table underneath is not re-queried while Insights is up (ApplyFilter above).
+local function shownCount()
+  local I = NS.Insights
+  if insightsOnScreen() and I.stats and I.stats.totals then return I.stats.totals.entries or 0 end
+  return (NS.LedgerTable and NS.LedgerTable.matchCount) or 0
+end
+
 function B:UpdateFooter()
   if not self._foot then return end
-  local shown = (NS.LedgerTable and NS.LedgerTable.matchCount) or 0
+  local shown = shownCount()
   local total = #dataset()
   self._foot:SetLeft(("Showing %d of %d"):format(shown, total))
 end
@@ -625,10 +671,18 @@ function B:UpdateDbSize()
   self._foot:SetRight(("Database ~%s"):format(NS.Util.FormatBytes(bytes)))
 end
 
--- Recompute the data-driven dropdowns from the current dataset.
+-- Recompute the data-driven dropdowns from the current dataset: six walks of it and four sorts. Kept
+-- under the ledger's revision stamp (PL-R-BankLedger item 3), so an open, a tab switch or a ledger
+-- message with nothing written since the last build keeps the lists it has. A skin switch repaints
+-- the two colored lists itself (below), whatever the stamp says.
+local optionsMemo = {}
+
 function B:RefreshFilterOptions()
   local dd = self._dd
   if not dd then return end
+  local set = dataset()
+  if NS.Database:Fresh(optionsMemo, set) then return end
+  NS.Database:Stamp(optionsMemo, set)
   dd.direction:SetOptions(directionOptions())
   dd.store:SetOptions(storeOptions())
   dd.type:SetOptions(typeOptions())
@@ -654,10 +708,10 @@ end
 -- needs, handed over by name through one explicit table rather than as globals; lastTab is not
 -- among them -- that file reads it through B:ActiveTab(), so only this file ever writes it.
 B._viewSeam = {
-  CURRENT_CHAR       = CURRENT_CHAR,
-  setToFilter        = setToFilter,
-  searchClause       = searchClause,
-  dropFilterDebounce = dropFilterDebounce,
+  CURRENT_CHAR   = CURRENT_CHAR,
+  setToFilter    = setToFilter,
+  searchClause   = searchClause,
+  setSearchQuiet = setSearchQuiet,
 }
 
 -- ── The mode strips' body offset (BankLedger#23, #24; LibKa0s#88) ─────────────────────────────
@@ -892,8 +946,13 @@ function B:BuildFilterBar(bar)
     hint     = "Search items…",
     icon     = NS.Icon and NS.Icon("search"),
     onChange = function(t)
+      if searchMuted then return end
       B.activeFilter.text = searchClause(t)
-      B:ScheduleApplyFilter()
+      -- The box's debounce is a library timer the stand-down's CancelPending cannot reach: a change
+      -- typed just before it keeps the text and skips the query on a stood-down addon; the next
+      -- B:Show applies it (PL-R-BankLedger review fixes).
+      if NS.IsStoodDown and NS.IsStoodDown() then searchDeferred = true; return end
+      ApplyFilter()
     end,
   })
   search:SetPoint("TOPLEFT", dd.group, "TOPRIGHT", 8, 0)
@@ -975,28 +1034,41 @@ end
 
 -- Route the Export button to the right dataset for the active tab. History exports the ledger rows;
 -- Insights exports the summary computed off the Insights tab's own filter.
+-- `job` is the build the modal runs (PL-R-BankLedger item 6): a kept Stats pass or a stepped one
+-- under the Insights CSV, and a stepped serialization of the rows under the ledger CSV. All Data
+-- reads the dataset's own rows, the same rows and fields Database:Export copies, with no copy.
+-- `providers` and `csv` stay the one-pass path the modal takes without a job.
+local function currentViewRows()
+  return (NS.LedgerTable and NS.LedgerTable.OrderedFilteredEntries
+    and NS.LedgerTable:OrderedFilteredEntries()) or {}
+end
+
 function B:OpenExport()
   local title = "Export " .. tostring(lastTab)
+  local E = NS.Export
   if lastTab == "Insights" then
-    NS.Export:Open({
+    E:Open({
       title = title,
       providers = {
-        allData     = function() return NS.Database:Stats({}) end,
-        currentView = function() return NS.Database:Stats(B:CurrentFilter()) end,
+        allData     = function() return NS.Database:StatsCached({}) end,
+        currentView = function() return NS.Database:StatsCached(B:CurrentFilter()) end,
       },
-      csv = function(stats) return NS.Export:InsightsCSV(stats) end,
+      csv = function(stats) return E:InsightsCSV(stats) end,
+      job = function(which)
+        return E:InsightsJob(which == "currentView" and B:CurrentFilter() or {})
+      end,
     })
   else
-    NS.Export:Open({
+    E:Open({
       title = title,
       providers = {
         allData     = function() return NS.Database:Export({}) end,
-        currentView = function()
-          return (NS.LedgerTable and NS.LedgerTable.OrderedFilteredEntries
-            and NS.LedgerTable:OrderedFilteredEntries()) or {}
-        end,
+        currentView = currentViewRows,
       },
-      csv = function(entries) return NS.Export:CSV(entries) end,
+      csv = function(entries) return E:CSV(entries) end,
+      job = function(which)
+        return E:CSVJob(which == "currentView" and currentViewRows() or NS.Database:Query({}))
+      end,
     })
   end
 end
@@ -1210,18 +1282,30 @@ function B:Show()
     end
     return
   end
+  local timer = openTimer("ledger window open", "open")
   local f = EnsureFrame()
+  timer:Mark("frame")
   -- Through the fader (FF-2, LibKa0s#98): a fade-in, or the reversal of a fade-out under way.
   NS.Util.FadeShow(f)
   -- Eager-build the History pane so the table attaches and matchCount is fresh — the shared footer
   -- then reads correctly even when the window opens straight onto the Insights tab.
   BuildPane("History")
-  B:SelectTab(lastTab)
+  timer:Mark("history")
+  opening = true
+  local ok, err = pcall(B.SelectTab, B, lastTab)
+  opening = false
+  if not ok then error(err, 0) end
+  timer:Mark("tab")
+  if searchDeferred then searchDeferred = false; ApplyFilter() end
   B:UpdateTestStrip()
+  timer:Done()
 end
 
 function B:Hide()
   if W then W.CloseMenu() end
+  -- Nothing paints a closed window: the reopen's re-select starts the pass again, or paints from
+  -- the cache (PL-R-BankLedger item 4).
+  if NS.Insights and NS.Insights.CancelStepped then NS.Insights:CancelStepped() end
   if NS.LedgerTable and NS.LedgerTable.HideRowMenu then NS.LedgerTable:HideRowMenu() end
   if self._autocomplete then self._autocomplete:Close() end
   -- A fade-out, then the real Hide, whose OnHide saves the geometry (FF-2).

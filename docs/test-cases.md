@@ -293,7 +293,7 @@ Total.
 - Ledger:Dispatch answers 0 for an event with no handler
 - Ledger: the guild-bank hooks dispatch their pseudo-events, and return first while stood down
 
-### test_backfill.lua (15)
+### test_backfill.lua (16)
 
 - backfill: Collect lists distinct incomplete item ids in ledger order, capped, with their rows
 - backfill: Apply fills nil fields only, counts the rows it changed, and is idempotent
@@ -310,6 +310,7 @@ Total.
 - backfill: the login timer runs it once, right after the retention prune
 - backfill: the debug console says what the pass filled, asked for and left
 - backfill: a ledger with nothing to fill writes no line (quiet steady state)
+- backfill: a login into combat holds the prune and the pass until combat ends
 
 ### test_ledger_guildbank.lua (26)
 
@@ -493,7 +494,7 @@ Total.
 - Database: a fresh database needs no migration
 - Database: an older database is migrated up to the current version
 
-### test_stats.lua (52)
+### test_stats.lua (56)
 
 - Stats: the entry total counts every movement in scope
 - Stats: item quantities split by direction
@@ -547,8 +548,12 @@ Total.
 - Stats: per-store item records split moves by direction
 - Stats: the per-store In and Out lists rank independently
 - Stats: a store with no withdrawals has an empty per-store Out list
+- Stats: the day, hour and weekday buckets match date() under a daylight-saving switch
+- Stats: the day, hour and weekday buckets match date() under a half-hour zone
+- Stats: one pass asks date() about the days it spans, not once or twice a row
+- Util day clock: a local day's key and label are the strings date() gives
 
-### test_ledgertable.lua (66)
+### test_ledgertable.lua (70)
 
 - LedgerTable:CellText renders the direction as a human label
 - LedgerTable:Column exposes the spec behind a key, and nil for an unknown one
@@ -590,6 +595,7 @@ Total.
 - LedgerTable:GroupEntries orders quality groups Poor to Legendary
 - LedgerTable:GroupEntries puts gold in its own quality group
 - LedgerTable:GroupEntries emits the exact key and label for every group mode
+- LedgerTable:GroupEntries by Day asks date() about the days, not twice a row
 - LedgerTable:GroupEntries defaults a missing group value rather than dropping the entry
 - LedgerTable:BuildTestData produces a non-trivial sample ledger
 - LedgerTable:BuildTestData is deterministic across runs
@@ -616,8 +622,11 @@ Total.
 - LedgerTable: the blacklist confirmation names the tab the list actually lives on
 - LedgerTable: the whitelist confirmation names the tab the list actually lives on
 - LedgerTable: blacklisting from the row menu prints one line naming the item and where to manage it
+- LedgerTable:SortEntries builds no table per row
+- LedgerTable:SortEntries lowers a text key once per entry until the ledger moves
+- LedgerTable:GroupEntries folds a group without grouping the list again
 
-### test_browser.lua (54)
+### test_browser.lua (56)
 
 - Browser.ResolveCharFilter resolves the Current sentinel to the logged-in character
 - Browser.ResolveCharFilter passes ordinary character keys through
@@ -646,8 +655,10 @@ Total.
 - the footer is the library's W.Footer, FOOTER.HEIGHT tall, and the panes end above it
 - one grip implementation per arm: neither window hand-builds a grip
 - Browser:ExportWidth leaves the Export button a usable width
-- Browser: a burst of search keystrokes costs ONE filter application
-- Browser: the debounced filter still applies when there is no timer library
+- Browser: a burst of search keystrokes costs ONE filter application, on the box's debounce
+- Browser: a search typed just before the stand-down applies nothing once stood down
+- Browser: a view swap and a picked name each cost ONE filter application
+- Browser: the search box carries the library's clear mark, and a click clears the search at once
 - Browser: a 20-stack deposit repaints the window once, not twenty times
 - Browser hands the table a filter COPY, not its own mutable one
 - Browser: MakeDropdown injects this addon's chevron, tick and mono face
@@ -697,6 +708,27 @@ Total.
 - Per-tab views: a profile event drops every tab's live state onto the new profile's views
 - Per-tab views: a tab switch paints the incoming pane once, not twice
 - Per-tab views: Save and Reset name the tab as a printer argument, same line as ever
+
+### test_browser_costs.lua (18)
+
+- costs: a switch to Insights runs one Stats pass and leaves the hidden table alone
+- costs: a filter change on Insights runs one Stats pass and no History repaint
+- costs: Insights' footer counts the Insights slice, not the table's last paint
+- costs: History comes back painted under its own filter after Insights filtered
+- costs: a dataset swap with Insights up runs one Stats pass, and none while it is hidden
+- costs: a reopen with nothing written queries, walks and rebuilds nothing
+- costs: Insights again with nothing written reuses its last Stats pass
+- costs: a recorded row reaches the next open, the lists and the storage figure
+- costs: a delete and a dataset swap each drop the kept views
+- costs: StatsCached keys on the filter and on the ledger's revision
+- costs: Insights over a large dataset steps its pass behind the loading state
+- costs: a new filter restarts the stepped pass, and leaving the tab cancels it
+- costs: a kept pass paints at once, whatever the dataset's size
+- costs: the search suggestions walk the slice once while only the typed text changes
+- costs: the storage walk builds no table per row
+- costs: a recorded row, a delete and a prune move the estimate with no walk
+- costs: the window opens, tab switches and the export build are timed
+- costs: the diagnostics report lists the timing section and the long-frame watch is wanted
 
 ### test_autocomplete.lua (17)
 
@@ -899,7 +931,7 @@ Total.
 - InsightsWidgets.BuildBackToBackRows characterization: the three opts hooks
 - InsightsWidgets.BuildBackToBackRows characterization: nothing in, nothing out
 
-### test_export.lua (45)
+### test_export.lua (52)
 
 - Export:CSV emits a header row even with no data
 - Export:CSV emits one row per entry
@@ -946,6 +978,13 @@ Total.
 - Export:InsightsCSV characterization: the full document, byte for byte
 - Export:InsightsCSV characterization: empty and absent stats give the same zero document
 - Export:InsightsCSV characterization: a range needs both ends, a busiest day stands alone
+- Export: a stepped CSV job writes the one-pass text byte for byte
+- Export: a large export builds a step a frame behind Preparing, then shows the copy window
+- Export: closing the modal cancels the build, and a small export is written at once
+- Export: the Insights job reuses the kept Stats pass and writes InsightsCSV's text
+- Export: an Insights job whose ledger moved under it does not file its pass as fresh
+- Export: reopening the modal for another tab drops the build under way
+- Export: a build that lands while the modal fades out shows nothing
 
 ### test_debuglog.lua (18)
 
@@ -2266,6 +2305,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -2282,22 +2327,23 @@ Total.
 | test_clients_shape.lua | 8 |
 | test_filters.lua | 13 |
 | test_ledger.lua | 82 |
-| test_backfill.lua | 15 |
+| test_backfill.lua | 16 |
 | test_ledger_guildbank.lua | 26 |
 | test_ledger_settling.lua | 35 |
 | test_bank_readiness.lua | 29 |
 | test_probe.lua | 21 |
 | test_database.lua | 56 |
-| test_stats.lua | 52 |
-| test_ledgertable.lua | 66 |
-| test_browser.lua | 54 |
+| test_stats.lua | 56 |
+| test_ledgertable.lua | 70 |
+| test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
+| test_browser_costs.lua | 18 |
 | test_autocomplete.lua | 17 |
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
 | test_insights.lua | 79 |
-| test_export.lua | 45 |
+| test_export.lua | 52 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 61 |
 | test_schema_runtime.lua | 18 |
@@ -2362,5 +2408,6 @@ Total.
 | test_skin_switch.lua | 97 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **1978** |
+| **Total** | **2017** |

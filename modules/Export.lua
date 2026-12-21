@@ -62,20 +62,56 @@ for i, c in ipairs(COLUMNS) do HEADER[i] = c[1] end
 E.COLUMNS = COLUMNS
 E.HEADER = HEADER
 
--- Serialize entries against a column set to a CSV string (header + one row each, CRLF-terminated).
-local function serializeCSV(entries, columns, header)
-  local lines = { table.concat(header, ",") }
-  for _, e in ipairs(entries or {}) do
-    local cells = {}
-    for i, c in ipairs(columns) do cells[i] = csvField(c[2](e)) end
-    lines[#lines + 1] = table.concat(cells, ",")
+-- ── The CSV as a job (PL-R-BankLedger item 6, STEP + PARTIAL) ────────────────────────────────
+-- Serializing a few thousand rows cost one long frame on the Copy click (the audit's rank 3: 109 ms
+-- at 5,000 rows, 426 ms at 20,000). The serialization is a job: each Step writes up to CSV_ROWS
+-- rows (stopping early past its budget where debugprofilestop answers), and the join is a step of
+-- its own. E:CSV runs the same job to its end, so the stepped text is byte for byte the one-pass
+-- text. The export modal runs a large one a step a frame (E:Open's `job`, below).
+local CSV_ROWS, CSV_CHECK = 250, 50
+E.CSV_ROWS = CSV_ROWS   -- read per step, so a suite can shrink it
+
+local CSVJob = {}
+CSVJob.__index = CSVJob
+
+--- A CSV job over `entries` (header + one CRLF-terminated line each).
+function E:CSVJob(entries)
+  return setmetatable({ entries = entries or {}, i = 0, lines = { table.concat(HEADER, ",") } },
+    CSVJob)
+end
+
+function CSVJob:Step(budgetMs)
+  if self.text then return true end
+  local entries, lines = self.entries, self.lines
+  local total, i = #entries, self.i
+  local last = math.min(total, i + (E.CSV_ROWS or CSV_ROWS))
+  local clock = budgetMs and debugprofilestop
+  local t0 = clock and clock()
+  while i < last do
+    local stop = math.min(last, i + CSV_CHECK)
+    for j = i + 1, stop do
+      local e, cells = entries[j], {}
+      for k, c in ipairs(COLUMNS) do cells[k] = csvField(c[2](e)) end
+      lines[#lines + 1] = table.concat(cells, ",")
+    end
+    i = stop
+    if t0 and clock() - t0 >= budgetMs then break end
   end
-  return table.concat(lines, "\r\n") .. "\r\n"
+  self.i = i
+  if i < total then return false end
+  if budgetMs and not self.joined then
+    self.joined = true   -- the join of a few MB is a step of its own
+    return false
+  end
+  self.text = table.concat(lines, "\r\n") .. "\r\n"
+  return true
 end
 
 -- Full CSV dump of the ledger rows.
 function E:CSV(entries)
-  return serializeCSV(entries, COLUMNS, HEADER)
+  local job = self:CSVJob(entries)
+  while not job:Step() do end
+  return job.text
 end
 
 -- ── Insights CSV ────────────────────────────────────────────────────────────────
@@ -240,6 +276,37 @@ function E:InsightsCSV(stats)
   return table.concat(lines, "\r\n") .. "\r\n"
 end
 
+--- The Insights CSV as a job: the kept Stats pass for `filter` when there is one, else a stepped
+--- Database:StatsJob, then the (small) sectioned document. `job.small` marks one with nothing left
+--- to step, which the modal writes at once. A stepped pass is kept (Database:StatsStore) only when
+--- the ledger stood still while it ran (`memo`), as Insights' own stepped pass checks.
+local InsightsJob = {}
+InsightsJob.__index = InsightsJob
+
+function E:InsightsJob(filter)
+  local DB = NS.Database
+  local kept = DB.StatsPeek and DB:StatsPeek(filter)
+  local statsJob = (not kept) and DB:StatsJob(filter) or nil
+  return setmetatable({ filter = filter, stats = kept, small = kept ~= nil, statsJob = statsJob,
+                        memo = statsJob and DB.Stamp and DB:Stamp({}, statsJob.set) or nil },
+                      InsightsJob)
+end
+
+function InsightsJob:Step(budgetMs)
+  if self.text then return true end
+  if not self.stats then
+    if not self.statsJob:Step(budgetMs) then return false end
+    self.stats = self.statsJob.result
+    local DB = NS.Database
+    if DB.StatsStore and self.memo and DB:Fresh(self.memo, self.statsJob.set) then
+      DB:StatsStore(self.filter, self.stats)
+    end
+    if budgetMs then return false end
+  end
+  self.text = E:InsightsCSV(self.stats)
+  return true
+end
+
 -- ── Export modal ────────────────────────────────────────────────────────────────
 -- A small skinned window: a Data Set selector (All Data / Current View) plus an Export-to-CSV
 -- button. Reuses the Browser's flat skin and close glyph.
@@ -319,6 +386,87 @@ E.__showCopy = showCopy
 local function selectedData()
   local fn = config.providers and config.providers[dataset]
   return (fn and fn()) or {}
+end
+
+-- ── The stepped build behind the Export button (PL-R-BankLedger item 6) ────────────────────────
+-- An open whose config carries `job` (dataset -> a job with :Step and, once done, .text) builds a
+-- large CSV a step a frame through LibKa0s-Stepper-1.0 while the button says PREPARING, and shows
+-- the copy window when the text lands. A job over at most STEP_ROWS rows (its `entries`, or its
+-- Stats job's dataset), or one marked `small`, is written at once, as is every job where the
+-- Stepper is missing. Closing the
+-- modal or the stand-down cancels the build; a second click while one runs does nothing.
+E.STEP_ROWS = 1000
+local PREPARING = "Preparing\226\128\166"
+local EXPORT_LABEL = "Export to CSV"
+
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+local stepper, building
+
+local function setPreparing(on)
+  local b = frame and frame.csvBtn
+  if b and b.text then b.text:SetText(on and PREPARING or EXPORT_LABEL) end
+end
+
+local function buildDone()
+  local job = building
+  building = nil
+  setPreparing(false)
+  -- Not for a modal already closing: a fade-out runs before OnHide (and its cancel) fires.
+  if job and job.text and NS.Util.FadeShown(frame) then showCopy(job.text) end
+end
+
+--- Whether a stepped build is under way.
+function E.IsBuilding() return building ~= nil end
+
+--- Drop the build under way (the modal closing, the stand-down).
+function E.CancelBuild()
+  if stepper then stepper:Cancel() end
+  building = nil
+  setPreparing(false)
+end
+E.CancelPending = E.CancelBuild   -- core/BankLedger.lua's stand-down walk (TIMER_MODULES)
+
+local function startBuild(job)
+  if not stepper then
+    stepper = Stepper:New{
+      name = "Export CSV",
+      step = function(budget) return building == nil or building:Step(budget) end,
+      onDone = buildDone,
+      lifecycle = NS.Lifecycle,
+      debug = function(tag, message)
+        if NS.State.debug and NS.Debug then NS.Debug(tag, "%s", message) end
+      end,
+    }
+  end
+  building = job
+  setPreparing(true)
+  if stepper:Start() then return true end
+  building = nil
+  setPreparing(false)
+  return false
+end
+
+local function writeNow()
+  local job = config.job and config.job(dataset)
+  if job then
+    local rows = (job.entries and #job.entries) or (job.statsJob and #job.statsJob.set) or 0
+    local big = not job.small and rows > E.STEP_ROWS
+    if big and Stepper and startBuild(job) then return "stepped" end
+    while not job:Step() do end
+    showCopy(job.text)
+    return "written"
+  end
+  local serialize = config.csv or function(d) return E:CSV(d) end
+  showCopy(serialize(selectedData()))
+  return "written"
+end
+
+local function exportClick()
+  if building then return end
+  local D = NS.DebugLog
+  local timer = D and D.OpenTimer and D:OpenTimer("export csv", "transition")
+  local how = writeNow()
+  if timer then timer:Done(how) end
 end
 
 -- A flat-skin action button for the export modal, matching the Browser bar buttons.
@@ -404,7 +552,10 @@ local function EnsureFrame()
   local marks
   if NS.Browser and NS.Browser.HeaderMarks then
     local close
-    close, marks = NS.Browser:HeaderMarks(frame, tbar, function() NS.Util.FadeHide(frame) end, { companion = true })
+    close, marks = NS.Browser:HeaderMarks(frame, tbar, function()
+      E.CancelBuild()   -- now, not when the fade-out ends and OnHide fires
+      NS.Util.FadeHide(frame)
+    end, { companion = true })
     frame.closeBtn = close   -- the suite fires this to prove the close ROUTE, not just Hide()
   end
   -- The header on the modal's band, as the ledger window's (modules/Browser.lua EnsureFrame, R5-WIN).
@@ -438,10 +589,7 @@ local function EnsureFrame()
   -- 150 against a 372-wide modal and stretch the button to 340 — leaving the mark pinned at LEFT+10
   -- and the centered label a clear 150px away from it, which reads as an unrelated decoration rather
   -- than as a mark BESIDE a label. The mark suite asserts the anchor set for exactly that reason.
-  local csvBtn = makeButton(frame, "Export to CSV", 150, function()
-    local serialize = config.csv or function(d) return E:CSV(d) end
-    showCopy(serialize(selectedData()))
-  end, NS.Icon and NS.Icon("export"))
+  local csvBtn = makeButton(frame, EXPORT_LABEL, 150, exportClick, NS.Icon and NS.Icon("export"))
   frame.csvBtn = csvBtn   -- the one marked button in this modal; the mark suite reads it back
   csvBtn:SetPoint("TOP", frame, "TOP", 0, -80)
 
@@ -454,6 +602,7 @@ local function EnsureFrame()
   -- degraded rung, which is why the call is guarded rather than the frame left unhooked.
   frame:HookScript("OnHide", function()
     if W then W.CloseMenu() end
+    E.CancelBuild()   -- nothing is shown for a closed modal (PL-R-BankLedger item 6)
   end)
 
   if NS.Browser and NS.Browser.ApplySkin then NS.Browser:ApplySkin(frame, { noTopBar = true }) end
@@ -474,7 +623,12 @@ end
 function E:GetWindow() return frame end
 
 function E:Open(cfg)
+  -- A build under way belongs to the config it was started for (a reopen from the other tab).
+  E.CancelBuild()
   config = cfg or {}
+  -- Its [TIMING] line (DebugLogTiming 1); the Export click's own is exportClick's, below.
+  local D = NS.DebugLog
+  local timer = D and D.OpenTimer and D:OpenTimer("export open", "open")
   local f = EnsureFrame()
   -- Re-read on every open: the modal is built once and lives for the session, so a master
   -- setting changed while it was closed would otherwise never reach it.
@@ -482,5 +636,6 @@ function E:Open(cfg)
   if f.titleFS then f.titleFS:SetText(config.title or "Export") end
   centerOnBrowser(f)
   NS.Util.FadeShow(f)   -- through the fader (FF-2, LibKa0s#98)
+  if timer then timer:Done() end
   return f
 end

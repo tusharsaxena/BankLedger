@@ -73,10 +73,13 @@ local function texts(items)
 end
 
 -- Type into the real search box as a player would: the text lands, the client fires
--- OnTextChanged with userInput, and the debounces run out.
+-- OnTextChanged with userInput, and the debounces run out. The typing debounce is the library's
+-- own (Widgets SearchBox, LibKa0s v1.137.0) and the host applies at once inside onChange
+-- (PL-R-BankLedger), so flushing the box applies the search; the timers run for the list's own.
 local function typeText(text)
   B._search:SetText(text)
   B._search:__fire("OnTextChanged", true)
+  mocks.LibStub("LibKa0s-Widgets-1.0").SearchFlush(B._search)
   mocks.__fireTimers()
 end
 
@@ -231,10 +234,10 @@ case("Search: a query with stray whitespace filters as the suggestions read it, 
 end)
 
 case("Search: ApplyView applies its search once, leaving no typing debounce to re-run it", function()
-  -- In the client SetText fires OnTextChanged, which arms the 0.2 s debounce; ApplyView applies at
-  -- once, so a debounce left armed ran the same filter a second time (BL-R-03). The mock's SetText
-  -- does not fire the script, so this box does it the way the client would.
-  -- red under: ApplyView not dropping the debounce after SetText.
+  -- In the client SetText fires OnTextChanged, which the box hands to onChange at once; ApplyView
+  -- applies itself, so an echo that applied too ran the same filter a second time (BL-R-03). The
+  -- mock's SetText does not fire the script, so this box does it the way the client would.
+  -- red under: ApplyView setting the box without muting its onChange.
   local box = B._search
   local own = rawget(box, "SetText")
   local realSet = box.SetText
@@ -260,14 +263,25 @@ end)
 -- ── the pick ──
 
 case("Autocomplete: a pick sets the exact name in Search and applies it once, at once", function()
+  -- A typed key is still waiting on the box's debounce when the pick lands, and in the client the
+  -- pick's SetText fires OnTextChanged (the mock's does not, so this box does it as the client would).
+  local box = B._search
+  local own = rawget(box, "SetText")
+  local realSet = box.SetText
+  box.SetText = function(self2, t)
+    realSet(self2, t)
+    self2:__fire("OnTextChanged", false)
+  end
+  realSet(box, "Lin")
+  box:__fire("OnTextChanged", true)
   local calls, real = 0, NS.LedgerTable.SetFilter
   NS.LedgerTable.SetFilter = function(self, f) calls = calls + 1; return real(self, f) end
   local ok, err = pcall(function()
-    B:ScheduleApplyFilter()   -- the debounce SetText's OnTextChanged arms in the client
     B.PickName({ text = "Linen Cloth" })
     mocks.__fireTimers()
   end)
   NS.LedgerTable.SetFilter = real
+  box.SetText = own
   if not ok then error(err, 0) end
   assertEqual(B._search:GetText(), "Linen Cloth")
   assertEqual(B.activeFilter.text, "Linen Cloth")

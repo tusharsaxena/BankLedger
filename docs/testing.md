@@ -211,10 +211,16 @@ tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle   # the
 | `perf` | `lua tests/perf.lua` | no — recorded only | **yes** |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` (lizard `-L 1500` over the kit's sighted shadow, with function-count parity) | no — recorded only | **yes**, plus zero functions above CCN 15 |
 
-**This addon has no `tests/perf.lua`**, and that is ratified, not missing: the `performance-§12`
-no-combat-path exemption in [ARCHITECTURE.md ▸ Documented deviations](ARCHITECTURE.md#documented-deviations).
-The runner records the suite as a **skip with its reason**, which is not a pass — see the paragraph
-below.
+**`tests/perf.lua` carries the `performance-§13` frame-budget scenarios only** (the ledger and
+session windows, Insights, the Export dialog and its stepped CSV build, test mode, the settings
+page's host-drawn tabs, the report verbs, the sim start;
+[performance.md ▸ Frame budgets](performance.md#frame-budgets-performance-13)). A stepped scenario
+(`Bud:stepped`) holds every frame until the work lands to its budget, so a stepped pass is measured
+step by step, not as one total. The
+`performance-§12` no-combat-path exemption in
+[ARCHITECTURE.md ▸ Documented deviations](ARCHITECTURE.md#documented-deviations) still drops the combat
+harness, but no longer the suite: the runner runs it, and `B:finish()` exits 1 on any breach. Run it on
+both kit profiles (`KA0S_KIT_CLIENT=forever lua tests/perf.lua`).
 
 **There are two checkpoints, and a suite's answer differs between them** — a verdict quoted without
 its checkpoint is the half-truth this table exists to end (`automated-tests-§3`, *The release gate*;
@@ -298,6 +304,9 @@ tests/
     README.md
   run.lua                  -- the load list, the lifecycle kick, the suite list, the per-case
                            --   skin picker takedown and T.upFirst (below) — nothing else
+  perf.lua                 -- the performance-§13 frame-budget scenarios over an invented 5k-row
+                           --   ledger, through _kit/perf_budget.lua; outside the commit gate, gates
+                           --   the tag. Not a suite
   skin_facts.lua           -- Kit.skinValues and Kit.skinSwitch: the gate's rows and calls, and every
                            --   painted surface, one narrow object each. Not a suite
   wow_mock.lua             -- Bank Ledger's extender over _kit/mock_base.lua (a fresh env per run)
@@ -323,6 +332,13 @@ tests/
                            --   and the typed text set aside, at most eight, the test-mode sample),
                            --   a pick applying once and at once, a row click, a tab switch, the
                            --   window close and the stand-down closing the list
+  test_browser_costs.lua   -- what a transition COSTS (PL-R-BankLedger step 3), counted at the
+                           --   source: Stats passes, ledger queries, storage walks and option
+                           --   rebuilds per Insights switch, filter, reopen and recorded row; the
+                           --   stepped Insights pass behind its loading state (cancel, restart,
+                           --   footer); the suggestions' kept names; the storage walk's allocation
+                           --   and running total; the [TIMING] labels, the timing section and the
+                           --   long-frame watch
   test_harness.lua         -- the harness's own guard rail (suite list, TOC order)
   test_lifecycle.lua       -- core/BankLedger.lua's enable/disable cycle, which belongs to no
                            --   one module: the four _enabled latches released together, and

@@ -490,3 +490,154 @@ test("Export:InsightsCSV characterization: a range needs both ends, a busiest da
   assertEqual(csv:find("Date range", 1, true), nil, "a range with one end was written")
   assertTrue(csv:find("Summary,Busiest day,d (1),", 1, true) ~= nil)
 end)
+
+-- ── The stepped build (PL-R-BankLedger item 6: STEP + PARTIAL) ─────────────────
+-- The Copy click serialized every row in its own frame (the audit's rank 3). A large build now runs
+-- a step a frame behind "Preparing..." and shows the copy window when it lands; the stepped text is
+-- the one-pass text byte for byte.
+
+local function rowsOf(n)
+  local rows = {}
+  for i = 1, n do
+    rows[i] = { ts = 1770000000 - i * 600, char = "Mock-Realm", classFile = "MAGE", kind = "ITEM",
+                direction = (i % 2 == 0) and "DEPOSIT" or "WITHDRAW", store = "BANK", itemID = 2589,
+                itemName = ('Cloth, "fine" %d'):format(i), quality = 1, itemType = "Tradegoods",
+                itemSubType = "Cloth", quantity = i, zone = "Valdrakken" }
+  end
+  return rows
+end
+
+local function exportFrame()
+  T.mocks.__now = T.mocks.__now + 0.016
+  T.mocks.__fireTimers()
+end
+
+local function withSmallExport(fn)
+  local E = NS.Export
+  local savedStep, savedRows = E.STEP_ROWS, E.CSV_ROWS
+  E.STEP_ROWS, E.CSV_ROWS = 10, 7
+  local ok, err = pcall(fn)
+  E.STEP_ROWS, E.CSV_ROWS = savedStep, savedRows
+  if E.CancelBuild then E.CancelBuild() end
+  local f = E:GetWindow()
+  if f then f:Hide() end
+  if not ok then error(err, 0) end
+end
+
+test("Export: a stepped CSV job writes the one-pass text byte for byte", function()
+  withSmallExport(function()
+    local rows = rowsOf(40)
+    local job, steps = NS.Export:CSVJob(rows), 0
+    while not job:Step(5) do steps = steps + 1 end
+    assertTrue(steps >= 5, "40 rows at 7 a step took " .. steps .. " steps")
+    assertEqual(job.text, NS.Export:CSV(rows))
+  end)
+end)
+
+test("Export: a large export builds a step a frame behind Preparing, then shows the copy window",
+  function()
+    -- Dies under: the whole serialization in the click's frame.
+    withSmallExport(function()
+      local rows = rowsOf(40)
+      local f = NS.Export:Open({ job = function() return NS.Export:CSVJob(rows) end })
+      NS.Export.__showCopy("before")
+      f.csvBtn:GetScript("OnClick")(f.csvBtn)
+      assertTrue(NS.Export.IsBuilding and NS.Export.IsBuilding(), "no build is under way")
+      assertEqual(f.csvBtn.text:GetText(), "Preparing\226\128\166", "the button does not say so")
+      assertEqual(NS.Export.__copyWindow:GetText(), "before", "the copy window moved before the build landed")
+      for _ = 1, 40 do
+        if not NS.Export.IsBuilding() then break end
+        exportFrame()
+      end
+      assertTrue(not NS.Export.IsBuilding(), "the build did not land in 40 frames")
+      assertEqual(f.csvBtn.text:GetText(), "Export to CSV", "the button kept saying Preparing")
+      assertEqual(NS.Export.__copyWindow:GetText(), NS.Export:CSV(rows), "the copy window's text")
+    end)
+  end)
+
+test("Export: closing the modal cancels the build, and a small export is written at once", function()
+  withSmallExport(function()
+    local f = NS.Export:Open({ job = function() return NS.Export:CSVJob(rowsOf(40)) end })
+    f.csvBtn:GetScript("OnClick")(f.csvBtn)
+    assertTrue(NS.Export.IsBuilding(), "no build is under way")
+    f:Hide()
+    assertTrue(not NS.Export.IsBuilding(), "closing the modal left the build running")
+    local small = rowsOf(5)
+    f = NS.Export:Open({ job = function() return NS.Export:CSVJob(small) end })
+    f.csvBtn:GetScript("OnClick")(f.csvBtn)
+    assertTrue(not NS.Export.IsBuilding(), "a five-row export was stepped")
+    assertEqual(NS.Export.__copyWindow:GetText(), NS.Export:CSV(small))
+  end)
+end)
+
+test("Export: the Insights job reuses the kept Stats pass and writes InsightsCSV's text", function()
+  local job = NS.Export:InsightsJob({})
+  while not job:Step(5) do end
+  assertEqual(job.text, NS.Export:InsightsCSV(NS.Database:Stats({})))
+  local again = NS.Export:InsightsJob({})
+  assertTrue(again.small, "a second export of the same slice ran its Stats pass again")
+end)
+-- ── Review fixes (PL-R-BankLedger) ─────────────────────────────────────────────
+
+test("Export: an Insights job whose ledger moved under it does not file its pass as fresh", function()
+  -- red under: InsightsJob:Step calling Database:StatsStore with no Database:Fresh check, as
+  -- Insights' own stepped pass makes. A stale pass would be stamped with the new revision and
+  -- painted by the next Insights Refresh for that filter.
+  local DB = NS.Database
+  local saved = NS.db.global.ledger
+  NS.db.global.ledger = rowsOf(30)
+  DB:Touch()
+  local ok, err = pcall(function()
+    local job = NS.Export:InsightsJob({})
+    assertTrue(not job.small, "a kept pass answered for a ledger just touched")
+    DB:Add(e({ ts = NOW + 60 }))
+    while not job:Step(5) do end
+    assertTrue(job.text ~= nil, "the job wrote no text")
+    assertEqual(DB:StatsPeek({}), nil, "a pass over the pre-write ledger was kept as fresh")
+  end)
+  NS.db.global.ledger = saved
+  DB:Touch()
+  if not ok then error(err, 0) end
+end)
+
+test("Export: reopening the modal for another tab drops the build under way", function()
+  -- red under: E:Open replacing config with the old config's build still running; it would land
+  -- the old rows under the new title and the button would ignore clicks until then.
+  withSmallExport(function()
+    local f = NS.Export:Open({ title = "Export History",
+                               job = function() return NS.Export:CSVJob(rowsOf(40)) end })
+    NS.Export.__showCopy("before")
+    f.csvBtn:GetScript("OnClick")(f.csvBtn)
+    assertTrue(NS.Export.IsBuilding(), "no build is under way")
+    NS.Export:Open({ title = "Export Insights", csv = function() return "insights" end })
+    assertTrue(not NS.Export.IsBuilding(), "the reopen left the old build running")
+    assertEqual(f.csvBtn.text:GetText(), "Export to CSV", "the button kept saying Preparing")
+    for _ = 1, 40 do exportFrame() end
+    assertEqual(NS.Export.__copyWindow:GetText(), "before", "the old build landed after the reopen")
+  end)
+end)
+
+test("Export: a build that lands while the modal fades out shows nothing", function()
+  -- red under: canceling only in OnHide, which fires when the fade-out ENDS; the build lands during
+  -- the fade and opens the copy window for a dialog the player already closed.
+  withSmallExport(function()
+    local U = NS.Util
+    local savedHide, savedShown = U.FadeHide, U.FadeShown
+    local f = NS.Export:Open({ job = function() return NS.Export:CSVJob(rowsOf(40)) end })
+    NS.Export.__showCopy("before")
+    f.csvBtn:GetScript("OnClick")(f.csvBtn)
+    assertTrue(NS.Export.IsBuilding(), "no build is under way")
+    -- A fade-out under way: logically hidden, the real Hide (and OnHide) still to come.
+    local fading = {}
+    U.FadeHide = function(frame) fading[frame] = true; return true end
+    U.FadeShown = function(frame) if fading[frame] then return false end return savedShown(frame) end
+    local ok, err = pcall(function()
+      f.closeBtn:GetScript("OnClick")(f.closeBtn)
+      for _ = 1, 40 do exportFrame() end
+    end)
+    U.FadeHide, U.FadeShown = savedHide, savedShown
+    if not ok then error(err, 0) end
+    assertTrue(not NS.Export.IsBuilding(), "the build was still running")
+    assertEqual(NS.Export.__copyWindow:GetText(), "before", "the copy window opened for a closed dialog")
+  end)
+end)

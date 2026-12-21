@@ -9,8 +9,10 @@ and the rest of this page is why we know that rather than assume it.
 
 ## What the exemption means here
 
-`performance`'s wiring — `core/PerfSetup.lua`, a `BankLedgerPerfDB` SavedVariables global, a `perf`
-verb, the suspend/resume contract, `tests/perf.lua` and `docs/perf-analysis/` — is **not** shipped.
+`performance`'s combat wiring — `core/PerfSetup.lua`, a `BankLedgerPerfDB` SavedVariables global, a
+`perf` verb, the suspend/resume contract and `docs/perf-analysis/` — is **not** shipped. `tests/perf.lua`
+**is**, carrying only the `performance-§13` frame-budget scenarios (below), which the exemption does
+not suspend.
 The capture protocol opens its measurement windows on the player's **combat state**
 (`performance-§7`), and this addon runs no code in that window: every declared bucket would read
 `0.000` by construction, which `performance-§3` itself calls *a lie in every report*. That is
@@ -31,8 +33,11 @@ What the exemption does **not** suspend, and what this repo therefore still does
   host that never tested it would find out the first time both were taken.
 - **`perf` stays a reserved verb** (`slash-commands-§2`). It is not registered here, and it may never
   come to mean anything else.
-- The release notes still say `perf: skip` out loud (`automated-tests-§3`) — a skip is never a pass,
-  and the reason to name is *this exemption*, not the bare absence of `tests/perf.lua`.
+- **The `performance-§13` frame budgets.** The exemption is about combat; the ledger window, its
+  tabs and views, the session window, the Export dialog, the settings page's host-drawn tabs, the
+  report verbs and the test and sim starts are frames a player causes out of combat. Since
+  PL-R-BankLedger (2026-12-20) `tests/perf.lua` measures them, so the runner's `perf` suite is a real
+  run with a verdict, no longer the exemption's skip. See *Frame budgets* below.
 
 ## The sweep — criterion (a), whole repo
 
@@ -83,6 +88,73 @@ no `OnUpdate`, so the exemption stands. A running simulation adds none either: i
 combat and stopped on `PLAYER_REGEN_DISABLED`, and its step pauses and lagged warband halves are
 one-shot timers on the session (`LibKa0s-Sim-1.0`), canceled by the stop.
 
+## Frame budgets (`performance-§13`)
+
+`lua tests/perf.lua` (and `KA0S_KIT_CLIENT=forever lua tests/perf.lua`) runs every check through the
+kit's `tests/_kit/perf_budget.lua`, one `budget:` line each, and exits 1 on any breach. The owner's
+budgets (2026-12-19): a window's first open 50 ms, a transition, repaint or any later frame 16 ms, a
+step of stepped work 5 ms. Offline, wall clock is held to the budget times the kit's machine factor
+(2); the deterministic figures are held strictly to the ceilings in the file's `CEIL` table, the
+figures measured when each scenario was added (both kit profiles, the larger) plus about 2%: bytes
+allocated, client API calls, frames created, AceGUI widgets, and this addon's own work counters:
+ledger queries (`Database:QueryList`), `Database:Stats` passes, `Database:StorageStats` walks, table
+rows bound and, for the reports, console lines.
+
+The fixture is an invented 5,000-row ledger (six made-up characters, 800 item ids, 60 days, one row
+in ten a gold movement), the size the audit measured at
+(`Ka0sAddonsCommonTasks/docs/2026-12-19-PERF_LOADS_WINDOWS/inputs/audit/BankLedger.md`).
+
+| Surface | Checks |
+|---|---|
+| Ledger window | first open, reopen, a Character filter pick, a search apply, the suggestion provider (first ask, then typing), a column sort, group by Type & SubType, group by Day, a group fold, a scroll step, the window fold, the bar's Clear, the row menu's first open, the live repaint while banking, the storage walk, test mode's start and end |
+| Insights | the first switch (the click's frame, then every frame until the stepped pass lands), a filter on Insights (the same two), the Stats job's steps, History back from Insights, Insights again |
+| Export | the dialog's first open, the Export to CSV click's frame, every frame until the stepped build lands |
+| Session window | first open (the `/bl session` sample) |
+| Simulator | `/bl sim start bank` |
+| Settings | the General page's first draw; the Capture, Filters and History tabs (host-drawn blocks); the Filters sub-strip |
+| Reports | `/bl debug diagnostics` (walks the ledger), `/bl debug panel`, `/bl debug scan` |
+
+### What step 3 changed (PL-R-BankLedger, 2026-12-20)
+
+The audit measured eight surfaces over budget at 5,000 rows. Each now has its check, and each check
+passes. Figures are the default profile's, offline, before and after (the audit's for test mode):
+
+| Surface | Before | After | How |
+|---|---|---|---|
+| Group by Day | 41.1 ms, 10,040 API calls | 6-11 ms, 284 | day clock: one `date()` read per UTC day |
+| First switch to Insights | 81.9 ms in one frame, 2 Stats passes, 11.1 MB | 1.4-1.6 ms click, then 6 steps each under 5 ms | one Stats pass, stepped behind a loading state |
+| A filter on Insights | 53.1 ms | 3.9-9 ms click, then 6 steps | the same |
+| History back from Insights | 29.6 ms | 3-7.5 ms | kept sorted list, no hidden Insights refresh |
+| Insights again | 57.8 ms | 4.7-10 ms | kept Stats pass |
+| Reopen | 13.5 ms, 1 query, 1 walk | 2.0-2.4 ms, 0, 0 | kept views by revision |
+| Export to CSV click | 119 ms, 17.6 MB in one frame | 3-4 ms click, 21 frames each 6-7 ms | stepped CSV job behind "Preparing…" |
+| Search suggestions while typing | 10.9 ms, 1 query per ask | 2.7 ms, 0 | names kept for the slice |
+| Live repaint while banking | 17.5 ms, 1.60 MB, 1 storage walk | 13.6-21 ms, 0.64 MB, 0 walks | running storage total |
+| Test mode start (window up) | 19-35 ms, 3 queries, 1 Stats, 2 walks | 6-13 ms, 2 queries, 0, 0 | no hidden Insights refresh, kept views |
+| A sort / a Character filter | 2.62 / 2.59 MB | 0.98 / 0.62 MB | reused sort keys, per-entry key memos |
+
+In game, the debug console writes a `[TIMING]` line for each window open (ledger, session, export)
+and each tab switch, with its parts and how the heap moved, and `/bl diagnostics` ends with a
+`timing` section of the session's counts. With logging on, a frame over 100 ms writes a long-frame
+line naming the last timed open. That watch is the library's one `OnUpdate`, set only while logging
+is on: it reads a clock and does no work, so it does not end the exemption below. The Stepper's
+timers are `C_Timer` one-shots that pause in combat. The login retention pass (PruneOld, then the
+backfill) waits for combat to end.
+
+### Not stepped, and why
+
+- **The History table's refresh.** A new filter, search or sort sorts and groups the whole slice in
+  one frame: at 5,000 rows `sortColumn` measures 18 ms, `searchApply` 16.4 ms, `filterCharacter`
+  14.5 ms and `bankingRepaint` (the live repaint's re-query) 13.6-21 ms offline, against the 16 ms
+  budget (the checks pass inside the kit's machine factor of 2). At 20,000 rows a sort will exceed it.
+  Stepping it needs a stepped sort with the table's partial state on screen, which is more change
+  than this pass could make safely. The kept views mean only a changed filter, search, sort or a
+  recorded row pays it.
+- **The copy window's text is neither capped nor paged.** The audit asked for one or the other.
+  Capping drops rows from the player's own export, and paging needs a page control that
+  LibKa0s-Widgets-1.0's `CopyWindow` does not have; it is a library follow-up. The CSV itself is
+  built a step a frame, so only the client's own `SetText` of the finished text remains in one frame.
+
 ## What ends this
 
 **The first `OnUpdate` handler, repeating ticker, or in-combat event handler doing real work re-arms
@@ -97,5 +169,6 @@ standard during.
 Nothing here says the addon is unmeasured. The **offline** record — lint, the headless suite and
 lizard complexity, every run — lives in [`automated-tests/`](./automated-tests/) with `RESULTS.md` as
 the trend line. Complexity is the standing cost signal for this repo: no function above CCN 15, read
-at every release. What is missing is only the **in-game, in-combat** capture, because there is no
-in-combat path to capture.
+at every release. Since 2026-12-20 the **offline frame budgets** are measured too (*Frame budgets*
+above). What is missing is only the **in-game, in-combat** capture, because there is no in-combat
+path to capture.

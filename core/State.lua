@@ -27,6 +27,9 @@ State.cleanupPending = nil  -- session-only AceTimer handle for the deferred pru
 State.pickerDone = false    -- the login's first-run skin picker check ran this session
 State.pickerPending = nil   -- its AceTimer handle while armed; dropped by NS.StandDown, like the
                             -- prune's (core/SkinSetup.lua NS.MaybeShowSkinPicker).
+State.cleanupCombat = nil   -- true while the login's prune waits for combat to end (the timer
+                            -- fell due in combat, PL-R-BankLedger item 9); PLAYER_REGEN_ENABLED
+                            -- re-arms it, and NS.StandDown drops it with the handle.
 State.debug = false         -- session-only logging flag, independent of the console window's
                             -- visibility. /bl debug on|off; default off, never in SavedVariables.
 State.testRecords = nil     -- session-only synthetic dataset published by /bl test; when set,

@@ -23,7 +23,7 @@ local NS = {}
 local SUITES = {
   "test_util", "test_compat", "test_compat_client", "test_constants", "test_warband_client", "test_keyring_client", "test_testmode_client", "test_names_client", "test_wowhead_client", "test_clients_shape", "test_filters",
   "test_ledger", "test_backfill", "test_ledger_guildbank", "test_ledger_settling", "test_bank_readiness", "test_probe", "test_database", "test_stats", "test_ledgertable",
-  "test_browser", "test_browser_views", "test_autocomplete", "test_launcher", "test_launcher_skin_entry", "test_sessionwindow", "test_insights",
+  "test_browser", "test_browser_views", "test_browser_costs", "test_autocomplete", "test_launcher", "test_launcher_skin_entry", "test_sessionwindow", "test_insights",
   "test_export", "test_debuglog", "test_schema", "test_schema_runtime", "test_slash", "test_bus",
   "test_panel", "test_panel_filters", "test_keybinds", "test_reset_routes", "test_confirm_combat", "test_harness", "test_mock", "test_mediasetup", "test_envsetup",
   "test_marks", "test_libka0s", "test_libka0s_slash", "test_vendor_sync", "test_poolsetup", "test_itemsetup",
@@ -52,6 +52,9 @@ local SUITES = {
   -- Kit revision 68's TOC-comment path gate (toc-file-§5): every core/modules/settings path a
   -- comment line of a root TOC names resolves to a tracked file.
   { name = "test_toc_paths", dir = "tests/_kit/" },
+  -- Kit revision 78's ForeverDB load gate (performance-§14): no own LoadAddOn of ForeverDB; the
+  -- library's scheduler is the one caller.
+  { name = "test_foreverdb_loads", dir = "tests/_kit/" },
 }
 
 -- The vendored library, every file of libs/LibKa0s/LibKa0s.xml in XML order. DERIVED FROM THE XML

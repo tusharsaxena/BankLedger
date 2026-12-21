@@ -378,6 +378,18 @@ local function withFakeNotice(fn)
   end
   NS.db.global.skinNotice = nil
   NS.CancelSkinNotice()
+  -- The queue below also counts every frame with an OnUpdate set, and the console's long-frame
+  -- watch (DebugLogTiming 1) is one while logging is on: an earlier suite that turned logging on
+  -- through D:SetEnabled and cleared only the flag leaves it armed. Off through the library, then
+  -- the flag as it was.
+  local wasDebug = NS.State.debug
+  if NS.DebugLog and NS.DebugLog.SetEnabled then
+    local add = mocks.DEFAULT_CHAT_FRAME.AddMessage
+    mocks.DEFAULT_CHAT_FRAME.AddMessage = function() end
+    NS.DebugLog:SetEnabled(false)
+    mocks.DEFAULT_CHAT_FRAME.AddMessage = add
+  end
+  NS.State.debug = wasDebug
   local queue = getmetatable(mocks.__timers)
   mocks.__timers = setmetatable({}, queue)
   local ok, err = pcall(fn, state)

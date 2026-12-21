@@ -77,6 +77,17 @@ if not lib then
   function D.DebugForget() end
   function D.DebugAtEnable() end
 
+  -- The stepped report's cancel (DebugLogDiagnostics minor 18) and the open timer (DebugLogTiming
+  -- minor 1, LibKa0s v1.137.0). With no console nothing fills and nothing is timed: the cancel
+  -- drops 0 lines, the timer is a handle whose Mark and Done do nothing, and the section is empty.
+  local NO_TIMER = { Mark = function() end, Done = function() return nil end }
+  function D.CancelReport() return 0 end
+  function D.OpenTimer() return NO_TIMER end
+  function D.TimingNote() end
+  function D.WatchLongFrames() end
+  function D.Timings() return {} end
+  function D.TimingSection() end
+
   -- The flag still flips. It gates more than the console — settings/Schema.lua's write seam checks
   -- it before tracing — so silently refusing to set it would be a second, invisible behavior change
   -- on top of a missing window.
@@ -180,6 +191,11 @@ setmetatable(descriptor, { __index = function(_, key)
 end })
 
 NS.DebugLog = lib:New(descriptor)
+
+-- The long-frame watch (DebugLogTiming 1, LibKa0s v1.137.0): a [TIMING] line for every frame over
+-- LONG_FRAME_MS (100 ms), naming the last timed open. Wanted for the session; the library sets its
+-- one OnUpdate only while logging is on, so with logging off it costs nothing per frame.
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end
 
 -- The global debug sink, republished under the name all 29 call sites already use. A plain dot
 -- function on the instance, so it needs no self and binds bare.
