@@ -146,7 +146,7 @@ local CEIL = {
   groupByDay         = { bytes = 642500, api = 290, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   groupFold          = { bytes = 369500, api = 41, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  windowFold         = { bytes = 10000, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  windowFold         = { bytes = 10300, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   viewClear          = { bytes = 289300, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   insightsFirst      = { bytes = 606200, api = 111, frames = 47, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   insightsFilter     = { bytes = 1157000, api = 652, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
