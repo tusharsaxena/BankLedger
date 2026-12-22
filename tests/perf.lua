@@ -135,6 +135,10 @@ local Bud = PB.new{ counters = {
 -- both kit profiles, the larger of the two) plus about 2%, rounded up. A count that has to grow
 -- moves its row in the same commit, and the commit says why.
 local CEIL = {
+  -- IR-R-BankLedger (#159): the export modal and its build are LibKa0s-Export-1.0's now. Its first
+  -- open builds a Format dropdown beside the Data set one (exportFirstOpen: frames 9 to 12), the
+  -- click makes the library's Job (exportClick) and the job joins its lines in pieces
+  -- (exportLands bytes); re-measured 2026-12-22 on both profiles, the larger plus about 2%.
   ledgerFirstOpen    = { bytes = 2680800, api = 744, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
   ledgerReopen       = { bytes = 401800, api = 57, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   filterCharacter    = { bytes = 636100, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
@@ -155,14 +159,14 @@ local CEIL = {
   insightsStatsStepped = { bytes = 1278600, api = 151, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
   historyReturn      = { bytes = 398800, api = 56, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   insightsAgain      = { bytes = 1184600, api = 665, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  exportClick        = { bytes = 140400, api = 5, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  exportLands        = { bytes = 11390700, api = 10451, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 21 },
+  exportClick        = { bytes = 151600, api = 5, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  exportLands        = { bytes = 14124700, api = 10451, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 21 },
   bankingRepaint     = { bytes = 649300, api = 60, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   storageWalk        = { bytes = 0, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 1 },
   testModeStart      = { bytes = 2759200, api = 119, frames = 0, rows = 40, widgets = 0, queries = 2, stats = 0, storage = 0 },
   testModeEnd        = { bytes = 312900, api = 64, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  exportFirstOpen    = { bytes = 149700, api = 29, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  exportFirstOpen    = { bytes = 222000, api = 44, frames = 12, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 814000, api = 280, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   simStart           = { bytes = 640000, api = 189, frames = 36, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   settingsFirstOpen  = { bytes = 487400, api = 14, frames = 10, rows = 0, widgets = 25, queries = 0, stats = 0, storage = 0 },
@@ -362,21 +366,30 @@ do
 end
 
 -- The Export dialog's first open (W4), then its Export to CSV click over All Data (5,000 rows):
--- the click's own frame starts the stepped build (PL-R-BankLedger item 6), and every frame until the
--- copy window shows is held to the 16 ms frame budget. The last of them joins the text and hands it
+-- the click's own frame starts the stepped build (LibKa0s-Export-1.0's ExportWindow, LibKa0s#159),
+-- and every frame until the copy window shows is held to the 16 ms frame budget. The last of them joins the text and hands it
 -- to the copy window; the client's EditBox SetText of a few MB is not in the mock's figure.
 Bud:open("exportFirstOpen", function() B:OpenExport() end, { ceilings = ceil("exportFirstOpen") })
 do
   local E = NS.Export
   local ef = E:GetWindow()
-  local function building() return E.IsBuilding ~= nil and E.IsBuilding() end
-  Bud:transition("exportClick", function() ef.csvBtn:GetScript("OnClick")(ef.csvBtn) end, {
+  local function building() return E:Handle():IsPreparing() end
+  Bud:transition("exportClick", function() ef.button:GetScript("OnClick")(ef.button) end, {
     ceilings = ceil("exportClick") })
+  -- The mock's debugprofilestop stands still, so each step of the library's job reads its row cap
+  -- (Export.JOB_ROWS, 1000), where the client's clock stops it at the Stepper's 5 ms budget well
+  -- before that. The cap is held at 250 here, the rows a step of this addon's own CSVJob wrote
+  -- before #159, so the step count stays deterministic and a step's figure is a budget-bound one.
+  local X = mocks.LibStub("LibKa0s-Export-1.0")
+  local savedRows = X.JOB_ROWS
+  X.JOB_ROWS = 250
   Bud:stepped("exportLands", function()
     clientFrame()
     return not building()
   end, { budget = PB.BUDGETS.frame, ceilings = ceil("exportLands") })
-  if E.__copyWindow then E.__copyWindow:GetFrame():Hide() end
+  X.JOB_ROWS = savedRows
+  local copy = E:Handle():GetCopyWindow()
+  if copy and copy:GetFrame() then copy:GetFrame():Hide() end
   ef:Hide()
 end
 

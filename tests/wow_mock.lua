@@ -142,9 +142,16 @@ FRAME_METHODS.Hide = function(f)
   return function()
     local was = f.__shown
     f.__shown = false
-    -- Real frames run their OnHide when they actually go from shown to hidden.
-    if was and f.__onHide then
-      for _, fn in ipairs(f.__onHide) do fn(f) end
+    -- Real frames run their OnHide when they actually go from shown to hidden: the handler
+    -- SetScript installed, with every HookScript hook composed onto it (HookScript below wraps
+    -- __scripts), so a library window whose OnHide is a SetScript (LibKa0s-Export-1.0's modal)
+    -- cancels and closes its menu here as it does in the client.
+    if was then
+      local fn = f.__scripts and f.__scripts.OnHide
+      if fn then fn(f)
+      elseif f.__onHide then
+        for _, hook in ipairs(f.__onHide) do hook(f) end
+      end
     end
     return f
   end

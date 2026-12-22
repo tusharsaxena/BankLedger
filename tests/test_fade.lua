@@ -55,7 +55,7 @@ local WINDOWS = {
     toggle = function(ns) ns.SessionWindow:Toggle() end },
   { name = "export",
     open   = function(ns) return ns.Export:Open({}) end,
-    close  = function(ns) ns.Export:GetWindow().closeBtn:__fire("OnClick", "LeftButton") end },
+    close  = function(ns) ns.Export:GetWindow().closeButton:__fire("OnClick", "LeftButton") end },
 }
 
 local function near(a, b) return math.abs((a or -1) - b) < 1e-6 end

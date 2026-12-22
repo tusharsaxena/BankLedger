@@ -931,7 +931,7 @@ Total.
 - InsightsWidgets.BuildBackToBackRows characterization: the three opts hooks
 - InsightsWidgets.BuildBackToBackRows characterization: nothing in, nothing out
 
-### test_export.lua (52)
+### test_export.lua (55)
 
 - Export:CSV emits a header row even with no data
 - Export:CSV emits one row per entry
@@ -967,22 +967,25 @@ Total.
 - Export:CSV writes a wowhead URL carrying the item's bonus ids
 - Export:CSV writes a bare item URL when the row has no link
 - Export:CSV leaves the wowhead cell empty for a gold row
-- Export modal: the Data Set control is a real LibKa0s-Widgets-1.0 dropdown
-- Export modal: with no Widgets library it REFUSES the Data Set control instead of raising
+- Export modal: it is LibKa0s-Export-1.0's ExportWindow, with a real Data set dropdown
+- Export modal: the History view offers CSV and TSV, Insights every format
+- Export modal: with no Widgets library it opens nothing instead of raising
 - Export modal: hiding the modal closes an open dropdown menu
 - Export modal: the titlebar close button closes the menu with the modal
 - Export modal: Escape reaches the same close path, because the modal is a UISpecialFrame
-- Export: the copy window comes from LibKa0s-Widgets-1.0
+- Export: the modal and its copy window come from LibKa0s-Export-1.0
 - Export: showing the copy window puts the text in it
 - Export: the copy window is built once and reused
 - Export:InsightsCSV characterization: the full document, byte for byte
 - Export:InsightsCSV characterization: empty and absent stats give the same zero document
 - Export:InsightsCSV characterization: a range needs both ends, a busiest day stands alone
-- Export: a stepped CSV job writes the one-pass text byte for byte
+- Export: the library's stepped job writes the ledger CSV byte for byte
 - Export: a large export builds a step a frame behind Preparing, then shows the copy window
 - Export: closing the modal cancels the build, and a small export is written at once
-- Export: the Insights job reuses the kept Stats pass and writes InsightsCSV's text
-- Export: an Insights job whose ledger moved under it does not file its pass as fresh
+- Export: a click on the Preparing button cancels the build
+- Export: the stand-down cancels the build under way
+- Export: the Insights data set reuses the kept Stats pass and writes InsightsCSV's text
+- Export: an Insights data set whose ledger moved under it does not file its pass as fresh
 - Export: reopening the modal for another tab drops the build under way
 - Export: a build that lands while the modal fades out shows nothing
 
@@ -1374,7 +1377,7 @@ Total.
 - marks degraded: every inline mark falls back to the exact art it used to be
 - marks: the filter bar is WORDS ONLY — its Export button carries no mark
 - marks: the export modal's action button carries its mark BESIDE the words
-- marks: BESIDE means beside — the modal's button keeps the width its mark was sized for
+- marks: BESIDE means beside — the modal's mark rides the label's left edge
 - marks: both button factories still draw the label unconditionally
 - marks: the search box wears a magnifier, and its words step aside for it
 - marks degraded: with no magnifier the search box's inset does not move
@@ -2343,7 +2346,7 @@ Total.
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
 | test_insights.lua | 79 |
-| test_export.lua | 52 |
+| test_export.lua | 55 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 61 |
 | test_schema_runtime.lua | 18 |
@@ -2410,4 +2413,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2017** |
+| **Total** | **2020** |

@@ -1032,45 +1032,14 @@ function B:BuildFilterBar(bar)
   exportBtn:SetPoint("LEFT", dd.char, "RIGHT", DD_GAP, 0)
 end
 
--- Route the Export button to the right dataset for the active tab. History exports the ledger rows;
--- Insights exports the summary computed off the Insights tab's own filter.
--- `job` is the build the modal runs (PL-R-BankLedger item 6): a kept Stats pass or a stepped one
--- under the Insights CSV, and a stepped serialization of the rows under the ledger CSV. All Data
--- reads the dataset's own rows, the same rows and fields Database:Export copies, with no copy.
--- `providers` and `csv` stay the one-pass path the modal takes without a job.
-local function currentViewRows()
-  return (NS.LedgerTable and NS.LedgerTable.OrderedFilteredEntries
-    and NS.LedgerTable:OrderedFilteredEntries()) or {}
-end
-
+-- Route the Export button to the right view for the active tab (modules/Export.lua E:View). History
+-- exports the ledger rows; Insights exports the summary computed off the Insights tab's own filter.
+-- The modal and its stepped build are LibKa0s-Export-1.0's (LibKa0s#159).
 function B:OpenExport()
-  local title = "Export " .. tostring(lastTab)
-  local E = NS.Export
-  if lastTab == "Insights" then
-    E:Open({
-      title = title,
-      providers = {
-        allData     = function() return NS.Database:StatsCached({}) end,
-        currentView = function() return NS.Database:StatsCached(B:CurrentFilter()) end,
-      },
-      csv = function(stats) return E:InsightsCSV(stats) end,
-      job = function(which)
-        return E:InsightsJob(which == "currentView" and B:CurrentFilter() or {})
-      end,
-    })
-  else
-    E:Open({
-      title = title,
-      providers = {
-        allData     = function() return NS.Database:Export({}) end,
-        currentView = currentViewRows,
-      },
-      csv = function(entries) return E:CSV(entries) end,
-      job = function(which)
-        return E:CSVJob(which == "currentView" and currentViewRows() or NS.Database:Query({}))
-      end,
-    })
-  end
+  NS.Export:Open({
+    tab = lastTab, title = "Export " .. tostring(lastTab),
+    filter = function() return B:CurrentFilter() end,
+  })
 end
 
 -- ── Frame construction ────────────────────────────────────────────────────────
