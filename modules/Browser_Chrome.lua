@@ -2,8 +2,10 @@ local addonName, NS = ...
 NS.Browser = NS.Browser or {}
 local B = NS.Browser
 
--- The ledger window's chrome: the skin edge and the close control all three of this addon's windows
--- wear, and the ledger window's own position/size persistence. Peeled out of modules/Browser.lua on
+-- The ledger window's chrome: the skin edge all three of this addon's windows wear, the close control
+-- the ledger and session windows wear (the export modal is the library's ExportWindow,
+-- LibKa0s#159), and the ledger window's own position/size persistence. Peeled out of
+-- modules/Browser.lua on
 -- the seam its watch-list row named (docs/automated-tests/RESULTS.md), when that file climbed to 1323
 -- of layout-§1's 1500 lines. A MOVE, not a rewrite: every B method keeps its name and behavior. The
 -- `frame` these read was Browser.lua's file local and comes through the public B:GetWindow().
@@ -149,11 +151,6 @@ end
 -- OpenSettings(addonName), core/LauncherSetup.lua's `openSettings`). `opts.hideOnSettings` hides the
 -- window first, for one whose strata would cover the settings panel.
 --
--- `opts.companion` marks a companion window (FB-BL-01; standalone-windows, *Settings is on every
--- window but a companion*, v2.119.0; WidgetsHeader minor 2): a dialog that belongs to one other
--- window and exists only for it, the export modal of the ledger window. It carries the close alone,
--- no settings mark and no waiver.
---
 -- `opts.lock` adds the lock mark (B:LockMark below) inward of settings: the ledger window's, the
 -- primary window (standalone-windows, *Which marks a window owes*, v2.115.0, AF-HDR-BL).
 --
@@ -175,7 +172,6 @@ function B:HeaderMarks(frame, bar, onClose, opts)
       owner = addonName, frame = frame, close = onClose,
       makeClose = function(parent, onClick) return B:MakeCloseButton(parent, onClick) end,
       hideOnSettings = opts.hideOnSettings and frame or nil,
-      companion = opts.companion == true or nil,
       extras = opts.lock and { B:LockMark() } or nil,
       minimize = opts.fold and { fold = opts.fold,
         onClick = function() B.PinTop(frame); opts.fold:Toggle() end } or nil,

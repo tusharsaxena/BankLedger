@@ -68,7 +68,7 @@ local SOURCE_FILES = Loader.tocFiles("BankLedger.toc")
 assertTrue(#SOURCE_FILES > 0,
   "the TOC listed no source files; the scan could not look and would have passed over everything")
 
--- ── the close control: one edit, three title bars ────────────────────────────────────────────
+-- ── the close control: one edit, two title bars ──────────────────────────────────────────────
 
 test("marks: the close control on every window this addon draws is the collection's close", function()
   local btn = B:MakeCloseButton(mocks.__stubFrame(), function() end)
