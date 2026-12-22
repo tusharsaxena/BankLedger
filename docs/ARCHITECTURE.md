@@ -555,9 +555,10 @@ short:
   mark opens the Settings panel. Both stay open, because the panel is their HIGH peer and raises over
   them. The export dialog is a **companion** of the ledger window (FB-BL-01; standalone-windows,
   *Settings is on every window but a companion*, v2.119.0): it opens only from the ledger's Export
-  button, shows only its rows and keeps no position, so `B:HeaderMarks(..., { companion = true })`
-  draws its close alone (WidgetsHeader minor 2), as the library's copy window does (WidgetsCopyWindow
-  minor 7).
+  button, shows only its rows and keeps no position, so it draws its close alone (WidgetsHeader
+  minor 2), as the library's copy window does (WidgetsCopyWindow minor 7). Since IR-R-BankLedger
+  (LibKa0s#159) the dialog is LibKa0s-Export-1.0's `ExportWindow`, which lays that close itself
+  through `W.HeaderButtons(bar, { companion = true })` with Core's own close control.
 
 ## Skins
 
@@ -578,11 +579,16 @@ inside them (PL-R-BankLedger, step 3):
   the storage estimate all answer from what they kept until the revision or their own key moves.
   The storage estimate is a running total: Add, Delete and PruneOld move it with no walk.
 - **Stepped.** The Insights Stats pass over a dataset past `I.STEP_ROWS` (3,000) runs a step a
-  frame through LibKa0s-Stepper-1.0 behind the pane's `LoadingState`; the Export to CSV build past
-  `E.STEP_ROWS` (1,000) rows does the same while the button reads "Preparing…". Both pause in combat
-  (the Stepper's rule), and closing the window or modal, leaving the tab and the stand-down cancel
-  them. `Database:StatsJob`, `Export:CSVJob` and `Export:InsightsJob` are the jobs; `Stats` and
-  `CSV` run the same job to its end, so one-pass and stepped results match byte for byte.
+  frame through LibKa0s-Stepper-1.0 behind the pane's `LoadingState`, and pauses in combat (the
+  Stepper's rule). The export is LibKa0s-Export-1.0's modal (`ExportWindow` 3, LibKa0s#159, which
+  promoted this addon's own CSV job): a History export past the library's `STEP_ROWS` (1,000) rows,
+  and every Insights export whose Stats pass is not kept (`E:InsightsPrepare`, a `prepare`
+  provider), is built a step a frame while the button reads "Preparing... N% (click to cancel)". It
+  runs in combat (the library's `combat = "run"`). A click on the button, closing the modal, a
+  re-open for the other tab and the stand-down cancel it, as closing the window and leaving the tab
+  cancel the Stats pass. `Database:StatsJob` and the library's `Export.Job` are the jobs; `Stats` and
+  `Export.Serialize` run the same job to its end, so one-pass and stepped results match byte for
+  byte.
 - **Cheaper per row.** The day clock (`Util.NewDayClock`, one `date()` read per UTC day rather than
   per row), the sort's reused key arrays and per-entry key memos, and a storage estimate with no
   table per row.

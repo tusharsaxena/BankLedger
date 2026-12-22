@@ -6,7 +6,9 @@ close-button factory (`modules/Browser_Chrome.lua`), each with its own persisted
 **Both wear the player's skin** (skinning-§3; [skins.md](skins.md)).
 `B:ApplySkin` hands the frame to the owner's `Shell` (`NS.Skin.Shell`, LibKa0s-Skin-1.0) with
 `noTopBar`, and each title bar paints its own fill and title through `NS.Skin.TitleBar`; the export
-modal does the same. No window draws a line under its title band (R4-SEP, as the Skin Tester's
+modal (LibKa0s-Export-1.0's `ExportWindow` since IR-R-BankLedger, LibKa0s#159) gets the same two on
+its first open, from the descriptor's `onShow` in `modules/Export.lua`, and its close is the
+library's. No window draws a line under its title band (R4-SEP, as the Skin Tester's
 showroom): the ledger and session windows keep a 1px `dividerBar` frame under the bar, with nothing
 drawn on it, because the ledger's tab strip anchors to it. Each then hands its header to
 `NS.Skin.Header` (R5-WIN of the smoke round 5): the bar takes the band's rect (`S.Band`, Shell's own
@@ -44,7 +46,8 @@ primitive draws `close.rest` at rest and `close.hot` under the pointer, so the c
 
 **Master scale, master alpha and `Lock frame` are one seam, not per-window settings.** Every movable
 frame this addon builds — the ledger window, the session window and the export modal — calls
-`NS.Util.ApplyMasterFrame(frame)` at construction, after its own `SetMovable(true)`, and
+`NS.Util.ApplyMasterFrame(frame)` at construction, after its own `SetMovable(true)` (the export
+modal, built by the library, on every open, from its descriptor's `onShow`), and
 `NS.Util.ApplyMasterChrome()` re-applies all three across the set whenever one changes. `Lock frame`
 *is* `SetMovable(false)`, which the client makes `StartMoving` a no-op against, so there is no second
 guard in any drag handler to keep in step; the same pass syncs each window's resize grip, hidden

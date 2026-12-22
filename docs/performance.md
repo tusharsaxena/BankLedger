@@ -127,7 +127,7 @@ passes. Figures are the default profile's, offline, before and after (the audit'
 | History back from Insights | 29.6 ms | 3-7.5 ms | kept sorted list, no hidden Insights refresh |
 | Insights again | 57.8 ms | 4.7-10 ms | kept Stats pass |
 | Reopen | 13.5 ms, 1 query, 1 walk | 2.0-2.4 ms, 0, 0 | kept views by revision |
-| Export to CSV click | 119 ms, 17.6 MB in one frame | 3-4 ms click, 21 frames each 6-7 ms | stepped CSV job behind "Preparing…" |
+| Export to CSV click | 119 ms, 17.6 MB in one frame | 3-4 ms click, 21 frames each 6-7 ms | stepped CSV job behind "Preparing…" (since IR-R-BankLedger, LibKa0s-Export-1.0's `Export.Job` and `ExportWindow` build, below) |
 | Search suggestions while typing | 10.9 ms, 1 query per ask | 2.7 ms, 0 | names kept for the slice |
 | Live repaint while banking | 17.5 ms, 1.60 MB, 1 storage walk | 13.6-21 ms, 0.64 MB, 0 walks | running storage total |
 | Test mode start (window up) | 19-35 ms, 3 queries, 1 Stats, 2 walks | 6-13 ms, 2 queries, 0, 0 | no hidden Insights refresh, kept views |
@@ -141,6 +141,25 @@ is on: it reads a clock and does no work, so it does not end the exemption below
 timers are `C_Timer` one-shots that pause in combat. The login retention pass (PruneOld, then the
 backfill) waits for combat to end.
 
+### The export on the library (IR-R-BankLedger, 2026-12-22)
+
+LibKa0s#159 promoted this addon's CSV job and Preparing button into LibKa0s-Export-1.0
+(`Export.Job`, `ExportWindow` 3), and the export moved onto them. What changed for the budgets:
+
+- **Same bytes, same cancel paths.** `E:CSV` and `E:InsightsCSV` are `Export.Serialize`, the job run
+  to its end in one call; the characterization cases pin the text byte for byte. A History export
+  past the library's `STEP_ROWS` (1,000) rows and an Insights export whose Stats pass is not kept are
+  built a step a frame; closing, a re-open, the stand-down and now a click on the button cancel it.
+- **The step is the library's.** A step reads the clock every 16 rows and stops at the Stepper's
+  5 ms budget, with a cap of `JOB_ROWS` (1,000) rows. The mock's clock stands still, so
+  `tests/perf.lua` holds `JOB_ROWS` at 250 for `exportLands` (this addon's former cap) to keep the
+  step count, 21, deterministic. The export's build runs in combat (the library's `combat = "run"`),
+  where this addon's own Stepper paused; an export is something the player asked for.
+- **Ceilings moved.** `exportFirstOpen` builds the library modal's Format dropdown beside the Data
+  set one (frames 9 to 12, API calls 29 to 44, 0.22 MB); `exportClick` makes the library's job
+  (0.15 MB); `exportLands` joins its lines in pieces (14.1 MB over the build, every step under the
+  16 ms frame budget). Re-measured on both profiles, the larger plus about 2%.
+
 ### Not stepped, and why
 
 - **The History table's refresh.** A new filter, search or sort sorts and groups the whole slice in
@@ -153,7 +172,8 @@ backfill) waits for combat to end.
 - **The copy window's text is neither capped nor paged.** The audit asked for one or the other.
   Capping drops rows from the player's own export, and paging needs a page control that
   LibKa0s-Widgets-1.0's `CopyWindow` does not have; it is a library follow-up. The CSV itself is
-  built a step a frame, so only the client's own `SetText` of the finished text remains in one frame.
+  built a step a frame, so only the client's own `SetText` of the finished text remains in one frame
+  (accepted and documented by the library: the lead's call on LibKa0s#159).
 
 ## What ends this
 

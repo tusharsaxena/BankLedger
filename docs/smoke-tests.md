@@ -23,7 +23,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 87 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
+| LEDG-1 – 90 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
 | INS-1 – 22 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
@@ -1062,6 +1062,39 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   filter and type again → the list offers only that character's names. Move an item at the bank,
   then type its name → it is offered. **Fail:** a stutter per key, a name from outside the filter, a
   newly recorded item missing, or a Lua error. Added 2026-12-20. Result:
+- **LEDG-88. The Export dialog is the library's (IR-R-BankLedger, LibKa0s#159).** Client: both. On
+  History press the bar's **Export** → a dialog titled *Export History* over the ledger window, centered
+  on it, with a **Data set** dropdown (All Data, Current View), a **Format** dropdown offering *CSV* and
+  *TSV* only, and a full-width **Export to CSV** button with the export mark just left of the words; the
+  title bar carries the close alone. Pick TSV → the button reads *Export to TSV*; export → paste into a
+  spreadsheet → the same columns as CSV, lined up. On Insights the Format dropdown offers CSV, TSV,
+  Markdown and Plain text, and a Markdown export pastes as a table. Each export over the same rows
+  matches what the CSV export wrote before this run (same columns, same order, same quoting). Escape
+  closes the dialog with an open dropdown menu. Master scale, Master alpha and Lock frame reach it as
+  before (locked: the title bar does not drag), and the skin paints it on a switch. **Fail:** a
+  missing Data set or Format row, the mark away from the words, a column moved or missing, a menu
+  left floating after the close, the dialog under the ledger window, or a Lua error. Added
+  2026-12-22. Result:
+- **LEDG-89. A big export steps, shows its progress and cancels (IR-R-BankLedger, LibKa0s#159).**
+  Client: both. On a ledger of several thousand rows open Export, All Data, CSV, press the button →
+  it reads *Preparing... N% (click to cancel)* with N climbing and no freeze, then the copy window
+  opens with every row. Press again, then click the button while it reads Preparing → it returns to
+  *Export to CSV* and no copy window opens. Press, then close the dialog (its close, or Escape) →
+  no copy window opens. Press, then switch to Insights and press the bar's **Export** → the dialog
+  reads *Export Insights* and no History CSV opens. Insights' own export opens its copy window
+  (briefly Preparing when its summary is not cached). Start one in combat → it still completes
+  with no error. Supersedes LEDG-86's "a second press does nothing": a press on Preparing now
+  cancels. **Fail:** a freeze before the copy window, a copy window after a cancel or close, the
+  button stuck on Preparing, a missing row, or a Lua error. Added 2026-12-22. Result:
+- **LEDG-90. Titles and settings pages after LibKa0s v1.138.0 (IR-R-BankLedger, #140, #160).**
+  Client: both. Shrink the ledger window to its minimum and fold it; open the session window
+  (`/bl session`), the Export dialog, the sim panel (`/bl sim`) and the debug console → every
+  title reads whole and centered, none clipped or overlapping its marks (a title too long for its
+  bar slides left and ends in "..."), and the folded ledger's mode word sits right after the title.
+  In the settings, switch between General's tabs, the Window tab and Profiles, change profile and
+  switch the skin → each page redraws with its current values, nothing stale and nothing blank.
+  **Fail:** a clipped or overlapping title, a page showing another profile's or skin's values, a
+  blank page, or a Lua error. Added 2026-12-22. Result:
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
   (date range, busiest day). Hover each → what it counts. No value or biggest-move card. Result: pass (owner-marked 2026-10-10)
@@ -2573,3 +2606,12 @@ step 3, 2026-12-20), awaiting the owner on both clients: LEDG-85 (a big ledger s
 LEDG-86 (Export behind Preparing…), LEDG-87 (suggestions keep up with typing), INS-21 and INS-22
 (the Insights loading state and leaving it mid-pass), DIAG-36 ([TIMING] lines and the timing
 section) and COMBAT-10 (the login retention pass waits for combat).
+
+Added by the Item Search redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks
+`docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-BankLedger, 2026-12-22), awaiting the owner on both
+clients: LEDG-88 (the Export dialog on LibKa0s-Export-1.0: the Format row, TSV, the mark beside the
+words), LEDG-89 (a big export's "Preparing... N%", its cancel by a click, a close or a re-open, in
+combat) and LEDG-90 (titles unclipped and settings pages redrawn after v1.138.0's #140 and #160).
+Bank Ledger draws no game icon art (its only inline art is the round class circles, exempt under
+skinning-§11, and the collection's own marks), so the 0.08 icon crop changes nothing here and has no
+check.
