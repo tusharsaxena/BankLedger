@@ -295,6 +295,9 @@ if not lib then
     -- kept: a view switch just runs its function, and there is nothing to forget.
     ViewSwitch = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end,
     ForgetTabs = function() end,
+    -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5, LibKa0s#160). Without the library
+    -- nothing is kept, so there is nothing to probe: a no-op, the live one's answer off a kept draw.
+    KeepProbe = function() end,
     RefreshAllPanels = function() end,
     RefreshScalars = function() end,
     RefreshPanel = function() end,

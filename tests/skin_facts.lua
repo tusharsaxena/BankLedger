@@ -289,10 +289,10 @@ return function(T)
       session()
       return ns.SessionWindow.emptyText
     end }),
-    surface("the export modal's title", { build = function() return export().titleFS end }),
-    surface("the export modal's close control", { build = function() return export().closeBtn end }),
-    surface("the export modal's dataset picker", { build = function() return export().datasetDD end }),
-    surface("the export modal's button", { build = function() return export().csvBtn end }),
+    surface("the export modal's title", { build = function() return export().title end }),
+    surface("the export modal's close control", { build = function() return export().closeButton end }),
+    surface("the export modal's dataset picker", { build = function() return export().dataset end }),
+    surface("the export modal's button", { build = function() return export().button end }),
     surface("the row menu", {
       build = function()
         ledger()

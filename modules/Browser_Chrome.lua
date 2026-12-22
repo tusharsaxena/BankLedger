@@ -2,8 +2,10 @@ local addonName, NS = ...
 NS.Browser = NS.Browser or {}
 local B = NS.Browser
 
--- The ledger window's chrome: the skin edge and the close control all three of this addon's windows
--- wear, and the ledger window's own position/size persistence. Peeled out of modules/Browser.lua on
+-- The ledger window's chrome: the skin edge all three of this addon's windows wear, the close control
+-- the ledger and session windows wear (the export modal is the library's ExportWindow,
+-- LibKa0s#159), and the ledger window's own position/size persistence. Peeled out of
+-- modules/Browser.lua on
 -- the seam its watch-list row named (docs/automated-tests/RESULTS.md), when that file climbed to 1323
 -- of layout-§1's 1500 lines. A MOVE, not a rewrite: every B method keeps its name and behavior. The
 -- `frame` these read was Browser.lua's file local and comes through the public B:GetWindow().
@@ -24,9 +26,9 @@ end
 -- shared art is there, and the thin × glyph it has always drawn where it is not. The skin's
 -- close.rest at rest (which follows icon.tint in every skin since LibKa0s v1.105.0, SR-L3) and
 -- close.hot on hover, either way (BL-A1), and a one-line "Close" tooltip above it (SR-L2). Shared
--- by the ledger window (Browser.lua), the session window (SessionWindow.lua) and the export modal
--- (Export.lua); the export COPY window
--- is LibKa0s-Widgets-1.0's CopyWindow and wears the library's close. NOT by the debug
+-- by the ledger window (Browser.lua) and the session window (SessionWindow.lua). The export modal
+-- and its COPY window are LibKa0s-Export-1.0's ExportWindow (LibKa0s#159) and wear the library's
+-- close. NOT by the debug
 -- console: that is the LIBRARY's window and wears Core's own 18x18 close — the edge is shared
 -- across every Ka0s window, but the close control on a library-drawn window is the library's
 -- (standalone-windows). The library draws that one for itself, once core/DebugLogSetup.lua hands it
@@ -149,11 +151,6 @@ end
 -- OpenSettings(addonName), core/LauncherSetup.lua's `openSettings`). `opts.hideOnSettings` hides the
 -- window first, for one whose strata would cover the settings panel.
 --
--- `opts.companion` marks a companion window (FB-BL-01; standalone-windows, *Settings is on every
--- window but a companion*, v2.119.0; WidgetsHeader minor 2): a dialog that belongs to one other
--- window and exists only for it, the export modal of the ledger window. It carries the close alone,
--- no settings mark and no waiver.
---
 -- `opts.lock` adds the lock mark (B:LockMark below) inward of settings: the ledger window's, the
 -- primary window (standalone-windows, *Which marks a window owes*, v2.115.0, AF-HDR-BL).
 --
@@ -175,7 +172,6 @@ function B:HeaderMarks(frame, bar, onClose, opts)
       owner = addonName, frame = frame, close = onClose,
       makeClose = function(parent, onClick) return B:MakeCloseButton(parent, onClick) end,
       hideOnSettings = opts.hideOnSettings and frame or nil,
-      companion = opts.companion == true or nil,
       extras = opts.lock and { B:LockMark() } or nil,
       minimize = opts.fold and { fold = opts.fold,
         onClick = function() B.PinTop(frame); opts.fold:Toggle() end } or nil,

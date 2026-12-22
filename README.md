@@ -83,9 +83,9 @@ Recording needs no setup. A first visit to the bank goes like this.
   Right-click for a menu to link it, delete that line, or blacklist or whitelist the item. The two
   lists only decide what gets recorded from now on; what's already in the book stays.
 - Look at the totals. The Insights tab turns whatever you've filtered into headline figures and
-  charts, so both tabs describe the same rows. **Export** gives you either tab as CSV, all of it or
-  just the current view, in a box you copy with Ctrl+C; History rows carry a Wowhead link to the
-  item.
+  charts, so both tabs describe the same rows. **Export** gives you either tab as CSV or TSV (Insights
+  also as Markdown or plain text), all of it or just the current view, in a box you copy with Ctrl+C;
+  History rows carry a Wowhead link to the item.
 
 Movements older than 30 days are dropped at login; **Keep history for** on the settings' History tab
 changes that. `/bl purge` deletes your history and keeps your settings. `/bl resetall` does the

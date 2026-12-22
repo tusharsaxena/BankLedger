@@ -48,10 +48,11 @@ auto-stage/commit/push and never bump the version without an explicit instructio
 
 ## Vendored LibKa0s — the provenance line
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.137.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.138.0 (MIT).
 LibKa0s icons: chevron-down, chevron-right, chevron-up, clear, close, confirm, copy, expand, export, eye, info, lock, minimise, move, reset, search, settings, sort-down, sort-up, unlock, volume-high.
+LibKa0s forever: no.
 
-That tag carries test-kit revision 78 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+That tag carries test-kit revision 81 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 That line is the single answer to "which LibKa0s does this build carry?", and it is machine-read:
 `tests/test_vendor_sync.lua` greps it out of **this file** (kit revision 9 moved it here from
@@ -62,6 +63,9 @@ checkout. There is no fallback to `README.md`.
 The icon declaration sits directly under the provenance line and moves with it: the
 kit's gate reads it from there, `libs/LibKa0s/media/icons/` ships exactly the names it lists, and a
 re-vendor prunes that folder to it with the tag's own `tools/prune-icons.lua`.
+The `LibKa0s forever: no.` line under it says this addon reads neither LibKa0s-ForeverDB-1.0 nor
+LibKa0s-Recipes-1.0, so the same prune removes `LibKa0sForever.xml` and the files it lists, and the TOC
+never names that aggregate (the kit's `vendor_sync` gate enforces both).
 
 So the tag named above **moves in the same commit as the vendored bytes**, never before and never
 after. Re-vendor, edit this line, regenerate `docs/test-cases.md`, then run the green gate.

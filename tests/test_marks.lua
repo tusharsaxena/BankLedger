@@ -68,7 +68,7 @@ local SOURCE_FILES = Loader.tocFiles("BankLedger.toc")
 assertTrue(#SOURCE_FILES > 0,
   "the TOC listed no source files; the scan could not look and would have passed over everything")
 
--- ── the close control: one edit, three title bars ────────────────────────────────────────────
+-- ── the close control: one edit, two title bars ──────────────────────────────────────────────
 
 test("marks: the close control on every window this addon draws is the collection's close", function()
   local btn = B:MakeCloseButton(mocks.__stubFrame(), function() end)
@@ -320,39 +320,28 @@ end)
 test("marks: the export modal's action button carries its mark BESIDE the words", function()
   local f = NS.Export:Open({})
   assertTrue(f ~= nil, "the export modal did not build, so its mark was never checked")
-  local btn = f.csvBtn
+  local btn = f.button
   assertTrue(btn ~= nil, "the export modal has no action button to mark")
   assertEqual(btn.icon.__texture, ICONS .. "export")
-  assertEqual((btn.icon:GetPoint(1)), "LEFT")
   assertEqual(btn.fs:GetText(), "Export to CSV",
     "the modal's action button lost its words; a modal whose only control is a wordless glyph is "
     .. "a modal you have to click to understand")
 end)
 
-test("marks: BESIDE means beside — the modal's button keeps the width its mark was sized for",
-  function()
-    -- The width and the anchors are ONE decision and this is the assertion that keeps them so. The
-    -- button asks for 150 against a 372-wide modal; a TOPLEFT/TOPRIGHT pair (the shape every other
-    -- control in this modal uses) silently overrides it to 340 and strands the mark at LEFT+10 with
-    -- the centered label 150px away. Nothing errors, nothing is missing, and `btn.icon:GetPoint(1)`
-    -- still answers "LEFT" — so the gap is invisible to every other case here. The anchor SET is
-    -- what carries it: one point, by the top edge, is a button that stays 150 wide.
-    --
-    -- The mock resolves a FontString to its parent frame, so the label's own `SetPoint("CENTER")`
-    -- lands in this list too. That is why the assertion counts HORIZONTAL EDGE anchors rather than
-    -- points: CENTER and TOP are both fine, and a single LEFT or RIGHT among them is the thing that
-    -- stretches a button to its parent's width.
-    local f = NS.Export:Open({})
-    local horiz = {}
-    for _, p in ipairs(f.csvBtn.__points) do
-      if p.point:find("LEFT") or p.point:find("RIGHT") then horiz[#horiz + 1] = p.point end
-    end
-    assertEqual(table.concat(horiz, ", "), "",
-      "the modal's action button is anchored to a horizontal edge; that overrides its width and "
-      .. "strands the mark at the far-left edge with the label 150px away")
-    assertEqual(f.csvBtn:GetWidth(), 150,
-      "the width the mark and the words were fitted to is gone")
-  end)
+test("marks: BESIDE means beside — the modal's mark rides the label's left edge", function()
+  -- The library lays the button out full width in its last row (LibKa0s-Export-1.0's ExportWindow,
+  -- LibKa0s#159), so a mark pinned to the button's LEFT edge would sit 340 px wide away from the
+  -- centered words and read as an unrelated decoration. The mark is anchored to the LABEL instead:
+  -- its RIGHT to the words' LEFT, a small gap between, so it stays beside them at any width and
+  -- through "Preparing... N%" too.
+  local f = NS.Export:Open({})
+  local p = f.button.icon.__points[1]
+  assertTrue(p ~= nil, "the mark has no anchor")
+  assertEqual(p.point, "RIGHT", "the mark's own anchor point")
+  assertTrue(p.relativeTo == f.button.fs, "the mark is not anchored to the label")
+  assertEqual(p.relativePoint, "LEFT", "the label's point the mark sits against")
+  assertTrue(p.x < 0 and p.x >= -8, "the gap between the mark and the words: " .. tostring(p.x))
+end)
 
 test("marks: both button factories still draw the label unconditionally", function()
   -- The whole point of BESIDE is that the words do not depend on the art. A label moved inside the
@@ -491,7 +480,7 @@ test("marks: no mark carries a tooltip of its own", function()
     ["the close control"]      = B:MakeCloseButton(mocks.__stubFrame(), function() end).icon,
     ["the dropdown chevron"]   = B:MakeDropdown(mocks.__stubFrame(), 100).arrow,
     ["the search magnifier"]   = B._search and B._search.icon,
-    ["the modal's Export to CSV"] = f and f.csvBtn and f.csvBtn.icon,
+    ["the modal's Export to CSV"] = f and f.button and f.button.icon,
   }
   local n = 0
   for what, art in pairs(arts) do

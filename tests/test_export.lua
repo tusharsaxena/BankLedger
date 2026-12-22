@@ -261,11 +261,11 @@ test("Export:CSV leaves the wowhead cell empty for a gold row", function()
   assertEqual(row[columnIndex("wowhead")], "")
 end)
 
--- ── The export modal's Data Set dropdown ──────────────────────────────────────
+-- ── The export modal (LibKa0s-Export-1.0's ExportWindow, IR-R-BankLedger #159) ─────────────────
 --
--- The modal is this addon's SECOND LibKa0s-Widgets-1.0 consumer, after the filter bar, and until
--- now no case here touched it: a grep for MakeDropdown or CloseMenu in this file returned nothing.
--- Two defects lived in that gap and both are pinned below.
+-- The modal is the library's now: LibKa0s-Export-1.0's `Window` builds it, its Data set and Format
+-- dropdowns, its button, its close, its stepped build and its copy window. What stays here is the
+-- descriptor (names, strata, face, anchor, the house button, the chrome) and the two views.
 --
 -- The environments are ISOLATED (T.makeMocks + the loader) rather than the shared NS, for two
 -- reasons: the popup menu is a process-wide singleton behind a file-local, so the only way to get a
@@ -288,35 +288,42 @@ local function loadEnv(withWidgets)
   return ns, m
 end
 
-test("Export modal: the Data Set control is a real LibKa0s-Widgets-1.0 dropdown", function()
+test("Export modal: it is LibKa0s-Export-1.0's ExportWindow, with a real Data set dropdown", function()
   local ns, m = loadEnv(true)
   assertTrue(m.LibStub("LibKa0s-Widgets-1.0", true) ~= nil, "this rung HAS the library")
   local f = ns.Export:Open({})
-  local ds = f.datasetDD
+  assertTrue(f ~= nil, "the modal did not open")
+  assertTrue(f == ns.Export:Handle():GetFrame(), "the frame is the library handle's")
+  local ds = f.dataset
   assertTrue(ds ~= nil, "the modal keeps a handle on the control it built")
-  assertEqual(ds:GetHeight(), 24, "the modal's own height, taller than the filter bar's 20")
+  assertEqual(ds:GetHeight(), 24, "the modal's own row height")
   assertTrue(type(ds.SetOptions) == "function", "it is the library's dropdown, not a stand-in")
   assertEqual(ds.text:GetText(), "Data set: All Data", "seeded with the default data set")
+  assertEqual(f.button.text:GetText(), "Export to CSV", "the button keeps its words")
 end)
 
-test("Export modal: with no Widgets library it REFUSES the Data Set control instead of raising",
-  function()
-    -- modules/Browser.lua's B:MakeDropdown is documented to answer nil with no library, and the
-    -- SetHeight / ClearAllPoints that followed it here were unguarded -- so this rung raised.
-    -- Latent only because the filter bar refuses to build without the library, so the Export button
-    -- that calls Open never exists; a latent raise on a documented nil is still a defect.
-    -- Review 2026-08-03 filed it as C-012 / F-013 T4.5 and it was never applied.
-    local ns, m = loadEnv(false)
-    assertTrue(m.LibStub("LibKa0s-Widgets-1.0", true) == nil, "the degraded rung has no library")
-    assertTrue(ns.Browser:MakeDropdown(m.__stubFrame(), 100) == nil,
-      "and the factory answers nil, as modules/Browser.lua's B:MakeDropdown documents")
-    local f
-    local ok, err = pcall(function() f = ns.Export:Open({}) end)
-    assertTrue(ok, "opening the modal must not raise on the documented nil: " .. tostring(err))
-    assertTrue(f ~= nil, "the modal still exists")
-    assertTrue(f.datasetDD == nil, "and it drew NO dead control that opens no menu")
-    assertTrue(f.csvBtn ~= nil, "the one thing the modal is for is still there")
-  end)
+test("Export modal: the History view offers CSV and TSV, Insights every format", function()
+  local ns = loadEnv(true)
+  local h = ns.Export:View({ title = "Export History" })
+  assertEqual(table.concat(h.formats, ","), "csv,tsv", "History's 19 columns: csv and tsv only")
+  assertEqual(h.default, "allData")
+  assertEqual(h.datasets[1].key .. "," .. h.datasets[2].key, "allData,currentView")
+  local i = ns.Export:View({ tab = "Insights", title = "Export Insights" })
+  assertEqual(i.formats, nil, "Insights' four columns read in every format")
+  assertTrue(type(i.datasets[1].prepare) == "function", "the Insights data set steps its Stats pass")
+end)
+
+test("Export modal: with no Widgets library it opens nothing instead of raising", function()
+  -- The library's Open checks Widgets.Dropdown and Widgets.CopyWindow before it creates anything.
+  -- Unreachable in game (the filter bar that carries the Export button refuses to build without
+  -- the library), but a latent raise on a documented nil is a defect.
+  local ns, m = loadEnv(false)
+  assertTrue(m.LibStub("LibKa0s-Widgets-1.0", true) == nil, "the degraded rung has no library")
+  local f
+  local ok, err = pcall(function() f = ns.Export:Open({}) end)
+  assertTrue(ok, "opening the modal must not raise on the missing library: " .. tostring(err))
+  assertTrue(f == nil, "no modal was built")
+end)
 
 -- Opening the shared popup the only way the game can: a real click on a real dropdown. Answers the
 -- menu frame, which no host is given a handle to.
@@ -338,12 +345,9 @@ local function openMenu(m, ds)
 end
 
 test("Export modal: hiding the modal closes an open dropdown menu", function()
-  -- The popup is parented to UIParent at FULLSCREEN_DIALOG, not to this modal, so the modal's own
-  -- Hide() cannot reach it. Escape (the modal is in UISpecialFrames) and the titlebar close button
-  -- both go through Hide, so the OnHide hook is the one seam that covers every non-click route.
   local ns, m = loadEnv(true)
   local f = ns.Export:Open({})
-  local menu = openMenu(m, f.datasetDD)
+  local menu = openMenu(m, f.dataset)
   f:Hide()
   assertTrue(menu:IsShown() == false, "hiding the modal closed the menu via W.CloseMenu()")
 end)
@@ -351,18 +355,15 @@ end)
 test("Export modal: the titlebar close button closes the menu with the modal", function()
   local ns, m = loadEnv(true)
   local f = ns.Export:Open({})
-  assertTrue(f.closeBtn ~= nil, "the modal keeps a handle on its close control")
-  local menu = openMenu(m, f.datasetDD)
-  f.closeBtn:GetScript("OnClick")(f.closeBtn)
+  assertTrue(f.closeButton ~= nil, "the modal keeps a handle on its close control")
+  local menu = openMenu(m, f.dataset)
+  f.closeButton:GetScript("OnClick")(f.closeButton)
   assertTrue(f:IsShown() == false, "the close button hid the modal")
   assertTrue(menu:IsShown() == false, "and the shared menu went with it")
 end)
 
 test("Export modal: Escape reaches the same close path, because the modal is a UISpecialFrame",
   function()
-    -- UISpecialFrames is how Escape closes this window, and it closes it by Hide() -- which is
-    -- exactly the path the case above pins. Assert the registration, so the coverage above is
-    -- coverage of the Escape route and not only of a direct Hide.
     local ns, m = loadEnv(true)
     ns.Export:Open({})
     local found = false
@@ -374,18 +375,16 @@ test("Export modal: Escape reaches the same close path, because the modal is a U
 
 -- ── The copy window ───────────────────────────────────────────────────────────
 --
--- This addon's copy frame was the one nobody recorded: fifty-two lines identical to LootHistory's
--- but for one assignment and one line wrap, which is why MultiMeters' comment could call itself the
--- third of three and be wrong. It is LibKa0s-Widgets-1.0's now, and this file passes a descriptor.
---
--- __showCopy / __copyWindow are publications made FOR these cases: an EditBox is write-only through
--- the frame API, so the only way to assert what the window is showing is through the handle.
+-- The library handle's copy window (Widgets.CopyWindow, built lazily). __showCopy / __copyWindow are
+-- publications made FOR these cases: an EditBox is write-only through the frame API, so the only way
+-- to assert what the window is showing is through the handle.
 
-test("Export: the copy window comes from LibKa0s-Widgets-1.0", function()
+test("Export: the modal and its copy window come from LibKa0s-Export-1.0", function()
   local source = io.open("modules/Export.lua"):read("*a")
-  assertEqual(source:find('CreateFrame%("EditBox"'), nil,
-    "this file builds no EditBox any more; the copy window belongs to the library")
-  assertTrue(source:find("CopyWindow", 1, true) ~= nil, "the descriptor call is present")
+  assertEqual(source:find('CreateFrame%("Frame"'), nil,
+    "this file builds no window any more; the modal belongs to the library")
+  assertEqual(source:find('CreateFrame%("EditBox"'), nil, "nor the copy window's EditBox")
+  assertTrue(source:find("Window({", 1, true) ~= nil, "the descriptor call is present")
 end)
 
 test("Export: showing the copy window puts the text in it", function()
@@ -491,10 +490,11 @@ test("Export:InsightsCSV characterization: a range needs both ends, a busiest da
   assertTrue(csv:find("Summary,Busiest day,d (1),", 1, true) ~= nil)
 end)
 
--- ── The stepped build (PL-R-BankLedger item 6: STEP + PARTIAL) ─────────────────
--- The Copy click serialized every row in its own frame (the audit's rank 3). A large build now runs
--- a step a frame behind "Preparing..." and shows the copy window when it lands; the stepped text is
--- the one-pass text byte for byte.
+-- ── The stepped build (LibKa0s#159: the library's ExportWindow build) ──────────────────────────
+-- The Copy click serialized every row in its own frame (the audit's rank 3). Bank Ledger's CSVJob
+-- and Preparing button moved into the library (Export.Job, the ExportWindow build): a large export
+-- runs a step a frame behind "Preparing... N% (click to cancel)" and shows the copy window when it
+-- lands. These cases pin that the host wires it: the views, the cancel paths and the stand-down.
 
 local function rowsOf(n)
   local rows = {}
@@ -512,22 +512,28 @@ local function exportFrame()
   T.mocks.__fireTimers()
 end
 
+local X = T.mocks.LibStub("LibKa0s-Export-1.0")
+
+local function preparing() return NS.Export:Handle():IsPreparing() end
+
 local function withSmallExport(fn)
-  local E = NS.Export
-  local savedStep, savedRows = E.STEP_ROWS, E.CSV_ROWS
-  E.STEP_ROWS, E.CSV_ROWS = 10, 7
+  local savedStep, savedRows = X.STEP_ROWS, X.JOB_ROWS
+  X.STEP_ROWS, X.JOB_ROWS = 10, 7
   local ok, err = pcall(fn)
-  E.STEP_ROWS, E.CSV_ROWS = savedStep, savedRows
-  if E.CancelBuild then E.CancelBuild() end
-  local f = E:GetWindow()
+  X.STEP_ROWS, X.JOB_ROWS = savedStep, savedRows
+  local win = NS.Export:Handle()
+  if win then win:Cancel() end
+  local f = NS.Export:GetWindow()
   if f then f:Hide() end
   if not ok then error(err, 0) end
 end
 
-test("Export: a stepped CSV job writes the one-pass text byte for byte", function()
+local function click(f) f.button:GetScript("OnClick")(f.button) end
+
+test("Export: the library's stepped job writes the ledger CSV byte for byte", function()
   withSmallExport(function()
     local rows = rowsOf(40)
-    local job, steps = NS.Export:CSVJob(rows), 0
+    local job, steps = X.Job(NS.Export:LedgerTable(rows), "csv"), 0
     while not job:Step(5) do steps = steps + 1 end
     assertTrue(steps >= 5, "40 rows at 7 a step took " .. steps .. " steps")
     assertEqual(job.text, NS.Export:CSV(rows))
@@ -539,48 +545,74 @@ test("Export: a large export builds a step a frame behind Preparing, then shows 
     -- Dies under: the whole serialization in the click's frame.
     withSmallExport(function()
       local rows = rowsOf(40)
-      local f = NS.Export:Open({ job = function() return NS.Export:CSVJob(rows) end })
+      local f = NS.Export:Open({ allData = function() return rows end })
       NS.Export.__showCopy("before")
-      f.csvBtn:GetScript("OnClick")(f.csvBtn)
-      assertTrue(NS.Export.IsBuilding and NS.Export.IsBuilding(), "no build is under way")
-      assertEqual(f.csvBtn.text:GetText(), "Preparing\226\128\166", "the button does not say so")
+      click(f)
+      assertTrue(preparing(), "no build is under way")
+      assertTrue(f.button.text:GetText():find("^Preparing%.%.%. %d+%% %(click to cancel%)$") ~= nil,
+        "the button does not say so: " .. tostring(f.button.text:GetText()))
       assertEqual(NS.Export.__copyWindow:GetText(), "before", "the copy window moved before the build landed")
       for _ = 1, 40 do
-        if not NS.Export.IsBuilding() then break end
+        if not preparing() then break end
         exportFrame()
       end
-      assertTrue(not NS.Export.IsBuilding(), "the build did not land in 40 frames")
-      assertEqual(f.csvBtn.text:GetText(), "Export to CSV", "the button kept saying Preparing")
+      assertTrue(not preparing(), "the build did not land in 40 frames")
+      assertEqual(f.button.text:GetText(), "Export to CSV", "the button kept saying Preparing")
       assertEqual(NS.Export.__copyWindow:GetText(), NS.Export:CSV(rows), "the copy window's text")
     end)
   end)
 
 test("Export: closing the modal cancels the build, and a small export is written at once", function()
   withSmallExport(function()
-    local f = NS.Export:Open({ job = function() return NS.Export:CSVJob(rowsOf(40)) end })
-    f.csvBtn:GetScript("OnClick")(f.csvBtn)
-    assertTrue(NS.Export.IsBuilding(), "no build is under way")
+    local f = NS.Export:Open({ allData = function() return rowsOf(40) end })
+    click(f)
+    assertTrue(preparing(), "no build is under way")
     f:Hide()
-    assertTrue(not NS.Export.IsBuilding(), "closing the modal left the build running")
+    assertTrue(not preparing(), "closing the modal left the build running")
     local small = rowsOf(5)
-    f = NS.Export:Open({ job = function() return NS.Export:CSVJob(small) end })
-    f.csvBtn:GetScript("OnClick")(f.csvBtn)
-    assertTrue(not NS.Export.IsBuilding(), "a five-row export was stepped")
+    f = NS.Export:Open({ allData = function() return small end })
+    click(f)
+    assertTrue(not preparing(), "a five-row export was stepped")
     assertEqual(NS.Export.__copyWindow:GetText(), NS.Export:CSV(small))
   end)
 end)
 
-test("Export: the Insights job reuses the kept Stats pass and writes InsightsCSV's text", function()
-  local job = NS.Export:InsightsJob({})
-  while not job:Step(5) do end
-  assertEqual(job.text, NS.Export:InsightsCSV(NS.Database:Stats({})))
-  local again = NS.Export:InsightsJob({})
-  assertTrue(again.small, "a second export of the same slice ran its Stats pass again")
+test("Export: a click on the Preparing button cancels the build", function()
+  withSmallExport(function()
+    local f = NS.Export:Open({ allData = function() return rowsOf(40) end })
+    NS.Export.__showCopy("before")
+    click(f)
+    assertTrue(preparing(), "no build is under way")
+    click(f)
+    assertTrue(not preparing(), "the second click did not cancel")
+    assertEqual(f.button.text:GetText(), "Export to CSV", "the button kept saying Preparing")
+    for _ = 1, 40 do exportFrame() end
+    assertEqual(NS.Export.__copyWindow:GetText(), "before", "a canceled build landed")
+  end)
 end)
+
+test("Export: the stand-down cancels the build under way", function()
+  withSmallExport(function()
+    local f = NS.Export:Open({ allData = function() return rowsOf(40) end })
+    click(f)
+    assertTrue(preparing(), "no build is under way")
+    NS.Export:CancelPending()
+    assertTrue(not preparing(), "CancelPending (core/BankLedger.lua's stand-down walk) left it running")
+  end)
+end)
+
+test("Export: the Insights data set reuses the kept Stats pass and writes InsightsCSV's text", function()
+  NS.Database:StatsCached({})
+  local prepare = NS.Export:InsightsPrepare(function() return {} end)
+  local done, data = prepare(5, {})
+  assertTrue(done, "a kept pass still needed steps")
+  assertEqual(X.Serialize(data, "csv"), NS.Export:InsightsCSV(NS.Database:Stats({})))
+end)
+
 -- ── Review fixes (PL-R-BankLedger) ─────────────────────────────────────────────
 
-test("Export: an Insights job whose ledger moved under it does not file its pass as fresh", function()
-  -- red under: InsightsJob:Step calling Database:StatsStore with no Database:Fresh check, as
+test("Export: an Insights data set whose ledger moved under it does not file its pass as fresh", function()
+  -- red under: the prepare provider calling Database:StatsStore with no Database:Fresh check, as
   -- Insights' own stepped pass makes. A stale pass would be stamped with the new revision and
   -- painted by the next Insights Refresh for that filter.
   local DB = NS.Database
@@ -588,11 +620,13 @@ test("Export: an Insights job whose ledger moved under it does not file its pass
   NS.db.global.ledger = rowsOf(30)
   DB:Touch()
   local ok, err = pcall(function()
-    local job = NS.Export:InsightsJob({})
-    assertTrue(not job.small, "a kept pass answered for a ledger just touched")
+    local prepare, state = NS.Export:InsightsPrepare(function() return {} end), {}
+    local done = prepare(5, state)
+    assertTrue(not done, "a kept pass answered for a ledger just touched")
     DB:Add(e({ ts = NOW + 60 }))
-    while not job:Step(5) do end
-    assertTrue(job.text ~= nil, "the job wrote no text")
+    local data
+    repeat done, data = prepare(5, state) until done
+    assertTrue(data ~= nil, "the provider handed no table")
     assertEqual(DB:StatsPeek({}), nil, "a pass over the pre-write ledger was kept as fresh")
   end)
   NS.db.global.ledger = saved
@@ -601,17 +635,16 @@ test("Export: an Insights job whose ledger moved under it does not file its pass
 end)
 
 test("Export: reopening the modal for another tab drops the build under way", function()
-  -- red under: E:Open replacing config with the old config's build still running; it would land
-  -- the old rows under the new title and the button would ignore clicks until then.
+  -- red under: an Open that leaves the old view's build running; it would land the old rows under
+  -- the new title.
   withSmallExport(function()
-    local f = NS.Export:Open({ title = "Export History",
-                               job = function() return NS.Export:CSVJob(rowsOf(40)) end })
+    local f = NS.Export:Open({ title = "Export History", allData = function() return rowsOf(40) end })
     NS.Export.__showCopy("before")
-    f.csvBtn:GetScript("OnClick")(f.csvBtn)
-    assertTrue(NS.Export.IsBuilding(), "no build is under way")
-    NS.Export:Open({ title = "Export Insights", csv = function() return "insights" end })
-    assertTrue(not NS.Export.IsBuilding(), "the reopen left the old build running")
-    assertEqual(f.csvBtn.text:GetText(), "Export to CSV", "the button kept saying Preparing")
+    click(f)
+    assertTrue(preparing(), "no build is under way")
+    NS.Export:Open({ tab = "Insights", title = "Export Insights" })
+    assertTrue(not preparing(), "the reopen left the old build running")
+    assertEqual(f.button.text:GetText(), "Export to CSV", "the button kept saying Preparing")
     for _ = 1, 40 do exportFrame() end
     assertEqual(NS.Export.__copyWindow:GetText(), "before", "the old build landed after the reopen")
   end)
@@ -621,23 +654,22 @@ test("Export: a build that lands while the modal fades out shows nothing", funct
   -- red under: canceling only in OnHide, which fires when the fade-out ENDS; the build lands during
   -- the fade and opens the copy window for a dialog the player already closed.
   withSmallExport(function()
-    local U = NS.Util
-    local savedHide, savedShown = U.FadeHide, U.FadeShown
-    local f = NS.Export:Open({ job = function() return NS.Export:CSVJob(rowsOf(40)) end })
+    local W = T.mocks.LibStub("LibKa0s-Widgets-1.0")
+    local savedHide, savedShown = W.FadeHide, W.FadeShown
+    local f = NS.Export:Open({ allData = function() return rowsOf(40) end })
     NS.Export.__showCopy("before")
-    f.csvBtn:GetScript("OnClick")(f.csvBtn)
-    assertTrue(NS.Export.IsBuilding(), "no build is under way")
+    click(f)
+    assertTrue(preparing(), "no build is under way")
     -- A fade-out under way: logically hidden, the real Hide (and OnHide) still to come.
     local fading = {}
-    U.FadeHide = function(frame) fading[frame] = true; return true end
-    U.FadeShown = function(frame) if fading[frame] then return false end return savedShown(frame) end
+    W.FadeHide = function(frame) fading[frame] = true; return true end
+    W.FadeShown = function(frame) if fading[frame] then return false end return savedShown(frame) end
     local ok, err = pcall(function()
-      f.closeBtn:GetScript("OnClick")(f.closeBtn)
+      f.closeButton:GetScript("OnClick")(f.closeButton)
       for _ = 1, 40 do exportFrame() end
     end)
-    U.FadeHide, U.FadeShown = savedHide, savedShown
+    W.FadeHide, W.FadeShown = savedHide, savedShown
     if not ok then error(err, 0) end
-    assertTrue(not NS.Export.IsBuilding(), "the build was still running")
     assertEqual(NS.Export.__copyWindow:GetText(), "before", "the copy window opened for a closed dialog")
   end)
 end)

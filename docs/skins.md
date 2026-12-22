@@ -76,8 +76,9 @@ for member.
   skin, Ka0s Default included, it takes `close.rest` at rest and `close.hot` under the pointer (Ka0s
   Default's gray and red), and a skin switch repaints it.
 - **The title-bar marks (AD-86-BL, LibKa0s#86; standalone-windows, *Title-bar controls*).** All three
-  host windows build their marks with `LibKa0s-Widgets-1.0`'s `W.HeaderButtons`, through one helper,
-  `B:HeaderMarks` (`modules/Browser_Chrome.lua`). Left to right they read **minimize · settings · close**
+  windows build their marks with `LibKa0s-Widgets-1.0`'s `W.HeaderButtons`: the ledger and session
+  windows through one helper, `B:HeaderMarks` (`modules/Browser_Chrome.lua`), and the export modal
+  inside the library's `ExportWindow` (LibKa0s#159), with the library's own close. Left to right they read **minimize · settings · close**
   on the session window, **lock · minimize · settings · close** on the ledger window, the primary
   window (AF-HDR-BL; standalone-windows, *Which marks a window owes*, v2.115.0), and **close** alone on
   the export modal; the minimize mark is the library's stock one, laid by each window's fold (MIN-BL,

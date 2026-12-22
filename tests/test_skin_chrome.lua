@@ -153,7 +153,7 @@ test("skin chrome: every title bar takes title.height and anchors its title on t
   local bars = {
     { "ledger", ns.Browser:GetWindow().titleBar, ns.Browser:GetWindow().title },
     { "session", ns.SessionWindow:GetWindow().titleBar, ns.SessionWindow:GetWindow().title },
-    { "export", export.titleBar, export.titleFS },
+    { "export", export.titleBar, export.title },
   }
   for _, b in ipairs(bars) do
     local rec = Skin.painted[b[2]]
@@ -228,7 +228,7 @@ test("skin chrome: every window's header is on its band, in every skin (R5-WIN)"
   local windows = {
     { "ledger", ledger, ledger.titleBar, ledger.title, ledger.closeButton },
     { "session", session, session.titleBar, session.title, session.closeButton },
-    { "export", export, export.titleBar, export.titleFS, export.closeBtn },
+    { "export", export, export.titleBar, export.title, export.closeButton },
   }
   -- Smoke round 2 (SR2-L2): no shipped skin draws a flat 2 px edge any more, so the 2 px branch of
   -- Shell's inset is kept covered by a test-local skin that sets one, and the nine shipped skins are

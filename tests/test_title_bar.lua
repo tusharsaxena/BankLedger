@@ -50,7 +50,7 @@ local function windows(ns)
   return {
     { name = "ledger", bar = ledger.titleBar, close = ledger.closeButton },
     { name = "session", bar = session.titleBar, close = session.closeButton },
-    { name = "export", bar = export.titleBar, close = export.closeBtn },
+    { name = "export", bar = export.titleBar, close = export.closeButton },
   }
 end
 
@@ -401,7 +401,10 @@ test("title bar degraded: with no HeaderButtons each window keeps its close alon
         local controls = controlsOn(built, w.bar)
         assertEqual(#controls, 1, w.name .. ": the degraded title bar carries more than its close")
         assertTrue(controls[1] == w.close, w.name .. ": the one control is not the close")
-        assertEqual(w.close:GetWidth(), 24, w.name .. ": the close is not the host's 24 px factory")
+        -- The export modal is LibKa0s-Export-1.0's (LibKa0s#159): its close is Core's MakeCloseButton,
+        -- the library window's own, as the debug console's is.
+        local width = w.name == "export" and 18 or 24
+        assertEqual(w.close:GetWidth(), width, w.name .. ": the close is not its factory's " .. width .. " px")
         local point, rel, relPoint, x, y = w.close:GetPoint(1)
         assertEqual(point, "RIGHT", w.name .. ": the close's anchor point")
         -- S.Header lays the marks on the window's band and the bar takes the band's whole rect, so the
