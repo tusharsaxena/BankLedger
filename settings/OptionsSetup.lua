@@ -298,6 +298,13 @@ if not lib then
     -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5, LibKa0s#160). Without the library
     -- nothing is kept, so there is nothing to probe: a no-op, the live one's answer off a kept draw.
     KeepProbe = function() end,
+    -- A kept body's host-owned objects and a deferred fill (LibKa0s v1.139.0, OptionsTabbed minor 6).
+    -- Without the library no body is kept, so both answer as the live ones do off a kept draw:
+    -- KeepOwn records nothing, and KeepDefer's part runs its function at once.
+    KeepOwn = function() return false end,
+    KeepDefer = function()
+      return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end,
     RefreshAllPanels = function() end,
     RefreshScalars = function() end,
     RefreshPanel = function() end,
