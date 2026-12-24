@@ -75,9 +75,9 @@ and the suites -- so deleting it would shift every argument one place to the lef
 Each of those 12 files therefore carries a `files[...]` stanza (16 such stanzas today, as later files
 of the same shape took one each, most recently `modules/Probe.lua`; the other two of `.luacheckrc`'s
 18, `tests/` and `core/CompatClient.lua`, declare globals only) naming that one file and that one
-variable, with a comment saying which convention forces it. Re-measured 2026-09-14 with those
-stanzas stripped: still 119 `212/self` findings across the same 12 of the 61 linted files, and
-nothing else.
+variable, with a comment saying which convention forces it. Re-measured 2026-12-25 with the
+`212/self` ignore stripped from all 16 stanzas: 159 `212/self` findings across exactly those 16 of
+the 143 linted files, and nothing else.
 
 That the narrowing is real was **measured, not assumed**: a method with an unread `self` added to
 `core/Util.lua` and an unread `event` parameter added to `core/Compat.lua` -- two files with no

@@ -1,7 +1,9 @@
 # Module map
 
-Every non-vendored file, what it is responsible for, and the load order the TOC encodes. Vendored
-libraries under `libs/` are not listed — they are consumed, not maintained here.
+Every non-vendored file the addon ships, what it is responsible for, and the load order the TOC encodes.
+Vendored libraries under `libs/` are not listed — they are consumed, not maintained here. Nor are the
+suites and helpers under `tests/`, which ship nothing: `docs/test-cases.md` is their generated inventory and
+`docs/testing.md` explains the harness.
 
 | File | Role |
 |---|---|
