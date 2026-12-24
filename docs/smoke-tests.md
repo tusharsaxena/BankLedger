@@ -2171,7 +2171,7 @@ guild bank it can deposit to, some gold, and a key on its keyring for FOREVER-6.
 
 - **FOREVER-1. The install loads clean (BL-13, probe P12).** Client: WoW Forever. Start the Forever
   client and open the AddOns list → Ka0s Bank Ledger is listed and not out of date (the TOC's
-  `## Interface: 120105, 16001`). Log in, then `/reload` → no Lua error; `/bl version` answers one
+  `## Interface: 120107, 16001`). Log in, then `/reload` → no Lua error; `/bl version` answers one
   line; the minimap button shows; `/bl show` opens the ledger window. `/bl diagnostics` → the report
   opens with no error line. At a banker, `/bl debug scan` → the report prints; copy any event it
   lists as UNAVAILABLE onto the Result line (P12 reads them). **Fail:** a Lua error, an out-of-date
