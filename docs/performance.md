@@ -133,9 +133,9 @@ passes. Figures are the default profile's, offline, before and after (the audit'
 | Test mode start (window up) | 19-35 ms, 3 queries, 1 Stats, 2 walks | 6-13 ms, 2 queries, 0, 0 | no hidden Insights refresh, kept views |
 | A sort / a Character filter | 2.62 / 2.59 MB | 0.98 / 0.62 MB | reused sort keys, per-entry key memos |
 
-In game, the debug console writes a `[TIMING]` line for each window open (ledger, session, export)
-and each tab switch, with its parts and how the heap moved, and `/bl diagnostics` ends with a
-`timing` section of the session's counts. With logging on, a frame over 100 ms writes a long-frame
+In game, the debug console writes a `[TIMING]` line for each window open (ledger, session, export),
+the Export button's build (`export csv`) and each tab switch, with its parts and how the heap
+moved, and `/bl diagnostics` ends with a `timing` section of the session's counts. With logging on, a frame over 100 ms writes a long-frame
 line naming the last timed open. That watch is the library's one `OnUpdate`, set only while logging
 is on: it reads a clock and does no work, so it does not end the exemption below. The Stepper's
 timers are `C_Timer` one-shots that pause in combat. The login retention pass (PruneOld, then the
