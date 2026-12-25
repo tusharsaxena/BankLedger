@@ -41,32 +41,34 @@ outside the console. See [midnight-quirks.md](midnight-quirks.md).
 
 The collection's icon set is cataloged by name in the library's `lib.ICONS`, and its white 64×64
 TGAs ship in the LibKa0s payload under `libs/LibKa0s/media/icons/`. `core/MediaSetup.lua` publishes
-`NS.Icon(name)` over it and `NS.ICON_NAMES` lists the nine this addon resolves itself.
+`NS.Icon(name)` over it and `NS.ICON_NAMES` lists the eleven this addon resolves itself.
 
 **Which icons ship.** Since the LibKa0s v1.75.0 re-vendor this build does not carry the whole
-catalog. It carries the seventeen names on the `LibKa0s icons:` line directly under the provenance
+catalog. It carries the twenty-one names on the `LibKa0s icons:` line directly under the provenance
 line in the root [`CLAUDE.md`](../CLAUDE.md), all from Open Iconic, plus that set's license text.
 A re-vendor copies the whole tag and then prunes `media/icons/` to that line with the tag's own
 `tools/prune-icons.lua`, and `tests/test_vendor_sync.lua` fails if declared and shipped ever differ.
 Eight of the names are the host marks in the table below, `close` among them, and a ninth, `info`,
-is the test-mode strip's mark, which this addon resolves and hands the library's strip. The other
-eight are drawn only by the library, not by this addon, and are declared all the same, because an
-undeclared icon still resolves to a path and draws blank: `copy` and `clear` on the debug console's
-title bar, `eye` and `settings` on the first-run skin picker (LibKa0s OptionsSkinPicker 1: its
+is the test-mode strip's mark, which this addon resolves and hands the library's strip. `lock` and
+`unlock` are the ledger window's lock mark (`B:LockMark`), resolved here and handed to
+`W.HeaderButtons`. The other ten are drawn only by the library, not by this addon, and are declared
+all the same, because an undeclared icon still resolves to a path and draws blank: `copy` and `clear`
+on the debug console's title bar, the minimize icon and `expand` on the minimize mark of every window
+that folds (WidgetsHeader), `eye` and `settings` on the first-run skin picker (LibKa0s OptionsSkinPicker 1: its
 preview eye and its gear), `chevron-up` on every scroll bar's step button, and `move`, `reset` and
-`volume-high` on the library's shared controls (`VendorSync.LIBRARY_MARKS`, LibKa0s v1.85.0). The library also draws `close` on the debug console and the export copy
-window (`Core.MakeCloseButton` given this addon's folder name). A new mark goes on that line in the same commit
+`volume-high` on the library's shared controls (`VendorSync.LIBRARY_MARKS`, LibKa0s v1.85.0). The library also draws `close` on the debug console, the export modal and
+the export copy window (`Core.MakeCloseButton` given this addon's folder name). A new mark goes on that line in the same commit
 that starts drawing it; a name the prune already removed needs `media/icons` re-copied from the tag
 before the prune runs again.
 
 | Mark | Where it draws | Replaces | The rung below it |
 |---|---|---|---|
-| `close` | `B:MakeCloseButton` — the ledger, session and export-modal title bars (three) | the 24pt `×` (U+00D7) | the `×`, unchanged |
-| `close` | `LibKa0s-Widgets-1.0`'s `CopyWindow` — the export-copy title bar, the library's own factory (the mark is on four windows; the host factory draws three) | the library's own close | the library's own rung |
-| `chevron-down` | `MakeDropdown`'s affordance — every dropdown on the filter bar (eight today: Group by, plus the seven filters) and the export modal's Data Set | `Interface\Buttons\Arrow-Down-Up` | that texture |
+| `close` | `B:MakeCloseButton` — the ledger and session title bars (two) | the 24pt `×` (U+00D7) | the `×`, unchanged |
+| `close` | `LibKa0s-Export-1.0`'s `ExportWindow` and `LibKa0s-Widgets-1.0`'s `CopyWindow` — the export-modal and export-copy title bars, the library's own factory (the mark is on four windows; the host factory draws two) | the library's own close | the library's own rung |
+| `chevron-down` | `MakeDropdown`'s affordance — every dropdown on the filter bar (eight today: Group by, plus the seven filters) and the export modal's Data set and Format pickers (the library's, given the owner) | `Interface\Buttons\Arrow-Down-Up` | that texture |
 | `chevron-down` / `chevron-right` | the History group header's expander, inline `\|T…\|t` | `UI-MinusButton-Up` / `UI-PlusButton-Up` | those textures |
 | `sort-up` / `sort-down` | the History column-header sort arrow, inline `\|T…\|t` | `Arrow-Up-Up` / `Arrow-Down-Up` | those textures |
-| `export` | the modal's **Export to CSV** button | nothing — it sits BESIDE the label | no art, label unmoved |
+| `export` | the modal's **Export to …** button (the library shows the mark for CSV and TSV and hides it for the other formats) | nothing — it sits BESIDE the label | no art, label unmoved |
 | `search` | the item-name search box, passed as `opts.icon` to `LibKa0s-Widgets-1.0`'s `SearchBox` through `B:MakeSearchBox`; the library draws it (11x11 at LEFT +5, 0.7 gray) and owns the 21px inset | nothing — it sits BESIDE the hint | no art, the library's inset stays 6 |
 | `confirm` | the tick on a chosen row of a multi-select filter menu, inline `\|T…\|t` | `UI-CheckBox-Check` | that texture |
 | `info` | the test-mode strip's mark, passed as `opts.icon` to `LibKa0s-Widgets-1.0`'s `TestStrip`; the library draws it (12x12 at LEFT +6) | nothing — it sits BESIDE the strip's text | no art, the text moves to the strip's left edge |
@@ -83,7 +85,7 @@ Four rules govern every one of them, and each cost the collection something to l
   filter bar's Save · Reset · Clear cluster is 51px a button, which is a centered label and no room,
   and **Export** beside them is wide enough but does not wear one either, because one marked button
   in a row of four reads as an inconsistency rather than an affordance. The modal's **Export to
-  CSV** does wear one: it is alone in its window with no unmarked siblings to be odd against.
+  …** button does wear one: it is alone in its window with no unmarked siblings to be odd against.
 - **No mark carries a tooltip.** A mark that needs one is a label that should have stayed a label.
 
 **Every mark is toned to the surface it sits on, in the player's skin.** `close` wears the skin's

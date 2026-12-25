@@ -750,12 +750,13 @@ function P:Register()
     if ctx.scroll and ctx.scroll.DoLayout then ctx.scroll:DoLayout() end
   end)
 
-  -- General = the whole panel now, on six tabs: Master controls (the addon as a whole), Capture
+  -- General = the whole panel now, on eight tabs: Master controls (the addon as a whole), Capture
   -- (what is recorded, with the store grid hanging off it), Filters (the two item-id lists,
   -- which were their own page until R3 and were two top-level tabs until 1.1.0 folded them behind
   -- one tab with a secondary strip; third since item 020, after the Capture rules they refine),
   -- Interface (what is on screen), History (how much is kept, plus the storage read-out and Purge),
-  -- and Keybindings (the library's key editor, options-ui-§20).
+  -- Window (the fade's three rows), Skin (the library's skin entry) and Keybindings (the library's
+  -- key editor, options-ui-§20).
   -- Every bespoke block is an afterGroup hook, because a tab click re-renders the schema alone.
   O.RegisterOptionsPage("general", "General", function(mainCategory)
     if not (Settings and Settings.RegisterCanvasLayoutSubcategory) then return end
@@ -794,7 +795,7 @@ function P:Register()
     -- the entry takes that group's place: after History, before Keybindings. `get` and `set` are
     -- core/SkinSetup.lua's read and write seams, so a pick lands through NS.Schema:Set like every
     -- other setting; the tab calls Skin:SetChoice first, so the live repaint is the library's and
-    -- the rows' onChange finds nothing left to apply. Seven tabs, inside options-ui-§13's budget.
+    -- the rows' onChange finds nothing left to apply. Eight tabs, inside options-ui-§13's budget.
     local generalTabs = {}
     local appearance = O.AppearanceTab({ owner = NS.Skin and NS.Skin.owner, get = NS.SkinChoice,
       set = NS.WriteSkinChoice })

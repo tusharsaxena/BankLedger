@@ -86,13 +86,13 @@ end
 --- only declared icons; a name the last prune removed needs media/icons re-copied from the tag
 --- before the prune runs again.
 ---
----   close          modules/Browser_Chrome.lua  B:MakeCloseButton — the three host title bars
+---   close          modules/Browser_Chrome.lua  B:MakeCloseButton — the ledger and session title bars (two)
 ---   chevron-down   modules/Browser.lua  B:MakeDropdown's injected ▼, and the expanded group header
 ---   confirm        modules/Browser.lua  B:MakeDropdown's injected tick, for a multi-select menu's row
 ---   chevron-right  modules/LedgerTable.lua  the collapsed group header
 ---   sort-up        modules/LedgerTable.lua  the ascending column-header arrow
 ---   sort-down      modules/LedgerTable.lua  the descending column-header arrow
----   export         modules/Export.lua   the modal's "Export to CSV" button
+---   export         modules/Export.lua   the modal's "Export to …" button
 ---   search         modules/Browser.lua  the item-name search box
 ---   info           modules/Browser.lua  the test-mode strip's mark
 ---   lock           modules/Browser_Chrome.lua  the ledger window's lock mark, while locked (AF-HDR-BL)

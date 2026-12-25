@@ -301,6 +301,9 @@ tests/
     toc_paths.lua          --   the TOC-comment path gate (toc-file-§5): every core/modules/settings path
                            --   a root TOC comment names resolves to a tracked file; wired as
                            --   test_toc_paths (kit revision 68)
+    ...                    --   the rest of the kit (the other mock_*.lua extenders, the prose,
+                           --   client-globals, bindings, ForeverDB-load and perf-budget helpers, and
+                           --   their test_*.lua wirings); the kit's README.md lists every file
     README.md
   run.lua                  -- the load list, the lifecycle kick, the suite list, the per-case
                            --   skin picker takedown and T.upFirst (below) — nothing else

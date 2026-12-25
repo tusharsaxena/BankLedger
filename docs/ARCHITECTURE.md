@@ -356,7 +356,8 @@ picker on demand, refused while the addon is disabled. `/bl sim` is the simulato
 (LibKa0s-Sim-1.0's grammar); the launcher menu's *Sim mode* entry and the Master controls *Sim mode* checkbox run this same verb (R6-SIM), and there is no key binding. A bare `/bl` runs `config`, which opens the settings panel on its landing page, and `/bl help`
 prints the list (`slash-commands-§4`). `/bl profile` lists the profiles, and `/bl profile <name>`
 switches to an existing one through the library's `CliProfile` (Slash minor 17); it stays live while
-the addon is disabled, because the descriptor's `liveVerbs` is `lib.LIVE_VERBS` plus `profile`.
+the addon is disabled, because the descriptor's `liveVerbs` is `lib.LIVE_VERBS` plus `profile` and
+`probe`.
 Verb table and the host/library split in **[slash-dispatch.md](slash-dispatch.md)**.
 
 ## The stand-down — what *disabled* means
