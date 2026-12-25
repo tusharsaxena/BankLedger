@@ -70,8 +70,8 @@ for member.
   tints take `list.stripe` / `list.hover` RGB, and their alpha too while *Use the skin's stripe
   opacity* and *Use the skin's hover opacity* are on (the default, SD-SK-BL.1, the owner's R-2 of
   2026-11-20); unticked, the player's slider gives the alpha, and schema v7 kept every stored pick on
-  its slider. Every tooltip line the addon writes takes a `gtip.*` token. The close control is the host's
-  own button (`B:MakeCloseButton`, 24×24) handed to `S.CloseButton` the way every other Ka0s close
+  its slider. Every tooltip line the addon writes takes a `gtip.*` token. On the ledger and session
+  windows the close control is the host's own button (`B:MakeCloseButton`, 24×24) handed to `S.CloseButton` the way every other Ka0s close
   control is, with no opts and no host hover scripts (BL-A1, the owner's ruling): in every
   skin, Ka0s Default included, it takes `close.rest` at rest and `close.hot` under the pointer (Ka0s
   Default's gray and red), and a skin switch repaints it.
@@ -83,8 +83,8 @@ for member.
   window (AF-HDR-BL; standalone-windows, *Which marks a window owes*, v2.115.0), and **close** alone on
   the export modal; the minimize mark is the library's stock one, laid by each window's fold (MIN-BL,
   see [windows.md](windows.md)), right-aligned from the bar's corner, `HEADER.PAD` (6) in and `HEADER.GAP` (6) apart, and
-  `S.Header` places them on the band at the strip's own offsets (`hb.right`). The close is
-  `B:MakeCloseButton`, handed to the strip as its `makeClose`. It stays 24 px under the decline in
+  `S.Header` places them on the band at the strip's own offsets (`hb.right`). On the ledger and
+  session windows the close is `B:MakeCloseButton`, handed to the strip as its `makeClose`. It stays 24 px under the decline in
   *Documented deviations*, so the settings mark sits 36 px in from the corner. The settings mark is
   the library's, in an 18 px slot with the 12 px `settings` art: `icon.tint` at rest, `text.link`
   under the pointer and "Open settings" above it. Its click goes through LibKa0s-Core-1.0's
@@ -117,7 +117,7 @@ for member.
   `opts.owner` for the filter-bar and export dropdowns (and the shared menu they open), the search
   box, its autocomplete list and both mode strips (`modules/Browser.lua`, `modules/SessionWindow.lua`);
   the descriptor's `addonName` for the debug console and its copy window (`core/DebugLogSetup.lua`)
-  and the export copy window (`modules/Export.lua`); the Sim descriptor's `name` for the sim panel
+  and the export modal and its copy window (`modules/Export.lua`); the Sim descriptor's `name` for the sim panel
   (`modules/Sim.lua`); the Options instance's `addonName` for the settings chrome. The console and
   the export copy window pass **no `applySkin`**, because a host hook owns the whole job and the
   library never paints over it. The settings page's own AceGUI acquisitions go through

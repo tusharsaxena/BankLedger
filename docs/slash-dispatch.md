@@ -75,7 +75,7 @@ the settings registration are **setup**, not features, so the pair is never one-
 | | Verbs |
 |---|---|
 | Refused while `settings.enabled` is false | `show`, `hide`, `toggle`, `skin`, `lock`, `unlock`, `session`, `test`, `purge`, `sim` |
-| Always live | `help`, `config`, `version`, `enable`, `disable`, `debug`, `perf`, `diagnostics`, the schema CLI — `get`, `set`, `list`, `reset`, `resetall` — `profile`, and the bare `/bl`, which opens the settings panel |
+| Always live | `help`, `config`, `version`, `enable`, `disable`, `debug`, `perf`, `diagnostics`, the schema CLI — `get`, `set`, `list`, `reset`, `resetall` — `profile`, `probe`, and the bare `/bl`, which opens the settings panel |
 
 The live set is the standard's, and its reasoning is that a player must be able to **read and repair
 settings**, and to **reach the panel**, while the addon is off — which is precisely when they are most
@@ -97,13 +97,14 @@ dispatch time and never cached, and `brandName`, the plain-text brand the broker
 (spelled once, in `core/LauncherSetup.lua`). The library keeps `lib.LIVE_VERBS` and renders the line
 from `lib.DISABLED_LINE_FORMAT`.
 
-**`liveVerbs` is `lib.LIVE_VERBS` plus `profile`, and nothing else.** That field narrows or widens
+**`liveVerbs` is `lib.LIVE_VERBS` plus `profile` and `probe`, and nothing else.** That field narrows or widens
 the live set. This addon never narrows it. Standard v2.56.0 *did* narrow the disabled surface to
 `enable` and `help`, and v2.57.0 reversed it the same day: the bare `/bl` on a disabled addon
 answered with a refusal instead of opening the settings panel, which is the one surface a player
-uses to switch it back on by hand. It widens it by one host verb. `profile` is not reserved, so
+uses to switch it back on by hand. It widens it by two host verbs. `profile` is not reserved, so
 `LibKa0s-Slash-1.0` leaves it out of `lib.LIVE_VERBS` (minor 17), and a player on a disabled profile
-has to be able to leave it by the verb. `settings/Slash.lua` names the widening once, as
+has to be able to leave it by the verb. `probe` is a reserved diagnostic (slash-commands-§2, v2.127.0)
+that the library's set predates. `settings/Slash.lua` names the widening once, as
 `HOST_LIVE_VERBS`, and both arms read it: the descriptor's `liveVerbs` is a copy of `lib.LIVE_VERBS`
 with it appended, so a verb the library adds to its set still arrives, and the library-absent
 gate's hand-copied set gains the same entry.

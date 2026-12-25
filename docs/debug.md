@@ -55,7 +55,8 @@ it not do something else"; the report above answers "what state was it in". Both
 **Which tags are the library's.** From LibKa0s v1.65.0 four modules log what they decide through
 the host's sink, which `core/DebugLogSetup.lua` publishes as `NS.DebugSink` and every descriptor
 is handed as its `debug` field (`debug-logging-§4`): `[Cmd]` (Slash), `[Lifecycle]`, `[Cfg]`
-(the Options combat lock) and `[Launcher]`, plus `[Debug]` and `[Init]` from the console itself.
+(the Options combat lock) and `[Launcher]`, plus `[Debug]`, `[Init]` and `[TIMING]` (DebugLogTiming 1,
+LibKa0s v1.137.0) from the console itself.
 The addon writes no line of its own for a refusal or an edge the library logs, so each is one line,
 not two (`tests/test_debug_library.lua`). Every other tag below is the addon's.
 
@@ -76,7 +77,7 @@ while logging is off.
 | `[Set]` | the schema write seam (LibKa0s-Schema-1.0); `NS.OnProfileEvent` (`core/Database.lua`) | Every settings write, `path = value`, once (`debug-logging-§10`); a profile reset or copy as one line |
 | `[Profile]` | `NS.OnProfileEvent` | A profile switch |
 | `[Migrate]` | `NS:RunMigrations` (`core/Database.lua`) | Only when a migration runs |
-| `[Prune]` | `addon:OnEnterWorld`, `Database:PruneOld` | The login pass armed (`runs in 5s`), then its result on every run: `retention Nd: removed N entries`, or `retention always: nothing pruned` |
+| `[Prune]` | `addon:OnEnterWorld`, `Database:PruneOld` | The login pass armed (`runs in 5s`), then its result on every run: `retention Nd: removed N entries`, or `retention always: nothing pruned`. A pass that falls due in combat writes `login retention pass held: in combat` and runs 1s after combat ends (`addon:ResumeCleanup`) |
 | `[Sim]` | `modules/Sim.lua` (the library's session lines through its `debug` sink), `core/SimSetup.lua`, `modules/SimWorld.lua`, `core/Database.lua`, `modules/LedgerTable_TestMode.lua` | The simulator (BankLedger#24): a refused start naming its guard (`start refused: test mode`, `combat`, `real bank open`, `visibility <mode>`, `stood down`); `started <scenario> (size, seed)`, `world built: N pool items` and `ready`; one `event <NAME>` per event it fires; one `guarded QueryGuildBankTab(<tab>)` per guarded tab query; `stopped (<reason>): N events`; the item pool's fallback; a purge refused while it runs. Test mode's own refusal while it runs is its `[Table]` line. While a simulation runs, `/bl debug scan` (and the report's `scan` section) opens with the header `simulation running: Compat answers are simulated` (`modules/Ledger_Diagnose.lua`), and the report carries a `sim` section (below) |
 | `[Backfill]` | `modules/Backfill.lua` | The login backfill, only when the ledger holds rows to fill: `N rows over M ids filled now, K requested` as it starts, then `done: N rows filled, K unresolved` when every id has answered or the 10s window closes. A ledger with nothing to fill writes nothing |
 | `[Data]` | `Database:Delete`, `DeleteAt`, `Purge` | Each user delete or purge, with the count |
@@ -86,9 +87,10 @@ while logging is off.
 | `[Skip]` | `modules/Ledger.lua` | One line per store per pass that the capture gate refused movements in, listing each as `<item id or gold> <direction> (<reason>)`: `disabled`, `kind`, `store`, `blacklist`, `quality` or `uncached` |
 | `[Move]` | `modules/Ledger.lua` | One line per store per pass that found movements: recorded and skipped counts |
 | `[Session]` | `modules/SessionWindow.lua` | A banking session started (with `window not shown: <guard>` when the session window stays shut) and ended (with its movement count); each `/bl session` outcome: `preview on` (with `window not shown: <guard>` when the window is held shut), `preview off`, and `preview refused: a real session is open` |
-| `[UI]` | `modules/Browser.lua` | The ledger window shown or hidden, a tab switch, and a refused show (`window show refused: stood down` or `visibility <mode>`) |
+| `[UI]` | `modules/Browser.lua`, `modules/Export.lua` | The ledger window shown or hidden, a tab switch, and a refused show (`window show refused: stood down` or `visibility <mode>`); each export, `export <format>: data set=<set>, N rows, N chars` (`, stepped` when it was built a step a frame), never the text |
 | `[Table]` | `modules/LedgerTable.lua`, `LedgerTable_TestMode.lua` | Each table render, one summary line; test mode on (with the sample row count), off, or refused (`in combat`, `a simulation is running`, `visibility <mode>`) |
 | `[Insights]` | `modules/Insights.lua` | Each Insights recompute, one summary line |
+| `[TIMING]` | the library (DebugLogTiming), through `D:OpenTimer` in `modules/Browser.lua`, `modules/SessionWindow.lua` and `modules/Export.lua` | Each timed open or transition, one line with its milliseconds, its parts and the heap move, flagged when over its budget: `ledger window open`, `tab <name>`, `session window open`, `export open` and `export csv` (ending `stepped` or `written`). While logging is on, a frame over 100 ms writes a `long frame:` line naming the last timed work (`D:WatchLongFrames`, set from `core/DebugLogSetup.lua`; the library's one `OnUpdate`, armed only while logging is on) |
 | `[Launcher]` | the library (LibKa0s-Launcher-1.0), through `core/LauncherSetup.lua` | Its registration state (`registered`, `LibDataBroker-1.1 absent; no launcher`, `LibDBIcon-1.0 absent; broker plugin only`, no minimap table) through `debugAtEnable`: held at login and written once after `[Init]`. Its events (a raised accessor) through `debug` |
 | `[Cmd]` | the library (LibKa0s-Slash-1.0), through `settings/Slash.lua` | Each refusal the dispatcher decides, after its chat line: `refused <verb>[ <arg>]: <guard>`, for the disabled gate (`disabled`), an unknown verb, `get` / `set` / `reset` usage and not-found, a parse or write refusal, and the `profile` verb's unavailable, already-current, in-combat and unknown-profile refusals |
 | `[Cfg]` | the library (LibKa0s-Options-1.0), through `settings/OptionsSetup.lua` | The settings panel's combat lock: `<what> refused (in combat)` for a write, a Defaults or reset button, a toggle or a tab switch, once per text per combat; `register parked (in combat)` and its `register flushed (combat ended)` |
@@ -100,7 +102,8 @@ writes nothing: the `[Diff]` line goes through the console's change gate (`D.Deb
 per store), so a match with no movement is dropped. The comparison is behind the gate too. The gate
 starts fresh on every open, so a visit always says what it first saw, and the console re-arms it on
 **Clear** and when logging is turned on, so a cleared console is never silent about an open bank. The console's `(xN)` folding is not relied
-on. Every other line above is written by a user action or a state edge, not by a timer.
+on. Every other line above is written by a user action or a state edge, not by a timer; the long-frame
+watch writes only for a frame over 100 ms.
 
 **Deliberately not traced.**
 
@@ -186,6 +189,7 @@ share it.*
 | `windows` | `[Window]` | `X.Windows` | The ledger and session windows, each built, shown and its stored geometry; the console shown; the master window scale |
 | `launcher` | `[Launcher]` | `X.Launcher` | The minimap button shown, registered, running degraded, and its stored angle |
 | `environment` | `[Env]` | `X.Environment` | Which bank-replacing addons are loaded, from a fixed list (ArkInventory, AdiBags, Baganator, Bagnon, BetterBags, Combuctor, ElvUI, LiteBag, OneBag3, OneBank3). A loaded one is the first suspect when a bank visit records nothing |
+| `timing` | `[TIMING]` | the library's `D.TimingSection` | One line per timed label this session: how many, then the first, last and largest milliseconds; `no timed opens this session` when nothing was timed |
 | `truncated` line | `[Diag]` | the library | Only when a cap bit: `truncated: N line(s) omitted, per-list caps hit=yes/no` |
 | End marker | `[Diag]` | the library | `==== Ka0s Bank Ledger diagnostics end: N line(s) ====`, counting both markers |
 
