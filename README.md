@@ -46,45 +46,60 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### Getting started
+
 On a fresh install two things appear: the minimap button and a small **Choose a skin** window (more
-on that below). Left-click the minimap button for the settings, or right-click it for a menu with
-Enabled, Locked, Test mode, Sim mode, Show window and **Open skin selector**. The ledger window and
-the session window both drag by their title bar and resize from the bottom-right corner. **Lock
-frame** on the settings' Master controls tab, the padlock in the ledger window's title bar and
-`/bl lock` all pin them in place and hide the resize corner; `/bl unlock` frees them. The gear
-beside either window's close button opens the settings, and the minus mark beside the gear folds the
-window to its title bar (click it again, now a plus, to restore it). A folded window stays folded
-across a `/reload`, and its title bar names test mode, the `/bl session` preview or a simulation in
-that mode's color (amber for test mode and the preview, cyan for a simulation).
+on that under Test mode and looks). Left-click the minimap button for the settings, or right-click it
+for a menu with Enabled, Locked, Test mode, Sim mode, Show window and **Open skin selector**.
+`/bl disable` turns the whole addon off and `/bl enable` turns it back on.
 
-To see the ledger before you have any history, type `/bl test` or tick **Test mode** on that same
-tab. It fills the window with a sample under an amber strip: real items from your client (this
-season's on Retail, classic ones on WoW Forever), a character of every class and two gold amounts
-near the gold cap. It turns itself off when you enter combat.
+Recording needs no setup. Go to a bank: open your character bank, the warband bank (Retail only) or
+your guild bank and move something in or out. **Current Banking Session** opens alongside, lists each
+movement as you make it and closes with the bank; everything in it lands in your history too.
+`/bl session` opens it away from a bank, filled with sample rows, so you can place it.
 
-Recording needs no setup. A first visit to the bank goes like this.
+### The ledger window
 
-- Go to a bank. Open your character bank, the warband bank (Retail only) or your guild bank and move
-  something in or out. **Current Banking Session** opens alongside, lists each movement as you make
-  it and closes with the bank; everything in it lands in your history too. `/bl session` opens it
-  away from a bank, filled with sample rows, so you can place it.
-- Open the ledger. Type `/bl show`, tick **Show window** in the minimap menu, or bind a key to
-  **Toggle ledger window** under Options → Keybindings → Ka0s Bank Ledger (also on the Keybindings
-  tab of this addon's settings; there is no default key). It opens on the History tab, one line per
-  movement, newest first, showing only the character you're logged in as until you pick All.
-  `/bl hide`, Escape or the X closes it.
-- Narrow it down. The bar above the table has a search box for item names and dropdowns for date,
-  direction, store, quality, type, sub-type and character. The Group dropdown folds rows into blocks
-  you can collapse, and a click on a column header sorts by it. History and Insights keep their own
-  filters: **Save** makes the current view the one that tab opens on, **Clear** brings the tab back
-  to it, and **Reset** sends the tab back to stock.
-- Act on a row. Hover it for the item's tooltip, or shift-click it to link the item in chat.
-  Right-click for a menu to link it, delete that line, or blacklist or whitelist the item. The two
-  lists only decide what gets recorded from now on; what's already in the book stays.
-- Look at the totals. The Insights tab turns whatever you've filtered into headline figures and
-  charts, so both tabs describe the same rows. **Export** gives you either tab as CSV or TSV (Insights
-  also as Markdown or plain text), all of it or just the current view, in a box you copy with Ctrl+C;
-  History rows carry a Wowhead link to the item.
+Type `/bl show`, tick **Show window** in the minimap menu, or bind a key to **Toggle ledger window**
+under Options → Keybindings → Ka0s Bank Ledger (also on the Keybindings tab of this addon's settings;
+there is no default key). It opens on the History tab, one line per movement, newest first, showing
+only the character you're logged in as until you pick All. `/bl hide`, Escape or the X closes it, and
+`/bl toggle` opens or closes it.
+
+The ledger window and the session window both drag by their title bar and resize from the
+bottom-right corner. **Lock frame** on the settings' Master controls tab, the padlock in the ledger
+window's title bar and `/bl lock` all pin them in place and hide the resize corner; `/bl unlock` frees
+them. The gear beside either window's close button opens the settings, and the minus mark beside the
+gear folds the window to its title bar (click it again, now a plus, to restore it). A folded window
+stays folded across a `/reload`, and its title bar names test mode, the `/bl session` preview or a
+simulation in that mode's color (amber for test mode and the preview, cyan for a simulation).
+
+Windows fade in when they open and out when they close. The settings' Window tab turns that off
+(**Fade windows and displays**) or sets how long each way takes (**Fade-in duration (s)** and
+**Fade-out duration (s)**, 0.2 seconds by default; 0 means no fade). Master controls also holds
+**General visibility** (Always, Only in combat, Only out of combat or Never), **Master scale**,
+**Master opacity** and the **Minimap button** box.
+
+### The History tab
+
+The bar above the table has a search box for item names and dropdowns for date, direction, store,
+quality, type, sub-type and character. The Group dropdown folds rows into blocks you can collapse,
+and a click on a column header sorts by it. History and Insights keep their own filters: **Save**
+makes the current view the one that tab opens on, **Clear** brings the tab back to it, and **Reset**
+sends the tab back to stock.
+
+Hover a row for the item's tooltip, or shift-click it to link the item in chat. Right-click for a
+menu to link it, delete that line, or blacklist or whitelist the item. The two lists only decide what
+gets recorded from now on; what's already in the book stays.
+
+### Insights and export
+
+The Insights tab turns whatever you've filtered into headline figures and charts, so both tabs
+describe the same rows. **Export** gives you either tab as CSV or TSV (Insights also as Markdown or
+plain text), all of it or just the current view, in a box you copy with Ctrl+C; History rows carry a
+Wowhead link to the item.
+
+### History retention and profiles
 
 Movements older than 30 days are dropped at login; **Keep history for** on the settings' History tab
 changes that. `/bl purge` deletes your history and keeps your settings. `/bl resetall` does the
@@ -95,6 +110,25 @@ Settings, filter lists, saved views and the skin belong to a profile. Every char
 **Default** profile until you give one its own on the **Profiles** page; `/bl profile` lists your
 profiles, and `/bl profile` followed by a name switches to it. The history and **Keep history for**
 are shared by every profile, so switching, copying or resetting a profile never deletes history.
+
+### Test mode and looks
+
+To see the ledger before you have any history, type `/bl test` or tick **Test mode** on the settings'
+Master controls tab. It fills the window with a sample under an amber strip: real items from your
+client (this season's on Retail, classic ones on WoW Forever), a character of every class and two
+gold amounts near the gold cap. It turns itself off when you enter combat.
+
+`/bl skin` brings back the **Choose a skin** window, which opens once on each profile. Hover or
+select a skin to preview it on the addon's windows; **Apply** keeps it, and closing without applying
+brings your old skin back. With the ledger window closed, the picker turns test mode on so there is
+a ledger to see the skin on (the eye beside the list toggles it) and puts test mode back when it
+closes. The settings' Skin tab has the same skins plus the font, texture and text outline, can
+take EllesmereUI's look instead when that addon is installed, and has **Copy to every Ka0s addon…**
+to give your other Ka0s addons the same look. Table rows take their stripe and hover shading from the
+skin until you untick **Use the skin's stripe opacity** or **Use the skin's hover opacity** on the
+Interface tab.
+
+### The simulator
 
 To watch the ledger record a bank visit without touching your real history, type
 `/bl sim start bank`. It plays a visit through the same recording a real bank uses, in a made-up
@@ -110,24 +144,8 @@ switch. A sim won't start in combat, in test mode, with a real bank open, while 
 keeps the window shut, or while the addon is disabled. `/bl sim stop` ends it, as do combat, opening
 a real bank and `/reload`, and `/bl purge` is refused until it's over.
 
-`/bl skin` brings back the **Choose a skin** window, which opens once on each profile. Hover or
-select a skin to preview it on the addon's windows; **Apply** keeps it, and closing without applying
-brings your old skin back. With the ledger window closed, the picker turns test mode on so there is
-a ledger to see the skin on (the eye beside the list toggles it) and puts test mode back when it
-closes. The settings' Skin tab has the same skins plus the font, texture and text outline, can
-take EllesmereUI's look instead when that addon is installed, and has **Copy to every Ka0s addon…**
-to give your other Ka0s addons the same look. Table rows take their
-stripe and hover shading from the skin until you untick **Use the skin's stripe opacity** or **Use
-the skin's hover opacity** on the Interface tab.
-
-Windows fade in when they open and out when they close. The settings' Window tab turns that off
-(**Fade windows and displays**) or sets how long each way takes (**Fade-in duration (s)** and
-**Fade-out duration (s)**, 0.2 seconds by default; 0 means no fade).
-
-Everything else is on the addon's page under Settings → AddOns, which a bare `/bl` opens. Master
-controls there also holds **General visibility** (Always, Only in combat, Only out of combat or
-Never), **Master scale**, **Master opacity** and the **Minimap button** box. `/bl help` (or
-`/bankledger help`) lists every command.
+Everything else is on the addon's page under Settings → AddOns, which a bare `/bl` opens, and
+`/bl help` (or `/bankledger help`) lists every command.
 
 ## How the ledger works
 
