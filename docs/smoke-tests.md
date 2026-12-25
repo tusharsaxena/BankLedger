@@ -540,7 +540,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   line while in combat (with logging on in time, a *login retention pass held: in combat* line), and
   `/bl diagnostics` in combat reads *held for combat=yes* on the retention line. Leave combat → about
   a second later the `[Prune]` line appears. **Fail:** a `[Prune]` line mid-fight, no prune after
-  combat, or a Lua error. Added 2026-12-20. Result:
+  combat, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 
 ## CAPT
 
@@ -695,7 +695,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   *Character: Current* goes plain. Back on Ka0s Default. **Fail:** a selected row in a plain row's
   color or in the skin's accent (tan on WoW Forever), a selected character row still in its class
   color, or a Lua error. Added 2026-11-24; amended 2026-11-24 (FB2-BL-02: the owner's ruling, the
-  selected row is gold in every skin). Result:
+  selected row is gold in every skin). Result: owner reported pass (2026-12-25)
 - **LEDG-23. Sample rows cannot touch real data.** Right-click a sample row → all four entries are
   grayed out and click-inert: Blacklist item, Whitelist item and Delete because the row is a sample,
   and Link to chat because a sample row carries no item link. Then both filter lists on Filters are
@@ -865,7 +865,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   it, at that size. Hover the close control → it takes the skin's hover color; click it → the window
   closes. Open the session window and the export dialog → both wear the same edge and close control.
   Run *Reset position* → the ledger window goes back to the center. **Fail:** a Lua error, a window
-  with no edge or no close control, or a position lost across the `/reload`. Result:
+  with no edge or no close control, or a position lost across the `/reload`. Result: owner reported pass (2026-12-25)
 - **LEDG-64. The strip sits directly under the title bar (AD-88-BL, LibKa0s#88).** `/bl show`, note
   where the History and Insights tabs sit, then `/bl test` → the amber strip spans the window's full
   width inside its edge, flush under the title bar with no gap, and the tabs, the filter bar and the
@@ -873,7 +873,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   `/bl test` again → everything moves back up to where it was. `/bl sim start bank` → the cyan strip
   takes the same place, and `/bl sim stop` puts the window back. Resize the window → the strip keeps
   the full width. **Fail:** a strip between the filter bar and the table, a gap above it, a tab or a
-  dropdown under it, or chrome left low after the strip goes. Added 2026-11-17. Result:
+  dropdown under it, or chrome left low after the strip goes. Added 2026-11-17. Result: owner reported pass (2026-12-25)
 - **LEDG-65. The footer is the library's, 24 px (AD-89-BL, LibKa0s#89).** `/bl show` under Ka0s
   Default → the footer has no dark band: the window's own background shows through, with one faint
   hairline along its top. `Showing n of N` sits at the left and `Database ~size` at the right, both
@@ -881,7 +881,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   text clear of the grip, and the grip in the bottom-right corner still resizes. The table's last row
   ends above the hairline. Type in the search box → the count follows. Switch through the other
   skins with the window open, no reload → the hairline and both lines repaint. **Fail:** a filled
-  band, text under the grip, a row under the hairline, or a dead grip. Added 2026-11-17. Result:
+  band, text under the grip, a row under the hairline, or a dead grip. Added 2026-11-17. Result: owner reported pass (2026-12-25)
 - **LEDG-66. The ledger window's settings mark (AD-86-BL, LibKa0s#86).** `/bl show` under Ka0s
   Default → the title bar's right end carries two marks, left to right a gear and the close ×, the
   gear a little left of the ×, both on the band's middle and the title still centered. Hover the gear →
@@ -890,7 +890,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Settings panel opens on Ka0s Bank Ledger and comes up over the ledger window, which stays open.
   Switch to Obsidian with the window open, no reload → the gear repaints in that skin's gray, and its
   hover is that skin's link color. **Fail:** no gear, a gear right of the ×, a gear that opens nothing
-  or another addon's settings, the panel under the window, or a Lua error. Added 2026-11-17. Result:
+  or another addon's settings, the panel under the window, or a Lua error. Added 2026-11-17. Result: owner reported pass (2026-12-25)
 - **LEDG-67. The export dialog is a companion: the close alone (FB-BL-01, S-T5; LibKa0s v1.112.0,
   WidgetsHeader minor 2; standalone-windows, *Settings is on every window but a companion*, v2.119.0).**
   `/bl show`, then Export on the filter bar → the dialog's title bar carries the close × alone at its
@@ -899,7 +899,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   click Export to CSV → the copy window opens with its close × alone, no gear. The ledger window and
   the session window still carry their gear (LEDG-66, SESS). **Fail:** a gear on the export dialog or
   on the copy window, a gear missing from the ledger or session window, or a Lua error. Rewritten
-  2026-11-24 (it checked the dialog's gear, added 2026-11-17). Result:
+  2026-11-24 (it checked the dialog's gear, added 2026-11-17). Result: owner reported pass (2026-12-25)
 - **LEDG-68. History tooltips open beside the window (AD-92-BL, LibKa0s#92).** `/bl show` with the
   window in the middle of the screen. Hover an item row → the item's tooltip, with its *Shift-click
   to link · right-click for options* line, opens just right of the window, its top level with the
@@ -908,14 +908,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   header → its tooltip in the same place, level with the header. Drag the window to the right edge
   of the screen and hover the same row → the tooltip now opens left of the window. **Fail:** a
   tooltip over the rows, off the row's right corner or under the cursor, a tooltip that opens on the
-  same side when there is no room, or lost lines. Added 2026-11-18. Result:
+  same side when there is no room, or lost lines. Added 2026-11-18. Result: owner reported pass (2026-12-25)
 - **LEDG-69. Filter-bar and strip tooltips sit above their control (AD-92-BL, LibKa0s#92).** `/bl
   show`. Hover Export, Save, Reset and Clear in turn → each tooltip is centered just above its
   button, not below it, and covers none of the filter bar's other controls' labels. `/bl test` and
   hover the test-mode strip → its tooltip (Test mode, what it shows, what ends it) is centered above
   the strip. Move the window to the top of the screen and hover the strip again → the tooltip flips
   below the strip. **Fail:** a tooltip under the button, under the cursor or off a corner, or lost
-  lines. Added 2026-11-18. Result:
+  lines. Added 2026-11-18. Result: owner reported pass (2026-12-25)
 
 - **LEDG-72. An item tooltip that fills in late stays on screen (RV124A-BL, Tooltip minor 2 FollowGrowth).**
   `/reload` (so item data is not cached yet), `/bl show` and drag the ledger window to the bottom of the
@@ -924,19 +924,19 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   again: its bottom stays on the screen and it moves to the other side of the window if it no longer
   fits where it opened. Do the same on a session window row (`/bl session`). **Fail:** a tooltip whose
   bottom runs off the screen after it fills in, or one that ends up over the window. Added 2026-12-01.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **LEDG-73. A leave hides only the tooltip its element owns (RV124A-BL, Tooltip minor 2 HideFor).**
   `/bl show`. Sweep the pointer quickly down several History rows, then across the filter bar's buttons
   and the Insights cards and bars → each tooltip shows for the element under the pointer, and the
   tooltip of the element you moved onto is never blanked by the leave of the one you left. Leave the
   window entirely → the tooltip hides. **Fail:** a tooltip that flickers off as the pointer moves
   from one element to the next, a tooltip left up after the pointer leaves the window, or a Lua error.
-  Added 2026-12-01. Result:
+  Added 2026-12-01. Result: owner reported pass (2026-12-25)
 - **LEDG-74. The row menu stays on screen at the bottom edge (BLS-5, frame-layering-§4).** `/bl show`,
   drag the ledger window down until its bottom edge sits on the screen's bottom edge, scroll the
   History list to its end and right-click the last visible row → the whole menu, Delete included, is
   on screen (it is pushed up rather than hanging below the edge). **Fail:** any entry of the menu cut
-  off by the screen's edge. Added 2026-12-08. Result:
+  off by the screen's edge. Added 2026-12-08. Result: owner reported pass (2026-12-25)
 - **LEDG-75. The placeholders name real items of this client (TS-1).** Client: both. `/bl test` →
   every Item cell names a real item of the client, each in its own quality's color. On Retail:
   Midnight trade goods, consumables and gear first (Refulgent Copper Ore, Bright Linen, Sunfire Silk,
@@ -1035,7 +1035,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   view resets as before (it stays the view reset). Pick a suggested name → it applies at once.
   Type a search and at once `/bl disable`, then `/bl enable` and `/bl show` → the table is filtered
   by the text the box holds. **Fail:** no "x" with text in the box, an "x" on an empty box, the table lagging a second
-  pause after typing or after the click, or a Lua error. Added 2026-12-20. Result:
+  pause after typing or after the click, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 ## INS
 - **LEDG-85. A big ledger stays smooth on History (PL-R-BankLedger step 3).** Client: both. Use a
   ledger of several thousand rows (a long-played account, or `/bl test` for the sample). `/bl show`,
@@ -1045,7 +1045,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   across a daylight-saving change if the ledger has one. With the bank open, move an item → its row
   appears and the settings History tab's storage line counts it. **Fail:** a visible stall on a
   reopen or a fold, a row under the wrong day, a recorded row missing until a reload, or a Lua
-  error. Added 2026-12-20. Result:
+  error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 - **LEDG-86. Export builds a big CSV behind "Preparing…" (PL-R-BankLedger item 6).** Client: both.
   On a ledger of more than 1,000 rows, open Export, pick All Data and press **Export to CSV** → the
   button reads *Preparing…* for a moment (no freeze), then the copy window opens with every row; a
@@ -1055,13 +1055,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   the Insights tab and the bar's **Export** → the dialog reads *Export Insights*, the button *Export
   to CSV*, and no History CSV opens. A small export (Current View with a narrow filter)
   opens the copy window at once. **Fail:** a freeze on the press, a CSV missing rows, a copy window
-  after the close, the button stuck on Preparing, or a Lua error. Added 2026-12-20. Result:
+  after the close, the button stuck on Preparing, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 - **LEDG-87. Search suggestions keep up with typing (PL-R-BankLedger item 7).** Client: both. On a
   big ledger, type an item name into the search box letter by letter, then delete back → the list
   under the box follows without a stutter and still ranks the names as before. Change the Character
   filter and type again → the list offers only that character's names. Move an item at the bank,
   then type its name → it is offered. **Fail:** a stutter per key, a name from outside the filter, a
-  newly recorded item missing, or a Lua error. Added 2026-12-20. Result:
+  newly recorded item missing, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 - **LEDG-88. The Export dialog is the library's (IR-R-BankLedger, LibKa0s#159).** Client: both. On
   History press the bar's **Export** → a dialog titled *Export History* over the ledger window, centered
   on it, with a **Data set** dropdown (All Data, Current View), a **Format** dropdown offering *CSV* and
@@ -1074,7 +1074,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   before (locked: the title bar does not drag), and the skin paints it on a switch. **Fail:** a
   missing Data set or Format row, the mark away from the words, a column moved or missing, a menu
   left floating after the close, the dialog under the ledger window, or a Lua error. Added
-  2026-12-22. Result:
+  2026-12-22. Result: owner reported pass (2026-12-25)
 - **LEDG-89. A big export steps, shows its progress and cancels (IR-R-BankLedger, LibKa0s#159).**
   Client: both. On a ledger of several thousand rows open Export, All Data, CSV, press the button →
   it reads *Preparing... N% (click to cancel)* with N climbing and no freeze, then the copy window
@@ -1085,7 +1085,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   (briefly Preparing when its summary is not cached). Start one in combat → it still completes
   with no error. Supersedes LEDG-86's "a second press does nothing": a press on Preparing now
   cancels. **Fail:** a freeze before the copy window, a copy window after a cancel or close, the
-  button stuck on Preparing, a missing row, or a Lua error. Added 2026-12-22. Result:
+  button stuck on Preparing, a missing row, or a Lua error. Added 2026-12-22. Result: owner reported pass (2026-12-25)
 - **LEDG-90. Titles and settings pages after LibKa0s v1.138.0 (IR-R-BankLedger, #140, #160).**
   Client: both. Shrink the ledger window to its minimum and fold it; open the session window
   (`/bl session`), the Export dialog, the sim panel (`/bl sim`) and the debug console → every
@@ -1094,7 +1094,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   In the settings, switch between General's tabs, the Window tab and Profiles, change profile and
   switch the skin → each page redraws with its current values, nothing stale and nothing blank.
   **Fail:** a clipped or overlapping title, a page showing another profile's or skin's values, a
-  blank page, or a Lua error. Added 2026-12-22. Result:
+  blank page, or a Lua error. Added 2026-12-22. Result: owner reported pass (2026-12-25)
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
   (date range, busiest day). Hover each → what it counts. No value or biggest-move card. Result: pass (owner-marked 2026-10-10)
@@ -1147,26 +1147,26 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 - **INS-19. Every chart shape after the move (FX-BL-SIZE).** In test mode open Insights → the bars, the
   stacked bars, the back-to-back companions with their legends, the Day and Hour strips and the Top
   Of The List panels all draw as INS-11 to INS-13 describe, and hovering one of each shows its tip.
-  **Fail:** a Lua error, or a section that draws empty or misplaced. Result:
+  **Fail:** a Lua error, or a section that draws empty or misplaced. Result: owner reported pass (2026-12-25)
 - **INS-20. Every Insights tip opens beside the window (AD-92-BL, LibKa0s#92).** In test mode open
   Insights with the window in the middle of the screen. Hover a card, a bar, one side of a split bar,
   a stacked segment, a Day strip column, a Top Of The List row and a legend swatch in turn → each
   tip opens just right of the ledger window, its top level with what you hover, and stays put while
   the mouse moves over that element. Drag the window to the right edge of the screen → the tips open
   left of it. **Fail:** a tip that follows the cursor, a tip over the charts, or lost text. Added
-  2026-11-18. Result:
+  2026-11-18. Result: owner reported pass (2026-12-25)
 - **INS-21. Insights shows a loading state while a big pass runs (PL-R-BankLedger item 4).** Client:
   both. On a ledger of more than 3,000 rows (`/bl test` is smaller, so use a real one), switch to
   Insights → the tab answers at once with a loading indicator at the top of the pane, and the cards
   and charts arrive a moment later with the footer's count; no freeze on the click. Switch back to
   History and to Insights again → the charts paint at once (kept). Change a filter on Insights → the
   loading indicator shows again, then the new figures. **Fail:** a freeze on the switch, an indicator
-  that never goes, stale figures after the filter, or a Lua error. Added 2026-12-20. Result:
+  that never goes, stale figures after the filter, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 - **INS-22. Leaving Insights mid-pass drops it (PL-R-BankLedger item 4).** Client: both. On the same
   big ledger, switch to Insights and at once back to History, or close the window → nothing paints
   later and no error appears. Reopen on Insights → the pass starts again and lands. Enter combat
   while the indicator shows → it holds and finishes after combat. **Fail:** charts drawn on History,
-  a pass that never finishes, or a Lua error. Added 2026-12-20. Result:
+  a pass that never finishes, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 
 ## FILT
 
@@ -1268,19 +1268,19 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   bank` and let it reach the bank's open → the cyan strip spans the session window's full width
   inside its edge, flush under the title bar (it used to sit a few pixels in from each side and 2 px
   down), and the column header and rows start just below it. After the stop the rows move back up.
-  **Fail:** a gap or side inset around the strip, or rows under it. Added 2026-11-17. Result:
+  **Fail:** a gap or side inset around the strip, or rows under it. Added 2026-11-17. Result: owner reported pass (2026-12-25)
 - **SESS-17. The session window's settings mark (AD-86-BL, LibKa0s#86).** `/bl session` → the
   title bar carries a gear left of the ×, like the ledger window's. Hover the gear → orange and
   "Open settings" above it; leave → gray. Click it → the Settings panel opens on Ka0s Bank Ledger,
   over the session window, which stays open. **Fail:** no gear, a gear that opens nothing, the panel
-  under the window, or a Lua error. Added 2026-11-17. Result:
+  under the window, or a Lua error. Added 2026-11-17. Result: owner reported pass (2026-12-25)
 - **SESS-18. The session window's tooltips (AD-92-BL, LibKa0s#92).** `/bl sim start bank` and let it
   record rows. Hover a session row → the item's tooltip opens just right of the session window, top
   level with the row; a gold row's the same. Hover a column header → its tooltip in the same place.
   Hover the cyan strip → the Simulation tooltip is centered above the strip. Drag the session window
   to the right edge of the screen and hover a row again → it opens left of the window. `/bl sim
   stop`. **Fail:** a tooltip over the rows, off a corner or under the cursor, or lost lines. Added
-  2026-11-18. Result:
+  2026-11-18. Result: owner reported pass (2026-12-25)
 - **SESS-19. The preview session says it is a sample (TS-5).** Client: both. Away from a bank,
   `/bl session` → the window opens on its sample rows with an amber strip directly under the title
   bar saying `SAMPLE: a placeholder banking session, not a real visit.`, and the rows start below it.
@@ -1360,7 +1360,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   border with a 1px light-gray line inside, a gold title, no line under the title band), with a smaller close
   control, 18×18 on a 30px title bar (26px before LibKa0s v1.85.0), drawn as the outlined × mark. That
   size is the library's, not drift. The console's gray divider under the title went with LibKa0s R4-SEP
-  (R4-RV2); the rule above its status line stays. Re-opened 2026-11-03 for R4-RV2. Result:
+  (R4-RV2); the rule above its status line stays. Re-opened 2026-11-03 for R4-RV2. Result: owner reported pass (2026-12-25)
 - **DIAG-8. Three title-bar marks.** Right to left: close, clear, copy, one size and pitch, gray at rest
   and brighter under the pointer, the art every Ka0s window uses. **Fail:** the words `Copy` and
   `Clear`, or a thin multiplication sign for close: `core/DebugLogSetup.lua` stopped passing
@@ -1375,13 +1375,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 - **DIAG-11. One console look.** Open another Ka0s addon's console beside this one → apart from the
   titles, indistinguishable: border, inner line, gold title, no line under the title, the same three marks in order. A
   difference is fixed in `../LibKa0s`, never in `libs/`. Re-opened 2026-11-03 for R4-RV2 (the divider
-  under the title went with LibKa0s R4-SEP). Result:
+  under the title went with LibKa0s R4-SEP). Result: owner reported pass (2026-12-25)
 - **DIAG-12. The addon's own dumps.** With logging off and the console closed, `/bl debug scan` at a
   bank, then `/bl debug panel` after opening `/bl config` once → both open the console and write their
   lines anyway, each under a `/bl debug scan` or `/bl debug panel` header, tagged `[Scan]` and
   `[Panel]`; the scan ends with the `events registered` / `events UNAVAILABLE` pair
   ([debug.md](debug.md)). An empty console means a dump went through the gated sink. Re-opened
-  2026-11-18 for AD-79-BL (the dumps moved onto `D:Report`). Result:
+  2026-11-18 for AD-79-BL (the dumps moved onto `D:Report`). Result: owner reported pass (2026-12-25)
 - **DIAG-13. The report appends with logging off.** `/bl debug on`, move something, `/bl debug off`,
   then `/bl diagnostics` at the open bank → the `[Move]` lines sit above a `[Diag] ==== Ka0s Bank Ledger
   diagnostics begin ====` line and the report is complete, although logging was off when it ran (the
@@ -1465,13 +1465,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   login (holds: disabled)` line. Re-tick Enable Bank Ledger. Result: pass (owner-marked 2026-10-10)
 - **DIAG-32. The identity header names Charts (LibKa0s v1.84.0).** `/bl debug`, click Diagnostics
   → the library line of the identity header lists Charts between Toast and Media, and no module
-  on it reads missing. Fail: no Charts, or a module reported missing. Result:
+  on it reads missing. Fail: no Charts, or a module reported missing. Result: owner reported pass (2026-12-25)
 - **DIAG-33. A report prints one chat pointer (AD-79-BL, LibKa0s#79).** With the console closed,
   `/bl debug scan` → chat shows exactly one new line, `debug scan: N lines written to the debug
   console. Use Copy to share it.`, the console opens, and its last N lines are the header and the
   scan. Copy pastes them with no `|c` color codes. `/bl session` and `/bl list` still answer in chat
   and open nothing. **Fail:** the scan in chat, a second chat line, the console staying shut, or N
-  not matching the lines written. Result:
+  not matching the lines written. Result: owner reported pass (2026-12-25)
 - **DIAG-34. The debug console folds to its title bar (LibKa0s v1.133.0, LK-139).** `/bl debug` →
   the console's title bar reads Copy, Clear, a minimize mark, the gear and the close, each in its own
   art (no blank square, no `-` or `+` text in place of the mark). Click the minimize mark → the
@@ -1493,7 +1493,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   where one ran long. `/bl diagnostics` → the report ends with a *timing* section listing each label
   with its count. With logging on, a frame over 100 ms adds a *long frame* line naming the last
   timed open; with logging off nothing is written. **Fail:** a missing line
-  or section, lines written with logging off, or a Lua error. Added 2026-12-20. Result:
+  or section, lines written with logging off, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 
 ## SIM
 
@@ -1531,13 +1531,13 @@ failure.
   in paladin pink (`Mockshield` in warrior tan when you are a paladin), a class color that is not
   yours (procedure amended for the shared sample characters, AD-87-BL, 2026-11-18). `/bl sim stop`.
   **Fail:** the deposit row appearing before the delay, a doubled row, the alt's rows under your name,
-  or `Simbanker`. Result:
+  or `Simbanker`. Result: owner reported pass (2026-12-25)
 - **SIM-4. The guild bank (SM-BL-21).** On a guilded character, `/bl sim start guild` and step
   through. The first step (guild data arriving while you are away) → no row and no session window.
   The rest → three Guild Bank rows (an item withdrawal, an item deposit and a gold withdrawal)
   carrying your guild's name. Repeat on an unguilded character → the same three rows carrying
   `Sample Company` (amended for AD-87-BL, 2026-11-18, was `Simulated Guild`). **Fail:** a row from
-  the first step, or a guild row with no guild name. Result:
+  the first step, or a guild row with no guild name. Result: owner reported pass (2026-12-25)
 - **SIM-5. A one-sided visit records nothing (SM-BL-22).** `/bl debug on`, `/bl sim start onesided`,
   run it all → no row in History or the session window, and the console has a `[Store]` line ending
   `closed, held change dropped` when the simulated bank closes. `/bl sim stop`, `/bl debug off`.
@@ -1720,7 +1720,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   edge or spacing, a string still in Friz Quadrata, text clipped or overlapping because the face is
   wider, or a bar of data still flat. Re-opened 2026-10-30 for LibKa0s v1.82.0 (the face is Prototype)
   and 2026-10-31 for LibKa0s v1.83.0 (no outline by default), and 2026-11-01 for the look changes above
-  (FS-BL-FIX), and 2026-11-03 for Ka0s Default's gold title band (R4-RV2). Result:
+  (FS-BL-FIX), and 2026-11-03 for Ka0s Default's gold title band (R4-RV2). Result: owner reported pass (2026-12-25)
 - **SKIN-2. The Skin tab (BL-01).** General → the strip reads Master controls · Capture · Filters ·
   Interface · History · **Skin** · Keybindings. Open **Skin** → **Skin source**, the nine skins with
   their swatches under **Look** (the note that skins change every visual element leads it), **Font and
@@ -1739,7 +1739,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   repaint, and text stays readable. Switch to Insights and repeat for a few skins → the cards, panels,
   headings, rules, bars, tracks, axes and legend repaint. Do the same with the session window open
   (`/bl session`). **Fail:** a surface that keeps the old skin until `/reload`. Re-opened 2026-11-03
-  for R4-SEP: neither window has a divider under its title any more (SKIN-43). Result:
+  for R4-SEP: neither window has a divider under its title any more (SKIN-43). Result: owner reported pass (2026-12-25)
 - **SKIN-4. The close control (BL-02, rewritten for BL-A1).** Under **Ka0s Default** hover the close
   control on the ledger window, the session window and the Export modal → the skin's gray at rest and
   **red** on hover, the same as the copy window's and the debug console's library close control. Under
@@ -1857,7 +1857,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   previewed skin, and the picker stays above it, clickable. In combat press the eye → test mode's own
   refusal prints and nothing opens. **Fail:** the ledger window covering the picker, or the preview
   lost. Since R6-PV the picker enters test mode at show and the eye toggles it, so the first press
-  turns test mode off: SKIN-48 is the check now, and this one's pass mark came off. Result:
+  turns test mode off: SKIN-48 is the check now, and this one's pass mark came off. Result: owner reported pass (2026-12-25)
 - **SKIN-22. The picker's gear (BL-04).** On a fresh profile preview **Obsidian** and press the gear →
   the settings panel opens on **General** with **Skin** selected, showing Obsidian, and the picker
   closes; `/reload` keeps Obsidian. Result: pass (owner-marked 2026-10-30)
@@ -1937,7 +1937,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   previewing live → **Apply** saves all four, and `/reload` keeps them. Open it again, change them and
   close the window → they go back. With another Ka0s addon that uses skins loaded, **Apply to all Ka0s
   addons** carries them to it. **Fail:** a row missing, a change that does not preview, a change Apply
-  drops, or one that survives closing the window. Result:
+  drops, or one that survives closing the window. Result: owner reported pass (2026-12-25)
 - **SKIN-34. The skin paints the media rows (LibKa0s v1.84.0, the one media picker).** Bank Ledger's
   panel has no border row; its two media rows are **Font** and **Texture** on the Skin tab. Under a
   non-default skin, open each one's dropdown → the closed bar and the pull-out wear the skin like the
@@ -1945,7 +1945,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   in its row. Pick an entry → it is stored and takes effect as in SKIN-10 and SKIN-11. Repeat with
   another addon that loads AceGUI-3.0-SharedMediaWidgets enabled → the same picker, not the stock
   LSM30 look. **Fail:** a stock-looking bar or pull-out, a row that does not line up, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-35. The ledger tabs and footer are the skin's (FS-BL-FIX, cause A1).** Under **Ka0s Default**
   `/bl show` → History and Insights each have a dark backing, the active one in gold with a gold
   underline across the whole tab, the other in gray, and a faint rule under the strip. Click between
@@ -1978,7 +1978,7 @@ describes what you see, apart from the changes SKIN-1 lists.
 - **SKIN-39. The sort arrow's own color (SF-FIX, not run).** Under a skin whose sort arrow differs from its header text (Obsidian), the History table's sort arrows wear that arrow color, and the group expanders keep the icon arrow color. Result: Passed (owner, 2026-11-02)
 - **SKIN-40. A stored Font override of the deleted Friz lands on Ka0s Ubuntu (R3-FRIZ, not run).** Before you update, set the Skin tab's **Font** to *Ka0s Friz Quadrata TT* and log out. Install the re-vendored build and fully restart the client (a new font file) → the ledger window draws in Ubuntu and the Font row reads *Ka0s Ubuntu* (schema v6 moves the stored override, R3-FRIZ). **Fail:** the window on the game's default face, or the row still naming Ka0s Friz Quadrata TT. Result: not run
 - **SKIN-41. A picker's list closes on a click outside it (R4-RV, LibKa0s R4-L1).** Open the settings panel on the Skin tab and open the **Font** picker's list, then click an empty part of the page beside it → the list closes. Open it again and click another dropdown on the page → the first list closes and the second opens. Open the **Texture** picker and click inside its list, on its scrollbar or on the dropdown itself → it stays open or toggles as before. **Fail:** a list that stays open after a click elsewhere on the page, or a click inside the list that closes it without a pick.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-42. Ka0s Default's gold title band (R4-RV2, LibKa0s R4-L2 and R4-SEP).** Under Ka0s Default open the
   ledger window, the session window (`/bl session`), the Export modal and its copy window, and the debug console
   (`/bl debug`) with its Copy box → each title band is a dark gold gradient, lighter at the top and darker at
@@ -1986,7 +1986,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   debug console and its Copy box have no line under the title band; the rule above the console's status
   line stays. Pick Obsidian, then Ka0s Default again → the bands follow with no reload. **Fail:** a
   near-black or flat band under Ka0s Default, a gray line under the console's title, or a title hard to read.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-43. No line under any window's title (R4-SEP).** Open the ledger window (`/bl show`), the session
   window (`/bl session`), the Export modal and its copy window, the debug console (`/bl debug`) and its Copy
   box, the simulation panel (`/bl sim`) and the skin picker (`/bl skin`) → none has a line under its title
@@ -1994,14 +1994,14 @@ describes what you see, apart from the changes SKIN-1 lists.
   window's tabs still sit where they did, with their rule under the tab strip, and Insights' section
   dividers and chart axes stay. Repeat under Obsidian and WoW Default. **Fail:** a gray or colored 1px line
   under any title band, the tab strip moved up or down, or the rule under the tabs gone.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-44. The HUD icon edge leaves the windows alone (R4-RV3, LibKa0s R4-L4).** Install the re-vendored
   build and `/reload` under Ka0s Default → no Lua error, and the ledger window (`/bl show`), the session window
   (`/bl session`), the settings panel (`/bl config`) and the debug console (`/bl debug`) look exactly as they did
   on the R4-RV2 build. R4-L4 changes only icons a HUD edges through `S.IconBorder` with `hud = true`, and Bank
   Ledger has no HUD and no `S.IconBorder` caller, so nothing here moves. Switch to Obsidian and back → the same.
   **Fail:** a Lua error naming `SkinPaintControls.lua`, or any window's edge, title band or rows changed.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-45. The round 5 library: a darker band, and the skin list closes on an outside press (R5-RV, LibKa0s
   R5-L1 to R5-L5).** Install the re-vendored build and `/reload` under Ka0s Default → no Lua error. Open the
   ledger window (`/bl show`), the session window (`/bl session`), the Export modal and its copy window, the
@@ -2014,7 +2014,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   Obsidian and back → the same. **Fail:** a Lua error naming `SkinPaint.lua`, `SkinPaintExtras.lua` or
   `OptionsSkinPicker.lua`, two bands on one window, a body-color strip between the edge and the band, a title
   above or below the close button's middle, or a skin list that stays open after a press outside it.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-46. Each window's header sits on its band (R5-WIN).** Under Ka0s Default open the ledger window
   (`/bl show`), the session window (`/bl session`) and the Export modal (the ledger's **Export** button) →
   each title band starts right inside the window's edge, with no strip of body color above it or at its
@@ -2026,14 +2026,14 @@ describes what you see, apart from the changes SKIN-1 lists.
   centered along the band and on its middle. Back to Ka0s Default → as before. **Fail:** a strip of body
   color between the edge and the band, the band overlapping the edge, a title or close above or below the
   band's middle, or, under Ka0s Default, the tab strip, filter bar or export form moved.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-47. The round 6 library's picker loads (R6-RV, LibKa0s R6-L1).** Install the re-vendored build and
   `/reload` → no Lua error. Run `/bl skin` → the skin picker opens, with the eye beside the gear. Pick
   **Obsidian** → the addon repaints; press the close control → Ka0s Default comes back. Run `/bl skin`
   again, pick Obsidian and press **Apply** → Obsidian stays; set it back to Ka0s Default the same way.
   **Fail:** a Lua error naming `OptionsSkinPicker.lua`, no eye, or a pick that does not preview or save as
   SKIN-19 to SKIN-23 describe. The eye's own behavior is SKIN-48.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-48. The picker's preview: `/bl test` mode (R6-PV, LibKa0s R6-L1).** `/bl skin` with the ledger
   window closed and test mode off → test mode turns on: the ledger window opens with the sample rows
   and the amber test strip, the picker stays in front of it, and the eye is lit; hover the eye → its
@@ -2053,7 +2053,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   leaves test mode off, an eye that only turns test mode on, a close that leaves test mode on or the
   sample window open, a window you opened that the picker closes, or the ledger window covering the
   picker.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-49. The Minimum quality labels follow a skinned settings page (SD-SK-BL.2).** On the Skin
   tab untick *Ignore settings panel*, pick the EllesmereUI source (or any skin whose quality colors
   differ from the client's), then General → Capture → open *Minimum quality* → Uncommon, Rare and Epic
@@ -2137,7 +2137,7 @@ on the library; the thirteen seams (`core/CoreSetup.lua`, `core/DebugLogSetup.lu
   title badge, all in the game's own fonts, the close control gray at rest and red on hover (BL-A1);
   no skin picker opens. **Fail:** a Lua error naming
   `core/SkinSetup.lua` or `NS.Skin`, a window with no edge, or white text where gold was. Re-opened 2026-11-03 for R4-SEP (the gray divider under
-  the title is gone). Result:
+  the title is gone). Result: owner reported pass (2026-12-25)
 - **DEGRADED-16. The tabs without the skin engine (FS-BL-FIX).** With no library the ledger window
   does not build its filter bar's controls, but its tabs do → the active tab's label is gold over a
   2px gold underline, the other is gray, with no backing and no footer band, and clicking moves both.
@@ -2145,7 +2145,7 @@ on the library; the thirteen seams (`core/CoreSetup.lua`, `core/DebugLogSetup.lu
 - **DEGRADED-17. A report without the library goes to chat (AD-79-BL).** With `libs/LibKa0s` renamed
   aside, `/bl debug scan` → the scan's lines print in chat, one per line, with no "lines written to
   the debug console" pointer after them. **Fail:** nothing printed, only the "debug console window is
-  unavailable" line, or a Lua error. Result:
+  unavailable" line, or a Lua error. Result: owner reported pass (2026-12-25)
 
 - **DEGRADED-18. The fallback grip follows Lock frame (R8B-GRIP).** Run on Retail and on WoW Forever.
   With `libs/LibKa0s` renamed aside, `/bl show` → the fallback grip is in the corner. `/bl lock` → it is
@@ -2615,3 +2615,11 @@ combat) and LEDG-90 (titles unclipped and settings pages redrawn after v1.138.0'
 Bank Ledger draws no game icon art (its only inline art is the round class circles, exempt under
 skinning-§11, and the collection's own marks), so the 0.08 icon crop changes nothing here and has no
 check.
+
+## Release load check
+
+- **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
+  (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
+  Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
+  any Lua error naming this addon or LibKa0s, at login or after the reload.
+  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
