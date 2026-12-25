@@ -135,8 +135,8 @@ passes. Figures are the default profile's, offline, before and after (the audit'
 
 In game, the debug console writes a `[TIMING]` line for each window open (ledger, session, export),
 the Export button's build (`export csv`) and each tab switch, with its parts and how the heap
-moved, and `/bl diagnostics` ends with a `timing` section of the session's counts. With logging on, a frame over 100 ms writes a long-frame
-line naming the last timed open. That watch is the library's one `OnUpdate`, set only while logging
+moved, and `/bl diagnostics` ends with a `timing` section of the session's counts. With logging
+on, a frame over 100 ms writes a long-frame line naming the last timed open. That watch is the library's one `OnUpdate`, set only while logging
 is on: it reads a clock and does no work, so it does not end the exemption below. The Stepper's
 timers are `C_Timer` one-shots that pause in combat. The login retention pass (PruneOld, then the
 backfill) waits for combat to end.
