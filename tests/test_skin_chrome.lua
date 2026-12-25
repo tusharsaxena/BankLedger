@@ -66,13 +66,26 @@ test("skin chrome: selecting a tab moves the skin's selection, and a switch repa
   ns.Browser:SelectTab("History")
 end)
 
-test("skin chrome: the tab strip sits on the skin's tab.rule", function()
-  local ns, m = fresh()
+-- red under: any skin divider hung from the strip, whatever field (or none) holds it.
+test("skin chrome: no line is drawn under the tab strip", function()
+  local ns, m, Skin = fresh()
   ns.Browser:Show()
-  local rule = ns.Browser:GetWindow().tabRule
-  assertTrue(rule ~= nil, "no rule under the tab strip")
-  local rec = m.LibStub("LibKa0s-Skin-1.0").painted[rule]
-  assertEqual(rgb(m.__paint(rec.regions.line).color), tok(ns, "tab.rule"))
+  local strip = ns.Browser:GetWindow().tabStrip
+  local function lines()
+    local n = 0
+    for target, rec in pairs(Skin.painted) do
+      if rec.owner == OWNER and rec.calls.Divider then
+        local _, rel = target:GetPoint(1)
+        if target == strip or rel == strip then n = n + 1 end
+      end
+    end
+    return n
+  end
+  assertEqual(lines(), 0, "a line under the tabs")
+  ns.Browser:SelectTab("Insights")
+  switch(m, Skin, "obsidian")
+  assertEqual(lines(), 0, "a line under the tabs on Insights, in another skin")
+  ns.Browser:SelectTab("History")
 end)
 
 -- ── the footer (A1; the library's W.Footer since AD-89-BL) ───────────────────────────────────
@@ -278,8 +291,7 @@ end)
 
 -- The owner's round 4 sign-off: no window has a line under its title band, as the Skin Tester's
 -- showroom. Each window keeps its 1px `dividerBar` frame, because the ledger's tab strip anchors to
--- it, but nothing is drawn on it: no S.Divider call, so no rule texture. The rule under the tabs
--- (`tabRule`) is a body rule and stays.
+-- it, but nothing is drawn on it: no S.Divider call, so no rule texture.
 local function watchDividers(ns)
   local seen, real = {}, ns.Skin.Divider
   ns.Skin.Divider = function(target, opts)
@@ -309,7 +321,6 @@ test("skin chrome: no window draws a line under its title band (R4-SEP)", functi
   assertEqual(headerLines(ns, Skin, seen), "", "a window with a line under its title")
   local win = ns.Browser:GetWindow()
   assertEqual(select(2, win.tabStrip:GetPoint(1)), win.dividerBar, "the tab strip still hangs from it")
-  assertTrue(seen[win.tabRule] == true, "the rule under the tabs is a body rule and stays")
   ns.SessionWindow:Hide()
 end)
 

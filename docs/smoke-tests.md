@@ -1708,7 +1708,7 @@ describes what you see, apart from the changes SKIN-1 lists.
   rows a faint header band (DECISIONS BankLedger D6); the close control wears the skin's gray at rest
   and red on hover, no longer 0.85 and your class color (SKIN-4, BL-A1). Since the full skinning run
   (FS-BL-FIX, LibKa0s v1.85.0) the ledger tabs wear the skin's tab, with a dark backing, a full-width
-  gold underline on the active one and a faint rule under the strip (SKIN-35); the footer sat on a
+  gold underline on the active one and no line under the strip (SKIN-35); the footer sat on a
   dark band (SKIN-35) until AD-89-BL (2026-11-17) made it the library's unfilled footer; the Export modal's title bar is 30 high, not 26 (SKIN-36); and every scroll bar's
   up and down buttons are the Ka0s chevrons. Since LibKa0s v1.81.0
   (BL-RV of the skin library follow-ups) the library's own strings read in Ka0s Default's face too: the
@@ -1948,14 +1948,15 @@ describes what you see, apart from the changes SKIN-1 lists.
   Result: owner reported pass (2026-12-25)
 - **SKIN-35. The ledger tabs and footer are the skin's (FS-BL-FIX, cause A1).** Under **Ka0s Default**
   `/bl show` → History and Insights each have a dark backing, the active one in gold with a gold
-  underline across the whole tab, the other in gray, and a faint rule under the strip. Click between
+  underline across the whole tab, the other in gray, and no line under the strip. Click between
   them → the backing, label and underline move at once. The footer's `Showing n of N` and `Database ~`
   sit on the library's footer (no band since AD-89-BL, 2026-11-17: a hairline along its top, both
   lines muted gray, the panes ending above it), with the size text clear of the grip and the grip
   still draggable. Switch through the other skins with the window open, no reload → the tabs, the
   hairline and both lines repaint from each skin. **Fail:** a label or underline left in the old
-  skin's color, a filled band, a hairline overlapping a table row, or a dead grip.
-  Result: owed (procedure amended for the library footer, AD-89-BL, 2026-11-17; last pass owner, 2026-11-02)
+  skin's color, a line under the tabs, a filled band, a hairline overlapping a table row, or a dead grip.
+  Result: owed (procedure amended for the library footer, AD-89-BL, 2026-11-17, and for no line under the
+  tabs, 2026-12-26; last pass owner, 2026-11-02)
 - **SKIN-36. One title bar shape (FS-BL-FIX, cause L9).** Open the ledger window, the session window,
   and the Export modal with its Data set dropdown → all three title bars are 30 high with a centered
   title and an unclipped close control, and the modal's dropdown still clears its bar. The debug
@@ -1991,10 +1992,10 @@ describes what you see, apart from the changes SKIN-1 lists.
   window (`/bl session`), the Export modal and its copy window, the debug console (`/bl debug`) and its Copy
   box, the simulation panel (`/bl sim`) and the skin picker (`/bl skin`) → none has a line under its title
   band: the band meets the body directly, like the Skin Tester's showroom (`/skintester`). The ledger
-  window's tabs still sit where they did, with their rule under the tab strip, and Insights' section
+  window's tabs still sit where they did, with no line under the tab strip either, and Insights' section
   dividers and chart axes stay. Repeat under Obsidian and WoW Default. **Fail:** a gray or colored 1px line
-  under any title band, the tab strip moved up or down, or the rule under the tabs gone.
-  Result: owner reported pass (2026-12-25)
+  under any title band or under the tabs, or the tab strip moved up or down.
+  Result: owed (procedure amended for no line under the tabs, 2026-12-26; last pass owner, 2026-12-25)
 - **SKIN-44. The HUD icon edge leaves the windows alone (R4-RV3, LibKa0s R4-L4).** Install the re-vendored
   build and `/reload` under Ka0s Default → no Lua error, and the ledger window (`/bl show`), the session window
   (`/bl session`), the settings panel (`/bl config`) and the debug console (`/bl debug`) look exactly as they did
@@ -2615,6 +2616,9 @@ combat) and LEDG-90 (titles unclipped and settings pages redrawn after v1.138.0'
 Bank Ledger draws no game icon art (its only inline art is the round class circles, exempt under
 skinning-§11, and the collection's own marks), so the 0.08 icon crop changes nothing here and has no
 check.
+
+Amended 2026-12-26, awaiting the owner on both clients: SKIN-35 and SKIN-43 now expect no line under
+the ledger window's tabs (the owner's ruling of that day; standalone-windows).
 
 ## Release load check
 
