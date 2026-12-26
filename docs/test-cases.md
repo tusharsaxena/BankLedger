@@ -1941,7 +1941,7 @@ Total.
 
 - skin chrome: the ledger tabs are the skin's Tab, with the active one selected
 - skin chrome: selecting a tab moves the skin's selection, and a switch repaints it
-- skin chrome: the tab strip sits on the skin's tab.rule
+- skin chrome: no line is drawn under the tab strip
 - skin chrome: the ledger footer is the library's, unfilled, and its hairline and lines follow a switch
 - skin chrome: both windows' grips name this addon as the skin owner
 - skin chrome: sort arrows take list.header.arrow (SF-L2), not icon.arrow
@@ -2197,7 +2197,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (97)
+### test_skin_switch.lua (95)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -2219,8 +2219,6 @@ Total.
 - skin switch: the session window's folded mode word changes with the Scope ignored
 - skin switch: a ledger tab changes
 - skin switch: a ledger tab changes with the Scope ignored
-- skin switch: the rule under the tabs changes
-- skin switch: the rule under the tabs changes with the Scope ignored
 - skin switch: the footer's hairline changes
 - skin switch: the footer's hairline changes with the Scope ignored
 - skin switch: the footer's text changes
@@ -2408,9 +2406,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 97 |
+| test_skin_switch.lua | 95 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2020** |
+| **Total** | **2018** |
