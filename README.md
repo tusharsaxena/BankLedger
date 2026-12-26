@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2018%2F2018_passing-green)
 
-![Bank Ledger: A passbook for your banks](https://media.forgecdn.net/attachments/2383/607/bankledger-showcase-gif.gif)
+![Bank Ledger: A passbook for your banks](https://media.forgecdn.net/attachments/2505/142/bankledger-showcase-webp.webp)
 
 Bank Ledger is a passbook for your banks. Put something in or take something out, at your own
 bank, the warband bank (Retail only) or the guild bank, and it writes a line: what moved, which way,
@@ -26,23 +26,23 @@ Supports Retail and WoW Forever.
 
 **_Every deposit, every withdrawal_**
 
-![Every deposit, every withdrawal](https://media.forgecdn.net/attachments/2383/608/bankledger-showcase-01-jpg.jpg)
+![Every deposit, every withdrawal](https://media.forgecdn.net/attachments/2505/143/bankledger-showcase-01-jpg.jpg)
 
 **_Find any move in seconds_**
 
-![Find any move in seconds](https://media.forgecdn.net/attachments/2383/609/bankledger-showcase-02-jpg.jpg)
+![Find any move in seconds](https://media.forgecdn.net/attachments/2505/144/bankledger-showcase-02-jpg.jpg)
 
 **_Your banking in numbers_**
 
-![Your banking in numbers](https://media.forgecdn.net/attachments/2383/610/bankledger-showcase-03-jpg.jpg)
+![Your banking in numbers](https://media.forgecdn.net/attachments/2505/145/bankledger-showcase-03-jpg.jpg)
 
 **_Watch it write as you bank_**
 
-![Watch it write as you bank](https://media.forgecdn.net/attachments/2383/611/bankledger-showcase-04-jpg.jpg)
+![Watch it write as you bank](https://media.forgecdn.net/attachments/2505/146/bankledger-showcase-04-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2383/612/bankledger-showcase-05-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/147/bankledger-showcase-05-jpg.jpg)
 
 ## Usage
 
