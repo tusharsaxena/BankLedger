@@ -1,7 +1,7 @@
 # BankLedger: version proposal, 2026-12-26
 
 - Base: 2.1.0 (TOC `## Version:` at 2.1.0-release)
-- Proposed: **2.1.1** (patch). The owner confirms it.
+- Proposed: **2.1.1** (patch), the version the bump 89677ba "Release 2.1.1" wrote. The owner confirmed it (go-ahead of 2026-12-26).
 - Helper's proposal: minor 2.2.0, set by 15a605b "README: Usage in feature sub-sections (documentation-§1 item 5)"
 - Flags (default keys removed): none
 
@@ -11,7 +11,7 @@
 - 1552630 "IR-R-BankLedger: #159: export onto the library ExportWindow and stepped job": patch (refactor/perf; chat and memory options not opted in)
 - 0ecf632 "PL-R-BankLedger: COMBAT (item 9): the login retention pass waits for combat to end": patch (fix)
 - 98fe41c "PRR2-LK: re-vendor LibKa0s v1.142.0": patch (re-vendor)
-- Since this morning's run: 634626b (README wording, patch), 834b3cb, 71460a1, 157caf0 (docs only, none)
+- Since the first run of the day: 634626b (README wording, patch), 834b3cb, 71460a1, 157caf0 (docs only, none), 89677ba (the bump: version strings, the 2.1.1 row, the release bundle: none)
 
 ## Level changed from the commit words
 
@@ -19,6 +19,11 @@ Lowered from the helper's minor: 15a605b "README: Usage in feature sub-sections"
 
 ## Every commit since 2.1.0-release, as the helper ranked it
 
+- 89677ba65a Release 2.1.1 — helper: patch (player files changed, nothing new named)
+- 157caf05a1 REL: doc drift (B13): Documentation map names the pre-release record — helper: none (touches only paths .pkgmeta ignores)
+- 71460a151e TS3: test/sim re-look 2026-12-26 (bundle and rulings) — helper: none (touches only paths .pkgmeta ignores)
+- 834b3cbc4c REL: quirks catalogs restamped to standard v2.142.0 (releasing-§2.B3, B6) — helper: none (touches only paths .pkgmeta ignores)
+- 634626b17c REL: release blocker fixes (README names /bl config) — helper: patch (reads as a fix, re-vendor or wording change)
 - 15a605b975 README: Usage in feature sub-sections (documentation-§1 item 5) — helper: minor (reads as something new a player can use)
 - e8fb3e45e7 SD-FIN-10: review fixes (performance.md rewrap) — helper: none (touches only paths .pkgmeta ignores)
 - 1cbe18e957 SD-FIN-10: held items applied (tab-count comments, export csv timing, icon roster) — helper: patch (player files changed, nothing new named)

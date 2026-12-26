@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/BankLedger",
   "addon": "BankLedger",
-  "head": "157caf05a1764d0a6a63bbe51a75ae6b5e9fa828",
+  "head": "89677ba65a5576c9cb54da8bcddc2e4adb74ff53",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,11 +11,9 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
-    "ahead": 1,
+    "ahead": 0,
     "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
@@ -26,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 47,
+  "commits_since_tag": 48,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 418,
@@ -306,10 +304,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.1.1",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.1.1",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -324,6 +322,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "89677ba65a",
+        "subject": "Release 2.1.1",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "157caf05a1",
         "subject": "REL: doc drift (B13): Documentation map names the pre-release record",
@@ -665,6 +669,13 @@
       },
       {
         "path": "core/MediaSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Namespace.lua",
         "vendored": false,
         "debug_named": false,
         "markers_in_diff": [],
@@ -1190,7 +1201,8 @@
     },
     "files_changed": [
       "core/Database.lua",
-      "core/DatabaseStats.lua"
+      "core/DatabaseStats.lua",
+      "core/Namespace.lua"
     ],
     "evidence": [],
     "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
@@ -1198,6 +1210,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
+      {
+        "sha": "89677ba65a",
+        "date": "2026-12-26",
+        "subject": "Release 2.1.1"
+      },
       {
         "sha": "634626b17c",
         "date": "2026-12-26",
@@ -1359,6 +1376,7 @@
       "media/logos/*.jpg"
     ],
     "player_files_changed": [
+      "BankLedger.toc",
       "README.md",
       "core/BankLedger.lua",
       "core/CoreSetup.lua",
@@ -1367,6 +1385,7 @@
       "core/DebugLogSetup.lua",
       "core/LauncherSetup.lua",
       "core/MediaSetup.lua",
+      "core/Namespace.lua",
       "core/State.lua",
       "core/Util.lua",
       "libs/LibKa0s/Callout.lua",

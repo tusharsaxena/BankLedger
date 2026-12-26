@@ -1,27 +1,27 @@
 # BankLedger: pre-release checklist, 2026-12-26 (standard v2.142.0)
 
-Last release: 2.1.0-release (2026-12-17), 47 commits since. HEAD 157caf0 on master.
+Last release: 2.1.0-release (2026-12-17), 48 commits since. HEAD 89677ba on master.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
-| releasing-§2.B1 | Clean, current default branch | pass | `git fetch` ok; branch master = default; `branch.dirty` empty (record left out); behind 0 (ahead 1, the B13 commit) |
+| releasing-§2.B1 | Clean, current default branch | pass | `git fetch` ok; branch master = default; `branch.dirty` empty (record left out); ahead 0, behind 0 |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:51 v1.142.0 = newest tag v1.142.0 (`git ls-remote`); byte-identity half rides B4 |
 | releasing-§2.B3 | Standard reference current | pass | 3 places present (TOC X-Standard, README badge, CLAUDE.md Standards compliance); quirks stamps v2.142.0 = current v2.142.0 |
-| releasing-§2.B4 | Four-suite battery | owed | owed — Step 2 |
+| releasing-§2.B4 | Four-suite battery | pass | Check: `ka0s-bounded lua tests/run.lua` 2020 passed, 0 failed, 4 skipped; `KA0S_KIT_CLIENT=forever` 1998 passed, 0 failed, 26 skipped; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 143 files. Bump: docs/automated-tests/20261226-115422/manifest.json (committed in 89677ba, after the tag): lint, tests, perf, complexity all `pass`, complexity warnings 0, blindFiles 0, verdict green |
 | releasing-§2.B5 | Interface numbers current | pass | BankLedger.toc `## Interface: 120107, 16001` (retail+forever shape); Retail 120107 = the owner's confirmed Live number (`interface=120107`); Forever 16001 = clients.md:18; badges 12.1.7 / 1.60.1 match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present and expected, both stamped v2.142.0 |
 | releasing-§2.B7 | Dual-client load clean | pass | docs/smoke-tests.md:2621 REL-LOAD-1, Result at :2625 `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`; both on/after 2026-12-17 |
 | releasing-§2.B8 | No smoke debt since tag | pass | `smoke.blocking` empty: 13 checks new since 2.1.0-release, all cleared |
 | releasing-§2.B9 | No open critical/high bug | pass | `timeout 30 gh issue list --repo tusharsaxena/BankLedger --state open --label bug --label severity:critical` and `severity:high`: both empty |
-| releasing-§2.B10 | Changed schema has upgrade test | n/a | `schema.changed` null, diff read: NS.SCHEMA_VERSION 8 at tag and HEAD (core/Namespace.lua:13); core/Database.lua and core/DatabaseStats.lua add runtime memos, a stepped Stats job and byte totals, no stored shape or migration step |
-| releasing-§2.B11 | Changed hot paths have fresh capture | n/a | No hot path changed (diffs read from 2.1.0-release). core/BankLedger.lua OnCombatChanged (PLAYER_REGEN) gains a flag check that re-arms the held login prune on a 1 s timer, once per combat end, not the combat log or UNIT_* kind; Export, Insights, LedgerTable and Browser changes are window paths; core/DebugLogSetup.lua's long-frame watch is debug-gated (DebugLogTiming.lua). No perf bundle in the repo; vendored hot-marker files: majors not consumed or OnUpdate bodies unchanged. Since this morning's run no code moved |
-| releasing-§2.B12 | Version named everywhere | owed | owed — Step 4 |
-| releasing-§2.B13 | No doc drift outside README | pass | Report-only sync-docs analysis: this morning's run found 0 (comment citations, Documentation map both ways, docs half of slash parity); since then README, quirks stamps and docs/test-sim/2026-12-26/ (a store the map names); module-map line counts all match `wc -l`; the map now names docs/pre-release-checklist/ (157caf0) |
-| releasing-§2.B14 | CurseForge page matches repo | owed | owed — after the bump (`/dev-copilot:wow-update-curseforge-project apply`); published (TOC `## X-Curse-Project-ID: 1629058`), docs/curseforge.json tracked |
-| releasing-§2.B15 | Test and sim data re-looked at | owed | owed — Step 1b |
-| releasing-§2.B16 | README passes wow-readme check | pass | 230 lines; Usage: lead 0, Getting started 134, The ledger window 270, The History tab 125, Insights and export 59, History retention and profiles 115, Test mode and looks 213, The simulator 218, configuration line (README.md:147) 28, total 1162; the configuration line names `/bl config` (634626b); this morning's check otherwise 0 findings |
+| releasing-§2.B10 | Changed schema has upgrade test | n/a | `schema.changed` null, diff read: NS.SCHEMA_VERSION 8 at tag and HEAD (core/Namespace.lua:13); core/Database.lua and core/DatabaseStats.lua add runtime memos, a stepped Stats job and byte totals, no stored shape or migration step; the bump touched only a version string in a core/Database.lua comment (:484) |
+| releasing-§2.B11 | Changed hot paths have fresh capture | n/a | No hot path changed (diffs read from 2.1.0-release). core/BankLedger.lua OnCombatChanged (PLAYER_REGEN) gains a flag check that re-arms the held login prune on a 1 s timer, once per combat end, not the combat log or UNIT_* kind; Export, Insights, LedgerTable and Browser changes are window paths; core/DebugLogSetup.lua's long-frame watch is debug-gated (DebugLogTiming.lua). No perf bundle in the repo; vendored hot-marker files: majors not consumed or OnUpdate bodies unchanged. The bump 89677ba changed only `NS.version` (core/Namespace.lua:7) and a comment in code |
+| releasing-§2.B12 | Version named everywhere | pass | BankLedger.toc `## Version: 2.1.1`; README.md:216 Version History top row `2.1.1 / 2026-12-26`; core/Namespace.lua:7 `NS.version = "2.1.1"`; core/Database.lua:484 sample line names v2.1.1; no README version badge; `git grep 2.1.0` outside history rows, build numbers and frozen bundles: nothing current |
+| releasing-§2.B13 | No doc drift outside README | pass | Report-only sync-docs analysis: the pre-bump run's 0 findings (comment citations, Documentation map both ways, docs half of slash parity, module-map line counts) stand; since 157caf0 the bump changed only version strings (TOC, core/Namespace.lua, the core/Database.lua comment, line counts unchanged) and added the release bundle and RESULTS.md row |
+| releasing-§2.B14 | CurseForge page matches repo | pass | Published (TOC `## X-Curse-Project-ID: 1629058`), docs/curseforge.json tracked. Evidence: Ka0sAddonsCommonTasks/docs/2026-12-26-RELEASE/CF_SYNC.md (0a22e4d): the lead's `/dev-copilot:wow-update-curseforge-project apply` after the push, save PUT answered 200 with the new row, public page shows 2.1.1 dated 2026-12-26, name/slug/summary match, no other managed source changed since the 2026-12-24/25 sync. No browser opened by this run |
+| releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20261226-115422/ANALYSIS.md:65-71 `## Preview and simulation data`: files reviewed; the 2026-12-26 re-look (docs/test-sim/2026-12-26/) found everything current but the export marker, Deferred to LibKa0s#171 (lead ruling, TEST_SIM_RULINGS.md) |
+| releasing-§2.B16 | README passes wow-readme check | pass | 231 lines; counter: lead 0, Getting started 134, The ledger window 270, The History tab 125, Insights and export 59, History retention and profiles 115, Test mode and looks 213, The simulator 218, configuration line (README.md:147) 28, total 1162; section order unchanged; no angle-bracket placeholder, no numbered list; Tests badge 2020/2020 = docs/test-cases.md:2416; Version History top row 2.1.1 = TOC; since the pre-bump run's 0 findings only the 2.1.1 row was added (`- ` bullets, `<br>` separators) |
 | releasing-§2.W1 | Older smoke debt | warn | 16 older checks not cleared (list below) |
-| releasing-§2.W2 | Open lesser bugs and enhancements | warn | medium 0, low 0 bugs; 1 enhancement: #1 Capture store-to-store transfers |
+| releasing-§2.W2 | Open lesser bugs and enhancements | warn | medium 0, low 0 bugs; 1 enhancement: #1 Capture store-to-store transfers (bank → warband tab) |
 | releasing-§2.W3 | Screenshots older than the look | warn | Screenshots 2026-12-12; visual commits since: 6dd32ff window titles "Bank Ledger" without Ka0s, a833831 search boxes on the library clear mark, 1552630 export onto the library ExportWindow. Fix: `/dev-copilot:wow-screenshot-showcase` |
 | releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players` false |
 
@@ -56,7 +56,7 @@ Each is not cleared (blank, failed or no Result line) at HEAD.
 
 ## Files changed since the base 2.1.0-release (B11)
 
-Newest perf bundle: none; it predates the tag, so the base is the tag.
+Newest perf bundle: none, so the base is the tag.
 
 - core/BankLedger.lua
 - core/CoreSetup.lua
@@ -65,6 +65,7 @@ Newest perf bundle: none; it predates the tag, so the base is the tag.
 - core/DebugLogSetup.lua (debug-named) markers in diff: OnUpdate; in file: OnUpdate
 - core/LauncherSetup.lua
 - core/MediaSetup.lua
+- core/Namespace.lua (the version string, 89677ba)
 - core/State.lua
 - core/Util.lua
 - libs/LibKa0s/Callout.lua (vendored); in file: OnUpdate
