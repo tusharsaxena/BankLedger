@@ -324,6 +324,63 @@ test("skin chrome: no window draws a line under its title band (R4-SEP)", functi
   ns.SessionWindow:Hide()
 end)
 
+-- ── the Insights figure box ──────────────────────────────────────────────────────────────────
+--
+-- The owner's figure-box look (2026-12-26), Loot History's Farm Session boxes: the skin's plain Card,
+-- the label first in text.muted, the figure under it in text.highlight. The figure was gold and stood
+-- over its caption before.
+
+-- A painted card holding a plain figure, and the vertical edge each of its two strings hangs from.
+local function figureBox(ns, m)
+  local card = ns.InsightsWidgets.MakeCard(m.CreateFrame("Frame", nil, m.UIParent))
+  ns.InsightsWidgets.SetCard(card, { caption = "movements", value = "128" }, 200)
+  local function edge(fs)
+    for _, p in ipairs(m.__paint(fs).points or fs.__points) do
+      local name = p.point or p[1]
+      if name:find("^TOP") then return "TOP" elseif name:find("^BOTTOM") then return "BOTTOM" end
+    end
+  end
+  return card, edge(card.caption), edge(card.value)
+end
+
+local function assertFigureBox(ns, m, card, where)
+  local paint = m.__paint(card)
+  assertEqual(rgb(m.__paint(card.caption).textColor), tok(ns, "text.muted"), where .. ": the label")
+  assertEqual(rgb(m.__paint(card.value).textColor), tok(ns, "text.highlight"), where .. ": the figure")
+  assertEqual(rgb(paint.backdropColor), tok(ns, "card.bg"), where .. ": the fill")
+  assertEqual(rgb(paint.backdropBorderColor), tok(ns, "card.border"), where .. ": the edge")
+end
+
+test("skin chrome: an Insights card is a figure box, a muted label over a white figure, in every skin", function()
+  -- red under: the figure as the Card's `title` (text.heading), or the caption in text.disabled.
+  local ns, m, Skin = fresh()
+  local card = figureBox(ns, m)
+  local rec = Skin.painted[card]
+  assertTrue(rec ~= nil and rec.owner == OWNER and rec.calls.Card ~= nil, "the box is not the skin's Card")
+  local worn = 0
+  for _, def in ipairs(Skin:Skins()) do
+    switch(m, Skin, def.key)
+    if select(2, Skin:GetChoice(OWNER)) == def.key then worn = worn + 1 end
+    assertFigureBox(ns, m, card, def.key)
+  end
+  assertTrue(worn > 1 and worn == #Skin:Skins(), "a skin was not worn: " .. worn)
+end)
+
+test("skin chrome: an Insights card's label hangs from its top and the figure stands on its bottom", function()
+  local ns, m = fresh()
+  local _, label, figure = figureBox(ns, m)
+  assertEqual(label, "TOP", "the label comes first")
+  assertEqual(figure, "BOTTOM", "the figure stands under it")
+end)
+
+test("skin chrome: a net figure keeps its gain or loss color, whatever the box draws a figure in", function()
+  local ns, m = fresh()
+  local W = ns.InsightsWidgets
+  local card = figureBox(ns, m)
+  W.SetCard(card, { caption = "net items", value = W.SignedCount(-3) }, 200)
+  assertEqual(card.value:GetText(), ns.SkinEscape("sem.badAlt") .. "-3|r")
+end)
+
 -- ── degraded: today's look, with no skin to read ─────────────────────────────────────────────
 
 local function degraded()
@@ -333,6 +390,13 @@ local function degraded()
   T.Loader.loadAll(T.Loader.tocFiles("BankLedger.toc"), ns, m)
   return ns, m
 end
+
+test("skin chrome degraded: an Insights card is the same figure box, from the host copy", function()
+  -- red under: the host copy without text.highlight, which leaves the figure in its template's gold.
+  local ns, m = degraded()
+  assertTrue(ns.SKIN_FALLBACK["text.highlight"] ~= nil, "the host copy has no text.highlight")
+  assertFigureBox(ns, m, (figureBox(ns, m)), "degraded")
+end)
 
 test("skin chrome degraded: a Tab draws the label pair and a 2px underline, and selection moves them", function()
   local ns, m = degraded()

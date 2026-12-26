@@ -1937,7 +1937,7 @@ Total.
 - skin windows: the close control's fallback glyph takes the skin's font, not only a typed face
 - skin windows: a section divider's title stays one size however many times the skin switches
 
-### test_skin_chrome.lua (18)
+### test_skin_chrome.lua (22)
 
 - skin chrome: the ledger tabs are the skin's Tab, with the active one selected
 - skin chrome: selecting a tab moves the skin's selection, and a switch repaints it
@@ -1949,6 +1949,10 @@ Total.
 - skin chrome: the typed title height is title.height in every registered skin
 - skin chrome: every window's header is on its band, in every skin (R5-WIN)
 - skin chrome: no window draws a line under its title band (R4-SEP)
+- skin chrome: an Insights card is a figure box, a muted label over a white figure, in every skin
+- skin chrome: an Insights card's label hangs from its top and the figure stands on its bottom
+- skin chrome: a net figure keeps its gain or loss color, whatever the box draws a figure in
+- skin chrome degraded: an Insights card is the same figure box, from the host copy
 - skin chrome degraded: a Tab draws the label pair and a 2px underline, and selection moves them
 - skin chrome degraded: MarkText tints with the host copy's token
 - skin chrome degraded: HudFont draws, with a client face, the size floor and real flags
@@ -2388,7 +2392,7 @@ Total.
 | test_layers.lua | 13 |
 | test_skinsetup.lua | 19 |
 | test_skin_windows.lua | 12 |
-| test_skin_chrome.lua | 18 |
+| test_skin_chrome.lua | 22 |
 | test_title_bar.lua | 11 |
 | test_minimize.lua | 23 |
 | test_grip_lock.lua | 8 |
@@ -2411,4 +2415,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2018** |
+| **Total** | **2022** |

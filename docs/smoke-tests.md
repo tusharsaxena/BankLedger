@@ -24,7 +24,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
 | LEDG-1 – 90 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
-| INS-1 – 22 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window |
+| INS-1 – 23 | Insights | Cards, charts, companions, Top Of The List, the GOLD block, live updates, every tip beside the window, the cards in the figure-box look |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
 | DIAG-1 – 36 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab |
@@ -1167,6 +1167,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   later and no error appears. Reopen on Insights → the pass starts again and lands. Enter combat
   while the indicator shows → it holds and finishes after combat. **Fail:** charts drawn on History,
   a pass that never finishes, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
+- **INS-23. The cards wear the figure-box look.** Client: both. In test mode open Insights → each of the
+  fourteen cards has its caption first, small and muted, and its figure under it, larger and white,
+  both centered, the cards the size they were. *Net items* and *net gold* alone keep green or red.
+  Beside Ka0s Loot History's Farm Session boxes on the same skin → the same fill, edge and text colors.
+  Shrink the window to its minimum → the *date range* and *busiest day* figures stay on one line, clear
+  of their captions. Switch through a few skins → fill, edge, caption and figure follow each one.
+  **Fail:** a gold figure, a figure over its caption, the two overlapping, a card of another size, or
+  a card left in the old skin. Added 2026-12-26. Result:
 
 ## FILT
 
@@ -2619,6 +2627,9 @@ check.
 
 Amended 2026-12-26, awaiting the owner on both clients: SKIN-35 and SKIN-43 now expect no line under
 the ledger window's tabs (the owner's ruling of that day; standalone-windows).
+
+Added 2026-12-26 with the figure boxes, awaiting the owner on both clients: INS-23 (the Insights cards
+in the look of Loot History's Farm Session boxes).
 
 ## Release load check
 

@@ -82,8 +82,12 @@ movements — instead of the fixed four the old two-column layout had baked in a
 on itself (`panel._rows`), because rows are parented to a specific panel at creation and cannot be
 shared across panels.
 
-Three choices worth stating, because they are the ones a future change is most likely to undo:
+Four choices worth stating, because they are the ones a future change is most likely to undo:
 
+* **A stat card is a figure box.** The owner's look (2026-12-26), the boxes of Loot History's Farm
+  Session panel: the skin's plain `S.Card`, the small caption first in `text.muted`, the figure under
+  it in `text.highlight`, both centered. The figure is never gold for looks; only *net items* and
+  *net gold* carry a color of their own, green or red, because there the color is the answer.
 * **Every deposit/withdrawal chart is back to back, not stacked** — the headline `Deposits vs
   Withdrawals` included. Withdrawals grow left of a fixed center axis and deposits grow right, on
   one shared scale: the largest single-direction magnitude in the list for a companion, the larger

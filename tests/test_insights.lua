@@ -673,11 +673,12 @@ end)
 test("InsightsWidgets.MakeCard builds every headline on one base font template", function()
   local a = W.MakeCard(T.mocks.CreateFrame())
   local b = W.MakeCard(T.mocks.CreateFrame())
-  -- The headline is the FIRST font string a card creates; the caption follows it. Asserting the
-  -- template is what catches a reintroduced second, smaller template for the wide cards.
-  assertEqual(a.__fontTemplates[1], "GameFontNormalHuge")
-  assertEqual(b.__fontTemplates[1], "GameFontNormalHuge")
-  assertEqual(a.__fontTemplates[2], "GameFontDisableSmall", "the caption keeps its own template")
+  -- The caption is the FIRST font string a card creates; the headline follows it, as it stands under
+  -- it. Asserting the template is what catches a reintroduced second, smaller template for the wide
+  -- cards.
+  assertEqual(a.__fontTemplates[2], "GameFontNormalHuge")
+  assertEqual(b.__fontTemplates[2], "GameFontNormalHuge")
+  assertEqual(a.__fontTemplates[1], "GameFontHighlightSmall", "the caption keeps its own small template")
 end)
 
 test("Insights: the reorganized list section renders every group", function()
