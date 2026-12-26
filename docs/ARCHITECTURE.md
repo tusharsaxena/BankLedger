@@ -649,7 +649,9 @@ generated directories are named once each and never enumerated per run, in the s
 `/dev-copilot:wow-test-sim-mode-data`), `docs/settings-rework/<date>/` (the settings panel reworks of
 `/dev-copilot:wow-settings-rework`) and `docs/superpowers/`. A `docs/test-sim/` or
 `docs/settings-rework/` bundle's plan ledger moves while its run is in progress; each is frozen once
-its run completes. The kit's prose gate skips both (kit revision 73). This repo keeps no
+its run completes. The kit's prose gate skips both (kit revision 73). `docs/pre-release-checklist/<date>/`
+holds the records of `/dev-copilot:wow-pre-release-check`, one bundle a day, frozen once a release tag
+carries it. This repo keeps no
 `docs/perf-analysis/`, `docs/seed-research/` or `docs/investigations/` store.
 
 ### Required (documentation-§3, Tier 1)
