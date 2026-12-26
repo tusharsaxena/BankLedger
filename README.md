@@ -144,8 +144,8 @@ switch. A sim won't start in combat, in test mode, with a real bank open, while 
 keeps the window shut, or while the addon is disabled. `/bl sim stop` ends it, as do combat, opening
 a real bank and `/reload`, and `/bl purge` is refused until it's over.
 
-Everything else is on the addon's page under Settings → AddOns, which a bare `/bl` opens, and
-`/bl help` (or `/bankledger help`) lists every command.
+Everything else is on the addon's page under Settings → AddOns, which a bare `/bl` (or `/bl config`)
+opens, and `/bl help` (or `/bankledger help`) lists every command.
 
 ## How the ledger works
 
