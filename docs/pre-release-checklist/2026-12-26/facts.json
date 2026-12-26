@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/BankLedger",
   "addon": "BankLedger",
-  "head": "89677ba65a5576c9cb54da8bcddc2e4adb74ff53",
+  "head": "a544f87c55d65aa38ef0d72003d6e58296a3ebe4",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 48,
+  "commits_since_tag": 50,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 418,
@@ -304,9 +304,9 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.1",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.1",
+    "readme_top": "2.2.0",
     "readme_top_date": "2026-12-26"
   },
   "proposal": {
@@ -322,6 +322,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "a544f87c55",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c121bff1eb",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "89677ba65a",
         "subject": "Release 2.1.1",
@@ -1210,6 +1222,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
+      {
+        "sha": "a544f87c55",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
       {
         "sha": "89677ba65a",
         "date": "2026-12-26",
