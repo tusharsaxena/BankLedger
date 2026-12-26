@@ -188,9 +188,11 @@ NS.SKIN_FALLBACK = {
   ["sem.good"]      = { 0.35, 0.80, 0.45, 1 },
   ["sem.bad"]       = { 1, 0.33, 0.33, 1 },
   ["sem.danger"]    = { 1, 1 / 3, 1 / 3, 1 },
-  -- Insights (BL-02): the KPI cards and list panels, the section headings and rules, the chart
-  -- chrome and series, the value gray, and the signed money and count escapes.
+  -- Insights (BL-02): the KPI cards (their figure is text.highlight) and list panels, the section
+  -- headings and rules, the chart chrome and series, the value gray, and the signed money and count
+  -- escapes.
   ["text.heading"]  = { 1, 0.82, 0, 1 },
+  ["text.highlight"] = { 1, 1, 1, 1 },
   ["text.value"]    = { 0.8, 0.8, 0.82, 1 },
   ["card.bg"]       = { 0.1, 0.1, 0.12, 0.85 },
   ["card.border"]   = { 0.24, 0.24, 0.27, 0.9 },
@@ -735,13 +737,9 @@ if not Skin then
     frame:SetBackdropBorderColor(color(edge))
     return true
   end
-  -- Insights' KPI card and list panel (modules/InsightsWidgets.lua); a card's `opts.title` in the
-  -- heading gold.
-  S.Card = function(frame, opts)
-    box(frame, "card.bg", "card.border")
-    local fs = type(opts) == "table" and opts.title
-    if type(fs) == "table" and fs.SetTextColor then fs:SetTextColor(NS.SkinColor("text.heading")) end
-  end
+  -- Insights' KPI card and list panel (modules/InsightsWidgets.lua): the box alone, its texts are the
+  -- card's own S.Text calls.
+  S.Card = function(frame) box(frame, "card.bg", "card.border") end
   S.Panel = function(frame) box(frame, "panel.bg", "panel.border") end
   -- The flat bar button (modules/Browser.lua) and the export modal's (modules/Export.lua): the box,
   -- a white label (`btn.text`) that turns gold under the pointer, the mark at .85.

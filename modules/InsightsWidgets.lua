@@ -22,7 +22,7 @@ local W = NS.InsightsWidgets
 -- (W.ReskinColors, from modules/Insights.lua's OnLooksChanged listener), so a caller that holds one
 -- (a row's color, the segment default) keeps a live color and its identity. Ka0s Default's tokens
 -- are the values these drew before the skin engine.
-W.GOLD     = {}   -- text.heading: section headings, panel titles, the card headline
+W.GOLD     = {}   -- text.heading: section headings and panel titles
 W.NEUTRAL  = {}   -- chart.other: the "everything else" bucket and the default bar color
 W.MUTED    = {}   -- text.value: bar values, list text, legend labels and the legend's hover line
 W.POSITIVE = {}   -- sem.good: net in, the same green as a DEPOSIT
@@ -444,34 +444,34 @@ end
 local function hideTooltip(self) NS.Util.TipHide(self) end
 
 -- ── KPI card ───────────────────────────────────────────────────────────────────
--- A bordered panel: gold headline over a gray caption. Every card shares one base headline font;
--- a long value (money, a date range) shrinks to fit via SetCard rather than clipping.
-
+-- The figure box (the owner's look of 2026-12-26, Loot History's Farm Session boxes): a small muted
+-- caption with the headline under it. Every card shares one base headline font; a long value (money,
+-- a date range) shrinks to fit via SetCard rather than clipping.
 --
--- The box and the headline are the skin's Card (card.bg under card.border, the headline in
--- text.heading and the skin's face), which on Ka0s Default is call for call the backdrop these cards
--- always drew; the caption is text.disabled. Both are recorded, so a skin switch repaints them, and
--- W.ReskinCard then re-reads the headline's base font, which the shrink pass resets to.
+-- The box is the skin's plain Card (card.bg under card.border), the caption text.muted and the
+-- headline text.highlight, never gold for looks: a net figure's gain or loss color is markup in its
+-- own text (W.SignedCount, W.SignedMoney). All three are recorded, so a skin switch repaints them,
+-- and W.ReskinCard then re-reads the headline's base font, which the shrink pass resets to.
 function W.MakeCard(parent)
   local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+  NS.Skin.Card(card)
+
+  local caption = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  caption:SetPoint("TOP", 0, -7)
+  caption:SetJustifyH("CENTER")
+  NS.Skin.Text(caption, "muted")
+  card.caption = caption
 
   -- Every card shares ONE base headline font. A long string (a date range, a coin amount) is
   -- handled by the shrink-to-fit pass in SetCard, not by a second smaller template -- two nominal
   -- sizes made the wide cards read as a different kind of card.
   local value = card:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-  value:SetPoint("TOP", 0, -9)
-  value:SetPoint("LEFT", 4, 0)
-  value:SetPoint("RIGHT", -4, 0)
+  value:SetPoint("BOTTOMLEFT", 4, 9)
+  value:SetPoint("BOTTOMRIGHT", -4, 9)
   value:SetJustifyH("CENTER")
   value:SetWordWrap(false)
+  NS.Skin.Text(value, "text.highlight")
   card.value = value
-  NS.Skin.Card(card, { title = value })
-
-  local caption = card:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  caption:SetPoint("BOTTOM", 0, 7)
-  caption:SetJustifyH("CENTER")
-  NS.Skin.Text(caption, "disabled")
-  card.caption = caption
 
   W.ReskinCard(card)
 
