@@ -961,3 +961,29 @@ test("Panel: no settings row draws unheaded after a subsection (OptionsFlow mino
   assertEqual(#reports, 1, "a planted unheaded row was not reported once: " .. table.concat(reports, " || "))
   assertTrue(reports[1]:find("settings.trackMoney", 1, true) ~= nil, reports[1])
 end)
+
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("panel: a composed row's tooltip says its default once", function()
+  -- red under: "Default: " typed into MASTER_SPEC's notes, or a row rebuilt without `defaultAfter`.
+  local H, ctx = NS.Helpers, ctxFor("General")
+  local function hover(path)
+    local w = H.RenderField(ctx, NS.Schema:FindRow(path), H.EnsureScroll(ctx))
+    local saved, body = mocks.GameTooltip, nil
+    local none = function() end
+    mocks.GameTooltip = setmetatable({ AddLine = function(_, text) body = text end },
+      { __index = function() return none end })
+    w:__fire("OnEnter")
+    mocks.GameTooltip = saved
+    return body
+  end
+  for path, want in pairs({
+    ["settings.windowScale"] = "Default: 1.", ["settings.alpha"] = "Default: 100%.",
+    ["settings.fadeIn"] = "Default: 0.2 seconds.", ["settings.toolScale"] = "Default: 1.",
+  }) do
+    local body = hover(path)
+    local _, n = body:gsub("Default: ", "")
+    assertEqual(n, 1, path .. ": " .. body)
+    assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+  end
+end)

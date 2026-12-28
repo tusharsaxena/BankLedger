@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 37 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
+| PANEL-1 – 39 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -374,6 +374,18 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   settings* → ticked, 0.20, 0.20. `/bl set settings.fadeIn 0.3` → the slider follows. **Fail:** the
   tab missing or out of place, a slider that stays live with the fade off, a value shared across
   profiles, or a Lua error. Added 2026-12-15. Result: pass (owner-marked 2026-12-16)
+- **PANEL-38. Tool window scale (RV-BL, LibKa0s#167).** Client: both. General → Window has a fourth row,
+  **Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/bl debug`) → the
+  console grows around its own center. Open the copy window (the console's **Copy**), the Simulation step
+  panel (`/bl sim`) and the skin picker (`/bl skin`) → all are larger, and each opens where it did before.
+  The ledger and session windows do not change size. Fold the console → its title bar stays put. Set the
+  row back to 1 → every open one returns to its size. **Fail:** a window that jumps or opens somewhere
+  else, or a Lua error. Result:
+- **PANEL-39. A composed row's tooltip says its default (RV-BL, LibKa0s#168).** Client: both. Hover three
+  rows the library composes: Master controls → Master scale and Master opacity, and Window → Fade-in
+  duration. Each tooltip gives the default once ("Default: 1.", "Default: 100%." and "Default: 0.2
+  seconds."), and before any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -2630,6 +2642,10 @@ the ledger window's tabs (the owner's ruling of that day; standalone-windows).
 
 Added 2026-12-26 with the figure boxes, awaiting the owner on both clients: INS-23 (the Insights cards
 in the look of Loot History's Farm Session boxes).
+
+Added by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-BL of
+Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`), awaiting the owner on both clients: PANEL-38 (Tool
+window scale) and PANEL-39 (the default a composed row's tooltip says).
 
 ## Release load check
 

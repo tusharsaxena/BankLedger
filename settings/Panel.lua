@@ -755,7 +755,7 @@ function P:Register()
   -- which were their own page until R3 and were two top-level tabs until 1.1.0 folded them behind
   -- one tab with a secondary strip; third since item 020, after the Capture rules they refine),
   -- Interface (what is on screen), History (how much is kept, plus the storage read-out and Purge),
-  -- Window (the fade's three rows), Skin (the library's skin entry) and Keybindings (the library's
+  -- Window (the fade's three rows and Tool window scale), Skin (the library's skin entry) and Keybindings (the library's
   -- key editor, options-ui-§20).
   -- Every bespoke block is an afterGroup hook, because a tab click re-renders the schema alone.
   O.RegisterOptionsPage("general", "General", function(mainCategory)

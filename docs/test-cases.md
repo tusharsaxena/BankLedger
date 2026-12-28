@@ -1170,7 +1170,7 @@ Total.
 - bus: without LibKa0s, NS.MSG is the same four names as a plain table
 - bus: no addon file but core/Constants.lua types a message's wire name
 
-### test_panel.lua (39)
+### test_panel.lua (40)
 
 - Panel: every registered canvas frame is handed to the Settings framework
 - Panel: each canvas frame defines OnCommit, OnDefault and OnRefresh
@@ -1211,6 +1211,7 @@ Total.
 - Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)
 - Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)
 - Panel: no settings row draws unheaded after a subsection (OptionsFlow minor 4, options-ui-§7)
+- panel: a composed row's tooltip says its default once
 
 ### test_panel_filters.lua (43)
 
@@ -2013,10 +2014,12 @@ Total.
 - grip lock: every lock route moves the grip (the mark, the checkbox, a profile switch)
 - grip lock: the grip reads the same lock state the drag does
 
-### test_fade.lua (13)
+### test_fade.lua (15)
 
-- fade: the General page's Window tab carries the library's three rows, after History, before Skin
+- fade: the General page's Window tab carries the library's rows, after History, before Skin
 - fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fader reads them for this owner
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - fade: addon:OnInitialize registers the config, right after the store exists
 - fade: each window shows at its resting alpha (Master alpha) and hides through the fader
 - fade: each window fades in from 0 to Master alpha over the fade-in time
@@ -2184,12 +2187,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -2354,7 +2358,7 @@ Total.
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
-| test_panel.lua | 39 |
+| test_panel.lua | 40 |
 | test_panel_filters.lua | 43 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
@@ -2396,7 +2400,7 @@ Total.
 | test_title_bar.lua | 11 |
 | test_minimize.lua | 23 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 13 |
+| test_fade.lua | 15 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2408,11 +2412,11 @@ Total.
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 95 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2022** |
+| **Total** | **2026** |

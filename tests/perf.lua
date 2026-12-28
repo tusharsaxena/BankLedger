@@ -166,7 +166,9 @@ local CEIL = {
   testModeStart      = { bytes = 2759200, api = 119, frames = 0, rows = 40, widgets = 0, queries = 2, stats = 0, storage = 0 },
   testModeEnd        = { bytes = 312900, api = 64, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  exportFirstOpen    = { bytes = 222000, api = 44, frames = 12, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  -- RV-BL (LibKa0s v1.148.0, ExportWindow minor 5): the modal's marker and scale hooks (221877 ->
+  -- 222541 bytes on Retail).
+  exportFirstOpen    = { bytes = 227000, api = 44, frames = 12, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 814000, api = 280, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   simStart           = { bytes = 640000, api = 189, frames = 36, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   settingsFirstOpen  = { bytes = 487400, api = 14, frames = 10, rows = 0, widgets = 25, queries = 0, stats = 0, storage = 0 },
@@ -175,7 +177,8 @@ local CEIL = {
   settingsTabHistory = { bytes = 178700, api = 3, frames = 0, rows = 0, widgets = 9, queries = 0, stats = 0, storage = 0 },
   settingsFiltersSub = { bytes = 297900, api = 5, frames = 2, rows = 0, widgets = 13, queries = 0, stats = 0, storage = 0 },
   reportDiagnostics  = { bytes = 447300, api = 1061, frames = 18, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 138 },
-  reportPanel        = { bytes = 4900, api = 3, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 2 },
+  -- RV-BL: the report counts one more schema row (4852 -> 4994 bytes on both profiles).
+  reportPanel        = { bytes = 5100, api = 3, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 2 },
   -- reportScan's bytes vary run to run by about 4 KB (37.3 to 41.0 KB seen on one machine, same
   -- code), so its ceiling sits over that spread rather than at the first figure plus 2%.
   reportScan         = { bytes = 42000, api = 909, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 53 },

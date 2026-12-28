@@ -410,13 +410,14 @@ end
 -- hides through LibKa0s-Widgets-1.0's fader: a fade-in on show, a fade-out and then the real Hide on
 -- hide, a show during a fade-out reverses it. The three below are the one route, so no window holds
 -- its own copy of the fallback. The fader's config is this folder's `settings` table (the General >
--- Window tab's `settings.fade`, `settings.fadeIn`, `settings.fadeOut`), registered by
+-- Window tab's `settings.fade`, `settings.fadeIn`, `settings.fadeOut`, and `settings.toolScale`, which
+-- the library reads for the size of its own windows, LibKa0s#167), registered by
 -- Util.RegisterFadeConfig from addon:OnInitialize (options-ui, the Window tab: registered in
 -- OnInitialize). The resting alpha is Master alpha (spec.alpha, read at every fade). None of these
 -- windows is secure, so each fades both ways in and out of combat.
 
 --- Register this folder's fade config with the fader, so it, the library's own windows (the debug
---- console, its copy box, the sim step panel) and the two sliders' gray-out read the player's three
+--- console, its copy box, the sim step panel) and the two sliders' gray-out read the player's
 --- keys. The source is a closure read at every show and hide, so a write or a profile switch needs
 --- nothing more. Called once, from addon:OnInitialize, right after the store exists.
 function Util.RegisterFadeConfig()

@@ -71,10 +71,11 @@ a second press during a fade-out brings the window back rather than hiding it ag
 visibility rule never remembers a window the player was already closing. The **resting alpha is
 Master alpha**: each fader is attached with `alpha` reading the clamped `settings.alpha`, and
 `ApplyMasterFrame` tells a faded window through `SetRestingAlpha` instead of a bare `SetAlpha` (which
-the next fade would overwrite). The config is the General > Window tab's three rows
+the next fade would overwrite). The config is the General > Window tab's three fade rows
 (`settings.fade`, `settings.fadeIn`, `settings.fadeOut`), registered once by
 `NS.Util.RegisterFadeConfig` from `addon:OnInitialize`; the library's own windows (the debug console,
-its copy box, the step panel, the skin picker) read the same config. None of these windows is secure,
+its copy box, the step panel, the skin picker) read the same config, and take their size from the tab's
+fourth row, Tool window scale (`settings.toolScale`, LibKa0s#167). None of these windows is secure,
 so each fades both ways in combat too. Escape (`UISpecialFrames`) still hides at once, with no
 fade-out. Without the library, or on a copy older than LibKa0s v1.134.0, the three helpers fall back
 to a plain Show and Hide. Rows, bars and strips inside a window are not windows and never fade.

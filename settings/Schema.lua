@@ -564,20 +564,23 @@ end
 
 -- ── The Window tab (LibKa0s#98; FF-2, calls C1-C2) ───────────────────────────────────────────────
 --
--- The fade's three rows, `settings.fade`, `settings.fadeIn` and `settings.fadeOut`: the library's
--- words, ranges and defaults (O.FadeRows, OptionsAppearance minor 9), this addon's paths. Composed
+-- The fade's three rows, `settings.fade`, `settings.fadeIn` and `settings.fadeOut`, and Tool window
+-- scale (`settings.toolScale`, LibKa0s#167), the size of the library's own windows: the library's
+-- words, ranges and defaults (O.FadeRows, OptionsWindowTab minor 1), this addon's paths. Composed
 -- like Master controls, because the row builder lives on the instance, and spliced in front of the
 -- first Appearance row, so the strip reads Master controls, Capture, Filters, Interface, History,
 -- Window, Skin, Keybindings (options-ui, the Window tab's place, WowAddonStandards v2.133.0). The
 -- `owner` disables both sliders while the fade is off, read through the fader's own config
--- (core/Util.lua registers it for this folder name). No onChange: the fader reads the three keys at
--- every show and hide, so a write needs nothing else. Idempotent, as ComposeMaster is.
+-- (core/Util.lua registers it for this folder name). No onChange of this addon's own: the fader reads
+-- its three keys at every show and hide, and the scale row's is the library's, which resizes the open
+-- windows. Idempotent, as ComposeMaster is.
 function S:ComposeWindow(O)
   if S.windowComposed or not (O and O.FadeRows) then return end
-  local rows = O.FadeRows({ base = "settings", owner = addonName })
+  local rows = O.FadeRows({ base = "settings", owner = addonName, toolScale = true })
   if #rows == 0 then return end
   -- This schema's own row shape on top of the library's: every row names its widget and carries a
-  -- tooltip (the library's `desc`, its words unchanged), and a duration slider prints two decimals.
+  -- tooltip (the library's `desc`, its words unchanged), and a slider prints two decimals: seconds, or
+  -- the scale's plain factor.
   for _, row in ipairs(rows) do
     row.widget = row.type == "bool" and "CheckBox" or "Slider"
     if row.type == "number" then row.fmt = "%.2f" end

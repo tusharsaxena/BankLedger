@@ -120,17 +120,25 @@ and on show, and refuses every write in combat. A key is not a setting: the page
 *Reset all settings* and `/bl reset` never reach one.
 
 **The Window tab sits after History and before Skin** (`options-ui-§24`, WowAddonStandards v2.133.0;
-LibKa0s#98, FF-2). Its three rows are composed, never hand-written: `S:ComposeWindow`
+LibKa0s#98 and #167, FF-2). Its four rows are composed, never hand-written: `S:ComposeWindow`
 (`settings/Schema.lua`), called from `settings/OptionsSetup.lua` beside `S:ComposeMaster`, takes
-`O.FadeRows{ base = "settings", owner = <folder name> }` (OptionsAppearance minor 9) and splices them
+`O.FadeRows{ base = "settings", owner = <folder name>, toolScale = true }` (OptionsWindowTab minor 1) and splices them
 in front of the first Appearance row, so the group's tab lands between History and Skin. The rows'
 words, ranges and defaults are the library's (`settings.fade`, `settings.fadeIn`, `settings.fadeOut`;
 on, 0.2 s, 0.2 s); the host adds only its own row shape (`widget`, the `%.2f` format and `tooltip`
 from the library's `desc`). The `owner` grays both sliders while the fade is off, read through the
-fader's config, which `NS.Util.RegisterFadeConfig` registers from `addon:OnInitialize`. No onChange:
-the fader reads the three keys at every show and hide. Without the library the stub's `FadeRows`
-answers no rows and the tab is absent; the three defaults still resolve. How the windows fade is in
-[windows.md](windows.md) ▸ *Fading in and out*.
+fader's config, which `NS.Util.RegisterFadeConfig` registers from `addon:OnInitialize`. No onChange of
+this addon's own: the fader reads its three keys at every show and hide. Without the library the stub's
+`FadeRows` answers no rows and the tab is absent; the four defaults still resolve. How the windows fade
+is in [windows.md](windows.md) ▸ *Fading in and out*.
+
+| Row | Path | Range | What it does |
+|---|---|---|---|
+| Tool window scale | `settings.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy, simulator and skin picker windows; separate from Master scale. |
+
+Its tooltip is the library's and also names its performance and icon windows, which this addon has none
+of. A change resizes the open windows at once, each around its own center (the row's `onChange` is the
+library's), and the fade switch does not gray the row.
 
 **The Skin tab sits after the Window tab and before Keybindings, and it is the library's** (skinning-§3).
 Its key is `Appearance` and its label "Skin". `settings/Panel.lua` hands `O.RenderTabbedSchema` a
