@@ -673,3 +673,97 @@ test("Export: a build that lands while the modal fades out shows nothing", funct
     assertEqual(NS.Export.__copyWindow:GetText(), "before", "the copy window opened for a closed dialog")
   end)
 end)
+
+-- ── The marker strip and the two scales (BL-171, LibKa0s#167 and #171) ─────────────────────────
+
+-- An isolated addon with its export dialog built, and the dialog's scale recorded: the mock's
+-- SetScale stores nothing.
+local function scaledDialog()
+  local ns = loadEnv(true)
+  ns.Util.RegisterFadeConfig()   -- addon:OnInitialize's: where the library reads settings.toolScale
+  local f = ns.Export:Open({})
+  f:Hide()
+  local scale = 1
+  f.SetScale = function(_, s) scale = s end
+  f.GetScale = function() return scale end
+  return ns, f, function() return math.floor(scale * 1000 + 0.5) / 1000 end
+end
+
+test("Export modal: its scale is Tool window scale times Master scale, live, through a lock", function()
+  -- red under: onShow or Util.ApplyMasterChrome writing the Master scale alone over the product
+  local ns, f, scale = scaledDialog()
+  ns.Schema:Set("settings.windowScale", 1.2)
+  ns.Schema:Set("settings.toolScale", 1.5)
+  ns.Export:Open({})
+  assertEqual(scale(), 1.8)
+  local movable = nil
+  f.SetMovable = function(_, on) movable = on end
+  ns.Schema:Set("settings.locked", true)
+  assertEqual(scale(), 1.8, "Lock frame leaves the scale alone")
+  assertEqual(movable, false, "and still locks the dialog")
+  ns.Schema:Set("settings.windowScale", 1)
+  assertEqual(scale(), 1.5, "a Master scale change reaches the open dialog at once")
+end)
+
+test("Export modal: at a Tool window scale of 1 it opens at the Master scale, as before", function()
+  local ns, _, scale = scaledDialog()
+  ns.Schema:Set("settings.windowScale", 1.2)
+  ns.Export:Open({})
+  assertEqual(scale(), 1.2)
+end)
+
+test("Export modal: a profile change re-reads both scales", function()
+  -- red under: applyProfileEffects refreshing the persistent windows only
+  local ns, _, scale = scaledDialog()
+  ns.Export:Open({})
+  local s = ns.db.profile.settings
+  s.windowScale, s.toolScale = 1.2, 1.5
+  ns.OnProfileEvent("OnProfileChanged", ns.db, "Default")
+  assertEqual(scale(), 1.8)
+end)
+
+local function shownStrip(f, kind)
+  local strip = f.__markers and f.__markers[kind]
+  return strip and strip:IsShown() and strip or nil
+end
+
+test("Export modal: test mode puts the amber strip under the title, and its end takes it away", function()
+  -- red under: no `marker` in the descriptor, or no refresh when the dataset changes
+  local ns = loadEnv(true)
+  local f = ns.Export:Open({})
+  local bare = f:GetHeight()
+  assertTrue(shownStrip(f, "test") == nil and shownStrip(f, "sim") == nil, "live rows wear no strip")
+  assertTrue(ns.LedgerTable:SetTestMode(true), "test mode did not start")
+  local strip = shownStrip(f, "test")
+  assertTrue(strip ~= nil, "the open dialog gains the strip")
+  assertEqual(f:GetHeight(), bare + 18)
+  ns.LedgerTable:SetTestMode(false)
+  assertTrue(shownStrip(f, "test") == nil)
+  assertEqual(f:GetHeight(), bare, "and the dialog is as short as it was")
+end)
+
+test("Export modal: a simulation's rows put the cyan strip up", function()
+  local ns = loadEnv(true)
+  ns.State.simLog = {}
+  local f = ns.Export:Open({})
+  assertTrue(shownStrip(f, "sim") ~= nil)
+  assertTrue(shownStrip(f, "test") == nil)
+  ns.State.simLog = nil
+  ns.Browser:OnDatasetChanged()
+  assertTrue(shownStrip(f, "sim") == nil)
+end)
+
+test("Export:RefreshMode builds nothing when no dialog was ever opened", function()
+  local ns = loadEnv(true)
+  ns.LedgerTable:SetTestMode(true)
+  assertTrue(ns.Export:GetWindow() == nil)
+end)
+
+test("Export: the CSV of sample rows carries no marker line", function()
+  -- The marker is the window's, never the text's.
+  local ns = loadEnv(true)
+  local rows = { e(), e({ quantity = 3 }) }
+  local live = ns.Export:CSV(rows)
+  ns.LedgerTable:SetTestMode(true)
+  assertEqual(ns.Export:CSV(rows), live)
+end)

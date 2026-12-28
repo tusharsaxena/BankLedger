@@ -8,7 +8,7 @@ Total.
 
 **Generated — do not hand-edit.** Regenerate with `lua tests/run.lua --list > docs/test-cases.md`.
 
-### test_util.lua (44)
+### test_util.lua (45)
 
 - Util.PlayerKey is the player's record key on this client
 - Util.PlayerKey on regional names is the character key, so two Traxexes do not collide
@@ -46,6 +46,7 @@ Total.
 - Util.WowheadURL accepts a bare item string as well as a full hyperlink
 - Util.WowheadURL returns nothing for a row with no item at all
 - Util.ApplyMasterFrame applies scale, alpha AND the lock to one frame
+- Util.ApplyMasterFrame with keepScale applies all but the scale
 - Util.ApplyMasterFrame clamps a master alpha that would hide the addon outright
 - Util: every stop the Master alpha slider offers is a stop the drawing code draws
 - Util.VisibilityAllows answers all four modes against the combat state
@@ -938,7 +939,7 @@ Total.
 - Insights: an empty slice hides the heatmap with the rest
 - Insights: without LibKa0s-Charts-1.0 the heatmap is skipped and the rest lays out
 
-### test_export.lua (55)
+### test_export.lua (62)
 
 - Export:CSV emits a header row even with no data
 - Export:CSV emits one row per entry
@@ -995,6 +996,13 @@ Total.
 - Export: an Insights data set whose ledger moved under it does not file its pass as fresh
 - Export: reopening the modal for another tab drops the build under way
 - Export: a build that lands while the modal fades out shows nothing
+- Export modal: its scale is Tool window scale times Master scale, live, through a lock
+- Export modal: at a Tool window scale of 1 it opens at the Master scale, as before
+- Export modal: a profile change re-reads both scales
+- Export modal: test mode puts the amber strip under the title, and its end takes it away
+- Export modal: a simulation's rows put the cyan strip up
+- Export:RefreshMode builds nothing when no dialog was ever opened
+- Export: the CSV of sample rows carries no marker line
 
 ### test_debuglog.lua (18)
 
@@ -2331,7 +2339,7 @@ Total.
 
 | Suite | Cases |
 |-------|------:|
-| test_util.lua | 44 |
+| test_util.lua | 45 |
 | test_compat.lua | 20 |
 | test_compat_client.lua | 10 |
 | test_constants.lua | 28 |
@@ -2359,7 +2367,7 @@ Total.
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
 | test_insights.lua | 84 |
-| test_export.lua | 55 |
+| test_export.lua | 62 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 61 |
 | test_schema_runtime.lua | 18 |
@@ -2426,4 +2434,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2033** |
+| **Total** | **2041** |

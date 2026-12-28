@@ -144,6 +144,8 @@ local CEIL = {
   -- again from the pools (bytes, no frame), and the pane's build makes the chart context
   -- (insightsFirst: api 111 to 135). Re-measured 2026-12-28 on both profiles, the larger plus
   -- about 2%.
+  -- BL-171: the export's click hands the copy window the dialog's marker with the text (exportClick:
+  -- bytes 151600 to 155900, measured 152836).
   ledgerFirstOpen    = { bytes = 2680800, api = 744, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
   ledgerReopen       = { bytes = 401800, api = 57, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   filterCharacter    = { bytes = 636100, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
@@ -164,7 +166,7 @@ local CEIL = {
   insightsStatsStepped = { bytes = 1278600, api = 151, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
   historyReturn      = { bytes = 398800, api = 56, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   insightsAgain      = { bytes = 1502900, api = 665, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  exportClick        = { bytes = 151600, api = 5, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  exportClick        = { bytes = 155900, api = 5, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   exportLands        = { bytes = 14124700, api = 10451, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 21 },
   bankingRepaint     = { bytes = 649300, api = 60, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   storageWalk        = { bytes = 0, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 1 },

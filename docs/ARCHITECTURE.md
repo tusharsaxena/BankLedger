@@ -585,7 +585,13 @@ inside them (PL-R-BankLedger, step 3):
   promoted this addon's own CSV job): a History export past the library's `STEP_ROWS` (1,000) rows,
   and every Insights export whose Stats pass is not kept (`E:InsightsPrepare`, a `prepare`
   provider), is built a step a frame while the button reads "Preparing... N% (click to cancel)". It
-  runs in combat (the library's `combat = "run"`). A click on the button, closing the modal, a
+  runs in combat (the library's `combat = "run"`). The descriptor's `marker` names the dataset under
+  the title: an amber strip for test mode, a cyan one for a simulation, none for the real ledger, and
+  the copy window carries the same strip (LibKa0s#171). `B:OnDatasetChanged` ends with
+  `E:RefreshMode`, which re-reads it on an open dialog and never builds one. The strip is the
+  window's: the exported text holds no such line. The dialog's scale is Tool window scale times
+  Master scale (`scale = NS.Util.MasterScale`), so `NS.Util.ApplyMasterFrame(frame, true)` leaves it
+  alone, and the Master scale row and a profile change call `NS.Util.RefreshToolScale`. A click on the button, closing the modal, a
   re-open for the other tab and the stand-down cancel it, as closing the window and leaving the tab
   cancel the Stats pass. `Database:StatsJob` and the library's `Export.Job` are the jobs; `Stats` and
   `Export.Serialize` run the same job to its end, so one-pass and stepped results match byte for

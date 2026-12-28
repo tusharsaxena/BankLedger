@@ -453,6 +453,7 @@ S.MASTER_DECOR = {
     -- latency; the broadcast is what reaches everything ELSE that scales.
     onChange = function(v)
       if NS.Browser and NS.Browser.SetScale then NS.Browser:SetScale(v) end
+      NS.Util.RefreshToolScale()   -- the export dialog's scale is Master times Tool window scale
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "windowScale") end
     end },
 

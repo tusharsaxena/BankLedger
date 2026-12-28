@@ -23,7 +23,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
-| LEDG-1 – 90 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
+| LEDG-1 – 92 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
 | INS-1 – 24 | Insights | Cards, charts, companions, the heatmap, Top Of The List, the GOLD block, live updates, every tip beside the window, the cards in the figure-box look |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
@@ -378,8 +378,9 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   **Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/bl debug`) → the
   console grows around its own center. Open the copy window (the console's **Copy**), the Simulation step
   panel (`/bl sim`) and the skin picker (`/bl skin`) → all are larger, and each opens where it did before.
-  The ledger and session windows do not change size. Fold the console → its title bar stays put. Set the
-  row back to 1 → every open one returns to its size. **Fail:** a window that jumps or opens somewhere
+  Open Export: that dialog is larger too. Set Master scale to 1.2 too: the export dialog grows by both.
+  The ledger and session windows follow Master scale alone. Fold the console → its title bar stays put. Set the
+  two rows back to 1 → every open one returns to its size. **Fail:** a window that jumps or opens somewhere
   else, or a Lua error. Result:
 - **PANEL-39. A composed row's tooltip says its default (RV-BL, LibKa0s#168).** Client: both. Hover three
   rows the library composes: Master controls → Master scale and Master opacity, and Window → Fade-in
@@ -1107,6 +1108,15 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   switch the skin → each page redraws with its current values, nothing stale and nothing blank.
   **Fail:** a clipped or overlapping title, a page showing another profile's or skin's values, a
   blank page, or a Lua error. Added 2026-12-22. Result: owner reported pass (2026-12-25)
+- **LEDG-91. A sample or simulated ledger is marked on the Export dialog (BL-171, LibKa0s#171).**
+  Client: both. Turn test mode on and open Export. An amber strip under the title says the rows are
+  samples, and no row is covered. Turn test mode off with the dialog open: the strip goes and the
+  dialog shrinks back. Do the same with `/bl sim start`: the strip is cyan. **Fail:** no strip, a
+  strip over a control, or a Lua error. Added 2026-12-28. Result:
+- **LEDG-92. The copy window carries the marker, the text does not (BL-171, LibKa0s#171).** Client: both.
+  Export while test mode is on. The copy window carries the same strip. Turn test mode off while it is
+  open: its strip stays, because its text is still samples. The copied text holds no such line.
+  Added 2026-12-28. Result:
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
   (date range, busiest day). Hover each → what it counts. No value or biggest-move card. Result: pass (owner-marked 2026-10-10)
@@ -2654,7 +2664,8 @@ Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`), awaiting the owner on bot
 window scale) and PANEL-39 (the default a composed row's tooltip says).
 
 Added by the 2026-12-28 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`), awaiting the
-owner on both clients: INS-24 (the Insights heatmap).
+owner on both clients: INS-24 (the Insights heatmap), LEDG-91 and LEDG-92 (the marker on a sample
+export).
 
 ## Release load check
 

@@ -50,7 +50,8 @@ frame this addon builds — the ledger window, the session window and the export
 modal, built by the library, on every open, from its descriptor's `onShow`), and
 `NS.Util.ApplyMasterChrome()` re-applies all three across the set whenever one changes. `Lock frame`
 *is* `SetMovable(false)`, which the client makes `StartMoving` a no-op against, so there is no second
-guard in any drag handler to keep in step; the same pass syncs each window's resize grip, hidden
+guard in any drag handler to keep in step. The export modal passes `keepScale`: the library sets its
+scale, Master scale times Tool window scale (BL-171). The same pass syncs each window's resize grip, hidden
 while locked (below). Master opacity is clamped up to `NS.Constants.MASTER_ALPHA_MIN`
 on the way in — a stored `0` would be an invisible window with no way back to the panel that set it.
 The ledger window's title bar carries a lock mark onto the same stored value (`lock` art while

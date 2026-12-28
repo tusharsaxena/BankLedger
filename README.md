@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2033%2F2033_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2041%2F2041_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Bank Ledger: A passbook for your banks](https://media.forgecdn.net/attachments/2505/142/bankledger-showcase-webp.webp)
 

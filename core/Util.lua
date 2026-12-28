@@ -373,15 +373,31 @@ function Util.IsFrameLocked()
   return locked
 end
 
+--- The Master scale as the windows apply it: the factor the export dialog's Tool window scale is
+--- multiplied by (LibKa0s-Export-1.0's `scale`, modules/Export.lua).
+function Util.MasterScale()
+  return (masterChrome())
+end
+
+--- Re-apply the Tool window scale to every open window the library draws (LibKa0s#167). The library
+--- does it when that row changes; the Master scale row and a profile change ask for it, because the
+--- export dialog's scale is the product of the two.
+function Util.RefreshToolScale()
+  local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+  if W and type(W.RefreshToolScale) == "function" then W.RefreshToolScale(addonName) end
+end
+
 --- Apply master scale, master alpha and Lock frame to ONE frame. Called at frame construction and
 --- again whenever one of the three changes, so a window built after a change is not the odd one out.
 --- A window with a fader takes Master alpha as its RESTING alpha (FF-2): the fader puts it on a shown
 --- window at once, ends a running fade-in at it, and a bare SetAlpha here would be overwritten by the
 --- stale resting alpha at the next fade.
-function Util.ApplyMasterFrame(frame)
+--- `keepScale` leaves the scale alone: the export dialog's is the library's product of Master scale and
+--- Tool window scale (BL-171), and a SetScale here would drop the second.
+function Util.ApplyMasterFrame(frame, keepScale)
   if not frame then return end
   local scale, alpha, locked = masterChrome()
-  if frame.SetScale then frame:SetScale(scale) end
+  if frame.SetScale and not keepScale then frame:SetScale(scale) end
   local W = fadeLib()
   local fader = W and W.FaderOf(frame)
   if fader then
@@ -480,7 +496,7 @@ function Util.ApplyMasterChrome()
   for _, key in ipairs(CHROME_OWNERS) do
     local owner = NS[key]
     local frame = owner and owner.GetWindow and owner:GetWindow()
-    if frame then Util.ApplyMasterFrame(frame) end
+    if frame then Util.ApplyMasterFrame(frame, key == "Export") end
   end
 end
 

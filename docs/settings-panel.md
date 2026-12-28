@@ -134,7 +134,7 @@ is in [windows.md](windows.md) ▸ *Fading in and out*.
 
 | Row | Path | Range | What it does |
 |---|---|---|---|
-| Tool window scale | `settings.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy, simulator and skin picker windows; separate from Master scale. |
+| Tool window scale | `settings.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy, export, simulator and skin picker windows; separate from Master scale. The export dialog alone takes both, multiplied. |
 
 Its tooltip is the library's and also names its performance and icon windows, which this addon has none
 of. A change resizes the open windows at once, each around its own center (the row's `onChange` is the
