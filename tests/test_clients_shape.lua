@@ -59,7 +59,7 @@ test("clients: the README's H1, badge and closing sentence name both clients", f
     "the Retail badge")
   assertTrue(has(readme, "![Interface](https://img.shields.io/badge/Forever-1.60.1-brown)"),
     "the Forever badge")
-  local desc = readme:match("%-green%)\r?\n(.-)\r?\n## ")
+  local desc = readme:match("%-green%)%]%(docs/automated%-tests/RESULTS%.md%)\r?\n(.-)\r?\n## ")
   assertTrue(desc ~= nil and desc:find("\r?\n\r?\nSupports Retail and WoW Forever%.\r?\n$") ~= nil, tostring(desc))
   assertTrue(not has(readme, "support is planned"), "no port-pending sentence left")
   -- the one feature WoW Forever lacks is named as Retail's in the player's words (clients-§4)
