@@ -511,7 +511,7 @@ while that element still owns it; without the library it hides unconditionally, 
 | A History column header | `modules/LedgerTable.lua` | body | beside the ledger window (it was `ANCHOR_BOTTOM`) |
 | A session row: item or gold | `modules/SessionWindow.lua` | body | beside the session window (it was `ANCHOR_RIGHT`) |
 | A session column header | `modules/SessionWindow.lua` | body | beside the session window (it was `ANCHOR_BOTTOM`) |
-| Every Insights card, bar, split or back-to-back side, stacked bar and segment, Day and Hour strip column, list row and legend swatch | `modules/InsightsWidgets.lua` (`W.BesideTooltip`) | body | beside the ledger window (most followed the cursor through `W.CursorTooltip`; the card used `ANCHOR_BOTTOM` and the strip column `ANCHOR_TOP`) |
+| Every Insights card, bar, split or back-to-back side, stacked bar and segment, Day and Hour strip column, list row and legend swatch, and the heatmap's cells, labels and legend | `modules/InsightsWidgets.lua` (`W.BesideTooltip`); the heatmap: LibKa0s-Charts-1.0, `core/ChartsSetup.lua` | body | beside the ledger window (most followed the cursor through `W.CursorTooltip`; the card used `ANCHOR_BOTTOM` and the strip column `ANCHOR_TOP`) |
 | The filter bar's Export, Clear, Reset and Save buttons | `modules/Browser.lua` (`makeBarButton`) | chrome | above the button (it was `ANCHOR_BOTTOM`) |
 | The ledger window's test-mode and simulation strips | `modules/Browser.lua` (`buildModeStrip`) | chrome | above the strip (it was `ANCHOR_BOTTOM`) |
 | The session window's simulation strip | `modules/SessionWindow.lua` (`buildStrip`) | chrome | above the strip (it was `ANCHOR_BOTTOM`) |

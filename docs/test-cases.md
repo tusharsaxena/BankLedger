@@ -494,7 +494,7 @@ Total.
 - Database: a fresh database needs no migration
 - Database: an older database is migrated up to the current version
 
-### test_stats.lua (56)
+### test_stats.lua (58)
 
 - Stats: the entry total counts every movement in scope
 - Stats: item quantities split by direction
@@ -519,6 +519,8 @@ Total.
 - Stats: byZone counts movements by where they happened
 - Stats: topZones ranks the banking spots, count-desc
 - Stats: byHour and byWeekday bucket every movement exactly once
+- Stats: byWeekdayHour counts every movement once and agrees with the weekday and hour counts
+- Stats: a stepped pass answers the same byWeekdayHour as a pass in one go
 - Stats: byWeekday is keyed 0..6 with Sunday as 0
 - Stats: moneyByStore totals gross coin per store
 - Stats: moneyByDay totals coin per calendar day, items excluded
@@ -849,7 +851,7 @@ Total.
 - SessionWindow: test mode puts no strip on the session window
 - SessionWindow: the title bar reads Bank Ledger - Current Banking Session, never the Ka0s brand
 
-### test_insights.lua (79)
+### test_insights.lua (84)
 
 - InsightsWidgets.PaletteColor returns an rgb triple for rank 1
 - InsightsWidgets.PaletteColor gives adjacent ranks different colors
@@ -930,6 +932,11 @@ Total.
 - InsightsWidgets.BuildBackToBackRows characterization: every field, with the defaults
 - InsightsWidgets.BuildBackToBackRows characterization: the three opts hooks
 - InsightsWidgets.BuildBackToBackRows characterization: nothing in, nothing out
+- Insights: the heatmap draws every weekday and hour, Monday first, under the weekday bars
+- Insights: the heatmap's day and hour labels answer their sums, and the axis reads every sixth hour
+- Insights: the heatmap follows a new slice and builds nothing on a second pass
+- Insights: an empty slice hides the heatmap with the rest
+- Insights: without LibKa0s-Charts-1.0 the heatmap is skipped and the rest lays out
 
 ### test_export.lua (55)
 
@@ -2342,7 +2349,7 @@ Total.
 | test_bank_readiness.lua | 29 |
 | test_probe.lua | 21 |
 | test_database.lua | 56 |
-| test_stats.lua | 56 |
+| test_stats.lua | 58 |
 | test_ledgertable.lua | 70 |
 | test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
@@ -2351,7 +2358,7 @@ Total.
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
-| test_insights.lua | 79 |
+| test_insights.lua | 84 |
 | test_export.lua | 55 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 61 |
@@ -2419,4 +2426,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2026** |
+| **Total** | **2033** |
