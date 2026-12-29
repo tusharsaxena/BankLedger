@@ -122,7 +122,8 @@ and on show, and refuses every write in combat. A key is not a setting: the page
 **The Window tab sits after History and before Skin** (`options-ui-§24`, WowAddonStandards v2.133.0;
 LibKa0s#98 and #167, FF-2). Its four rows are composed, never hand-written: `S:ComposeWindow`
 (`settings/Schema.lua`), called from `settings/OptionsSetup.lua` beside `S:ComposeMaster`, takes
-`O.FadeRows{ base = "settings", owner = <folder name>, toolScale = true }` (OptionsWindowTab minor 1) and splices them
+`O.FadeRows{ base = "settings", owner = <folder name>, toolScale = { windows = {...}, masterScale = true } }`
+(OptionsWindowTab minor 2) and splices them
 in front of the first Appearance row, so the group's tab lands between History and Skin. The rows'
 words, ranges and defaults are the library's (`settings.fade`, `settings.fadeIn`, `settings.fadeOut`;
 on, 0.2 s, 0.2 s); the host adds only its own row shape (`widget`, the `%.2f` format and `tooltip`
@@ -136,8 +137,9 @@ is in [windows.md](windows.md) ▸ *Fading in and out*.
 |---|---|---|---|
 | Tool window scale | `settings.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy, export, simulator and skin picker windows; separate from Master scale. The export dialog alone takes both, multiplied. |
 
-Its tooltip is the library's and also names its performance and icon windows, which this addon has none
-of. A change resizes the open windows at once, each around its own center (the row's `onChange` is the
+Its tooltip is the library's, composed from the windows `settings/Schema.lua`'s `TOOL_SCALE` names
+(LibKa0s#179): "Scales this addon's debug console, copy, export, simulator and skin picker windows. Separate
+from Master scale." A change resizes the open windows at once, each around its own center (the row's `onChange` is the
 library's), and the fade switch does not gray the row.
 
 **The Skin tab sits after the Window tab and before Keybindings, and it is the library's** (skinning-§3).

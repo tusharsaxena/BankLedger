@@ -567,7 +567,7 @@ end
 --
 -- The fade's three rows, `settings.fade`, `settings.fadeIn` and `settings.fadeOut`, and Tool window
 -- scale (`settings.toolScale`, LibKa0s#167), the size of the library's own windows: the library's
--- words, ranges and defaults (O.FadeRows, OptionsWindowTab minor 1), this addon's paths. Composed
+-- words, ranges and defaults (O.FadeRows, OptionsWindowTab minor 2), this addon's paths. Composed
 -- like Master controls, because the row builder lives on the instance, and spliced in front of the
 -- first Appearance row, so the strip reads Master controls, Capture, Filters, Interface, History,
 -- Window, Skin, Keybindings (options-ui, the Window tab's place, WowAddonStandards v2.133.0). The
@@ -575,9 +575,17 @@ end
 -- (core/Util.lua registers it for this folder name). No onChange of this addon's own: the fader reads
 -- its three keys at every show and hide, and the scale row's is the library's, which resizes the open
 -- windows. Idempotent, as ComposeMaster is.
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon
+-- opens and no others, so a performance panel or an icon browser added here one day joins the list.
+-- masterScale because Master controls hold a Master scale row.
+local TOOL_SCALE = {
+  windows = { "debugConsole", "copy", "export", "simulator", "skinPicker" },
+  masterScale = true,
+}
 function S:ComposeWindow(O)
   if S.windowComposed or not (O and O.FadeRows) then return end
-  local rows = O.FadeRows({ base = "settings", owner = addonName, toolScale = true })
+  local rows = O.FadeRows({ base = "settings", owner = addonName, toolScale = TOOL_SCALE })
   if #rows == 0 then return end
   -- This schema's own row shape on top of the library's: every row names its widget and carries a
   -- tooltip (the library's `desc`, its words unchanged), and a slider prints two decimals: seconds, or

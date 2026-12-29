@@ -2029,11 +2029,12 @@ Total.
 - grip lock: every lock route moves the grip (the mark, the checkbox, a profile switch)
 - grip lock: the grip reads the same lock state the drag does
 
-### test_fade.lua (15)
+### test_fade.lua (16)
 
 - fade: the General page's Window tab carries the library's rows, after History, before Skin
 - fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fader reads them for this owner
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - fade: addon:OnInitialize registers the config, right after the store exists
 - fade: each window shows at its resting alpha (Master alpha) and hides through the fader
@@ -2415,7 +2416,7 @@ Total.
 | test_title_bar.lua | 11 |
 | test_minimize.lua | 23 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 15 |
+| test_fade.lua | 16 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2434,4 +2435,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2041** |
+| **Total** | **2042** |
