@@ -381,12 +381,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Open Export: that dialog is larger too. Set Master scale to 1.2 too: the export dialog grows by both.
   The ledger and session windows follow Master scale alone. Fold the console → its title bar stays put. Set the
   two rows back to 1 → every open one returns to its size. **Fail:** a window that jumps or opens somewhere
-  else, or a Lua error. Result:
+  else, or a Lua error. Result: pass (owner-marked 2026-12-29)
 - **PANEL-39. A composed row's tooltip says its default (RV-BL, LibKa0s#168).** Client: both. Hover three
   rows the library composes: Master controls → Master scale and Master opacity, and Window → Fade-in
   duration. Each tooltip gives the default once ("Default: 1.", "Default: 100%." and "Default: 0.2
   seconds."), and before any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-29)
 
 ## PROFILE
 
@@ -1112,11 +1112,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Client: both. Turn test mode on and open Export. An amber strip under the title says the rows are
   samples, and no row is covered. Turn test mode off with the dialog open: the strip goes and the
   dialog shrinks back. Do the same with `/bl sim start`: the strip is cyan. **Fail:** no strip, a
-  strip over a control, or a Lua error. Added 2026-12-28. Result:
+  strip over a control, or a Lua error. Added 2026-12-28. Result: pass (owner-marked 2026-12-29)
 - **LEDG-92. The copy window carries the marker, the text does not (BL-171, LibKa0s#171).** Client: both.
   Export while test mode is on. The copy window carries the same strip. Turn test mode off while it is
   open: its strip stays, because its text is still samples. The copied text holds no such line.
-  Added 2026-12-28. Result:
+  Added 2026-12-28. Result: pass (owner-marked 2026-12-29)
 
 - **INS-1. Stat cards.** Open Insights → fourteen cards: three rows of four, then two double-width
   (date range, busiest day). Hover each → what it counts. No value or biggest-move card. Result: pass (owner-marked 2026-10-10)
@@ -1202,7 +1202,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   busiest red, empty hours dark. Hover a cell, a day and an hour: each names itself and its count.
   Change the date, store and character filters: the map follows. Change the skin: the map recolors at
   once. **Fail:** a count that does not match its tip, a day or hour out of place, cells left behind
-  by an empty filter, or a Lua error. Added 2026-12-28. Result:
+  by an empty filter, or a Lua error. Added 2026-12-28. Result: pass (owner-marked 2026-12-29)
 
 ## FILT
 
