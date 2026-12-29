@@ -102,7 +102,7 @@ test("fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fa
 
 -- RV-BL (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row.
 test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
-  -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key.
+  -- red under: FadeRows without `toolScale` (three rows), or a profile default without the key.
   local ns, _, W = fresh()
   local rows = {}
   for _, row in ipairs(ns.Schema:PageRows()) do
@@ -123,6 +123,24 @@ test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", fun
   assertEqual(ns.db.profile.settings.toolScale, 1, "stored in the profile")
   ns.Schema:Set("settings.toolScale", 1.5)
   assertEqual(W.ToolScale("BankLedger"), 1.5, "the fade source answers it")
+end)
+
+-- R2-BL (LibKa0s#179, v1.149.0): the tooltip is composed from the windows settings/Schema.lua names. Bank
+-- Ledger opens five of the library's seven, and its Master controls hold a Master scale row.
+test("window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale", function()
+  -- red under: `toolScale = true` (no window named), a window this addon cannot open named, one it
+  -- opens left out, or masterScale left out.
+  local ns = fresh()
+  local byPath = {}
+  for _, row in ipairs(ns.Schema:PageRows()) do if row.path then byPath[row.path] = row end end
+  local tip = byPath["settings.toolScale"].tooltip
+  for word, here in pairs({ ["debug console"] = true, copy = true, export = true, simulator = true,
+    ["skin picker"] = true, performance = false, icon = false }) do
+    assertEqual(tip:find(word, 1, true) ~= nil, here, word .. ": " .. tip)
+  end
+  assertEqual(byPath["settings.windowScale"].label, "Master scale", "the row the last sentence speaks of")
+  assertEqual(tip, "Scales this addon's debug console, copy, export, simulator and skin picker windows. " ..
+    "Separate from Master scale.")
 end)
 
 test("window tab: a new Tool window scale reaches the open debug console at once", function()

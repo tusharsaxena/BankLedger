@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 39 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap |
+| PANEL-1 – 40 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -387,6 +387,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   duration. Each tooltip gives the default once ("Default: 1.", "Default: 100%." and "Default: 0.2
   seconds."), and before any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error.
   Result: pass (owner-marked 2026-12-29)
+- **PANEL-40. Tool window scale names this addon's windows (R2-BL, LibKa0s#179).** Client: both. General →
+  Window → hover **Tool window scale** → "Scales this addon's debug console, copy, export, simulator and skin
+  picker windows. Separate from Master scale.", then "Default: 1." Open each: `/bl debug`, the console's
+  **Copy**, Export on the ledger window, `/bl sim` and `/bl skin`. **Fail:** a performance or icon window
+  named, one of the five missing, or a Lua error. Result:
 
 ## PROFILE
 
@@ -2666,6 +2671,10 @@ window scale) and PANEL-39 (the default a composed row's tooltip says).
 Added by the 2026-12-28 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`), awaiting the
 owner on both clients: INS-24 (the Insights heatmap), LEDG-91 and LEDG-92 (the marker on a sample
 export).
+
+Added by the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-BL of
+Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`), awaiting the owner on both clients: PANEL-40 (the
+windows Tool window scale's tooltip names).
 
 ## Release load check
 
