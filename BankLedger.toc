@@ -90,6 +90,9 @@ core\LauncherSetup.lua
 # it reads the seam at load (core\BankLedger.lua and core\Database.lua call it at login and on a
 # profile event).
 core\SkinSetup.lua
+# The LibKa0s-Charts-1.0 seam: NS.Charts and NS.ChartsHost(), which modules\Insights.lua reads for its
+# heatmap when the pane is built. After the skin seam, whose registered owner the host table names.
+core\ChartsSetup.lua
 
 # Defaults
 defaults\Global.lua

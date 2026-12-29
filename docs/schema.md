@@ -43,7 +43,11 @@ every profile, old and new, so each shows the picker once (the rollout's ruling 
 HUD, so the rollout's one-time HUD style reset (O2) adds no migration step here, and the schema
 version does not move.
 
-**The fade** (the General > Window tab, `options-ui-§24`; LibKa0s#98, FF-2) is three profile rows
+**Tool window scale** (the General > Window tab; LibKa0s#167) is `db.profile.settings.toolScale = 1`,
+0.5 to 2 in steps of 0.05: the size of the library's own windows for this addon, read through the fade's
+source below. A new key with a default, so no migration.
+
+**The fade** (the same tab, `options-ui-§24`; LibKa0s#98, FF-2) is three profile rows
 under `db.profile.settings`: `fade = true`, `fadeIn = 0.2` and `fadeOut = 0.2` (seconds, 0 to 1 in
 steps of 0.05; 0 is no fade), the library's own defaults restated in `defaults/Profile.lua`. The rows
 are `O.FadeRows`' (composed by `S:ComposeWindow`, so they are absent without the library, the

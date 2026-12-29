@@ -301,6 +301,19 @@ test("Util.ApplyMasterFrame applies scale, alpha AND the lock to one frame", fun
   assertEqual(g.movable, true, "an unlocked frame must be movable again")
 end)
 
+test("Util.ApplyMasterFrame with keepScale applies all but the scale", function()
+  -- The export dialog's scale is the library's product of two settings (BL-171).
+  local f = fakeFrame()
+  f.scale = 7
+  withSettings({ windowScale = 1.25, alpha = 0.4, locked = true }, function()
+    assertEqual(NS.Util.MasterScale(), 1.25)
+    NS.Util.ApplyMasterFrame(f, true)
+  end)
+  assertEqual(f.scale, 7)
+  assertEqual(f.alpha, 0.4)
+  assertEqual(f.movable, false)
+end)
+
 test("Util.ApplyMasterFrame clamps a master alpha that would hide the addon outright", function()
   -- Hand-editable, like the row tints. A stored 0 is an addon that is invisible with no way back to
   -- the panel that set it, and a stored 5 is a window that never fades and reads as a dead slider.

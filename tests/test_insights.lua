@@ -835,3 +835,98 @@ test("InsightsWidgets.BuildBackToBackRows characterization: nothing in, nothing 
   assertEqual(#rows, 0)
   assertEqual(scale, 0)
 end)
+
+-- ── The heatmap: when the bank is used (BL-169, LibKa0s#169) ───────────────────────────────────
+
+-- Two movements on one Thursday at 14:00, one on a Sunday at 00:10. Local times, so the fixture is
+-- the same on every machine.
+local THURSDAY = os.time({ year = 2026, month = 11, day = 5, hour = 14, min = 30, sec = 0 })
+local SUNDAY   = os.time({ year = 2026, month = 11, day = 8, hour = 0, min = 10, sec = 0 })
+local function movement(ts, store)
+  return { ts = ts, char = "Samplemage-Samplerealm", classFile = "MAGE", kind = "ITEM",
+           direction = "DEPOSIT", store = store or "BANK", itemID = 2589, itemName = "Linen Cloth",
+           quality = 1, itemType = "Tradegoods", itemSubType = "Cloth", quantity = 1 }
+end
+local function heatLedger() return { movement(THURSDAY), movement(THURSDAY + 60), movement(SUNDAY, "GUILD_BANK") } end
+
+-- Paint `insights` over `rows` and answer the shown cells, row by row.
+local function heatCells(ns, insights, rows)
+  ns.Browser.activeFilter = {}
+  ns.db.global.ledger = rows
+  insights:Refresh()
+  return insights.charts and insights.charts:Pool("heat").active or {}
+end
+local function tipOf(f)
+  return type(f._tip) == "table" and table.concat(f._tip, "|") or tostring(f._tip)
+end
+
+test("Insights: the heatmap draws every weekday and hour, Monday first, under the weekday bars", function()
+  -- red under: no byWeekdayHour section, a week that starts on Sunday, or a shifted hour
+  local cells = heatCells(NS, I, heatLedger())
+  assertTrue(I.headers.heat ~= nil and I.headers.heat:IsShown(), "the heading shows")
+  assertEqual(I.headers.heat:GetText(), "When The Bank Is Used")
+  assertEqual(#cells, 7 * 24)
+  local thursday, sunday = cells[3 * 24 + 15], cells[6 * 24 + 1]
+  assertEqual(tipOf(thursday), "Thursday 14:00|2 movements")
+  assertEqual(tipOf(sunday), "Sunday 00:00|1 movement")
+  assertEqual(tipOf(cells[1]), "Monday 00:00|0 movements")
+  assertEqual(thursday._level, NS.Charts.K.HEAT_STEPS, "the busiest hour takes the top step")
+  assertEqual(sunday._level, 5, "one of two is the middle step")
+  assertEqual(cells[1]._level, 0, "an empty hour has no color")
+  local _, _, _, _, heatY = I.headers.heat:GetPoint(1)
+  local _, _, _, _, dayY = I.headers.weekday:GetPoint(1)
+  assertTrue(heatY < dayY, "under the weekday bars")
+end)
+
+test("Insights: the heatmap's day and hour labels answer their sums, and the axis reads every sixth hour", function()
+  heatCells(NS, I, heatLedger())
+  local rows, axis = {}, {}
+  for _, f in ipairs(I.charts:Pool("heatLabels").active) do
+    local words = f.text:GetText()
+    if words:match("^%d%d$") then axis[#axis + 1] = f
+    elseif #words == 3 then rows[#rows + 1] = f end
+  end
+  assertEqual(#rows, 7)
+  assertEqual(rows[1].text:GetText(), "Mon"); assertEqual(rows[7].text:GetText(), "Sun")
+  assertEqual(table.concat(rows[4]._tip(4), "|"), "Thursday|2 movements")
+  local words = {}
+  for i, f in ipairs(axis) do words[i] = f.text:GetText() end
+  assertEqual(table.concat(words, ","), "00,06,12,18")
+  assertEqual(table.concat(axis[1]._tip(1), "|"), "00:00|1 movement")
+end)
+
+test("Insights: the heatmap follows a new slice and builds nothing on a second pass", function()
+  heatCells(NS, I, heatLedger())
+  local pool = I.charts:Pool("heat")
+  local made = #pool.active + #pool.free
+  local cells = heatCells(NS, I, { movement(SUNDAY) })
+  assertEqual(#cells, 7 * 24)
+  assertEqual(#pool.active + #pool.free, made, "the cells are pooled")
+  assertEqual(tipOf(cells[3 * 24 + 15]), "Thursday 14:00|0 movements")
+  assertEqual(tipOf(cells[6 * 24 + 1]), "Sunday 00:00|1 movement")
+end)
+
+test("Insights: an empty slice hides the heatmap with the rest", function()
+  -- red under: no charts:ReleaseAll before I:Layout's empty-slice return (the cells stay on screen)
+  heatCells(NS, I, heatLedger())
+  local cells = heatCells(NS, I, {})
+  assertFalse(I.headers.heat:IsShown())
+  assertEqual(#cells, 0)
+end)
+
+test("Insights: without LibKa0s-Charts-1.0 the heatmap is skipped and the rest lays out", function()
+  -- red under: a chart call with no guard on NS.Charts
+  local m, ns, files = T.makeMocks(), {}, {}
+  for _, path in ipairs(T.libka0sFiles) do
+    if not path:find("/Charts", 1, true) then files[#files + 1] = path end
+  end
+  T.Loader.loadAll(files, ns, m)
+  T.Loader.loadAll(T.Loader.tocFiles("BankLedger.toc"), ns, m)
+  ns:InitDB()
+  assertTrue(ns.Charts == nil, "the major is absent")
+  ns.Insights:Attach(m.CreateFrame(), true)
+  heatCells(ns, ns.Insights, heatLedger())
+  assertTrue(ns.Insights.charts == nil)
+  assertFalse(ns.Insights.headers.heat:IsShown(), "no heading over nothing")
+  assertTrue(ns.Insights.headers.weekday:IsShown(), "the rest is drawn")
+end)

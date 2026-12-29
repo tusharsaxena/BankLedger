@@ -26,7 +26,7 @@ local function newAccumulator()
     -- extra accumulator in the SAME single pass — the panel got richer without the aggregation
     -- getting slower, and no existing key changed name or meaning.
     byItemSubType = {}, byQuality = {}, byZone = {},
-    byHour = {}, byWeekday = {},
+    byHour = {}, byWeekday = {}, byWeekdayHour = {},
     moneyByDay = {}, moneyByStore = {},
     charByDirection = {}, storeByDirection = {},
     qualityByDirection = {}, itemTypeByDirection = {}, itemSubTypeByDirection = {},
@@ -150,6 +150,7 @@ local function accumulateTime(A, e, qty)
   -- 0..6 with Sunday = 0, so it indexes a plain weekday-label array.
   A.byHour[hour] = (A.byHour[hour] or 0) + 1
   A.byWeekday[wd] = (A.byWeekday[wd] or 0) + 1
+  bump(A.byWeekdayHour, wd, hour, 1)   -- the heatmap (BL-169): the filled hours alone
 end
 
 local function accumulateChar(A, e, store, dir)
@@ -345,7 +346,7 @@ local function finishStats(A, entries)
     netByStore = A.netByStore,
     charByStore = A.charByStore,
     byItemSubType = A.byItemSubType, byQuality = A.byQuality, byZone = A.byZone,
-    byHour = A.byHour, byWeekday = A.byWeekday,
+    byHour = A.byHour, byWeekday = A.byWeekday, byWeekdayHour = A.byWeekdayHour,
     moneyByDay = A.moneyByDay, moneyByStore = A.moneyByStore,
     charByDirection = A.charByDirection, storeByDirection = A.storeByDirection,
     qualityByDirection = A.qualityByDirection, itemTypeByDirection = A.itemTypeByDirection,

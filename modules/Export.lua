@@ -376,8 +376,9 @@ local function anchor()
 end
 
 --- The modal's chrome: the title bar through the skin's TitleBar (the library lays the header with
---- S.Header) and the Shell with `noTopBar`, once; the master scale, alpha and Lock frame
---- (options-ui-§15) on every open, so a setting changed while it was closed reaches it.
+--- S.Header) and the Shell with `noTopBar`, once; the master alpha and Lock frame (options-ui-§15) on
+--- every open, so a setting changed while it was closed reaches it. Not the scale: the library sets
+--- it, as Tool window scale times the descriptor's `scale`.
 local function onShow(frame)
   if not frame.__blChrome then
     frame.__blChrome = true
@@ -386,7 +387,14 @@ local function onShow(frame)
     end
     if NS.Browser and NS.Browser.ApplySkin then NS.Browser:ApplySkin(frame, { noTopBar = true }) end
   end
-  NS.Util.ApplyMasterFrame(frame)
+  NS.Util.ApplyMasterFrame(frame, true)
+end
+
+--- What the rows on show are (ExportWindow's `marker`): "test", "sim", or nil for the real ledger. No
+--- words of its own, so the strip under the title says the library's.
+local function marker()
+  local kind = NS.Database:DatasetKind()
+  return kind ~= "live" and kind or nil
 end
 
 local function debugSink(tag, message)
@@ -411,6 +419,8 @@ function E:Handle()
       return makeButton(parent, text, width, height, timedClick(onClick), NS.Icon and NS.Icon("export"))
     end,
     onShow     = onShow,
+    marker     = marker,
+    scale      = NS.Util.MasterScale,
     -- The stand-down drops a build under way (core/BankLedger.lua's TIMER_MODULES walk, below), and
     -- a step that lands while the latch is down drops it too.
     lifecycle  = NS.Lifecycle,
@@ -441,8 +451,16 @@ function E.CancelPending()
   if win then win:Cancel() end
 end
 
+--- Re-read what the rows are: the marker strip follows a dataset that changed under an open dialog
+--- (NS.Browser:OnDatasetChanged). Builds nothing, and leaves a closed dialog alone: its next open
+--- reads the marker again.
+function E:RefreshMode()
+  local f = self:GetWindow()
+  if f and f:IsShown() then win:Refresh() end
+end
+
 -- The export modal (or nil if never built), so NS.Util.ApplyMasterChrome can re-apply the master
--- scale/alpha/lock to it the way it does to the two persistent windows.
+-- alpha/lock to it the way it does to the two persistent windows.
 function E:GetWindow() return win and win:GetFrame() or nil end
 
 --- Show the export modal for `cfg` (see E:View). Re-centers on the ledger window, and a build under

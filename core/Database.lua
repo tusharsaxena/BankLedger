@@ -404,6 +404,7 @@ local function applyProfileEffects()
   if B and B.ClearAllTabs then B:ClearAllTabs() end
   if U then
     U.ApplyMasterChrome()
+    U.RefreshToolScale()
     U.ApplyVisibility()
   end
   -- The row tint, repainted directly (Util.RefreshRowTint would send a second bus message).

@@ -7,7 +7,7 @@ filter bar holds it while Insights is on screen; History keeps its own), feeds t
   bar, back-to-back bar, split bar, stacked bar, vertical strip, ranked list panel, legend, section
   divider) plus the categorical palette, label truncation, color helpers and the geometry math.
   It never touches a ledger entry, which is what makes that math unit-testable headlessly.
-* `modules/Insights.lua` — **what** is drawn: fourteen stat cards and seventeen chart sections, each
+* `modules/Insights.lua` — **what** is drawn: fourteen stat cards and eighteen chart sections, each
   mapping one `Stats` key to rows, plus the reorganized "Top Of The List" ranked-panel grid below them.
   The `I:Render*` methods that place each chart shape from those rows are in `modules/Insights_Render.lua`.
 
@@ -45,7 +45,7 @@ the bigger direction fills its half; caption labels **below** the bar, not insid
 By Store + its companion, Movements By Character, Movements By
 Character × Store, Movements By Character × Deposits/Withdrawals, Movements By Quality + its companion, Movements
 By Item Type + its companion, Movements By Sub-type + its companion, Movements Over Time (per day),
-Movements By Hour Of Day, Movements By Weekday, then — only when the slice holds a coin movement —
+Movements By Hour Of Day, Movements By Weekday, When The Bank Is Used (the heatmap, below), then — only when the slice holds a coin movement —
 the GOLD block (Gold Moved Over Time, Gold By Store).
 
 Every companion **mirrors its parent's full title** — `Movements By Item Type × Deposits/Withdrawals`, not
@@ -65,6 +65,15 @@ left-to-right reading rather than `C.DirectionOrder`.
 
 `Movements By Character × Store` is the one `×` chart that is *not* back to back — it splits by store,
 not by direction, so it keeps the ordinary left-aligned `I:RenderStacked` path.
+
+**When The Bank Is Used** (LibKa0s#169) is the one section this addon does not draw itself. It is
+LibKa0s-Charts-1.0's heatmap (`ctx:renderHeatmap`), through the seam `core/ChartsSetup.lua`: the
+weekdays down, Monday first, the 24 hours across, each cell shaded against the busiest one, from
+`Stats`' `byWeekdayHour` (`[weekday][hour]` movement counts, Sunday 0, the filled hours alone).
+A cell's tip names its day, hour and count; a day's label and an hour's label name their sums. The
+context is made in `I:Attach` and its pools are released in `I:Layout` with the others, before the
+empty-slice return. Without the library, or with no movement in the slice, the section is left out,
+heading and all. The CSV export does not carry it.
 
 Last comes "TOP OF THE LIST", reorganized into a three-column grid grouped under **ITEMS**
 (Top Items By Movements, Top Items By Quantity), **CATEGORIES** (Top Type · Sub-type), **WHERE**

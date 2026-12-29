@@ -5,8 +5,9 @@
 -- Three standalone windows are this addon's own: the ledger window, the Current Banking Session
 -- window and the Export modal. Each shows and hides through LibKa0s-Widgets-1.0's fader, so it fades
 -- in on show and out on hide, a second press during a fade-out reverses it (a toggle reads the
--- LOGICAL state), the resting alpha is Master alpha, and the General > Window tab's three rows
--- (`settings.fade`, `settings.fadeIn`, `settings.fadeOut`) are what the fader reads for this owner.
+-- LOGICAL state), the resting alpha is Master alpha, and the General > Window tab's three fade rows
+-- (`settings.fade`, `settings.fadeIn`, `settings.fadeOut`) are what the fader reads for this owner. Its
+-- fourth row, Tool window scale (`settings.toolScale`, LibKa0s#167), sizes the library's own windows.
 -- The library's windows (the debug console, its copy box, the sim step panel) fade from the
 -- re-vendor alone and are the library's to test.
 --
@@ -62,7 +63,7 @@ local function near(a, b) return math.abs((a or -1) - b) < 1e-6 end
 
 -- ── the setting ──────────────────────────────────────────────────────────────────────────────────
 
-test("fade: the General page's Window tab carries the library's three rows, after History, before Skin", function()
+test("fade: the General page's Window tab carries the library's rows, after History, before Skin", function()
   -- red under: no O.FadeRows splice (settings/Schema.lua S:ComposeWindow), or a splice at the tail
   -- that puts the tab after Skin's group.
   local ns = fresh()
@@ -72,7 +73,7 @@ test("fade: the General page's Window tab carries the library's three rows, afte
     if row.group == "Window" then rows[#rows + 1] = row end
     if row.group and not seen[row.group] then seen[row.group] = true; order[#order + 1] = row.group end
   end
-  assertEqual(#rows, 3, "the Window tab's rows")
+  assertEqual(#rows, 4, "the Window tab's rows")
   assertEqual(rows[1].path, "settings.fade", "row 1")
   assertEqual(rows[2].path, "settings.fadeIn", "row 2")
   assertEqual(rows[3].path, "settings.fadeOut", "row 3")
@@ -98,6 +99,48 @@ test("fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fa
     assertEqual(fin, 0.5, "the fader reads the stored fade-in")
     assertEqual(fout, 0.2, "the fader reads the stored fade-out")
   end)
+
+-- RV-BL (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+  -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key.
+  local ns, _, W = fresh()
+  local rows = {}
+  for _, row in ipairs(ns.Schema:PageRows()) do
+    if row.group == "Window" then rows[#rows + 1] = row end
+  end
+  assertEqual(#rows, 4)
+  local row = rows[4]
+  assertEqual(row.path, "settings.toolScale")
+  assertEqual(row.type, "number")
+  assertEqual(row.label, "Tool window scale")
+  assertEqual(row.default, 1)
+  assertEqual(row.min, 0.5)
+  assertEqual(row.max, 2)
+  assertEqual(row.step, 0.05)
+  assertEqual(row.fmt, "%.2f", "a factor, no unit")
+  assertTrue(row.disabledIf == nil, "the fade switch does not dim it")
+  assertEqual(ns.Schema:Get("settings.toolScale"), 1, "the profile default")
+  assertEqual(ns.db.profile.settings.toolScale, 1, "stored in the profile")
+  ns.Schema:Set("settings.toolScale", 1.5)
+  assertEqual(W.ToolScale("BankLedger"), 1.5, "the fade source answers it")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+  -- red under: a host onChange in place of the library's (the console keeps its size until reopened).
+  local ns = fresh()
+  ns.DebugLog:Show()
+  local f = ns.DebugLog._frameForTest
+  assertTrue(f ~= nil and f:IsShown(), "the console is open")
+  local got = {}
+  f.SetScale = function(_, s) got[#got + 1] = s end
+  f.GetScale = function() return got[#got] or 1 end
+  ns.Schema:Set("settings.toolScale", 1.5)
+  assertEqual(#got, 1, "resized while open")
+  assertTrue(near(got[1], 1.5), "the new scale")
+  ns.Schema:Set("settings.toolScale", 1)
+  assertEqual(#got, 2, "and back")
+  assertTrue(near(got[2], 1), "the default")
+end)
 
 test("fade: addon:OnInitialize registers the config, right after the store exists", function()
   -- red under: the RegisterFadeConfig call dropped from core/BankLedger.lua's OnInitialize (the

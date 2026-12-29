@@ -39,7 +39,8 @@ install*; [`docs/testing.md`](docs/testing.md) answers *how to verify* — neith
   place to bump is a second place to forget. That payload includes **LibKa0s-Widgets-1.0**, the flat
   dropdown and shared menu the filter bar and the export modal draw through, and
   **LibKa0s-Export-1.0**, whose `ExportWindow` is the export modal and whose `Export.Job` steps a
-  large export (LibKa0s#159).
+  large export (LibKa0s#159), and **LibKa0s-Charts-1.0**, which draws the Insights heatmap (LibKa0s#169,
+  through `core/ChartsSetup.lua`; without it the tab leaves that section out).
 - **The monospace face and the skins' faces arrive inside that payload**, not beside it. This addon used to ship its own
   `media/fonts/JetBrainsMono-Regular.ttf`; the bytes are `libs/LibKa0s/media/fonts/` now, resolved
   through `core/MediaSetup.lua` and registered with LibSharedMedia by the library. Nothing under

@@ -435,8 +435,9 @@ tests/
                            --   session windows the grip hidden and its press refused under Lock
                            --   frame, every lock route re-syncing it through ApplyMasterFrame,
                            --   and the fold keeping a locked grip hidden on expand
-  test_fade.lua            -- the window fade (FF-2, LibKa0s#98): the Window tab's three rows and
-                           --   their place, the defaults and the registered config, and on each of
+  test_fade.lua            -- the window fade (FF-2, LibKa0s#98): the Window tab's rows and
+                           --   their place, the defaults and the registered config, Tool window
+                           --   scale and its reach to the open console, and on each of
                            --   the ledger window, the session window and the Export dialog the
                            --   fade-in to Master alpha, the fade-out before the real Hide, the
                            --   reversal by a second press, 0 s and the switch off as instant, a

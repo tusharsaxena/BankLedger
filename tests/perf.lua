@@ -139,6 +139,13 @@ local CEIL = {
   -- open builds a Format dropdown beside the Data set one (exportFirstOpen: frames 9 to 12), the
   -- click makes the library's Job (exportClick) and the job joins its lines in pieces
   -- (exportLands bytes); re-measured 2026-12-22 on both profiles, the larger plus about 2%.
+  -- BL-169 (LibKa0s#169): Insights draws the heatmap, 168 cells, 14 legend cells and its labels. Its
+  -- first landing makes those frames (insightsFirstLands: 358 to 548), every later paint binds them
+  -- again from the pools (bytes, no frame), and the pane's build makes the chart context
+  -- (insightsFirst: api 111 to 135). Re-measured 2026-12-28 on both profiles, the larger plus
+  -- about 2%.
+  -- BL-171: the export's click hands the copy window the dialog's marker with the text (exportClick:
+  -- bytes 151600 to 155900, measured 152836).
   ledgerFirstOpen    = { bytes = 2680800, api = 744, frames = 85, rows = 40, widgets = 0, queries = 1, stats = 0, storage = 1 },
   ledgerReopen       = { bytes = 401800, api = 57, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   filterCharacter    = { bytes = 636100, api = 43, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
@@ -152,21 +159,23 @@ local CEIL = {
   scrollBind         = { bytes = 253400, api = 43, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
   windowFold         = { bytes = 10300, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   viewClear          = { bytes = 289300, api = 48, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
-  insightsFirst      = { bytes = 606200, api = 111, frames = 47, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  insightsFilter     = { bytes = 1157000, api = 652, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  insightsFirstLands = { bytes = 5009600, api = 1877, frames = 358, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
-  insightsFilterLands = { bytes = 1236900, api = 588, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
+  insightsFirst      = { bytes = 634600, api = 135, frames = 47, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  insightsFilter     = { bytes = 1475300, api = 652, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  insightsFirstLands = { bytes = 6630200, api = 2104, frames = 548, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
+  insightsFilterLands = { bytes = 1560300, api = 588, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
   insightsStatsStepped = { bytes = 1278600, api = 151, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 6 },
   historyReturn      = { bytes = 398800, api = 56, frames = 0, rows = 20, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  insightsAgain      = { bytes = 1184600, api = 665, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  exportClick        = { bytes = 151600, api = 5, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
+  insightsAgain      = { bytes = 1502900, api = 665, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  exportClick        = { bytes = 155900, api = 5, frames = 0, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   exportLands        = { bytes = 14124700, api = 10451, frames = 9, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, steps = 21 },
   bankingRepaint     = { bytes = 649300, api = 60, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   storageWalk        = { bytes = 0, api = 0, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 1 },
   testModeStart      = { bytes = 2759200, api = 119, frames = 0, rows = 40, widgets = 0, queries = 2, stats = 0, storage = 0 },
   testModeEnd        = { bytes = 312900, api = 64, frames = 0, rows = 20, widgets = 0, queries = 1, stats = 0, storage = 0 },
   rowMenuFirstOpen   = { bytes = 49100, api = 41, frames = 5, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
-  exportFirstOpen    = { bytes = 222000, api = 44, frames = 12, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
+  -- RV-BL (LibKa0s v1.148.0, ExportWindow minor 5): the modal's marker and scale hooks (221877 ->
+  -- 222541 bytes on Retail).
+  exportFirstOpen    = { bytes = 227000, api = 44, frames = 12, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   sessionFirstOpen   = { bytes = 814000, api = 280, frames = 35, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0 },
   simStart           = { bytes = 640000, api = 189, frames = 36, rows = 0, widgets = 0, queries = 1, stats = 0, storage = 0 },
   settingsFirstOpen  = { bytes = 487400, api = 14, frames = 10, rows = 0, widgets = 25, queries = 0, stats = 0, storage = 0 },
@@ -175,7 +184,8 @@ local CEIL = {
   settingsTabHistory = { bytes = 178700, api = 3, frames = 0, rows = 0, widgets = 9, queries = 0, stats = 0, storage = 0 },
   settingsFiltersSub = { bytes = 297900, api = 5, frames = 2, rows = 0, widgets = 13, queries = 0, stats = 0, storage = 0 },
   reportDiagnostics  = { bytes = 447300, api = 1061, frames = 18, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 138 },
-  reportPanel        = { bytes = 4900, api = 3, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 2 },
+  -- RV-BL: the report counts one more schema row (4852 -> 4994 bytes on both profiles).
+  reportPanel        = { bytes = 5100, api = 3, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 2 },
   -- reportScan's bytes vary run to run by about 4 KB (37.3 to 41.0 KB seen on one machine, same
   -- code), so its ceiling sits over that spread rather than at the first figure plus 2%.
   reportScan         = { bytes = 42000, api = 909, frames = 0, rows = 0, widgets = 0, queries = 0, stats = 0, storage = 0, lines = 53 },
@@ -311,7 +321,7 @@ end
 -- the frames until it lands: the steps, and the first paint's frames in the landing frame.
 Bud:transition("insightsFirst", function() B:SelectTab("Insights") end, {
   ceilings = ceil("insightsFirst") })
--- The landing frame builds the pane's bars and lists for the first time (~360 frames), so it is
+-- The landing frame builds the pane's bars and lists for the first time (~550 frames), so it is
 -- judged as the pane's first open (50 ms); every later landing re-uses them (insightsFilterLands).
 framesUntilLanded("insightsFirstLands", PB.BUDGETS.open)
 B:ApplyView(nil, "all")

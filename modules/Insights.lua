@@ -100,6 +100,7 @@ local SECTION_TITLES = {
   perDay     = "Movements Over Time (Per Day)",
   hour       = "Movements By Hour Of Day",
   weekday    = "Movements By Weekday",
+  heat       = "When The Bank Is Used",
   goldDay    = "Gold Moved Over Time (Per Day)",
   goldStore  = "Gold By Store",
 }
@@ -159,6 +160,8 @@ function I:Attach(pane, noPaint)
   -- takes its title per pass.
   self.panelPool = W.NewPool()
   self.splitBar = W.MakeSplitBar(content)
+  -- The heatmap's context (core/ChartsSetup.lua). It repaints its own cells on a skin switch.
+  if NS.Charts then self.charts = NS.Charts:New(content, NS.ChartsHost()) end
 
   self.pools = {}
   for _, key in ipairs(POOL_KEYS) do self.pools[key] = W.NewPool() end
@@ -363,14 +366,19 @@ function I:HideAllSections()
   self.splitBar:Hide()
 end
 
+-- Every pooled widget back to its pool, before a layout pass binds them again.
+local function releasePools(self)
+  for _, key in ipairs(POOL_KEYS) do W.ReleaseAll(self.pools[key]) end
+  W.ReleasePanels(self.panelPool)
+  if self.charts then self.charts:ReleaseAll() end
+end
+
 function I:Layout()
   if not self.content then return end
   local w = self.scroll:GetWidth()
   if type(w) ~= "number" or w <= 0 then w = 820 end
   self.content:SetWidth(w)
-
-  for _, key in ipairs(POOL_KEYS) do W.ReleaseAll(self.pools[key]) end
-  W.ReleasePanels(self.panelPool)
+  releasePools(self)
 
   local stats = self.stats or {}
   local totals = stats.totals or {}
@@ -586,7 +594,50 @@ local function sectionTypes(self, y, w, stats, total)
     { labelOf = tostring, labelColorOf = function(k) return subColors[k] end }, y, w)
 end
 
--- 10/11/12 ── Movements over time: per day, per hour of day, per weekday.
+-- 13 ── The heatmap: each weekday by hour, in LibKa0s-Charts-1.0's cells (BL-169). The rows run Monday
+-- to Sunday, and row r reads Stats' weekday r % 7 (Sunday 0). A Sunday-first list of names, so
+-- both read alike.
+local WEEKDAY_NAME = { [0] = "Sunday", [1] = "Monday", [2] = "Tuesday", [3] = "Wednesday",
+                       [4] = "Thursday", [5] = "Friday", [6] = "Saturday" }
+local HEAT_ROWS = {}
+for r = 1, 7 do HEAT_ROWS[r] = W.WEEKDAY_LABEL[r % 7] end
+
+local function movementsText(n) return n == 1 and "1 movement" or ("%d movements"):format(n) end
+local function hourText(c) return ("%02d:00"):format(c - 1) end
+local function heatAxis(c) return (c - 1) % 6 == 0 and ("%02d"):format(c - 1) or nil end
+
+-- The grid renderHeatmap reads; nil when no movement in the slice has a time.
+local function heatGrid(byWeekdayHour)
+  byWeekdayHour = byWeekdayHour or {}
+  local max, days, hours = 0, {}, {}
+  for wd, row in pairs(byWeekdayHour) do
+    for h, n in pairs(row) do
+      max = math.max(max, n)
+      days[wd], hours[h] = (days[wd] or 0) + n, (hours[h] or 0) + n
+    end
+  end
+  if max == 0 then return nil end
+  return {
+    rows = HEAT_ROWS, cols = 24, max = max, colLabel = heatAxis,
+    count = function(r, c) return (byWeekdayHour[r % 7] or {})[c - 1] or 0 end,
+    info = function(r, c, n) return { WEEKDAY_NAME[r % 7] .. " " .. hourText(c), movementsText(n) } end,
+    rowTip = function(r) return { WEEKDAY_NAME[r % 7], movementsText(days[r % 7] or 0) } end,
+    colTip = function(c) return { hourText(c), movementsText(hours[c - 1] or 0) } end,
+    legend = { few = "Fewer", many = "More",
+      tip = { "Movements in an hour", ("The busiest hour has %d. An empty hour has no color."):format(max) } },
+  }
+end
+
+local function sectionHeat(self, y, w, stats)
+  local grid = self.charts and heatGrid(stats.byWeekdayHour)
+  if not grid then
+    self.headers.heat:Hide()
+    return y
+  end
+  return (self.charts:renderHeatmap("heat", self.headers.heat, grid, y, w, PAD))
+end
+
+-- 10/11/12/13 ── Movements over time: per day, per hour of day, per weekday, and the heatmap.
 local function sectionTime(self, y, w, stats, dayKeys)
   -- 10 ── Movements over time. One day-key list drives the strip.
   local perDay = {}
@@ -616,7 +667,8 @@ local function sectionTime(self, y, w, stats, dayKeys)
         frac = count, value = tostring(count) }
     end
   end
-  return self:RenderBars("weekday", "weekday", weekdayRows, y, w)
+  y = self:RenderBars("weekday", "weekday", weekdayRows, y, w)
+  return sectionHeat(self, y, w, stats)
 end
 
 -- Amount-desc, then store label ascending.

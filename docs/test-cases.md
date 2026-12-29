@@ -8,7 +8,7 @@ Total.
 
 **Generated — do not hand-edit.** Regenerate with `lua tests/run.lua --list > docs/test-cases.md`.
 
-### test_util.lua (44)
+### test_util.lua (45)
 
 - Util.PlayerKey is the player's record key on this client
 - Util.PlayerKey on regional names is the character key, so two Traxexes do not collide
@@ -46,6 +46,7 @@ Total.
 - Util.WowheadURL accepts a bare item string as well as a full hyperlink
 - Util.WowheadURL returns nothing for a row with no item at all
 - Util.ApplyMasterFrame applies scale, alpha AND the lock to one frame
+- Util.ApplyMasterFrame with keepScale applies all but the scale
 - Util.ApplyMasterFrame clamps a master alpha that would hide the addon outright
 - Util: every stop the Master alpha slider offers is a stop the drawing code draws
 - Util.VisibilityAllows answers all four modes against the combat state
@@ -494,7 +495,7 @@ Total.
 - Database: a fresh database needs no migration
 - Database: an older database is migrated up to the current version
 
-### test_stats.lua (56)
+### test_stats.lua (58)
 
 - Stats: the entry total counts every movement in scope
 - Stats: item quantities split by direction
@@ -519,6 +520,8 @@ Total.
 - Stats: byZone counts movements by where they happened
 - Stats: topZones ranks the banking spots, count-desc
 - Stats: byHour and byWeekday bucket every movement exactly once
+- Stats: byWeekdayHour counts every movement once and agrees with the weekday and hour counts
+- Stats: a stepped pass answers the same byWeekdayHour as a pass in one go
 - Stats: byWeekday is keyed 0..6 with Sunday as 0
 - Stats: moneyByStore totals gross coin per store
 - Stats: moneyByDay totals coin per calendar day, items excluded
@@ -849,7 +852,7 @@ Total.
 - SessionWindow: test mode puts no strip on the session window
 - SessionWindow: the title bar reads Bank Ledger - Current Banking Session, never the Ka0s brand
 
-### test_insights.lua (79)
+### test_insights.lua (84)
 
 - InsightsWidgets.PaletteColor returns an rgb triple for rank 1
 - InsightsWidgets.PaletteColor gives adjacent ranks different colors
@@ -930,8 +933,13 @@ Total.
 - InsightsWidgets.BuildBackToBackRows characterization: every field, with the defaults
 - InsightsWidgets.BuildBackToBackRows characterization: the three opts hooks
 - InsightsWidgets.BuildBackToBackRows characterization: nothing in, nothing out
+- Insights: the heatmap draws every weekday and hour, Monday first, under the weekday bars
+- Insights: the heatmap's day and hour labels answer their sums, and the axis reads every sixth hour
+- Insights: the heatmap follows a new slice and builds nothing on a second pass
+- Insights: an empty slice hides the heatmap with the rest
+- Insights: without LibKa0s-Charts-1.0 the heatmap is skipped and the rest lays out
 
-### test_export.lua (55)
+### test_export.lua (62)
 
 - Export:CSV emits a header row even with no data
 - Export:CSV emits one row per entry
@@ -988,6 +996,13 @@ Total.
 - Export: an Insights data set whose ledger moved under it does not file its pass as fresh
 - Export: reopening the modal for another tab drops the build under way
 - Export: a build that lands while the modal fades out shows nothing
+- Export modal: its scale is Tool window scale times Master scale, live, through a lock
+- Export modal: at a Tool window scale of 1 it opens at the Master scale, as before
+- Export modal: a profile change re-reads both scales
+- Export modal: test mode puts the amber strip under the title, and its end takes it away
+- Export modal: a simulation's rows put the cyan strip up
+- Export:RefreshMode builds nothing when no dialog was ever opened
+- Export: the CSV of sample rows carries no marker line
 
 ### test_debuglog.lua (18)
 
@@ -1170,7 +1185,7 @@ Total.
 - bus: without LibKa0s, NS.MSG is the same four names as a plain table
 - bus: no addon file but core/Constants.lua types a message's wire name
 
-### test_panel.lua (39)
+### test_panel.lua (40)
 
 - Panel: every registered canvas frame is handed to the Settings framework
 - Panel: each canvas frame defines OnCommit, OnDefault and OnRefresh
@@ -1211,6 +1226,7 @@ Total.
 - Panel: the Filters note keeps the row gap above the add box (LibKa0s#127)
 - Panel: one row gap, not two, between the id list and Clear all (LibKa0s#127)
 - Panel: no settings row draws unheaded after a subsection (OptionsFlow minor 4, options-ui-§7)
+- panel: a composed row's tooltip says its default once
 
 ### test_panel_filters.lua (43)
 
@@ -2013,10 +2029,12 @@ Total.
 - grip lock: every lock route moves the grip (the mark, the checkbox, a profile switch)
 - grip lock: the grip reads the same lock state the drag does
 
-### test_fade.lua (13)
+### test_fade.lua (15)
 
-- fade: the General page's Window tab carries the library's three rows, after History, before Skin
+- fade: the General page's Window tab carries the library's rows, after History, before Skin
 - fade: the defaults are on, 0.2 s in, 0.2 s out, profile-scoped, and the fader reads them for this owner
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - fade: addon:OnInitialize registers the config, right after the store exists
 - fade: each window shows at its resting alpha (Master alpha) and hides through the fader
 - fade: each window fades in from 0 to Master alpha over the fade-in time
@@ -2184,12 +2202,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -2320,7 +2339,7 @@ Total.
 
 | Suite | Cases |
 |-------|------:|
-| test_util.lua | 44 |
+| test_util.lua | 45 |
 | test_compat.lua | 20 |
 | test_compat_client.lua | 10 |
 | test_constants.lua | 28 |
@@ -2338,7 +2357,7 @@ Total.
 | test_bank_readiness.lua | 29 |
 | test_probe.lua | 21 |
 | test_database.lua | 56 |
-| test_stats.lua | 56 |
+| test_stats.lua | 58 |
 | test_ledgertable.lua | 70 |
 | test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
@@ -2347,14 +2366,14 @@ Total.
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
-| test_insights.lua | 79 |
-| test_export.lua | 55 |
+| test_insights.lua | 84 |
+| test_export.lua | 62 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 61 |
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
-| test_panel.lua | 39 |
+| test_panel.lua | 40 |
 | test_panel_filters.lua | 43 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
@@ -2396,7 +2415,7 @@ Total.
 | test_title_bar.lua | 11 |
 | test_minimize.lua | 23 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 13 |
+| test_fade.lua | 15 |
 | test_tooltip_place.lua | 18 |
 | test_skin_picker.lua | 15 |
 | test_skin_picker_preview.lua | 17 |
@@ -2408,11 +2427,11 @@ Total.
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 95 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2022** |
+| **Total** | **2041** |

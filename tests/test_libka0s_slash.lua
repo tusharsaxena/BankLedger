@@ -97,7 +97,7 @@ test("LibKa0s-Slash: /bl list keeps its section headings", function()
   -- nothing to list — which is exactly right, `/bl set blacklist` is not an edit the chat grammar
   -- has — and the Keybindings tab edits the client's binding store, not the profile. Appearance is
   -- the skin choice's seven rows (core/SkinSetup.lua), drawn by the library's tab. Window is the
-  -- fade's three rows (FF-2, O.FadeRows), between History and Appearance.
+  -- fade's three rows and Tool window scale (FF-2, O.FadeRows), between History and Appearance.
   assertEqual(headings[1], "Master controls")
   assertEqual(headings[2], "Capture")
   assertEqual(headings[3], "Interface")

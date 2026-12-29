@@ -188,6 +188,42 @@ test("Stats: byHour and byWeekday bucket every movement exactly once", function(
   assertEqual(days, 5)
 end)
 
+-- BL-169 (LibKa0s#169): the heatmap's weekday by hour counts.
+test("Stats: byWeekdayHour counts every movement once and agrees with the weekday and hour counts", function()
+  -- red under: no byWeekdayHour, or a calendar read of its own that disagrees with the pass's clock
+  local s = stats()
+  local total, hours = 0, {}
+  for wd, row in pairs(s.byWeekdayHour) do
+    local day = 0
+    for h, n in pairs(row) do
+      day = day + n
+      hours[h] = (hours[h] or 0) + n
+    end
+    assertEqual(day, s.byWeekday[wd], "weekday " .. tostring(wd))
+    total = total + day
+  end
+  assertEqual(total, 5)
+  for h, n in pairs(s.byHour) do assertEqual(hours[h], n, "hour " .. tostring(h)) end
+end)
+
+test("Stats: a stepped pass answers the same byWeekdayHour as a pass in one go", function()
+  local whole = stats().byWeekdayHour
+  local saved, cap = NS.db.global.ledger, NS.Database.STATS_JOB_ROWS
+  NS.db.global.ledger = FIXTURE
+  NS.Database.STATS_JOB_ROWS = 2
+  local job, steps = NS.Database:StatsJob({}), 0
+  while not job:Step() do steps = steps + 1 end
+  NS.db.global.ledger, NS.Database.STATS_JOB_ROWS = saved, cap
+  assertTrue(steps > 0, "the pass ran in more than one step")
+  local got = job.result.byWeekdayHour
+  for wd, row in pairs(whole) do
+    for h, n in pairs(row) do assertEqual(got[wd] and got[wd][h], n, wd .. "/" .. h) end
+  end
+  for wd, row in pairs(got) do
+    for h in pairs(row) do assertTrue(whole[wd] and whole[wd][h] ~= nil, wd .. "/" .. h) end
+  end
+end)
+
 test("Stats: byWeekday is keyed 0..6 with Sunday as 0", function()
   local s = stats()
   for key in pairs(s.byWeekday) do
@@ -259,7 +295,7 @@ test("Stats: every new breakdown is empty rather than nil on an empty ledger", f
   NS.db.global.ledger = {}
   local s = NS.Database:Stats({})
   NS.db.global.ledger = saved
-  for _, key in ipairs({ "byItemSubType", "byQuality", "byZone", "byHour", "byWeekday",
+  for _, key in ipairs({ "byItemSubType", "byQuality", "byZone", "byHour", "byWeekday", "byWeekdayHour",
                          "moneyByDay", "moneyByStore", "charByDirection", "storeByDirection" }) do
     assertTrue(type(s[key]) == "table", key .. " must be a table, not nil")
     assertEqual(next(s[key]), nil, key .. " must be empty")
@@ -468,15 +504,18 @@ end
 
 -- What date() itself says, row by row: the reference the buckets must equal.
 local function reference(rows)
-  local byDay, byHour, byWeekday = {}, {}, {}
+  local byDay, byHour, byWeekday, byWeekdayHour = {}, {}, {}, {}
   for _, e in ipairs(rows) do
     local day = mocks.date("%Y-%m-%d", e.ts)
     local t = mocks.date("*t", e.ts)
     byDay[day] = (byDay[day] or 0) + 1
     byHour[t.hour] = (byHour[t.hour] or 0) + 1
     byWeekday[t.wday - 1] = (byWeekday[t.wday - 1] or 0) + 1
+    local row = byWeekdayHour[t.wday - 1] or {}
+    byWeekdayHour[t.wday - 1] = row
+    row[t.hour] = (row[t.hour] or 0) + 1
   end
-  return byDay, byHour, byWeekday
+  return byDay, byHour, byWeekday, byWeekdayHour
 end
 
 local function sameCounts(a, b, what)
@@ -493,10 +532,13 @@ for _, zone in ipairs({ { "a daylight-saving switch", eastern }, { "a half-hour 
       local ok, s = pcall(NS.Database.Stats, NS.Database, {})
       NS.db.global.ledger = saved
       assertTrue(ok, tostring(s))
-      local byDay, byHour, byWeekday = reference(rows)
+      local byDay, byHour, byWeekday, byWeekdayHour = reference(rows)
       sameCounts(s.byDay, byDay, "byDay")
       sameCounts(s.byHour, byHour, "byHour")
       sameCounts(s.byWeekday, byWeekday, "byWeekday")
+      for wd = 0, 6 do
+        sameCounts(s.byWeekdayHour[wd] or {}, byWeekdayHour[wd] or {}, "byWeekdayHour " .. wd)
+      end
     end)
   end)
 end

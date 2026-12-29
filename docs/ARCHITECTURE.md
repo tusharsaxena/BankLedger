@@ -511,7 +511,7 @@ while that element still owns it; without the library it hides unconditionally, 
 | A History column header | `modules/LedgerTable.lua` | body | beside the ledger window (it was `ANCHOR_BOTTOM`) |
 | A session row: item or gold | `modules/SessionWindow.lua` | body | beside the session window (it was `ANCHOR_RIGHT`) |
 | A session column header | `modules/SessionWindow.lua` | body | beside the session window (it was `ANCHOR_BOTTOM`) |
-| Every Insights card, bar, split or back-to-back side, stacked bar and segment, Day and Hour strip column, list row and legend swatch | `modules/InsightsWidgets.lua` (`W.BesideTooltip`) | body | beside the ledger window (most followed the cursor through `W.CursorTooltip`; the card used `ANCHOR_BOTTOM` and the strip column `ANCHOR_TOP`) |
+| Every Insights card, bar, split or back-to-back side, stacked bar and segment, Day and Hour strip column, list row and legend swatch, and the heatmap's cells, labels and legend | `modules/InsightsWidgets.lua` (`W.BesideTooltip`); the heatmap: LibKa0s-Charts-1.0, `core/ChartsSetup.lua` | body | beside the ledger window (most followed the cursor through `W.CursorTooltip`; the card used `ANCHOR_BOTTOM` and the strip column `ANCHOR_TOP`) |
 | The filter bar's Export, Clear, Reset and Save buttons | `modules/Browser.lua` (`makeBarButton`) | chrome | above the button (it was `ANCHOR_BOTTOM`) |
 | The ledger window's test-mode and simulation strips | `modules/Browser.lua` (`buildModeStrip`) | chrome | above the strip (it was `ANCHOR_BOTTOM`) |
 | The session window's simulation strip | `modules/SessionWindow.lua` (`buildStrip`) | chrome | above the strip (it was `ANCHOR_BOTTOM`) |
@@ -585,7 +585,13 @@ inside them (PL-R-BankLedger, step 3):
   promoted this addon's own CSV job): a History export past the library's `STEP_ROWS` (1,000) rows,
   and every Insights export whose Stats pass is not kept (`E:InsightsPrepare`, a `prepare`
   provider), is built a step a frame while the button reads "Preparing... N% (click to cancel)". It
-  runs in combat (the library's `combat = "run"`). A click on the button, closing the modal, a
+  runs in combat (the library's `combat = "run"`). The descriptor's `marker` names the dataset under
+  the title: an amber strip for test mode, a cyan one for a simulation, none for the real ledger, and
+  the copy window carries the same strip (LibKa0s#171). `B:OnDatasetChanged` ends with
+  `E:RefreshMode`, which re-reads it on an open dialog and never builds one. The strip is the
+  window's: the exported text holds no such line. The dialog's scale is Tool window scale times
+  Master scale (`scale = NS.Util.MasterScale`), so `NS.Util.ApplyMasterFrame(frame, true)` leaves it
+  alone, and the Master scale row and a profile change call `NS.Util.RefreshToolScale`. A click on the button, closing the modal, a
   re-open for the other tab and the stand-down cancel it, as closing the window and leaving the tab
   cancel the Stats pass. `Database:StatsJob` and the library's `Export.Job` are the jobs; `Stats` and
   `Export.Serialize` run the same job to its end, so one-pass and stepped results match byte for

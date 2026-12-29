@@ -50,7 +50,8 @@ frame this addon builds — the ledger window, the session window and the export
 modal, built by the library, on every open, from its descriptor's `onShow`), and
 `NS.Util.ApplyMasterChrome()` re-applies all three across the set whenever one changes. `Lock frame`
 *is* `SetMovable(false)`, which the client makes `StartMoving` a no-op against, so there is no second
-guard in any drag handler to keep in step; the same pass syncs each window's resize grip, hidden
+guard in any drag handler to keep in step. The export modal passes `keepScale`: the library sets its
+scale, Master scale times Tool window scale (BL-171). The same pass syncs each window's resize grip, hidden
 while locked (below). Master opacity is clamped up to `NS.Constants.MASTER_ALPHA_MIN`
 on the way in — a stored `0` would be an invisible window with no way back to the panel that set it.
 The ledger window's title bar carries a lock mark onto the same stored value (`lock` art while
@@ -71,10 +72,11 @@ a second press during a fade-out brings the window back rather than hiding it ag
 visibility rule never remembers a window the player was already closing. The **resting alpha is
 Master alpha**: each fader is attached with `alpha` reading the clamped `settings.alpha`, and
 `ApplyMasterFrame` tells a faded window through `SetRestingAlpha` instead of a bare `SetAlpha` (which
-the next fade would overwrite). The config is the General > Window tab's three rows
+the next fade would overwrite). The config is the General > Window tab's three fade rows
 (`settings.fade`, `settings.fadeIn`, `settings.fadeOut`), registered once by
 `NS.Util.RegisterFadeConfig` from `addon:OnInitialize`; the library's own windows (the debug console,
-its copy box, the step panel, the skin picker) read the same config. None of these windows is secure,
+its copy box, the step panel, the skin picker) read the same config, and take their size from the tab's
+fourth row, Tool window scale (`settings.toolScale`, LibKa0s#167). None of these windows is secure,
 so each fades both ways in combat too. Escape (`UISpecialFrames`) still hides at once, with no
 fade-out. Without the library, or on a copy older than LibKa0s v1.134.0, the three helpers fall back
 to a plain Show and Hide. Rows, bars and strips inside a window are not windows and never fade.
