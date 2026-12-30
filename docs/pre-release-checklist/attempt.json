@@ -416,6 +416,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:tool-window-scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Mention the Tool window scale setting in the README's section on the ledger window?",
+      "evidence": "README.md:77",
+      "before": "The README never names Tool window scale (libs/LibKa0s/OptionsWindowTab.lua:57, added by settings/Schema.lua S:ComposeWindow), which is new since 2.2.0. It describes only the fade settings on the Window tab.",
+      "after": "One sentence after the fade settings: \"**Tool window scale** on the same tab sets the size of the export, simulator, skin picker and debug windows.\"",
+      "recommendation": "Yes. The setting is new in this release, and the section stays under its 300-word cap.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:insights-hours-and-weekdays",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Mention the new Insights charts of the hours and weekdays you bank in the README?",
+      "evidence": "README.md:97",
+      "before": "The README says Insights has \"headline figures and charts\" and never says that it shows when the bank is used (modules/Insights.lua:101), which is new since 2.2.0.",
+      "after": "One sentence under Insights and export: \"Some of those charts show the hours and weekdays you use the bank most.\"",
+      "recommendation": "Yes. It is new in this release, and that section is only 59 words long.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

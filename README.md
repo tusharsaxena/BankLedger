@@ -116,7 +116,8 @@ are shared by every profile, so switching, copying or resetting a profile never 
 To see the ledger before you have any history, type `/bl test` or tick **Test mode** on the settings'
 Master controls tab. It fills the window with a sample under an amber strip: real items from your
 client (this season's on Retail, classic ones on WoW Forever), a character of every class and two
-gold amounts near the gold cap. It turns itself off when you enter combat.
+very large gold amounts, one of them just under the gold cap. It turns itself off when you enter
+combat.
 
 `/bl skin` brings back the **Choose a skin** window, which opens once on each profile. Hover or
 select a skin to preview it on the addon's windows; **Apply** keeps it, and closing without applying
