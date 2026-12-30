@@ -5,6 +5,7 @@ local test, assertEqual, assertTrue, assertFalse =
 
 local W = NS.InsightsWidgets
 local I = NS.Insights
+local mocks = T.mocks
 local NOW = 1770000000
 local DAY = 86400
 
@@ -208,6 +209,48 @@ test("InsightsWidgets.DayKeys is empty without both ends, or when they are inver
   assertEqual(#W.DayKeys(nil, NOW), 0)
   assertEqual(#W.DayKeys(NOW, nil), 0)
   assertEqual(#W.DayKeys(NOW, NOW - DAY), 0)
+end)
+
+--- Run `fn` with the client's date() reading a zone whose offset is `before` hours until `change` and
+--- `after` hours from it on, whatever zone the machine is in.
+local function inZone(before, after, change, fn)
+  local saved = mocks.date
+  mocks.date = function(fmt, ts)
+    if fmt:sub(1, 1) == "!" then return saved(fmt, ts) end
+    return saved("!" .. fmt, ts + (ts < change and before or after) * 3600)
+  end
+  local ok, err = pcall(fn)
+  mocks.date = saved
+  if not ok then error(err, 0) end
+end
+
+test("InsightsWidgets.DayKeys lists every day once when the clocks go back, the newest included", function()
+  -- Los Angeles: daylight saving ends 2026-11-01 09:00 UTC. The span is 21 days at local noon.
+  -- red under: a walk by 86,400 seconds, which lands at 23:00 the day before from the change on, so
+  -- 2026-11-01 came twice and the newest day not at all (TS-2 of docs/test-sim/2026-12-30/).
+  local change = 1793523600
+  inZone(-7, -8, change, function()
+    local last = change + 9 * DAY + 11 * 3600    -- 2026-11-10, noon
+    local keys = W.DayKeys(last - 20 * DAY, last)
+    assertEqual(#keys, 21)
+    assertEqual(keys[1], "2026-10-21")
+    assertEqual(keys[12], "2026-11-01", "the day of the change")
+    assertEqual(keys[13], "2026-11-02", "and it is listed once")
+    assertEqual(keys[21], "2026-11-10", "the newest day has its bar")
+    local capped = W.DayKeys(last - 20 * DAY, last, 5)
+    assertEqual(#capped, 5)
+    assertEqual(capped[5], "2026-11-10", "the cap keeps the newest day too")
+  end)
+end)
+
+test("InsightsWidgets.DayKeys lists every day once when the clocks go forward", function()
+  -- Los Angeles: daylight saving starts 2026-03-08 10:00 UTC.
+  local change = 1772964000
+  inZone(-8, -7, change, function()
+    local last = change + 2 * DAY - 9 * 3600     -- 2026-03-09, 18:00
+    local keys = W.DayKeys(last - 4 * DAY, last)
+    assertEqual(table.concat(keys, " "), "2026-03-05 2026-03-06 2026-03-07 2026-03-08 2026-03-09")
+  end)
 end)
 
 test("InsightsWidgets.ShortDay compacts an ISO day key for the axis", function()

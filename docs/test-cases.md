@@ -853,7 +853,7 @@ Total.
 - SessionWindow: test mode puts no strip on the session window
 - SessionWindow: the title bar reads Bank Ledger - Current Banking Session, never the Ka0s brand
 
-### test_insights.lua (84)
+### test_insights.lua (86)
 
 - InsightsWidgets.PaletteColor returns an rgb triple for rank 1
 - InsightsWidgets.PaletteColor gives adjacent ranks different colors
@@ -886,6 +886,8 @@ Total.
 - InsightsWidgets.DayKeys includes the quiet days in between
 - InsightsWidgets.DayKeys caps a long span to the most recent bars
 - InsightsWidgets.DayKeys is empty without both ends, or when they are inverted
+- InsightsWidgets.DayKeys lists every day once when the clocks go back, the newest included
+- InsightsWidgets.DayKeys lists every day once when the clocks go forward
 - InsightsWidgets.ShortDay compacts an ISO day key for the axis
 - InsightsWidgets.SortedByCount ranks count-desc then key-asc
 - InsightsWidgets.NormalizeFractions makes the largest bar fill its track
@@ -2374,7 +2376,7 @@ Total.
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
-| test_insights.lua | 84 |
+| test_insights.lua | 86 |
 | test_export.lua | 62 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 61 |
@@ -2442,4 +2444,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2049** |
+| **Total** | **2051** |
