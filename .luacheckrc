@@ -12,7 +12,7 @@ exclude_files = { "libs/", "docs/audits/", "docs/reviews/", "_dev/", "tests/_kit
 -- NO TOP-LEVEL `ignore`, and none is coming back (lint.md, `M4-11`). This file carried
 -- `ignore = { "212/self", "212/event" }` until `M4c-06`. Both entries were already spelled in the
 -- `<code>/<variable>` form, which made the blanket look narrow -- but the scope is the problem, not
--- the spelling: a top-level ignore reaches every linted file (60 at the time; 61 today), so it
+-- the spelling: a top-level ignore reaches every linted file (60 at the time), so it
 -- silenced those two names in every file that has no business producing them too. That is the state
 -- `M4-11` calls "reads as coverage and provides none", and it was literally true here. `212/event`
 -- matched NOTHING in this tree -- removing the blanket produced not one unused `event` -- so the
@@ -21,8 +21,8 @@ exclude_files = { "libs/", "docs/audits/", "docs/reviews/", "_dev/", "tests/_kit
 --
 -- Removing the two lines reported 119 findings, every one of them `212/self`, across 12 of the 60
 -- files. What replaced the blanket is the `212/self` `files[...]` stanzas at the foot of this file,
--- each naming one file and the one variable that earns it: 12 then, 14 today, as later files of the
--- same shape (most recently modules/Ledger_Diagnose.lua) took one each.
+-- each naming one file and the one variable that earns it: 12 then, and one more for each later file
+-- of the same shape.
 --
 -- Fixed at source rather than re-silenced, in the same commit: 18 files opened
 -- `local addonName, NS = ...   -- luacheck: ignore addonName` over a folder name they never read.
