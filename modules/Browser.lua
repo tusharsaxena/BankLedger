@@ -115,7 +115,6 @@ local function openTimer(label, kind)
   local D = NS.DebugLog
   return (D and D.OpenTimer and D:OpenTimer(label, kind)) or NO_TIMER
 end
-B._openTimer = openTimer
 
 function B:SelectTab(name)
   if not frame then return end
