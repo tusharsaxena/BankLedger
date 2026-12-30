@@ -60,7 +60,7 @@ local STORED_SURFACE = {
   { "settings.rowStripeAlphaFromSkin", true, "bool" },
   { "settings.rowHoverAlphaFromSkin",  true, "bool" },
   { "settings.sim.stepDelay",     1,        "number", 0.5, 10,  0.5 },
-  { "settings.retentionDays",     30,       "number" },
+  { "settings.retentionDays",     90,       "number" },
   -- The General > Window tab's fade (FF-2, LibKa0s#98): the library's three rows (O.FadeRows),
   -- spliced in front of the Appearance rows so the Window tab sits after History and before Skin.
   { "settings.fade",              true,     "bool" },

@@ -65,8 +65,8 @@ end
 -- below). Returns the number of profile values removed; 0, touching nothing, when no profile holds
 -- the key.
 --
--- WHICH VALUE WINS: a player choice already in db.global (a value off the declared default) is
--- kept; otherwise the Default profile's, which is where v3 put the player's own pre-profile value.
+-- WHICH VALUE WINS: a player choice already in db.global (a value off the declared default, today's
+-- or that build's V3_PROFILE_DEFAULTS) is kept; otherwise the Default profile's, which is where v3 put the player's own pre-profile value.
 -- No other profile's value is ever promoted. Every profile's copy is cleared either way, so no
 -- profile is left holding a window nothing reads.
 --
@@ -86,7 +86,7 @@ local function returnGlobalKey(g, profiles, key, declared)
   if #holders == 0 then return 0 end
   local gs = rawget(g, "settings")
   local current = type(gs) == "table" and rawget(gs, key) or nil
-  if current == nil or current == declared then
+  if current == nil or current == declared or current == V3_PROFILE_DEFAULTS[key] then
     local ds = rawProfileSettings(profiles.Default)
     local v = ds and rawget(ds, key)
     if v == nil then v = V3_PROFILE_DEFAULTS[key] end
@@ -273,6 +273,21 @@ NS.MIGRATIONS = {
       end
     end
     return n
+  end,
+
+  -- v8 -> v9 (BL-01, the owner's ruling of 2026-12-30): the shipped window went from 30 days to 90.
+  -- AceDB stores nothing for a value equal to its default, so a player who never set it follows the
+  -- new default with no step; this moves a 30 that IS stored (v4 writes one). Every other value is
+  -- the player's. It writes the 90 rather than clearing the key: AceDB has already copied the
+  -- defaults into the raw table, so a cleared key would read as no window until the next load. Both
+  -- numbers are frozen here, so a later change of the default does not change what the step did.
+  --
+  -- IDEMPOTENT: a second run finds no 30. The stamp is what keeps a 30 picked afterwards.
+  [9] = function(g)
+    local s = rawget(g, "settings")
+    if type(s) ~= "table" or rawget(s, "retentionDays") ~= 30 then return 0 end
+    rawset(s, "retentionDays", 90)
+    return 1
   end,
 }
 
