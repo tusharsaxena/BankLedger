@@ -144,7 +144,7 @@ Total.
 - keyring: a key carried from the keyring into the bank is a deposit on WoW Forever only
 - keyring: a key moved between the keyring and the backpack writes nothing
 
-### test_testmode_client.lua (14)
+### test_testmode_client.lua (15)
 
 - test mode: the seeds are a per-client table picked once by the sample key
 - test mode: Retail's seed row has its thirteen classes and the modern capitals (TS-10)
@@ -152,6 +152,7 @@ Total.
 - test mode: WoW Forever's zones are the classic capitals, none of Retail's
 - test mode: every class in each row has a library character, shared or from the seeded crowd
 - test mode: the dataset's classes and zones are this client's own
+- test mode: the sample's hours lean to the evening whatever time it is turned on (TS-1)
 - test mode: Retail's dataset is pinned, row for row (re-pinned for TS-1, TS-6 and TS-10)
 - test mode: WoW Forever's dataset is pinned, row for row (TS-1, TS-6 and TS-10) (skipped: Forever-only: pins WoW Forever's dataset)
 - test mode: WoW Forever's dataset is deterministic across runs
@@ -2351,7 +2352,7 @@ Total.
 | test_constants.lua | 28 |
 | test_warband_client.lua | 10 |
 | test_keyring_client.lua | 5 |
-| test_testmode_client.lua | 13 |
+| test_testmode_client.lua | 14 |
 | test_names_client.lua | 9 |
 | test_wowhead_client.lua | 6 |
 | test_clients_shape.lua | 8 |
@@ -2440,4 +2441,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2047** |
+| **Total** | **2048** |

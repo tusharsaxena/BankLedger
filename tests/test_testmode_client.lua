@@ -7,7 +7,8 @@
 -- below. The pin moved for FB2-BL-01 (LibKa0s#104: the crowd characters' names, now the library's
 -- seeded crowd) and once more for TS-1, TS-6 and TS-10 of docs/test-sim/2026-12-09/ together:
 -- real per-client items (modules/SampleItems.lua), two gold rows near the cap, Retail's heirloom
--- and artifact rows, and every class the client has. Every case
+-- and artifact rows, and every class the client has; and once for TS-1 of docs/test-sim/2026-12-30/,
+-- the time of day read off the clock. Every case
 -- runs on both kit profiles (`KA0S_KIT_CLIENT=forever lua tests/run.lua`).
 
 local T = _G.BL_TEST
@@ -104,36 +105,82 @@ test("test mode: the dataset's classes and zones are this client's own", functio
   assertEqual(seenEvoker, not FOREVER, "Evoker rows on Retail, none on WoW Forever")
 end)
 
--- One line per row, every field but the absolute timestamp (which is relative to time()).
-local function fingerprint(rows)
-  local now = mocks.time()
-  local h = 5381
-  for _, x in ipairs(rows) do
-    local line = table.concat({
-      tostring(now - x.ts), tostring(x.char), tostring(x.classFile), tostring(x.kind),
-      tostring(x.direction), tostring(x.store), tostring(x.guild), tostring(x.itemID),
-      tostring(x.itemName), tostring(x.quality), tostring(x.itemType), tostring(x.itemSubType),
-      tostring(x.quantity), tostring(x.zone), tostring(x.mapID),
-    }, "|")
-    for i = 1, #line do h = (h * 33 + line:byte(i)) % 2147483647 end
+-- Runs `fn` with the client's clock at `now` and its local time UTC, so a case that reads the time of
+-- day answers the same on every machine; both are put back whatever `fn` raised.
+local MORNING, NIGHT = 1784883600, 1784926800   -- 2026-07-24, 09:00 and 21:00 UTC
+local function atClock(now, fn)
+  local savedNow, savedDate = mocks.__now, mocks.date
+  mocks.__now = now
+  mocks.date = function(fmt, ts)
+    return os.date(fmt:sub(1, 1) == "!" and fmt or "!" .. fmt, ts or now)
   end
-  return h
+  local ok, a, b = pcall(fn)
+  mocks.__now, mocks.date = savedNow, savedDate
+  if not ok then error(a, 0) end
+  return a, b
 end
 
+-- One line per row, every field but the absolute timestamp (which is relative to time()), built at
+-- NIGHT so the pin holds in every time zone.
+local function fingerprint()
+  return atClock(NIGHT, function()
+    local rows = LT:BuildTestData()
+    local h = 5381
+    for _, x in ipairs(rows) do
+      local line = table.concat({
+        tostring(NIGHT - x.ts), tostring(x.char), tostring(x.classFile), tostring(x.kind),
+        tostring(x.direction), tostring(x.store), tostring(x.guild), tostring(x.itemID),
+        tostring(x.itemName), tostring(x.quality), tostring(x.itemType), tostring(x.itemSubType),
+        tostring(x.quantity), tostring(x.zone), tostring(x.mapID),
+      }, "|")
+      for i = 1, #line do h = (h * 33 + line:byte(i)) % 2147483647 end
+    end
+    return h, #rows
+  end)
+end
+
+-- TS-1 of docs/test-sim/2026-12-30/: the sample's times of day are the clock's own, so By Hour Of Day
+-- and When The Bank Is Used show the same evening-heavy bank whenever test mode is turned on.
+-- red under: a row's time of day counted back from now (the curve ran mirrored and moved with the
+-- hour of the toggle), or a row later than now.
+test("test mode: the sample's hours lean to the evening whatever time it is turned on (TS-1)", function()
+  local function hours(now)
+    return atClock(now, function()
+      local rows, clock, byHour = LT:BuildTestData(), {}, {}
+      for i, x in ipairs(rows) do
+        assertTrue(x.ts <= now, "row " .. i .. " is in the future")
+        clock[i] = x.ts % 86400
+        local h = math.floor(clock[i] / 3600)
+        byHour[h] = (byHour[h] or 0) + 1
+      end
+      return clock, byHour
+    end)
+  end
+  local morning, byHour = hours(MORNING)
+  local night = hours(NIGHT)
+  assertEqual(#morning, #night)
+  for i, sec in ipairs(morning) do assertEqual(night[i], sec, "row " .. i .. "'s time of day") end
+  local evening, small = 0, 0
+  for h = 17, 22 do evening = evening + (byHour[h] or 0) end
+  for h = 0, 5 do small = small + (byHour[h] or 0) end
+  assertTrue(evening > #morning * 0.4, "17:00 to 23:00 holds " .. evening .. " of " .. #morning)
+  assertTrue(small < #morning * 0.15, "00:00 to 06:00 holds " .. small .. " of " .. #morning)
+end)
+
 test("test mode: Retail's dataset is pinned, row for row (re-pinned for TS-1, TS-6 and TS-10)", function()
-  local rows = LT:BuildTestData()
-  assertEqual(#rows, 275)
-  assertEqual(fingerprint(rows), 2061485401)
+  local hash, rows = fingerprint()
+  assertEqual(rows, 275)
+  assertEqual(hash, 1436842802)
 end, (FOREVER and "Retail-only: pins Retail's dataset" or nil))
 
 test("test mode: WoW Forever's dataset is pinned, row for row (TS-1, TS-6 and TS-10)", function()
-  local rows = LT:BuildTestData()
-  assertEqual(#rows, 273)
-  assertEqual(fingerprint(rows), 1434586036)
+  local hash, rows = fingerprint()
+  assertEqual(rows, 273)
+  assertEqual(hash, 171996222)
 end, (not FOREVER and "Forever-only: pins WoW Forever's dataset" or nil))
 
 test("test mode: WoW Forever's dataset is deterministic across runs", function()
-  assertEqual(fingerprint(LT:BuildTestData()), fingerprint(LT:BuildTestData()))
+  assertEqual((fingerprint()), (fingerprint()))
 end)
 
 -- ── TS-1, TS-6, TS-10 (docs/test-sim/2026-12-09/) ────────────────────────────────────────────

@@ -18,6 +18,7 @@ local _, NS = ...
 -- gear over a timeless tail (Linen Cloth, the Hearthstone, the two legendaries); WoW Forever's are
 -- classic content. A new or replaced id is re-read the same way at the release re-look, and its
 -- name is the DB2's English: like every item name this addon stores, it is data, never localized.
+-- Last re-read (id, name and quality) 2026-12-30: Retail 12.1.7.71586, WoW Forever 1.60.1.71619.
 --
 -- SHAPE. `items[q]` is the pool for item quality q (0 Poor to 5 Legendary), rows of
 -- { itemID, name, itemType, itemSubType }; the first two of a pool are its "hot" items, the ones a

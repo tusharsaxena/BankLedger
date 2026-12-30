@@ -24,7 +24,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
 | CAPT-1 – 22 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
 | LEDG-1 – 92 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
-| INS-1 – 24 | Insights | Cards, charts, companions, the heatmap, Top Of The List, the GOLD block, live updates, every tip beside the window, the cards in the figure-box look |
+| INS-1 – 25 | Insights | Cards, charts, companions, the heatmap, Top Of The List, the GOLD block, live updates, every tip beside the window, the cards in the figure-box look |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
 | DIAG-1 – 36 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab |
@@ -1213,6 +1213,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Change the date, store and character filters: the map follows. Change the skin: the map recolors at
   once. **Fail:** a count that does not match its tip, a day or hour out of place, cells left behind
   by an empty filter, or a Lua error. Added 2026-12-28. Result: pass (owner-marked 2026-12-29)
+- **INS-25. The sample's busy hours do not move with the clock (TS-1 of `docs/test-sim/2026-12-30/`).**
+  Client: both. In the morning or around midday, `/bl test` and open Insights → Movements By Hour Of Day
+  peaks between 17:00 and 23:00 with next to nothing from 00:00 to 06:00, and When The Bank Is Used
+  has its red cells in the same evening hours. Close test mode and turn it on again a few hours later
+  → the same busy hours. On History no sample row is dated later than now. **Fail:** a peak in the
+  early or middle hours, a peak that moved, a row in the future, or a Lua error. Added 2026-12-30.
+  Result:
 
 ## FILT
 
@@ -2682,6 +2689,9 @@ Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`), awaiting the owner on b
 windows Tool window scale's tooltip names).
 
 Added by the 90-day retention default (2026-12-30, BL-01), awaiting the owner: CAPT-22.
+
+Added by the test and sim re-look of 2026-12-30 (`docs/test-sim/2026-12-30/`, TS-1), awaiting the owner on
+both clients: INS-25 (the sample's busy hours do not move with the clock).
 
 ## Release load check
 
