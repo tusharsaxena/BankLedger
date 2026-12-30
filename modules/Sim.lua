@@ -427,7 +427,6 @@ local function repaintMarkers()
   if NS.Browser and NS.Browser.UpdateTestStrip then NS.Browser:UpdateTestStrip() end
   if NS.SessionWindow and NS.SessionWindow.UpdateTestStrip then NS.SessionWindow:UpdateTestStrip() end
 end
-Host.RepaintMarkers = repaintMarkers
 
 -- ── the session (LibKa0s-Sim-1.0) ────────────────────────────────────────────────────────────
 
