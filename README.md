@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2042%2F2042_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2047%2F2047_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Bank Ledger: A passbook for your banks](https://media.forgecdn.net/attachments/2505/142/bankledger-showcase-webp.webp)
 
@@ -101,7 +101,7 @@ Wowhead link to the item.
 
 ### History retention and profiles
 
-Movements older than 30 days are dropped at login; **Keep history for** on the settings' History tab
+Movements older than 90 days are dropped at login; **Keep history for** on the settings' History tab
 changes that. `/bl purge` deletes your history and keeps your settings. `/bl resetall` does the
 opposite: it resets the current profile's settings, filter lists and saved views and keeps your
 history. Both ask first.
@@ -178,7 +178,7 @@ and questing, never ends up in the book.
 | Will it see what other people put in the guild bank? | No. It only sees what your own character does. |
 | What is the small window that opens with my bank? | Current Banking Session, a live list of what you have moved during this visit. It forgets everything when the bank closes, because everything in it is also in your history. Turn it off with **Show session window** on Settings → General → Interface. |
 | Does it slow the game down? | It only does anything while a bank window is open, and both windows build rows only for what fits on screen. |
-| Why did old history disappear? | By default, movements older than 30 days are removed at login. Keep them longer under Settings → General → History → **Keep history for**; **Always** keeps everything. |
+| Why did old history disappear? | By default, movements older than 90 days are removed at login. Keep them longer under Settings → General → History → **Keep history for**; **Always** keeps everything. |
 | Where is my data kept? | In the addon's SavedVariables file, on your own machine. Nothing is sent anywhere. |
 
 ## Troubleshooting

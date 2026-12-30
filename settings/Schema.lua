@@ -179,8 +179,9 @@ S.Schema = {
   -- profile switch, copy or reset changes it, and so none of them can prune history. The tooltip
   -- says so in its opening, options-ui-§21's words for an account-wide row, because the panel
   -- otherwise gives no hint that this row differs from its neighbors; the label carries no suffix.
-  { path = "settings.retentionDays", default = 30, type = "number", widget = "Dropdown",
-    group = "History", label = "Keep history for", values = C.RETENTION_OPTIONS,
+  { path = "settings.retentionDays", default = NS.defaults.global.settings.retentionDays, type = "number",
+    widget = "Dropdown", group = "History", label = "Keep history for",
+    values = C.RETENTION_OPTIONS,
     tooltip = "Account-wide: shared by every profile. Automatically drop movements older than "
       .. "this. 'Always' keeps everything.",
     get = function()
@@ -325,7 +326,7 @@ S.GLOBAL_ROWS = { [S.MINIMAP_PATH] = true, [S.RETENTION_PATH] = true }
 -- only inside a bulk bracket, which is what a wholesale act opens and a single-row reset does not.
 --
 -- THE RETENTION ROW IS ON IT TOO (owner decision D6). A settings reset never touches recorded data,
--- and this row's reaction is a prune: a sweep that put "Always" back to the 30-day default would
+-- and this row's reaction is a prune: a sweep that put "Always" back to the 90-day default would
 -- delete every older movement as a side effect of "reset my settings". The global reset is a profile
 -- reset and cannot reach the row's account-wide store anyway; the veto stops a row walk reaching it
 -- from the other side, exactly as for the minimap row. `/bl reset settings.retentionDays` still

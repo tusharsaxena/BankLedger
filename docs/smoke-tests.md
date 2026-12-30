@@ -22,7 +22,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
-| CAPT-1 – 21 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
+| CAPT-1 – 22 | Capture and retention | What becomes a ledger row at each store, gold, guild arming, the uncached refusal, the login backfill, retention, purge, the dispatch-table and idle-seam regressions |
 | LEDG-1 – 92 | History window | Window, filter bar, saved views, row menu, test mode, export and copy window, marks, dropdown menus, the resize grip, search suggestions, per-tab views, the search box's focus line, the test-mode strip, one strip per mode and no badge beside it, which window is on top, the row menu's dismissal, the strip docked under the title bar, the library footer, the settings mark on the ledger window and the export dialog's close alone, where the row, header, filter-bar and strip tooltips open, the sample ledger's sample characters, the Character dropdown's selected color, a late-filling item tooltip kept on screen, a leave that hides only its own tooltip, the row menu kept on screen, the placeholders' real items, a gold amount too wide for its cell, the window folded to its title bar, the folded window's mode word through a simulation, test mode and combat, the window and the Export dialog fading in and out, the folded mode word as the fold's own, test mode and the skin preview opening it with a fade, the title bars reading the bare name, the search box's clear mark |
 | INS-1 – 24 | Insights | Cards, charts, companions, the heatmap, Top Of The List, the GOLD block, live updates, every tip beside the window, the cards in the figure-box look |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
@@ -412,11 +412,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   exactly one `[Profile] switched to profile '<name>'` line. Copy `Alt` into the current profile →
   exactly one `[Set] copied profile 'Alt' -> '<current>'` line. `/bl debug off`. Result: pass (owner-marked 2026-10-10)
 - **PROFILE-7. Retention is account-wide and nothing prunes.** On `Default` set Keep history for to
-  Always, with at least one History row older than 30 days. Hover the dropdown → the tooltip opens
+  Always, with at least one History row older than 90 days. Hover the dropdown → the tooltip opens
   *Account-wide: shared by every profile.* Switch to `Alt`
   → still Always. Switch back, copy `Alt` into `Default`, press Reset Profile, then `/bl resetall` ▸
   Yes → after each the dropdown still reads Always and the old row is still in History, and with
-  `/bl debug on` none of those writes a `[Prune]` line. Keep `Alt` for PROFILE-8 to 13. Rewritten 2026-10-24 (item 020). Result: pass (owner, 2026-10-24)
+  `/bl debug on` none of those writes a `[Prune]` line. Keep `Alt` for PROFILE-8 to 13. Rewritten 2026-10-24 (item 020); 30 days read as 90 since 2026-12-30 (BL-01). Result: pass (owner, 2026-10-24)
 - **PROFILE-8. `/bl profile` lists.** With `Default` and `Alt` present, `/bl profile` → a `Profiles`
   header, one row per profile sorted without regard to case with the current one suffixed
   `(current)`, then `/bl profile <name> switches profile`. No line ends in a colon. Result: pass (owner-marked 2026-10-10)
@@ -632,6 +632,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   loading as you click through them) record exactly the rows CAPT-1, CAPT-4, CAPT-9 and CAPT-10
   describe. **Fail:** a missing or doubled row, a guild tab that stays empty, or any Lua error.
   Result: pass (owner-marked 2026-10-23)
+- **CAPT-22. History is kept 90 days by default (BL-01).** Client: both. On an install that never
+  touched *Keep history for*, or that was on 30 days, log in and open Settings → General → History → the
+  dropdown reads 90 days. Set it to 14 days, `/reload` → still 14 days. Set it to 30 days, `/reload`
+  → still 30 days. Put it back. **Fail:** 30 days on the first look, or a value you chose replaced by
+  90. Result:
 
 ## LEDG
 
@@ -2675,6 +2680,8 @@ export).
 Added by the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-BL of
 Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`), awaiting the owner on both clients: PANEL-40 (the
 windows Tool window scale's tooltip names).
+
+Added by the 90-day retention default (2026-12-30, BL-01), awaiting the owner: CAPT-22.
 
 ## Release load check
 

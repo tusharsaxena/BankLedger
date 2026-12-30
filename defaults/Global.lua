@@ -29,7 +29,7 @@ NS.defaults.global = {
   -- The retention window, account-wide (D6, above). The same `settings.` path the schema row and
   -- `/bl set settings.retentionDays` name, and the key v2 always stored it under.
   settings = {
-    retentionDays = 30,     -- 0 == keep Always
+    retentionDays = 90,     -- 0 == keep Always; 30 until schema v9 (BL-01)
   },
 
   -- LibDBIcon's own table: whether the button is shown and the angle it was dragged to. A

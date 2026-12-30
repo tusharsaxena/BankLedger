@@ -485,7 +485,7 @@ local cli = lib:New({
   findRow      = NS.SchemaRuntime.FindRow,
   allRows      = NS.SchemaRuntime.AllRows,
   -- ApplyDefault honors S.RESET_EXEMPT, so the sweep this feeds cannot walk the Minimap button row
-  -- back to shown (launcher-§3) or the retention window back to 30 days, which would prune history
+  -- back to shown (launcher-§3) or the retention window back to 90 days, which would prune history
   -- (owner decision D6). The library reaches this from CliReset (one named path) too, and
   -- the veto there is inert by construction: it binds only inside the bracket below.
   applyDefault = NS.SchemaRuntime.ApplyDefault,

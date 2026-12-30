@@ -99,7 +99,7 @@ test("Profiles: the defaults split — the ledger, its retention window and the 
   table.sort(globalKeys)
   assertEqual(table.concat(globalKeys, ","), "retentionDays",
     "the account-wide settings are the retention window and nothing else")
-  assertEqual(g.settings.retentionDays, 30, "the account-wide window's default")
+  assertEqual(g.settings.retentionDays, 90, "the account-wide window's default")
   assertEqual(p.settings.retentionDays, nil, "the retention window is declared per profile")
   assertTrue(type(p.settings) == "table", "the settings are per profile")
   assertTrue(type(p.blacklist) == "table" and type(p.whitelist) == "table",
@@ -233,7 +233,7 @@ test("Migrate v3: the [Migrate] line counts each value it moved", function()
     lines = withTag(debugLines(function() NS:RunMigrations() end), "[Migrate]")
   end)
   assertEqual(#lines, 1, "one migration line")
-  assertTrue(lines[1]:find("v2 -> v8, 7 rows touched", 1, true) ~= nil, tostring(lines[1]))
+  assertTrue(lines[1]:find("v2 -> v9, 7 rows touched", 1, true) ~= nil, tostring(lines[1]))
 end)
 
 -- ── the v4 step: the retention window back to db.global (owner decision D6) ─────────────────────
@@ -251,14 +251,14 @@ local function preD6Store()
 end
 
 test("Migrate v4: a profile's retention window goes back to db.global, the Default profile's value winning", function()
-  -- red under: a missing v4 (the window stays per profile and the row reads 30), a step that picks
+  -- red under: a missing v4 (the window stays per profile and the row reads 90), a step that picks
   -- Alt's value over Default's, or one that copies without clearing the profiles, or one that
   -- counts a key's PRESENCE in db.global as the player's choice (savedvariables-§1): real AceDB
-  -- copyDefaults rawsets the declared 30 into db.global.settings on first access, before v4 runs,
+  -- copyDefaults rawsets the declared 90 into db.global.settings on first access, before v4 runs,
   -- and the mock keeps scalar defaults behind __index, so the fixture writes that backfill itself.
-  -- A presence-only step would let the backfilled 30 win and silently undo a player's Always (0).
+  -- A presence-only step would let the backfilled 90 win and silently undo a player's Always (0).
   local sv = preD6Store()
-  sv.global.settings = { retentionDays = 30 }
+  sv.global.settings = { retentionDays = 90 }
   withDb(sv, function(db)
     local n = NS.MIGRATIONS[4](db.global, db)
     db.global.schemaVersion = 4
@@ -284,15 +284,26 @@ test("Migrate v4: idempotent — a second run moves nothing, and the runner stam
   end)
 end)
 
+test("Migrate v4: a 30 in db.global is that build's default, not a player's choice", function()
+  -- The declared default is 90 now (BL-01), but the build v4 repairs declared 30.
+  -- red under: v4 comparing against the live default alone, which would keep the 30 over the 7.
+  local sv = preD6Store()
+  sv.global.settings = { retentionDays = 30 }
+  withDb(sv, function(db)
+    NS.MIGRATIONS[4](db.global, db)
+    assertEqual(rawget(db.global.settings, "retentionDays"), 7, "the old default beat the Default profile's window")
+  end)
+end)
+
 test("Migrate v4: a player choice already in db.global is kept over a profile's copy", function()
   -- Global holds a value off the declared default, so the player chose it there; a profile's copy
   -- is cleared, not promoted.
   -- red under: a step that lets the first profile's value overwrite global unconditionally.
   local sv = preD6Store()
-  sv.global.settings = { retentionDays = 90 }
+  sv.global.settings = { retentionDays = 60 }
   withDb(sv, function(db)
     NS.MIGRATIONS[4](db.global, db)
-    assertEqual(rawget(db.global.settings, "retentionDays"), 90, "global's own choice was overwritten")
+    assertEqual(rawget(db.global.settings, "retentionDays"), 60, "global's own choice was overwritten")
     assertEqual(rawget(sv.profiles.Default.settings, "retentionDays"), nil, "Default still holds a window")
   end)
 end)
@@ -306,7 +317,7 @@ test("Migrate v4: a Default profile with no stored window keeps its implicit 30 
   -- prune below would drop the ten-day-old movement.
   local now = mocks.__now
   local sv = {
-    global = { schemaVersion = 3, settings = { retentionDays = 30 },
+    global = { schemaVersion = 3, settings = { retentionDays = 90 },
       ledger = { recentEntryAt(now - 10 * 86400) } },
     profiles = {
       Default = { settings = { qualityThreshold = 3 } },
@@ -334,7 +345,7 @@ end)
 test("Migrate v4: a store with no Default profile resolves to the pre-D6 default, not the first other profile", function()
   -- red under: a step that promotes the first other profile's window in name order.
   local sv = {
-    global = { schemaVersion = 3, settings = { retentionDays = 30 }, ledger = {} },
+    global = { schemaVersion = 3, settings = { retentionDays = 90 }, ledger = {} },
     profiles = { Alt = { settings = { retentionDays = 7 } }, Main = { settings = { retentionDays = 14 } } },
   }
   withDb(sv, function(db)
@@ -487,7 +498,7 @@ test("Migrate v8: the retired vendor buy price setting leaves every stored profi
   }
   withDb(sv, function(db)
     NS:RunMigrations()
-    assertEqual(db.global.schemaVersion, 8, "stamped v8")
+    assertEqual(db.global.schemaVersion, NS.SCHEMA_VERSION, "stamped current")
     local P = sv.profiles
     assertEqual(rawget(P.Default.settings, "showVendorBuyPrice"), nil, "the Default profile kept the key")
     assertEqual(P.Default.settings.visibility, "always", "another setting was touched")
@@ -495,6 +506,53 @@ test("Migrate v8: the retired vendor buy price setting leaves every stored profi
     assertEqual(P.Plain.settings.visibility, "always", "a profile without the key was touched")
     assertEqual(rawget(P.Bare, "settings"), nil, "a bare profile gained a settings table")
     assertEqual(NS.MIGRATIONS[8](db.global, db), 0, "the second pass moved something")
+  end)
+end)
+
+-- ── the v9 step: a stored 30-day window moves to the 90-day default (BL-01) ───────────────────
+
+--- What a v8 store holding `days` (nil: nothing stored) reads after the ladder, and its raw value.
+local function windowAfterV9(days)
+  local sv = { global = { schemaVersion = 8, ledger = {}, settings = { retentionDays = days } } }
+  local reads, raw
+  withDb(sv, function(db)
+    NS:RunMigrations()
+    assertEqual(db.global.schemaVersion, NS.SCHEMA_VERSION, "stamped current")
+    reads, raw = NS.Database:RetentionDays(), rawget(db.global.settings, "retentionDays")
+  end)
+  return reads, raw
+end
+
+test("Migrate v9: a store with no window reads 90 days", function()
+  -- red under: a declared default of 30, or a schema row that still hardcodes it.
+  assertEqual(windowAfterV9(nil), 90)
+  assertEqual(NS.Schema:Default("settings.retentionDays"), 90, "the row's own default")
+end)
+
+test("Migrate v9: a stored 30 becomes a written 90, never an empty key", function()
+  -- red under: no v9 step, or one that clears the key: AceDB has already copied the defaults in, so
+  -- a cleared key reads as no window until the next load.
+  local reads, raw = windowAfterV9(30)
+  assertEqual(reads, 90)
+  assertEqual(raw, 90, "the step did not write the value")
+end)
+
+test("Migrate v9: every other stored window stays, Always included", function()
+  -- red under: a step that moves any value under 90.
+  for _, days in ipairs({ 7, 14, 60, 90, 180, 365, 0 }) do
+    assertEqual(windowAfterV9(days), days, days .. " was moved")
+  end
+end)
+
+test("Migrate v9: a 30 chosen after the step stays, and a second step over a 90 moves nothing", function()
+  -- red under: a runner that ignores the stamp, or a step that counts a row where nothing moved.
+  local sv = { global = { schemaVersion = 8, ledger = {}, settings = { retentionDays = 30 } } }
+  withDb(sv, function(db)
+    NS:RunMigrations()
+    assertEqual(NS.MIGRATIONS[9](db.global, db), 0, "the second pass moved something")
+    db.global.settings.retentionDays = 30
+    NS:RunMigrations()
+    assertEqual(NS.Database:RetentionDays(), 30, "the player's own 30 was moved")
   end)
 end)
 
@@ -611,7 +669,7 @@ end)
 
 --- Run `fn` with the account-wide ledger swapped for `entries`, and put the suite's own back
 --- afterwards whatever happens. No profile event prunes (D6), so the entries a test picks are what
---- lets it prove that: an entry past the 30-day window is one only a prune could take.
+--- lets it prove that: an entry past the 90-day window is one only a prune could take.
 local function withLedger(entries, fn)
   local saved = NS.db.global.ledger
   NS.db.global.ledger = entries
@@ -639,7 +697,7 @@ local function withoutRenderPasses(lines)
   return out
 end
 
-test("Profiles: under the shipped 30-day retention, a switch, a copy and a reset each log their one line and nothing else", function()
+test("Profiles: under the shipped 90-day retention, a switch, a copy and a reset each log their one line and nothing else", function()
   -- debug-logging-§10: the act's line is the only one. Counts EVERY line, not one tag, so a
   -- [Prune] line (a profile event must not prune at all, D6) or a per-row [Set] line shows up.
   -- red under: the adopt path running the retention prune, or any reactor logging beside the act.
@@ -649,7 +707,7 @@ test("Profiles: under the shipped 30-day retention, a switch, a copy and a reset
   -- picker's own line, pinned in its own suite, so it is held off here.
   withLedger({ recentEntryAt(now) }, function()
     withAltProfile({ qualityThreshold = 2 }, function()
-      assertEqual(NS.Database:RetentionDays(), 30, "precondition: the account keeps 30 days")
+      assertEqual(NS.Database:RetentionDays(), 90, "precondition: the account keeps 90 days")
       T.withoutFirstRunPicker(function()
         switch = debugLines(function() NS.db:SetProfile("Alt") end)
         muted(function() NS.db:SetProfile("Default") end)
@@ -670,16 +728,16 @@ end)
 
 test("Profiles: a switch, a copy, a profile reset and the global reset never prune recorded history (D6)", function()
   -- Owner decision D6: a profile event never prunes or deletes history. The ledger holds a movement
-  -- older than the 30-day window, one the next LOGIN would age out; no profile act may take it,
+  -- older than the 90-day window, one the next LOGIN would age out; no profile act may take it,
   -- even when the profile switched to still carries a stale window of its own.
   -- red under: the adopt path calling Database:PruneOld (any profile event would drop the old row),
   -- or retention read from the profile (Alt's stale 1-day window).
   local now = T.mocks.__now
-  local old, recent = recentEntryAt(now - 60 * 86400), recentEntryAt(now)
+  local old, recent = recentEntryAt(now - 120 * 86400), recentEntryAt(now)
   local after, prunes = {}, 0
   withLedger({ old, recent }, function()
     withAltProfile({ qualityThreshold = 2, retentionDays = 1 }, function()
-      assertEqual(NS.Database:RetentionDays(), 30, "precondition: the account keeps 30 days")
+      assertEqual(NS.Database:RetentionDays(), 90, "precondition: the account keeps 90 days")
       local acts = {
         { "switch", function() NS.db:SetProfile("Alt") end },
         { "switch back", function() NS.db:SetProfile("Default") end },
@@ -702,7 +760,7 @@ end)
 
 test("Profiles: a profile reset and the global reset leave the retention window alone", function()
   -- D6: the window is account-wide, so no settings reset moves it. From Always (0) back to the
-  -- 30-day default would delete every older movement at the next login.
+  -- 90-day default would delete every older movement at the next login.
   -- red under: the window stored in the profile (the reset takes it), or a reset that walks it.
   local saved = NS.Schema:Get("settings.retentionDays")
   local afterProfile, afterGlobal
@@ -938,7 +996,7 @@ test("Reset veto: the library's global reset over this descriptor ends the sessi
   -- O.RestoreAllDefaults is not on a live path here (the addon's reset is Sl:ResetEverything), but
   -- the descriptor hands it the veto, so the walk it would make is pinned: session rows restored,
   -- the profile reset, the retention window and the recorded ledger untouched (D6).
-  -- red under: a veto that lets the retention row through (the walk would put Always back to 30
+  -- red under: a veto that lets the retention row through (the walk would put Always back to 90
   -- days), or one that stops the walk ending test mode.
   local now = T.mocks.__now
   local saved = NS.Schema:Get("settings.retentionDays")

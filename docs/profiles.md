@@ -90,7 +90,7 @@ for each, in this order:
    The one kind of line that can sit beside it does not restate the act: a view that is built
    repaints, as it does on any setting change, logging its one-per-pass render summary
    (`[Table] rendered …`, `[Insights] computed …`, `debug-logging-§9`). `tests/test_profiles.lua`
-   counts every other line under the shipped 30-day retention, so neither a `[Prune]` line nor a
+   counts every other line under the shipped 90-day retention, so neither a `[Prune]` line nor a
    per-row `[Set]` can come back unseen.
 
 No row's `onChange` runs on a profile event: AceDB replaces the whole profile, which is not a write
@@ -140,7 +140,7 @@ lifted values. A second run finds nothing left in `db.global` and moves nothing.
 
 `NS.MIGRATIONS[4]` repairs a store an earlier build of v3 wrote, which lifted `retentionDays` into
 the profile with everything else. It walks every stored profile raw and takes the key out of each.
-The value kept in `db.global` is a player choice already there (one off the declared default), else
+The value kept in `db.global` is a player choice already there (one off the declared default and off that build's 30), else
 the `Default` profile's; no other profile's value is ever promoted. A `Default` profile without the
 key holds that build's 30-day profile default (AceDB's logout strip drops a stored default), so a
 shorter window in another profile never becomes the account's. A second run finds no key in any
@@ -154,6 +154,9 @@ already holding a view is never overwritten, a corrupt scalar is dropped without
 a profile that never saved a view gains nothing. A second run finds no `savedView` and does nothing.
 A v2 store takes v3 first (which lifts `savedView` into `Default`) and then v5. Detail in
 [schema.md](schema.md) → *Schema v5*.
+
+`NS.MIGRATIONS[9]` moves a stored 30-day window in `db.global.settings` to 90, the default since
+2026-12-30. Every other stored window stays. Detail in [schema.md](schema.md) → *Schema v9*.
 
 ## Tests
 

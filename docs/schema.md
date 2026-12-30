@@ -141,7 +141,7 @@ every stored profile raw (`db.sv.profiles`, before anything reads `db.profile`) 
 `NS.GLOBAL_SETTINGS` key from it, counting one row per value removed.
 
 - **Which value is kept.** A player choice already in `db.global.settings` (a value off the declared
-  default) wins; otherwise the `Default` profile's, which is where v3 put the player's pre-profile
+  default, and off the 30 that build declared) wins; otherwise the `Default` profile's, which is where v3 put the player's pre-profile
   value. No other profile's value is ever promoted. Every profile's copy is cleared either way.
 - **A `Default` profile without the key holds 30.** The earlier build declared a 30-day window in
   the profile defaults, and AceDB's logout strip drops a stored value equal to its default, so an
@@ -207,6 +207,16 @@ it. Its default was on, so AceDB stored the key only where a player turned it of
 `NS.MIGRATIONS[8]`, walks every stored profile raw, as v4 does, and removes the key from each
 profile's `settings`. Nothing else is touched. Counts one row per value removed; idempotent, since a
 second run finds no key.
+
+#### Schema v9 — a stored 30-day window becomes 90 (BL-01)
+
+`db.global.schemaVersion` is now **9**. *Keep history for* defaults to 90 days since 2026-12-30 (it
+was 30). A player who never set it follows the new default with no step, because AceDB stores no value
+equal to its default. The v8 → v9 step, `NS.MIGRATIONS[9]`, catches a 30 that is literally stored in
+`db.global.settings.retentionDays` (v4 writes one) and writes 90. It never clears the key: AceDB has
+copied the defaults into the raw table by then, so a cleared key would read as no window until the next
+load. Any other value, *Always* (0) included, stays. A 30 chosen before the step cannot be told from the
+old default and moves; one chosen after it stays. Counts one row when it moves the value; idempotent.
 
 #### The SavedVariables stamp — declared as 0 (savedvariables-§1, standard v2.65.0)
 
