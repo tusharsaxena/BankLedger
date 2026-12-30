@@ -1,0 +1,56 @@
+{
+  "after": "2.2.0-release",
+  "questions": [
+    {
+      "id": "BL-62",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Peel the two files past their own size triggers and track the other eight watch-list files under BL-62 (05_EXECUTION_PLAN.md step 2; performance-§10 MUST; Low)?",
+      "evidence": "docs/automated-tests/RESULTS.md:166",
+      "before": "Nine files have read Accepted on the size watch list for three or more releases in a row with no fix and no tracked id, and modules/Browser.lua (1333 lines) is past its own 1300-line trigger.",
+      "after": "The mode strips move out of modules/Browser.lua and the migration cases out of tests/test_profiles.lua; the other eight rows point at BL-62 with an owner and a line trigger. Nothing changes in game.",
+      "recommendation": "Yes. If you want no code moved this close to a release, answer that all ten should only be tracked, which also meets the rule.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "BL-58",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shorten the Settings Schema section of docs/ARCHITECTURE.md to a summary with one link, and move Launcher and The stand-down to their own pages (05_EXECUTION_PLAN.md step 1; documentation-§3 MUST; Low)?",
+      "evidence": "docs/ARCHITECTURE.md:91",
+      "before": "The section is 64 lines against a limit of roughly 60, repeats docs/schema.md and leaves out three stored states that page names; the whole file is 746 lines against a target of about 400.",
+      "after": "A short summary and one link to docs/schema.md, which holds every name; Launcher and The stand-down each get a page, a summary and a row in the Documentation map.",
+      "recommendation": "Yes. Documents only.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "BL-45",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Correct the wrong and undated counts in the live docs and .luacheckrc (05_EXECUTION_PLAN.md step 1; documentation-§5 MUST and documentation-§6 SHOULD; Low)?",
+      "evidence": "docs/ARCHITECTURE.md:93",
+      "before": "The docs say 31 schema rows and three Window rows, but there are 32 and four; docs/testing.md and .luacheckrc carry old file and stanza counts.",
+      "after": "Each count is corrected and dated, or replaced by a rule that cannot go stale.",
+      "recommendation": "Yes. Documents and comments only.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    }
+  ],
+  "version": null,
+  "waivers": [],
+  "interface": null
+}
