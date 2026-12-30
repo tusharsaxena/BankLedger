@@ -306,7 +306,7 @@ frameless** and every frame-only row applies.
   minimap button and only some have a test mode, so the always-present row takes column 1 and the
   optional one pairs beside it. Its sense is inverted at the write seam — see the note under the
   row table — and the button it drives is `NS.Launcher`'s
-  ([ARCHITECTURE.md ▸ Launcher](ARCHITECTURE.md#launcher)). It REPLACED the Interface tab's *Hide
+  ([launcher.md](launcher.md)). It REPLACED the Interface tab's *Hide
   minimap button*, on the same stored path. The button's hover tooltip (drawn by LibKa0s-Launcher
   minor 3, enabled or disabled) reports this block's states back: `Enabled` from the *Enable* row's
   latch, `Locked` from *Lock frame*'s stored `settings.locked`, and `Test mode` from the *Test mode*
@@ -488,7 +488,7 @@ and `S:ApplyDefault` honors it. The global reset needs nothing more: since schem
 `db:ResetProfile()`, and the `minimap` table lives in `db.global`, which no profile event reaches
 (until then the reset emptied `db.global` wholesale and held the table across the wipe).
 A targeted `/bl reset minimap.shown` is not a sweep and still works. See
-[ARCHITECTURE.md → Launcher](ARCHITECTURE.md#launcher).
+[launcher.md](launcher.md).
 
 **No color rows.** Nothing here is `type = "color"`, so `options-ui-§17`'s class-color companion has
 nothing to attach to and `settings/OptionsSetup.lua`'s descriptor carries no

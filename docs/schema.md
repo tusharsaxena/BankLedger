@@ -352,12 +352,22 @@ compliance. It has no `Documented deviations` row.
     runs on a profile event ([profiles.md](profiles.md)). The session latch is set when
     the prune runs, so a disable inside those five seconds postpones it to the next
     `PLAYER_ENTERING_WORLD` rather than skipping it.
+- **Repair pass.** The login backfill, `NS.Backfill` (`modules/Backfill.lua`), fills fields on rows
+  that are already there: an item row's **nil** name, quality, type, sub-type and link. It never
+  overwrites a present field and never adds or removes a row. It reports the change through
+  `Database:FireLedgerChanged`, so Database stays that message's one sender.
 - **Why none of those is a player choice.** Deleting entries, purging the log and pruning it by the
   retention row are the owner's operations on recorded data. The rule allows all three.
 - **Load pass.** `NS:RunMigrations` may rewrite entries in place, as its v1 → v2 step does when it
   strips `vendorPrice`, and is not a writer to name. No reset reaches the log: the global reset is a
   profile reset, and the ledger is in no profile. Test mode reads `NS.State.testRecords` and never
   writes the log.
+- **The dataset kinds** (BankLedger#24). The read path, `Database:ActiveLedger()`, resolves the
+  simulator's rows, then test mode's (`NS.State.testRecords`), then the log, and
+  `Database:DatasetKind()` names which in that order (`"sim"`, `"test"`, `"live"`). Every reader that
+  must refuse a synthetic dataset asks `DatasetKind() ~= "live"`: the row menu's mutating actions, the
+  default character scope, the tab baseline and the test strip. The session window prunes against the
+  sink below, never the read path.
 - **Session-only sink.** `NS.State.simLog` (`core/State.lua`), **never saved**. While a simulator
   sets it, `Database:Sink()` is that array instead of `db.global.ledger`, so `Database:Add` writes
   there (stamping `sim = true`) and the log is untouched; `Delete`, `DeleteAt`, `Purge` and
@@ -417,7 +427,7 @@ touches any of the six. AceDB's profile switch, copy and reset replace all but t
 else in the profile; the standard does not count a wholesale replacement as a writer to name. **The
 minimap position is account-wide**: `db.global.minimap` is in no profile, so no profile event reaches it, and
 both keys in it are per-installation display preferences rather than settings (`launcher-§3` — see
-[ARCHITECTURE.md → Launcher](ARCHITECTURE.md#launcher)).
+[launcher.md](launcher.md#the-button-survives-a-reset-and-that-is-a-property-of-the-setting)).
 
 ## Storage carve-outs
 

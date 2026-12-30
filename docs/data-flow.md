@@ -219,7 +219,7 @@ Fourteen registrations **while the addon is enabled** as counted on 2026-12-08 (
 `Ledger.CLIENT_EVENTS` and the five named below), plus four transient ones: one for the few
 seconds the login backfill waits, one while the first-run skin picker waits out combat, the
 probe's while a probe runs, and the row menu's while it shows (below); **none** while it is disabled (see
-[ARCHITECTURE.md → The stand-down](ARCHITECTURE.md#the-stand-down--what-disabled-means)). **All of
+[stand-down.md](stand-down.md)). **All of
 them** go through one helper, `NS.RegisterEventSafely(target, event, handler)` in `core/CoreSetup.lua`, over `LibKa0s-Core-1.0`'s `SafeRegisterEvent`
 (`events-frames-taint-§1`, standard v2.65.0). Modern retail **raises** on an unknown event name, so a
 bare registration turns one retired name into an aborted block: a silently deaf capture loop, or a
