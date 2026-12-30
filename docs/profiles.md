@@ -63,7 +63,8 @@ choosing the profile on the page: `OnProfileChanged` reaches the adopt path, whi
 
 AceDB fires `OnProfileChanged` on a switch, `OnProfileCopied` on a copy and `OnProfileReset` on a
 reset. All three reach **`NS.OnProfileEvent`** (`core/Database.lua`), and it does the same thing
-for each, in this order:
+for each, in this order, after dropping any text typed in a settings box and not saved
+(`O.DropSaveDrafts`, LibKa0s v1.151.0; no row is a text box today):
 
 1. **`NS:RunMigrations()`** — a no-op while the stamp is current (`savedvariables-§1`).
 2. **`NS.ReevaluateEnabled()`** — `settings.enabled` belongs to the profile, so a switch to a profile

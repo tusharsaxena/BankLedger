@@ -305,6 +305,12 @@ if not lib then
     KeepDefer = function()
       return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
     end,
+    -- The save box (LibKa0s v1.151.0, OptionsSaveBox). Without the library no box is drawn and no
+    -- unsaved text is kept, so the first two answer nil, as the live ones do for no widget, and
+    -- NS.OnProfileEvent's drop, which runs on this arm too, has nothing to forget.
+    SaveBox = function() return nil end,
+    SaveBoxState = function() return nil end,
+    DropSaveDrafts = function() end,
     RefreshAllPanels = function() end,
     RefreshScalars = function() end,
     RefreshPanel = function() end,

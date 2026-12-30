@@ -445,9 +445,13 @@ end
 --- The adopt path. `event` is AceDB's callback name; `key` is its third argument (the profile
 --- switched to, or the source of a copy; nothing on a reset).
 function NS.OnProfileEvent(event, key)
+  -- Before everything, the text typed in settings boxes and not saved (LibKa0s v1.151.0): it was typed
+  -- for the profile that is gone, and the redraw below would bring it back.
+  -- No row here is drawn as a text box today, so this holds for the first one that is.
+  if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
   if event == "OnProfileReset" then endSessionState() end
   NS:RunMigrations()
-  -- FIRST, the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
+  -- Next, the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
   -- profile it opened on, and taking it down puts back a pending preview (the stored skin, through
   -- the library's revert), so it lands before NS.ApplySkinChoice below and the new profile's whole
   -- pair is the last skin written. A new or reset profile still shows it, fresh, below.

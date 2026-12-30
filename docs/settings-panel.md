@@ -199,7 +199,7 @@ window already open is left alone. In combat test mode refuses and says so. The 
 General page itself and selects its Skin tab, then closes the picker. Closing it by Apply, the gear,
 its close control or Escape sets `pickerSeen`, so it does not show again on that profile. One picker
 is up at a time across Ka0s addons; while another's is up this one waits in the library's queue. A
-stand-down, or a profile event (first, before the new profile's skin is applied), takes it down, or
+stand-down, or a profile event (before the new profile's skin is applied), takes it down, or
 out of the queue, without setting it.
 
 **This addon's own widgets wear the skin too.** Every AceGUI widget `settings/Panel.lua` acquires

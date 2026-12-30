@@ -1638,7 +1638,7 @@ Total.
 - report verbs: /bl debug panel with no settings panel refuses in chat and writes nothing
 - report verbs: without LibKa0s the stub streams /bl debug scan to chat with no pointer
 
-### test_profiles.lua (55)
+### test_profiles.lua (56)
 
 - Profiles: the defaults split — the ledger, its retention window and the minimap table are account-wide, everything else configured is per profile
 - Profiles: a schema write lands in the active profile, never in db.global
@@ -1672,6 +1672,7 @@ Total.
 - Profiles: a switch to a disabled profile stands the addon down, and back stands it up
 - Profiles: a switch re-applies the master chrome and the stored geometry to a built window
 - Profiles: one profile event is one SettingsChanged and one LedgerChanged
+- Profiles: a switch, a copy and a reset each drop the settings boxes' unsaved text first
 - Profiles: a switch logs exactly one [Profile] line naming the profile, and no [Set] line
 - Profiles: under the shipped 90-day retention, a switch, a copy and a reset each log their one line and nothing else
 - Profiles: a switch, a copy, a profile reset and the global reset never prune recorded history (D6)
@@ -2403,7 +2404,7 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_diagnostics.lua | 29 |
 | test_report_verbs.lua | 6 |
-| test_profiles.lua | 55 |
+| test_profiles.lua | 56 |
 | test_debug_coverage.lua | 18 |
 | test_debug_library.lua | 10 |
 | test_sim_seam.lua | 12 |
@@ -2441,4 +2442,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2048** |
+| **Total** | **2049** |
