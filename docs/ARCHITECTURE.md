@@ -14,7 +14,7 @@ verify it is `docs/testing.md`. The Ka0s WoW Addon Standard itself is the upstre
 | SavedVariables | `BankLedgerDB`: the recorded ledger, its retention window (owner decision D6) and the Minimap button **account-wide** (`global`), every other setting **per AceDB profile** (`profile`, shared `Default` by default); see [profiles.md](profiles.md) |
 | Slash | `/bl`, aliased `/bankledger` |
 | Chat tag | `NS.PREFIX` — the cyan bracketed `[BL]` tag (`\|cff00ffff[BL]\|r`) |
-| Layout | `core/ defaults/ locales/ modules/ settings/`, 49 source files as measured on 2026-12-09 |
+| Layout | `core/ defaults/ locales/ modules/ settings/`, 50 source files as measured on 2026-12-30 |
 | Substrate | Ace3 + vendored `LibKa0s`, all committed under `libs/` |
 
 ## Overview
@@ -34,8 +34,8 @@ choreography — in **[data-flow.md](data-flow.md)**. What is deliberately out o
 
 ## Module Map
 
-49 source files (as measured on 2026-12-09) across `core/ defaults/ locales/ modules/ settings/`. `core/` holds the bootstrap,
-the Compat firewall, the AceDB layer and the ten LibKa0s seams; `defaults/` holds the account-wide
+50 source files (as measured on 2026-12-30) across `core/ defaults/ locales/ modules/ settings/`. `core/` holds the bootstrap,
+the Compat firewall, the AceDB layer and the eleven LibKa0s seams; `defaults/` holds the account-wide
 and the per-profile defaults; `modules/` holds the capture engine and every window; `settings/` holds
 the schema, the slash seam and the settings pages (General and Profiles). The root `Bindings.xml`
 (not in the TOC; the client reads it by name) declares the Show window key binding (`launcher-§6`),
@@ -90,7 +90,7 @@ row here and an expectation on each kit profile. The client behaviors behind the
 
 ## Settings Schema
 
-**Thirty-one** schema rows in `settings/Schema.lua` (nineteen without the library, whose Master-controls
+**Thirty-two** schema rows in `settings/Schema.lua` (nineteen without the library, whose Master-controls
 block and Window tab rows are composed from it) — the single source for the panel widgets, the
 `/bl get|set|list|reset` dispatch and the defaults reset. Every write to a schema-row path goes through
 `NS.Schema:Set`, so a slash write and a panel widget take exactly the same path.
@@ -100,7 +100,7 @@ The runtime is `LibKa0s-Schema-1.0` (adopted at LibKa0s v1.55.0); without the li
 (`options-ui-§1`). A bulk reset logs one line (`debug-logging-§10`), and every reset control reaches
 the one confirm-gated global reset, `Sl:ResetEverything` (`options-ui-§12`). The rows live on the
 tabbed **General** page (`options-ui-§13`): **Master controls** · **Capture** · **Filters** ·
-**Interface** · **History** · **Window** (the fade's three composed rows, `S:ComposeWindow`) · **Skin**,
+**Interface** · **History** · **Window** (four composed rows, the fade's three and Tool window scale, `S:ComposeWindow`) · **Skin**,
 then the library's **Keybindings** host tab. The eight Skin
 rows (`settings.appearance.*`, group `Appearance`) are `skipRender`: the library's Skin tab draws
 them through `core/SkinSetup.lua`'s read and write seams, which write through `NS.Schema:Set` like
@@ -349,7 +349,7 @@ gets no close event either.
 ## Slash Commands
 
 `/bl`, aliased `/bankledger`, generated from `NS.COMMANDS` so `/bl help` and the settings landing
-page read one table. Twenty-four verbs; `settings/Slash.lua` is the LibKa0s-Slash-1.0
+page read one table. Twenty-four verbs as counted on 2026-12-30; `settings/Slash.lua` is the LibKa0s-Slash-1.0
 seam. `/bl lock` and `/bl unlock` write the *Lock frame* row through `Sl:CliLocked`, the seam the
 ledger window's lock mark and the launcher's *Locked* entry reach (`slash-commands-§8`, AF-HDR-BL). `/bl skin` is the reserved skin verb (LibKa0s v1.82.0's `O.SkinVerb`): the first-run skin
 picker on demand, refused while the addon is disabled. `/bl sim` is the simulator's one feature verb, handing its words to `NS.Sim:RunVerb`
@@ -670,7 +670,7 @@ carries it. This repo keeps no
 | `scope.md` | What the ledger records, and the movements it deliberately does not |
 | `module-map.md` | Every non-vendored file, its responsibility, and the TOC's load order |
 | `schema.md` | `BankLedgerDB`'s two scopes (account-wide and per profile), the entry fields, the Schema runtime and its stub, every registry, recorded-data and carve-out writer, migrations |
-| `settings-panel.md` | The three pages, the eight-tab strip (the Window tab, the Skin tab and the first-run skin picker included), the thirty-one rows, the single `Schema:Set` write seam, the bulk bracket and the reset routes |
+| `settings-panel.md` | The three pages, the eight-tab strip (the Window tab, the Skin tab and the first-run skin picker included), the thirty-two rows, the single `Schema:Set` write seam, the bulk bracket and the reset routes |
 | `data-flow.md` | Snapshot → diff → corroborate → record, and the event choreography around it |
 | `common-tasks.md` | Add a setting, a command, a store, a migration, a chart, an event |
 

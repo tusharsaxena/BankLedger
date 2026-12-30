@@ -143,9 +143,11 @@ disabled. This addon takes no `perf` hold, so that is the only refusal a press c
 - **`groupKey`** — this schema groups by `group`, not by `page`, so the help renderer is told which
   field to bucket on. `group` also names the panel **tab** the row draws on (`options-ui-§13`), so
   `/bl list`'s headings and the settings strip are the same partition read two ways — *Master
-  controls*, *Capture*, *Interface*, *History*, in declaration order. *Master controls* leads because
+  controls*, *Capture*, *Interface*, *History*, *Window*, *Appearance* (the Skin tab's key), in
+  declaration order. *Master controls* leads because
   `S:ComposeMaster` splices the composed rows at the **head** of `S.Schema`; in a degraded install
-  the composer emits nothing and that heading is simply absent from `/bl list` along with its rows.
+  the composers emit nothing, so *Master controls* and *Window* are simply absent from `/bl list`
+  along with their rows.
 - **A `format` hook** for the set-typed `settings.excludedStores` row, which has no scalar rendering.
 - **A `parse` override** that refuses a chat edit of that same row by name — a muted-store set is not
   something a `set` line can express unambiguously.

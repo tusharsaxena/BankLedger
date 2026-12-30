@@ -57,7 +57,8 @@ for a warning it did not have, and the first handler to drop its event argument 
 green.
 
 Removing the two lines reported **119** findings, every one of them `212/self`, in 12 of the 60
-files linted at the time (61 once `M4c-06` itself added `tests/test_lintconfig.lua`; 143 today). Eighteen
+files linted at the time (61 once `M4c-06` itself added `tests/test_lintconfig.lua`; 144 on
+2026-12-30). Eighteen
 further suppressions were sitting inline, one per file --
 `local addonName, NS = ...   -- luacheck: ignore addonName`, over a folder name the file never read.
 All eighteen were fixed at source rather than moved somewhere narrower: seventeen files now open
@@ -504,12 +505,10 @@ tests/
   and fall back to real `_G`. It also provides `Loader.tocFiles`, which is what removed the
   hand-maintained load list. `libs\` lines are skipped — it cannot see inside an XML — so a vendored
   library the suites need must be spelled out in `run.lua`.
-  Both varargs are passed to every file; only the **eleven** that actually need the addon FOLDER
-  name bind the first one as `addonName` -- `core/Namespace.lua` (`NS.name`), `core/EnvSetup.lua`,
-  `core/Constants.lua` (the message-bus catalog), `core/MediaSetup.lua`, `core/Database.lua` (the
-  AceDB store name), `core/DebugLogSetup.lua`, `core/LifecycleSetup.lua`, `core/LauncherSetup.lua`,
-  `core/BankLedger.lua` (the AceAddon name), `modules/Export.lua` and `settings/OptionsSetup.lua`
-  (the Options descriptor's `addonName`, LibKa0s#42). Every other file opens
+  Both varargs are passed to every file; only a file that needs the addon FOLDER name binds the first
+  one as `addonName` (twenty-one of the fifty as counted on 2026-12-30: for `NS.name`, the message-bus
+  catalog, the AceDB store and AceAddon names, and the owner or descriptor name a LibKa0s factory is
+  handed, `settings/OptionsSetup.lua`'s Options descriptor (LibKa0s#42) among them). Every other file opens
   `local _, NS = ...` (`M4c-06`).
 - `_kit/framework.lua` **skips** a listed suite whose file is missing rather than raising, which is
   the opposite of the old runner. `test_harness.lua` closes that hole: it asserts the suite list and

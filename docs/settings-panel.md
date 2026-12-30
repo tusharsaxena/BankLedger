@@ -20,7 +20,7 @@ only. The finer tree is everything below it.
 | Filters | Two lists of items by id, one per sub-tab. Blacklisted items are never recorded; whitelisted items are always recorded, even below your Minimum quality. Add an item by typing its id or its name, or by shift-clicking its link into the box. As you type, a list of matching items drops down under the box — click one (or pick it with Up/Down and Enter) to add it; an item made in several quality ranks shows one row for each rank you carry or your ledger or lists hold, and typing a name several of those ranks share and pressing Enter without picking adds nothing and asks you to pick. If only one rank is known here, Enter adds that rank: the game has no item-name search, so other ranks stay unknown until you carry them. Use the id to add any rank you want. A name works for an item you carry (or carried this session), one on either list, or one your ledger has recorded; for anything else use the id or shift-click a link. Each entry shows an **X** on the left, then the item's icon, name and id — click the X to remove it — and **Clear all…**, below the list, empties it after asking. Both lists only affect what happens from now on — nothing already in your ledger is ever hidden or removed by them. |
 | Interface | What is on screen, under two headings. **Windows**: **Show session window** (whether the Current Banking Session window appears at a bank), then how strongly the tables band their rows and highlight the one under your cursor. **Simulator**: how long a playing simulation waits between steps (**Simulation step delay (seconds)**, 1 second by default). The minimap button is **not** here — it is a Master controls row (`launcher-§3`). |
 | History | How much is kept — 90 days by default, for every profile at once — with a read-out of how many movements you have recorded and roughly how big the database is, and **Purge history…**, which empties the history after asking first. |
-| Window | How the addon's windows come and go: **Fade windows and displays** (on by default), **Fade-in duration (s)** and **Fade-out duration (s)** (0 to 1 second in steps of 0.05, 0.2 by default; 0 is no fade). The ledger window, the session window, the Export dialog and the library's own windows (the debug console, its copy box, the simulator's step panel, the skin picker) fade in when they open and out when they close; opening one while it fades out brings it straight back. Both sliders are grayed while the fade is off. Per profile. |
+| Window | How the addon's windows come and go: **Fade windows and displays** (on by default), **Fade-in duration (s)** and **Fade-out duration (s)** (0 to 1 second in steps of 0.05, 0.2 by default; 0 is no fade). The ledger window, the session window, the Export dialog and the library's own windows (the debug console, its copy box, the simulator's step panel, the skin picker) fade in when they open and out when they close; opening one while it fades out brings it straight back. Both sliders are grayed while the fade is off. **Tool window scale** (0.5 to 2, 1 by default) sizes the debug console, copy, export, simulator and skin picker windows. Per profile. |
 | Skin | The skin this addon wears: the skin source (Ka0s skins, or EllesmereUI when it can skin the addon), the nine Ka0s skins with their swatches, **Font and texture** (a **Font** and a **Texture** dropdown over the skin's own, the **Reset font** and **Reset texture** buttons, and the **Font outline** dropdown: All text, HUD text only (the default) or Off), the Scope (**Ignore settings panel**, **Ignore fonts**), **Copy to every Ka0s addon…**, and a note that skins change every visual element. Per profile, like every other setting. |
 | Keybindings | The one key binding, **Toggle ledger window** (`options-ui-§20`). |
 
@@ -87,7 +87,7 @@ recording handler and wants no report.
 | Page | Tab strip, in order | Rows per tab |
 |---|---|---|
 | Landing page | — (exempt: the host's own `buildMain`, `options-ui-§13`) | — |
-| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Window** · **Skin** · **Keybindings** | 9 · 4 · 1 · 6 · 1 · 3 · 8 · 0 |
+| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Window** · **Skin** · **Keybindings** | 9 · 4 · 1 · 6 · 1 · 4 · 8 · 0 |
 
 Inside **Filters** a **secondary** strip (`O.SubTabStrip`, `options-ui-§13`) divides **Blacklist**
 from **Whitelist**. Its selection is `ctx.activeSubTab["Filters"]` — a table keyed by the primary
@@ -256,7 +256,7 @@ shape for a tail anyway.
 
 The **first** tab of the General page in every Ka0s addon, under that exact name, holding the
 controls that govern the addon as a whole. It is **composed, not typed out** — `H.MasterControls`
-emits the canonical set from one declaration, so nine addons cannot drift into nine orders.
+emits the canonical set from one declaration, so the addons cannot drift into different orders.
 
 | | |
 |---|---|
@@ -436,6 +436,10 @@ composed rows carry their own; the two tint sliders declare `0.01` and the simul
 | `settings.rowHoverAlphaFromSkin` | bool | `true` | Interface | Windows | *Use the skin's hover opacity* |
 | `settings.sim.stepDelay` | number | `1` | Interface | Simulator | *Simulation step delay (seconds)*, its tooltip opening "Paces /bl sim: "; alone under its heading; slider 0.5–10 s in 0.5 s steps, with a `validate` (`NS.SimHost.ValidStepDelay`) |
 | `settings.retentionDays` | number | `90` | History | — | **Account-wide**: stored in `db.global.settings`, not the profile (owner decision D6), through the row's own `get`/`set`; the tooltip says so |
+| `settings.fade` | bool | `true` | Window | — | *Fade windows and displays*; composed by the library, as the three below are (`S:ComposeWindow`) |
+| `settings.fadeIn` | number | `0.2` | Window | — | *Fade-in duration (s)*; 0–1 s in 0.05 s steps, grayed while the fade is off |
+| `settings.fadeOut` | number | `0.2` | Window | — | *Fade-out duration (s)*; the same range, grayed the same way |
+| `settings.toolScale` | number | `1` | Window | — | *Tool window scale*; 0.5–2 in 0.05 steps, not grayed by the fade; the library's `onChange` resizes the open windows |
 | `settings.appearance.source` | string | `"ka0s"` | Skin (key `Appearance`) | — | `skipRender`: the library's Skin tab draws it. `ka0s` or `eui` (`NS.SKIN_SOURCE_OPTIONS`); `onChange` applies only the source half |
 | `settings.appearance.skin` | string | `"ka0s"` | Skin | — | `skipRender`. One of the nine registered skins (`NS.SKIN_OPTIONS`), so `/bl set` refuses a key no skin has; `ka0s` is Ka0s Default |
 | `settings.appearance.ignorePanel` | bool | `true` | Skin | — | `skipRender`. **Ignore settings panel**: this addon's settings pages stay the client's; its windows still wear the skin |
@@ -547,9 +551,9 @@ and the recorded ledger, which is account-wide, is kept. `/bl purge` is the act 
 
 ## The General page's tabs and the Filters tab
 
-The thirty-one schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
+The thirty-two schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
 the array's declaration order is the tab order, and the strip reads **Master controls** (9) ·
-**Capture** (4) · **Filters** · **Interface** (6) · **History** (1) · **Window** (3, composed by `S:ComposeWindow`) · **Skin** (8, the Appearance group,
+**Capture** (4) · **Filters** · **Interface** (6) · **History** (1) · **Window** (4, composed by `S:ComposeWindow`) · **Skin** (8, the Appearance group,
 drawn by the library's entry), then the library's host tab **Keybindings** (`options-ui-§20`, above). Filters carries no settings at
 all — it is the retired **Filters** page's id-lists, drawn from an `afterGroup` hook under one
 renderer-only row (`S.BespokeRows`) that exists to name a tab and nothing else, which is why
@@ -621,9 +625,10 @@ per row.
 
 Where `libs/LibKa0s` is missing entirely, `settings/OptionsSetup.lua` takes its load-completing stub
 branch and there is no settings panel at all — which is the documented degradation. One consequence
-is worth stating because it is not obvious: the **Master controls rows are composed by the library**,
-so on that path they are absent from `NS.Schema.Schema` and `/bl list`, `/bl set` and `/bl reset`
-cannot reach those eight paths. `/bl get` still can — `Schema:Get` falls through to the stored value —
+is worth stating because it is not obvious: the **Master controls and Window rows are composed by the
+library**, so on that path they are absent from `NS.Schema.Schema` and `/bl list`, `/bl set` and `/bl reset`
+cannot reach those thirteen paths (nine and four). `/bl get` still can — `Schema:Get` falls through to the stored value —
 and every stored one is still read and honored by the drawing code, because the defaults live in
-`defaults/Global.lua`. The two session-only ones keep their verbs: `/bl debug` and `/bl test`. The alternative would be a host copy of the canonical block in the stub, which
-is exactly the drift the composer exists to end (anti-pattern #73).
+`defaults/Profile.lua` (the Minimap button's in `defaults/Global.lua`). The three session-only ones keep
+their verbs: `/bl debug`, `/bl test`, and `/bl sim`, which there only prints that the simulator needs
+`LibKa0s-Sim-1.0`. The alternative would be a host copy of the canonical block in the stub, which is exactly the drift the composer exists to end (anti-pattern #73).

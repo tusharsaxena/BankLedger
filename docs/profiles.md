@@ -9,7 +9,7 @@ how the old account-wide settings got into a profile. The stored shape is in
 
 | Scope | Where | What |
 |---|---|---|
-| **Profile** (`db.profile`) | `defaults/Profile.lua` | Every schema row but the two account-wide ones, retention and the Minimap button (`settings.*`: enabled, capture, visibility, scale, alpha, lock, row tints, the session window switch), both item-id filter lists (`blacklist`, `whitelist`), the saved ledger views (`savedViews`, one per tab: `History`, `Insights`), and both windows' stored geometry (`settings.window`, `settings.sessionWindow`) |
+| **Profile** (`db.profile`) | `defaults/Profile.lua` | Every schema row but the two account-wide ones, retention and the Minimap button (`settings.*`: enabled, capture, visibility, scale, alpha, lock, row tints, the session window switch, the simulator's step delay, the window fade, Tool window scale, the skin choice), both item-id filter lists (`blacklist`, `whitelist`), the saved ledger views (`savedViews`, one per tab: `History`, `Insights`), and both windows' stored geometry (`settings.window`, `settings.sessionWindow`) |
 | **Account-wide** (`db.global`) | `defaults/Global.lua` | The recorded ledger (`ledger`), the retention window that governs it (`settings.retentionDays`, *Keep history for*), LibDBIcon's `minimap` table (whether the button is shown, and its angle), the `schemaVersion` stamp |
 | **Session only** | `NS.State` | Test mode, the debug console window, the debug logging flag, the open banking session |
 

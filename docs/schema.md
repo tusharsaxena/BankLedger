@@ -239,9 +239,9 @@ The stamp is account-wide and no reset touches it: the global reset is a profile
 (`db:ResetProfile()`), which never reaches `db.global`. `NS.OnProfileEvent` runs the runner on every
 profile event anyway, where it returns at once while the stamp is current.
 
-No step so far is **profile-scoped**. The first one that reshapes data inside a profile has to walk
-`db.sv.profiles` or carry a per-profile stamp (`savedvariables-§1`); the account-wide stamp alone
-would run it for the active profile only.
+A step that reshapes data inside a profile has to walk every stored profile (`db.sv.profiles`) or
+carry a per-profile stamp (`savedvariables-§1`): the stamp is account-wide, so a step that touched only
+the active profile would never run for the others. Steps v4 to v8 walk the stored profiles raw.
 
 #### Accepted deviation — the CSV export contract broke
 
