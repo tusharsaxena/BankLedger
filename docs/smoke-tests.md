@@ -636,7 +636,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   touched *Keep history for*, or that was on 30 days, log in and open Settings → General → History → the
   dropdown reads 90 days. Set it to 14 days, `/reload` → still 14 days. Set it to 30 days, `/reload`
   → still 30 days. Put it back. **Fail:** 30 days on the first look, or a value you chose replaced by
-  90. Result:
+  90. Result: pass (owner, 2026-12-30)
 
 ## LEDG
 
