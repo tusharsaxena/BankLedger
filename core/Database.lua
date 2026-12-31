@@ -447,10 +447,6 @@ end
 --- The adopt path. `event` is AceDB's callback name; `key` is its third argument (the profile
 --- switched to, or the source of a copy; nothing on a reset).
 function NS.OnProfileEvent(event, key)
-  -- Before everything, the text typed in settings boxes and not saved (LibKa0s v1.151.0): it was typed
-  -- for the profile that is gone, and the redraw below would bring it back.
-  -- No row here is drawn as a text box today, so this holds for the first one that is.
-  if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
   if event == "OnProfileReset" then endSessionState() end
   NS:RunMigrations()
   -- The tables' cached settings (options-ui-§29), before anything below repaints a table.

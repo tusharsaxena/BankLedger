@@ -195,30 +195,6 @@ test("Profiles: one profile event is one SettingsChanged and one LedgerChanged",
   assertEqual(ledger, 2, "expected one LedgerChanged per switch")
 end)
 
-test("Profiles: a switch, a copy and a reset each drop the settings boxes' unsaved text first", function()
-  -- LibKa0s v1.151.0: text typed under the old profile must not come back in a box of the new one.
-  -- All of it, so no rows are passed, and before the skin and the panel redraw.
-  -- red under: no DropSaveDrafts in NS.OnProfileEvent, or one after either of them.
-  local H, P, order = NS.Helpers, NS.Panel, {}
-  local drop, skin, refresh = H.DropSaveDrafts, NS.ApplySkinChoice, P.Refresh
-  assertEqual(type(drop), "function", "the vendored Options has no DropSaveDrafts")
-  withAltProfile({ qualityThreshold = 2 }, function()
-    H.DropSaveDrafts = function(rows) order[#order + 1] = rows == nil and "drop" or "some"; return drop(rows) end
-    NS.ApplySkinChoice = function(...) order[#order + 1] = "skin"; return skin(...) end
-    P.Refresh = function(...) order[#order + 1] = "draw"; return refresh(...) end
-    local ok, err = pcall(T.withoutFirstRunPicker, function()
-      muted(function()
-        NS.db:SetProfile("Alt")
-        NS.db:CopyProfile("Default")
-        NS.db:ResetProfile()
-      end)
-    end)
-    H.DropSaveDrafts, NS.ApplySkinChoice, P.Refresh = drop, skin, refresh
-    if not ok then error(err, 0) end
-  end)
-  assertEqual(table.concat(order, ","), "drop,skin,draw,drop,skin,draw,drop,skin,draw")
-end)
-
 test("Profiles: a switch logs exactly one [Profile] line naming the profile, and no [Set] line", function()
   -- debug-logging-§10: a switch rewrites no rows, so it is not a [Set] line.
   -- red under: a missing line, a per-row [Set] line, or a second line from anywhere.
