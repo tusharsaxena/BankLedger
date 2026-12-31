@@ -417,7 +417,7 @@ tests/
                            --   global reset's named veto; plus the Profiles page itself and
                            --   the /bl profile verb (list, switch, quotes, unknown, combat)
   test_launcher.lua        -- the LibKa0s-Launcher-1.0 seam: left-click settings, the options
-                           --   menu's four entries and the verb each runs (through
+                           --   menu's entries and the verb each runs (through
                            --   tests/menu_mock.lua, a fake MenuUtil), the folder-name
                            --   registration, the inverting Minimap button row, the two reserved
                            --   verbs, and both degraded arms (no broker libraries; no LibKa0s).
