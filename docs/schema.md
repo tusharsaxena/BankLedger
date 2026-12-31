@@ -56,6 +56,10 @@ defaults still there). `NS.Util.RegisterFadeConfig` hands LibKa0s-Widgets-1.0's 
 next fade. New keys with defaults: AceDB merges them into every profile, no migration, and the schema
 version does not move.
 
+**The row height** (the General > Interface tab; the settings review of 2026-12-30) is
+`db.profile.settings.rowHeight = 18`, 14 to 28 px, for the ledger and session tables. The default is
+the height both tables hardcoded before. A new key with a default, so no migration.
+
 One ledger entry per movement, appended to `db.global.ledger` (oldest first):
 
 | Field | Notes |

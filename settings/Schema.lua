@@ -151,6 +151,16 @@ S.Schema = {
       .. "Row hover opacity yourself.",
     onChange = function() NS.Util.RefreshRowTint() end },
 
+  -- One height for both tables, as the tints are one answer for both (SC-2 of
+  -- docs/settings/2026-12-30/). `solo`, a line of its own under the companions.
+  { path = "settings.rowHeight", default = PD.settings.rowHeight, type = "number",
+    min = C.ROW_HEIGHT_MIN, max = C.ROW_HEIGHT_MAX, step = C.ROW_HEIGHT_STEP, widget = "Slider",
+    fmt = "%d px", solo = true,
+    group = "Interface", subgroup = "Ledger and session windows", label = "Row height (px)",
+    tooltip = "Height of one row in the ledger and session tables, in pixels. Lower fits more on "
+      .. "screen. Default: 18 px.",
+    onChange = function() NS.Util.RefreshRowHeight() end },
+
   -- The simulator's pace (BankLedger#24; the owner's 2026-10-23 ask): the seconds a playing
   -- simulation waits after a step. Its own subgroup, since it is not about a window; the label,
   -- the heading and the tooltip's opening are options-ui-§21's shared family names. No onChange: modules/Sim.lua's Host.StepDelay reads the value at use, so

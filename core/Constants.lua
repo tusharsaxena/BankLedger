@@ -227,6 +227,13 @@ C.SIM_STEP_DELAY_MIN  = 0.5
 C.SIM_STEP_DELAY_MAX  = 10
 C.SIM_STEP_DELAY_STEP = 0.5
 
+-- The height in pixels of a row in the ledger and session tables (settings.rowHeight): the row's
+-- slider range, and the clamp core/Util.lua's ResolveTableSettings holds a stored value to. The range
+-- is Ka0s Loot History's, whose table looks the same.
+C.ROW_HEIGHT_MIN  = 14
+C.ROW_HEIGHT_MAX  = 28
+C.ROW_HEIGHT_STEP = 1
+
 -- Retention presets; 0 means "Always" (cleanup disabled).
 C.RETENTION_OPTIONS = {
   { value = 7,   text  = "7 days" },

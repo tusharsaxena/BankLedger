@@ -75,6 +75,11 @@ NS.defaults.profile = {
     rowStripeAlphaFromSkin = true,
     rowHoverAlphaFromSkin  = true,
 
+    -- The height in pixels of a row in both tables. 18 is what modules/LedgerTable.lua and
+    -- modules/SessionWindow.lua each hardcoded before the setting, so a player who never moves the
+    -- slider sees no change. Read through NS.Util.RowHeight, which clamps it to NS.Constants.ROW_HEIGHT_*.
+    rowHeight = 18,
+
     -- The live "Current Banking Session" window: shown automatically whenever a bank frame is open.
     showSessionWindow = true,
     sessionWindow     = {},    -- its own persisted position/size (same carve-out as `window`)

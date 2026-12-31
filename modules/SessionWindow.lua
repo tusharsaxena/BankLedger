@@ -23,7 +23,6 @@ local C = NS.Constants
 -- widths, labels, tooltips, cell text and cell colors all come from LedgerTable's public
 -- `Column` / `PaintCell` seams, so a column reads identically in both windows.
 
-local ROW_H = 18
 local HEADER_H = 20
 local COL_GAP = 8
 local ITEM_MIN = 150          -- minimum width of the flex (Item) column
@@ -388,7 +387,6 @@ end
 
 function SW:BuildRow()
   local row = CreateFrame("Button", nil, self.rowHost)
-  row:SetHeight(ROW_H)
   row:SetPoint("LEFT", self.rowHost, "LEFT", 0, 0)
   row:SetPoint("RIGHT", self.rowHost, "RIGHT", 0, 0)
 
@@ -409,7 +407,6 @@ function SW:BuildRow()
     local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     NS.Skin.Font(fs)   -- the skin's face, once at build; the color is LT:PaintCell's, at bind
     fs:SetJustifyH(col.align)
-    fs:SetHeight(ROW_H)
     fs:SetWordWrap(false)
     row.cells[col.key] = fs
   end
@@ -421,9 +418,9 @@ function SW:BuildRow()
   glyph:SetFont(C.FONT_MONO, ARROW_SIZE, "")
   glyph:SetJustifyH("CENTER")
   glyph:SetWidth(ARROW_SIZE)
-  glyph:SetHeight(ROW_H)
   glyph:Hide()
   row.dirGlyph = glyph
+  NS.Util.SizeRow(row)
 
   -- Shift-left-click links the item, exactly as in the History table. No right-click menu here: its
   -- actions (delete, blacklist) belong to the history view, not to a live session read-out.
@@ -725,7 +722,7 @@ local function ensureFrame()
   -- 16px of bottom inset keeps the scrollbar's down-arrow clear of the resize grip.
   scroll:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", -SCROLLBAR_GUTTER, 16)
   scroll:SetScript("OnVerticalScroll", function(self2, offset)
-    FauxScrollFrame_OnVerticalScroll(self2, offset, ROW_H, function() SW:Bind() end)
+    FauxScrollFrame_OnVerticalScroll(self2, offset, NS.Util.RowHeight(), function() SW:Bind() end)
   end)
   scroll:SetScript("OnSizeChanged", function() SW:Bind() end)
   SW.scroll = scroll
@@ -799,11 +796,12 @@ function SW:Bind()
   if not (frame and self.scroll) then return end
   self:BuildHeaderCells()
   local list = self.displayList or {}
+  local rowH = NS.Util.RowHeight()
   local viewH = self.scroll:GetHeight()
-  if type(viewH) ~= "number" or viewH <= 0 then viewH = ROW_H * 13 end
-  local numVisible = math.max(1, math.floor(viewH / ROW_H))
+  if type(viewH) ~= "number" or viewH <= 0 then viewH = rowH * 13 end
+  local numVisible = math.max(1, math.floor(viewH / rowH))
 
-  FauxScrollFrame_Update(self.scroll, #list, numVisible, ROW_H)
+  FauxScrollFrame_Update(self.scroll, #list, numVisible, rowH)
   local offset = FauxScrollFrame_GetOffset(self.scroll) or 0
 
   self:ReleaseAllRows()
@@ -816,7 +814,8 @@ function SW:Bind()
     local entry = list[offset + i]
     if entry then
       local row = self:AcquireRow()
-      row:SetPoint("TOP", self.rowHost, "TOP", 0, -(i - 1) * ROW_H)
+      row:SetPoint("TOP", self.rowHost, "TOP", 0, -(i - 1) * rowH)
+      NS.Util.SizeRow(row)
       self:LayoutRowCells(row)
       self:BindRow(row, entry, offset + i)
     end

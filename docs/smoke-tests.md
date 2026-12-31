@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 40 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names |
+| PANEL-1 – 41 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -201,11 +201,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Result: pass (owner-marked 2026-12-10)
 - **PANEL-7. Interface tab.** Interface → a **Ledger and session windows** heading over *Show session window* alone on
   its line, then *Row stripe opacity · Row hover opacity*, the two sliders side by side on the next
-  line, *Use the skin's stripe opacity · Use the skin's hover opacity* under them, then a
+  line, *Use the skin's stripe opacity · Use the skin's hover opacity* under them, *Row height (px)* alone
+  under those, then a
   **Simulator** heading over *Simulation step delay (seconds)*. Neither heading reads "Interface"
   (`options-ui-§7`), and there is no Table rows heading. Rewritten 2026-10-24 (item 020); the
   companions' line added 2026-11-20 (SD-SK-BL.1). Rewritten 2026-12-31 (the settings review:
-  the heading's name, the three new rows), owes a new in-game sign-off. Result:
+  the heading's name, the new rows), owes a new in-game sign-off. Result:
 - **PANEL-8. History tab.** History → *Keep history for*, the storage read-out ("N movements recorded
   over N days." then "Database size: ~X", with no "(estimated)"), then **Purge history…** alone.
   Hover it → *Delete every recorded movement on this account. Your settings are left alone. Asks
@@ -392,6 +393,14 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   picker windows. Separate from Master scale.", then "Default: 1." Open each: `/bl debug`, the console's
   **Copy**, Export on the ledger window, `/bl sim` and `/bl skin`. **Fail:** a performance or icon window
   named, one of the five missing, or a Lua error. Result:
+- **PANEL-41. Row height reaches both tables at once.** Client: both. Open the ledger window on History
+  with more rows than fit and scroll down a little, open the session window (`/bl session`), and open
+  General → Interface. **Row height (px)** reads 18. Drag it to 28, then to 14 → both tables redraw as
+  you drag, the ledger stays on the row it was scrolled to, and the text, icons and arrows stay
+  centered in their rows. Turn the mouse wheel once → the ledger moves a few rows, with no jump.
+  `/bl set settings.rowHeight 99` → the slider reads 28. Switch profile and back (Profiles) → each
+  profile keeps its own height. **Fail:** rows that overlap or leave gaps, a table that changes only
+  after a reopen, a jump at the first wheel turn, or a Lua error. Result:
 
 ## PROFILE
 
@@ -2700,6 +2709,9 @@ both clients: INS-25 (the sample's busy hours do not move with the clock).
 
 Added by the pre-release fixes of 2026-12-31 (TS-2 of the same re-look), awaiting the owner on both
 clients: INS-26 (the per-day strip keeps today after the clocks go back).
+
+Added by the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, built 2026-12-31), awaiting the
+owner on both clients: PANEL-41 (Row height). PANEL-7 was rewritten by the same review.
 
 ## Release load check
 

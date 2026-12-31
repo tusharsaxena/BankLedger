@@ -11,6 +11,7 @@ function NS:InitDB()
   -- the pre-profile settings into the Default profile, and a read of db.profile before it would
   -- have AceDB fill the profile with defaults the lift then has to tell apart from player choices.
   NS:RunMigrations()
+  NS.Util.ResolveTableSettings()
   -- THE PROFILE CALLBACKS SURVIVE THE DISABLED STATE (slash-commands-§7), and this is why they
   -- have to: `enabled` is a stored setting like any other and a profile switch can flip it with no
   -- verb and no checkbox being touched, so the addon re-reads the path and re-runs the latch's
@@ -422,9 +423,9 @@ local function applyProfileEffects()
     U.RefreshToolScale()
     U.ApplyVisibility()
   end
-  -- The row tint, repainted directly (Util.RefreshRowTint would send a second bus message).
-  if NS.LedgerTable and NS.LedgerTable.Bind then NS.LedgerTable:Bind() end
-  if SW and SW.Bind then SW:Bind() end
+  -- The row tint and the row height, repainted directly (Util.RefreshRowTint would send a second bus
+  -- message).
+  if U then U.RebindTables() end
   -- No retention prune: the window is account-wide and no profile holds one (D6). The prune runs
   -- at login and when the retention row itself is changed, never on a profile event.
 end
@@ -451,6 +452,8 @@ function NS.OnProfileEvent(event, key)
   if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
   if event == "OnProfileReset" then endSessionState() end
   NS:RunMigrations()
+  -- The tables' cached settings (options-ui-§29), before anything below repaints a table.
+  NS.Util.ResolveTableSettings()
   -- Next, the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
   -- profile it opened on, and taking it down puts back a pending preview (the stored skin, through
   -- the library's revert), so it lands before NS.ApplySkinChoice below and the new profile's whole

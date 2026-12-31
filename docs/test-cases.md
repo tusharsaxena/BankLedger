@@ -630,6 +630,14 @@ Total.
 - LedgerTable:SortEntries lowers a text key once per entry until the ledger moves
 - LedgerTable:GroupEntries folds a group without grouping the list again
 
+### test_table_settings.lua (5)
+
+- Row height: the default is the 18 px both tables always drew
+- Row height: a change reaches both open tables at once, rows already built included
+- Row height: the scroll bar stays on the row the table is showing
+- Row height: /bl set holds it to 14 to 28, and a hand-edited value is clamped at the read
+- Row height: a profile switch, a copy and a reset each refresh the cached height
+
 ### test_browser.lua (56)
 
 - Browser.ResolveCharFilter resolves the Current sentinel to the logged-in character
@@ -2372,6 +2380,7 @@ Total.
 | test_database.lua | 56 |
 | test_stats.lua | 58 |
 | test_ledgertable.lua | 70 |
+| test_table_settings.lua | 5 |
 | test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
 | test_browser_costs.lua | 18 |
@@ -2448,4 +2457,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2051** |
+| **Total** | **2056** |

@@ -335,6 +335,57 @@ function Util.RefreshRowTint()
   if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "rowTint") end
 end
 
+-- ── The tables' settings, resolved once (options-ui-§29) ────────────────────────
+--
+-- The row height is read for every row placed, so the profile is not walked there: the value is
+-- resolved into the local below at load (NS:InitDB), when its row changes (the onChange) and on every
+-- profile event (NS.OnProfileEvent, core/Database.lua), and read from the local everywhere else.
+-- Clamped, not trusted, for RowTintAlpha's reason: a hand-edited 400 is a table with one row on it.
+local rowHeight = 18
+
+--- Re-read the tables' settings from the active profile. Paints nothing.
+function Util.ResolveTableSettings()
+  local C = NS.Constants
+  local g = (NS.db and NS.db.profile and NS.db.profile.settings) or {}
+  local h = type(g.rowHeight) == "number" and g.rowHeight or NS.defaults.profile.settings.rowHeight
+  rowHeight = math.max(C.ROW_HEIGHT_MIN, math.min(C.ROW_HEIGHT_MAX, math.floor(h + 0.5)))
+end
+
+--- The height of one row in the ledger and session tables, in pixels.
+function Util.RowHeight() return rowHeight end
+
+--- Give one pooled row, its cells and its direction glyph the current height. Called when a row is
+--- built and each time it is placed, and it does nothing while the height has not moved.
+function Util.SizeRow(row)
+  if row.sizedTo == rowHeight then return end
+  row.sizedTo = rowHeight
+  row:SetHeight(rowHeight)
+  for _, fs in pairs(row.cells) do fs:SetHeight(rowHeight) end
+  row.dirGlyph:SetHeight(rowHeight)
+end
+
+-- The scroll bar counts pixels and the table counts rows, so after a height change the bar still
+-- stands at the old height's pixels and the next turn of the wheel would jump. Put it back at the row
+-- the table is on.
+local function keepScrollRow(scroll)
+  local bar = scroll and scroll.ScrollBar
+  if type(bar) ~= "table" or type(bar.SetValue) ~= "function" then return end
+  bar:SetValue((FauxScrollFrame_GetOffset(scroll) or 0) * rowHeight)
+end
+
+--- Repaint the rows of both tables, each staying on the row it was scrolled to.
+function Util.RebindTables()
+  local LT, SW = NS.LedgerTable, NS.SessionWindow
+  if LT and LT.Bind then LT:Bind(); keepScrollRow(LT.scroll) end
+  if SW and SW.Bind then SW:Bind(); keepScrollRow(SW.scroll) end
+end
+
+--- The Row height row's onChange.
+function Util.RefreshRowHeight()
+  Util.ResolveTableSettings()
+  Util.RebindTables()
+end
+
 -- ── Master controls: the addon-wide chrome (options-ui-§15) ─────────────────────
 --
 -- Three settings the Master controls tab added, honored HERE rather than four times over: this
