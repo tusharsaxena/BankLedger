@@ -45,8 +45,8 @@
       "recommendation": "Yes. The tests already pin both numbers.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -525,8 +525,8 @@
       "recommendation": "Yes. You passed the hyphen title in smoke row LEDG-83, so if you prefer it, answer no and the titles get a row in Documented deviations instead.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
