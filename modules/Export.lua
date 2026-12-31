@@ -401,6 +401,15 @@ local function debugSink(tag, message)
   if NS.State.debug and NS.Debug then NS.Debug(tag, "%s", message) end
 end
 
+--- The export flow's one line (debug-logging-§8): which data set and format, how big the text was.
+--- Never the text itself.
+local function onExport(info)
+  if not (NS.State.debug and NS.Debug) then return end
+  NS.Debug("UI", "export %s: data set=%s, %s rows, %s chars%s", info.format, info.dataset,
+    info.rows or 0, info.chars or 0, info.stepped and ", stepped" or "")
+end
+E.__onExport = onExport   -- published for the suites, as E.__showCopy is
+
 --- The addon's one export modal handle, or nil without LibKa0s-Export-1.0.
 function E:Handle()
   if win or not (X and type(X.Window) == "function") then return win end
@@ -425,12 +434,7 @@ function E:Handle()
     -- a step that lands while the latch is down drops it too.
     lifecycle  = NS.Lifecycle,
     debug      = debugSink,
-    -- The export flow's one line (debug-logging-§8): which data set and format, how big the text
-    -- was. Never the text itself.
-    onExport   = function(info)
-      debugSink("UI", ("export %s: data set=%s, %d rows, %d chars%s"):format(tostring(info.format),
-        tostring(info.dataset), info.rows or 0, info.chars or 0, info.stepped and ", stepped" or ""))
-    end,
+    onExport   = onExport,
   })
   return win
 end

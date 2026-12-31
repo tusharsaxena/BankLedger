@@ -144,10 +144,13 @@ function SW:ShowRefusal()
   return NS.Util.VisibilityRefusal()
 end
 
+-- A guild bank close sends the end twice, once from the final pass's self-disarm and once from the
+-- close itself, so only the end of an active session is traced: the second would count 0 movements.
 function SW:EndSession()
+  local wasActive = NS.State.sessionActive
   NS.State.sessionActive = false
   SW.context = nil
-  if NS.State.debug and NS.Debug then
+  if wasActive and NS.State.debug and NS.Debug then
     NS.Debug("Session", "ended, %s movements", tostring(#self:Entries()))
   end
   self:Hide()

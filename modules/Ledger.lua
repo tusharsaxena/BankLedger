@@ -552,16 +552,30 @@ end
 -- The held baseline's two edges (debug-logging-§8, deferred work): one line when a one-sided change
 -- starts a hold, one when a hold ends by settling. The third way a hold ends, the timeout, keeps its
 -- own re-anchor line below, and a close or a stand-down that drops a hold says so on its own line.
--- A hold line with nothing after it is the evidence of a change that never balanced.
-local function traceHold(since, now, recorded)
+-- A hold line with nothing after it is the evidence of a change that never balanced. The hold and
+-- the lines that drop it name what is held (L.HeldSummary, modules/Ledger_Diagnose.lua).
+local function traceHoldStart(held, after)
   if not (NS.State.debug and NS.Debug) then return end
-  if since == nil then
-    NS.Debug("Diff", "one-sided change: baseline held, settles within %ss",
-      tostring(L.SETTLE_TIMEOUT_SECONDS))
-  else
-    NS.Debug("Diff", "held change settled after %ss, %s recorded",
-      ("%.1f"):format(now - since), tostring(recorded))
-  end
+  NS.Debug("Diff", "one-sided change held up to %ss: %s", L.SETTLE_TIMEOUT_SECONDS,
+    L.HeldSummary(held, after))
+end
+
+local function traceHoldSettled(since, now, recorded)
+  if not (NS.State.debug and NS.Debug) then return end
+  NS.Debug("Diff", "held change settled after %ss, %s recorded", ("%.1f"):format(now - since), recorded)
+end
+
+-- The hold's own state: when it started, and the newest snapshot it was held against (a reference,
+-- for the names in the lines that drop it; nothing in the capture reads it).
+local function clearHold()
+  L._settleSince, L._heldAfter = nil, nil
+end
+
+-- The suffix of a line that throws a hold away, "" with none. Only ever called behind the gate.
+local function droppedHold()
+  if L._settleSince == nil then return "" end
+  if not (NS.State.lastSnapshot and L._heldAfter) then return ", held change dropped" end
+  return ", held change dropped: " .. L.HeldSummary(NS.State.lastSnapshot, L._heldAfter)
 end
 
 -- Every item id any of the two snapshots' count maps names (the bags and every store).
@@ -641,16 +655,16 @@ local function settleBaseline(self, before, after, settled, totalRecorded, now)
   local held = L.HeldBaseline(before, after, settled)
   if not held then
     -- Settled: every change belonged to a completed movement, or nothing is in flight.
-    if L._settleSince then traceHold(L._settleSince, now, totalRecorded) end
+    if L._settleSince then traceHoldSettled(L._settleSince, now, totalRecorded) end
     NS.State.lastSnapshot = after
-    L._settleSince = nil
+    clearHold()
     return
   end
   -- A one-sided change: the other half may still be on its way from the server. HOLD the unsettled
   -- ids at the old baseline so the next pass can still see this half, and look again shortly.
-  NS.State.lastSnapshot = held
+  NS.State.lastSnapshot, L._heldAfter = held, after
   if not L._settleSince then
-    traceHold(nil, now)
+    traceHoldStart(held, after)
     L._settleSince = now
   end
   if now - L._settleSince >= L.SETTLE_TIMEOUT_SECONDS then
@@ -658,9 +672,9 @@ local function settleBaseline(self, before, after, settled, totalRecorded, now)
     -- happened to be open, say). Accept the new state as the baseline and stop waiting, otherwise
     -- a stale delta would sit there and eventually pair with something unrelated.
     NS.State.lastSnapshot = after
-    L._settleSince = nil
+    clearHold()
     if NS.State.debug and NS.Debug then
-      NS.Debug("Diff", "one-sided change never settled; baseline re-anchored")
+      NS.Debug("Diff", "one-sided change never settled; baseline re-anchored: %s", L.HeldSummary(held, after))
     end
   else
     -- Arm the deadline for whatever is LEFT of the window, not a fixed retry interval: events
@@ -675,10 +689,22 @@ end
 -- Armed by data rather than by an open event, the guild bank has to disarm itself too, or it
 -- would keep rescanning six 98-slot tabs on every bag update for the rest of the session. Only an
 -- explicit false counts: nil means this build cannot tell, and a false negative must not disarm.
+--
+-- A close's own final pass lands here as well, because the frame is hidden by then. L:CloseContext
+-- writes that visit's one line, so this one leaves it the held suffix in `closingHold` and stays
+-- quiet; its own line is for a window that vanished without a close.
+local closingHold   -- nil outside a close; during one, the held suffix the disarm found, or ""
 local function disarmGuildBankIfGone(context)
   if not (context == C.Context.GUILD_BANK and NS.Compat.IsGuildBankVisible() == false) then return end
-  NS.State.openContext, NS.State.lastSnapshot, L._settleSince, L._unreadySince = nil, nil, nil, nil
-  if NS.State.debug and NS.Debug then NS.Debug("Store", "GUILD_BANK disarmed (window gone)") end
+  if NS.State.debug and NS.Debug then
+    if closingHold then
+      closingHold = droppedHold()
+    else
+      NS.Debug("Store", "GUILD_BANK disarmed (window gone)%s", droppedHold())
+    end
+  end
+  clearHold()
+  NS.State.openContext, NS.State.lastSnapshot, L._unreadySince = nil, nil, nil
   -- Disarming here ends the session as surely as CloseContext does; the guild bank never gets a
   -- close event, so without this the session window would sit open after the frame vanished.
   fireSessionChanged(false, context)
@@ -832,7 +858,8 @@ function L:Reconcile()
   local verdict = self:CheckReady(after, clock())
   if verdict == "wait" then return 0 end
   if not before or verdict == "reanchor" then
-    NS.State.lastSnapshot, L._settleSince = after, nil
+    clearHold()
+    NS.State.lastSnapshot = after
     return 0
   end
 
@@ -962,9 +989,13 @@ end
 
 function L:OpenContext(context)
   NS.State.openContext = context
-  L._settleSince, L._unreadySince = nil, nil
+  clearHold()
+  L._unreadySince, closingHold = nil, nil
   -- Each visit's first pass writes its [Diff] line: the gate starts fresh for this context's stores.
-  for _, store in ipairs(self:StoresFor(context)) do NS.DebugLog.DebugForget(L.DiffGateKey(store)) end
+  -- Behind the debug check, because each key is a string; turning logging on re-arms every gate.
+  if NS.State.debug then
+    for _, store in ipairs(self:StoresFor(context)) do NS.DebugLog.DebugForget(L.DiffGateKey(store)) end
+  end
   -- The guild bank only holds data for tabs that have been queried, so ask for all of them up
   -- front. The replies arrive asynchronously on GUILDBANKBAGSLOTS_CHANGED and reconcile normally.
   if context == C.Context.GUILD_BANK then
@@ -1014,19 +1045,21 @@ function L:CloseContext()
   -- Run the pending pass NOW rather than waiting out the debounce: the frame is closing and the
   -- last action's second half may still be in flight.
   self:CancelPendingReconcile()
+  closingHold = ""
   self:Reconcile()
+  local heldByPass = closingHold
+  closingHold = nil
   -- A final pass that found the bank not ready, or a hold, armed a deadline for a context that is
   -- ending here: drop it rather than leave a pass that would only find nothing open.
   self:CancelPendingReconcile()
   -- Read after the final pass: a hold still open here is a one-sided change the close throws away,
   -- and the hold line before it would otherwise have no end in the log.
-  local held = L._settleSince ~= nil
-  NS.State.openContext = nil
-  NS.State.lastSnapshot = nil
-  L._settleSince, L._unreadySince = nil, nil
+  -- At the guild bank that pass has already disarmed, and kept what it found for this line.
   if NS.State.debug and NS.Debug then
-    NS.Debug("Store", "%s closed%s", tostring(context), held and ", held change dropped" or "")
+    NS.Debug("Store", "%s closed%s", context, heldByPass ~= "" and heldByPass or droppedHold())
   end
+  clearHold()
+  NS.State.openContext, NS.State.lastSnapshot, L._unreadySince = nil, nil, nil
   fireSessionChanged(false, context)
 end
 
@@ -1042,16 +1075,13 @@ end
 --- moment of disabling belongs to a period the player asked not to have captured.
 function L:DropContext()
   local context = NS.State.openContext
-  local held = L._settleSince ~= nil
   self:CancelPendingReconcile()
-  NS.State.openContext, NS.State.lastSnapshot, L._settleSince, L._unreadySince = nil, nil, nil, nil
-  if context then
-    if NS.State.debug and NS.Debug then
-      NS.Debug("Store", "%s dropped (stand-down)%s", tostring(context),
-        held and ", held change dropped" or "")
-    end
-    fireSessionChanged(false, context)
+  if context and NS.State.debug and NS.Debug then
+    NS.Debug("Store", "%s dropped (stand-down)%s", context, droppedHold())
   end
+  clearHold()
+  NS.State.openContext, NS.State.lastSnapshot, L._unreadySince = nil, nil, nil
+  if context then fireSessionChanged(false, context) end
 end
 
 -- ── The capture dispatch table ──────────────────────────────────────────────────

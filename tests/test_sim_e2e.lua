@@ -206,7 +206,7 @@ test("Sim e2e: warband records main's 2 deposits and the alt's 2 withdrawals thr
       char = alt.key, classFile = alt.class },
   }, "warband")
   assertEqual(#r.window, 4, "the session window did not receive the rows")
-  assertTrue(hasLine(r.lines, "[Diff] one-sided change: baseline held"), table.concat(r.lines, " | "))
+  assertTrue(hasLine(r.lines, "[Diff] one-sided change held up to"), table.concat(r.lines, " | "))
   assertTrue(hasLine(r.lines, "[Diff] held change settled after"), table.concat(r.lines, " | "))
   assertEqual(r.recorded[2], 1, "the lagged deposit's step recorded")
   assertClean(r, before, count, "warband")

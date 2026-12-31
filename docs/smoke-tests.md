@@ -27,7 +27,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | INS-1 – 26 | Insights | Cards, charts, companions, the heatmap, Top Of The List, the GOLD block, live updates, every tip beside the window, the cards in the figure-box look |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
-| DIAG-1 – 36 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab |
+| DIAG-1 – 37 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab, the names in a held change's lines |
 | SIM-1 – 20 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session, the sample "you", the windows fading in and out |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 18 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat, the fallback grip following Lock frame |
@@ -1584,6 +1584,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   with its count. With logging on, a frame over 100 ms adds a *long frame* line naming the last
   timed open; with logging off nothing is written. **Fail:** a missing line
   or section, lines written with logging off, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
+- **DIAG-37. A held change is named, and a guild close is one line (DC-2, DC-3).** Client: both.
+  `/bl debug on`, `/bl debug`, open your bank and loot or craft one item into your bags → a `[Diff]
+  one-sided change held up to 6s:` line naming that item's id and `bags +1`, and about 6 s later a `never
+  settled; baseline re-anchored:` line with the same names. At the guild bank deposit one item, wait for
+  its `[Move]` line, then close the window → one `[Store] GUILD_BANK closed` line and one `[Session]
+  ended, 1 movements` line. `/bl debug off`. **Fail:** a held line with no name, a `disarmed (window
+  gone)` line beside the close, a second `ended` line, or a Lua error. Added 2026-12-31. Result:
 
 ## SIM
 
@@ -1687,7 +1694,7 @@ failure.
   chat never says `Waiting for the ledger to settle.` Then put an item from your bags on the
   Blacklist (the Hearthstone is the usual one) and run it again → still no stall; a step that moves
   the blacklisted item records no row (its panel row has no `(N recorded)`). With `/bl debug on`
-  the console has no `one-sided change: baseline held` line in either run. `/bl sim stop`.
+  the console has no `one-sided change held up to` line in either run. `/bl sim stop`.
   **Fail:** any step waiting several seconds before the next plays, or a held-baseline line.
   Result: pass (owner-marked 2026-10-23)
 - **SIM-14. The idle panel names the real items (SM-BL-15, BL-12).** With at least four different
@@ -2737,6 +2744,9 @@ Added by the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, built 2
 owner on both clients: PANEL-41 (Row height), PANEL-42 (Date format and Time format), PANEL-43 (Capture's hover texts and
 the grayed quality row), PANEL-44 (Interface's hover texts and the percent read-outs) and PANEL-45
 (History's hover text). PANEL-7 was rewritten by the same review.
+
+Added by the debug coverage review of 2026-12-30 (`docs/debug-coverage/2026-12-30/`, built 2026-12-31),
+awaiting the owner on both clients: DIAG-37 (a held change's names, one line for a guild bank close).
 
 ## Release load check
 

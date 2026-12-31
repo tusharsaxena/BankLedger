@@ -9,6 +9,65 @@ local C = NS.Constants
 -- file's locals, only NS, C, NS.Compat, the client globals and L._guildHooked, which it reads through
 -- the shared NS.Ledger table. Load order is conventional: modules/Diagnostics.lua and the debug verb
 -- reach it at run time, never at file load.
+--
+-- Beside it, L.HeldSummary: the words for a one-sided change the settle hold keeps or throws away.
+
+-- ── What a hold is about (`[Diff]` and `[Store]` lines) ─────────────────────────
+-- A held baseline differs from the snapshot it was held against in the held ids and the held gold and
+-- nowhere else (L.HeldBaseline, modules/Ledger.lua), so the difference between the two IS the hold.
+-- Text only: every caller is behind the debug gate, and nothing in the capture reads it.
+L.HELD_NAMES = 10   -- names on one line; the rest become "+N more"
+
+local function signed(n) return (n > 0 and "+" or "") .. tostring(n) end
+
+-- The gold half: the purse's change, and for each store that holds gold here what its own balance
+-- did, which is why the change could not be recorded. nil when the purse did not change.
+local function heldGold(held, after)
+  local delta = (after.money or 0) - (held.money or 0)
+  if delta == 0 then return nil end
+  local why = {}
+  for _, store in ipairs(after.readable or {}) do
+    if L.MONEY_STORES[store] then
+      local was, is = (held.storeMoney or {})[store], (after.storeMoney or {})[store]
+      local did = "unreadable"
+      if was and is then did = was == is and "unchanged" or signed(is - was) end
+      why[#why + 1] = ("%s balance %s"):format(store, did)
+    end
+  end
+  local reason = #why > 0 and table.concat(why, ", ") or "no gold store here"
+  return ("gold %s (%s)"):format(signed(delta), reason)
+end
+
+-- Adds each id's change between two count maps to `byID`, as `bags +1` or `BANK -1`.
+local function addChanges(byID, ids, place, was, is)
+  local seen = {}
+  local function note(id)
+    if seen[id] then return end
+    seen[id] = true
+    local delta = ((is or {})[id] or 0) - ((was or {})[id] or 0)
+    if delta == 0 then return end
+    if not byID[id] then byID[id] = {}; ids[#ids + 1] = id end
+    table.insert(byID[id], place .. " " .. signed(delta))
+  end
+  for id in pairs(was or {}) do note(id) end
+  for id in pairs(is or {}) do note(id) end
+end
+
+--- `gold -5000 (GUILD_BANK balance unreadable), 171278 bags +1`: every change the baseline `held` and
+--- the snapshot `after` disagree on, gold first, then the item ids in order, cut at L.HELD_NAMES.
+function L.HeldSummary(held, after)
+  local byID, ids, out = {}, {}, {}
+  addChanges(byID, ids, "bags", held.bags, after.bags)
+  for _, store in ipairs(after.readable or {}) do
+    addChanges(byID, ids, store, (held.stores or {})[store], (after.stores or {})[store])
+  end
+  table.sort(ids)
+  out[1] = heldGold(held, after)
+  for _, id in ipairs(ids) do out[#out + 1] = ("%s %s"):format(id, table.concat(byID[id], " ")) end
+  local more = #out - L.HELD_NAMES
+  if more <= 0 then return table.concat(out, ", ") end
+  return table.concat(out, ", ", 1, L.HELD_NAMES) .. (", +%d more"):format(more)
+end
 
 -- ── Diagnostics (`/bl debug scan`) ──────────────────────────────────────────────
 -- A structured dump verb, which debug-logging-§4 explicitly sanctions. Its whole job is to replace

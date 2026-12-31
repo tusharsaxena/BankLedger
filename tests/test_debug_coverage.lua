@@ -323,7 +323,7 @@ test("debug: a one-sided change writes one hold line, and its settling writes th
   NS.Database:Delete(function(e) return e.itemID == 171276 end)
   local held, settled = 0, 0
   for _, line in ipairs(tagged(lines, "Diff")) do
-    if line:find("one-sided change: baseline held", 1, true) then held = held + 1 end
+    if line:find("one-sided change held up to", 1, true) then held = held + 1 end
     if line:find("held change settled after", 1, true) then settled = settled + 1 end
   end
   assertEqual(held, 1, "one hold line per hold: " .. table.concat(lines, " | "))
@@ -347,6 +347,228 @@ test("debug: a close that drops a held change says so", function()
   end)
   assertTrue(hasLine(lines, "[Store] BANK_FRAME closed, held change dropped"),
     table.concat(lines, " | "))
+end)
+
+-- Every string the addon's own file `path` builds while `fn` runs: the calls of string.format,
+-- table.concat and tostring made from it. The logging-off half of debug-logging-§4, where a string
+-- built before the gate is a cost paid on every pass whether or not anybody reads the console.
+local function stringsBuiltIn(path, fn)
+  local real = { format = string.format, concat = table.concat, tostring = tostring }
+  local savedMock = rawget(mocks, "tostring")
+  local n = 0
+  local function counted(call)
+    return function(...)
+      for level = 2, 3 do
+        local info = debug.getinfo(level, "S")
+        if info and info.source:find(path, 1, true) then n = n + 1; break end
+      end
+      return call(...)
+    end
+  end
+  rawset(string, "format", counted(real.format))
+  rawset(table, "concat", counted(real.concat))
+  rawset(_G, "tostring", counted(real.tostring))
+  if savedMock then mocks.tostring = _G.tostring end
+  local ok, err = pcall(fn)
+  rawset(string, "format", real.format)
+  rawset(table, "concat", real.concat)
+  rawset(_G, "tostring", real.tostring)
+  if savedMock then mocks.tostring = savedMock end
+  if not ok then error(err, 0) end
+  return n
+end
+
+test("debug: with logging off a bank visit builds no text in the capture engine", function()
+  -- red under: OpenContext joining one gate key per store before the debug check (DC-1). The visit
+  -- also holds a one-sided change, lets it time out and closes on another, so the held lines'
+  -- names (DC-2, DC-3) are proven to stay behind the gate too.
+  local savedDebug, savedTime = NS.State.debug, mocks.GetTime
+  local now, built = 1000, nil
+  mocks.GetTime = function() return now end
+  NS.State.debug = false
+  local ok, err = pcall(withContainers, { [BAG_ID] = { slots = 2 }, [BANK_ID] = { slots = 1 } }, function()
+    built = stringsBuiltIn("modules/Ledger", function()
+      NS.Ledger:OpenContext("BANK_FRAME")
+      mocks.__containers[BAG_ID][1] = { itemID = 19019, count = 1 }
+      NS.Ledger:Reconcile()
+      now = now + 7
+      NS.Ledger:Reconcile()
+      mocks.__containers[BAG_ID][2] = { itemID = 19020, count = 1 }
+      NS.Ledger:Reconcile()
+      NS.Ledger:CloseContext()
+    end)
+  end)
+  mocks.GetTime, NS.State.debug = savedTime, savedDebug
+  if not ok then error(err, 0) end
+  assertEqual(built, 0, "strings built with logging off")
+end)
+
+test("debug: an export's log line is built only while logging is on", function()
+  -- red under: onExport (modules/Export.lua) formatting its line before the debug check (DC-1).
+  local onExport = NS.Export.__onExport   -- what the window's descriptor hands the library
+  local info = { format = "csv", dataset = "allData", rows = 2, chars = 429 }
+  local savedDebug = NS.State.debug
+  NS.State.debug = false
+  local built = stringsBuiltIn("modules/Export", function() onExport(info) end)
+  NS.State.debug = savedDebug
+  assertEqual(built, 0, "strings built with logging off")
+  local lines = debugLines(function() onExport(info) end)
+  assertTrue(hasLine(lines, "[UI] export csv: data set=allData, 2 rows, 429 chars"),
+    table.concat(lines, " | "))
+end)
+
+-- ── What a held or dropped change was about (DC-2) ─────────────────────────────
+
+--- Every line `fn` writes at a bank whose bags and store hold what `setup` says, with a clock the
+--- case moves: `fn(later)`, `later(seconds)`.
+local function visit(setup, fn)
+  local savedTime, now = mocks.GetTime, 1000
+  mocks.GetTime = function() return now end
+  local lines
+  local ok, err = pcall(withContainers, setup, function()
+    lines = debugLines(function() fn(function(seconds) now = now + seconds end) end)
+  end)
+  mocks.GetTime = savedTime
+  clearContext()
+  if not ok then error(err, 0) end
+  return lines
+end
+
+test("debug: a held change names the item, and so does its timeout", function()
+  -- red under: the hold and re-anchor lines giving no names. "My deposit was not recorded" is the
+  -- likeliest report, and a line that names nothing cannot say which item the engine gave up on.
+  local lines = visit({ [BAG_ID] = { slots = 2 }, [BANK_ID] = { slots = 1 } }, function(later)
+    NS.Ledger:OpenContext("BANK_FRAME")
+    mocks.__containers[BAG_ID][1] = { itemID = 19019, count = 2 }
+    for _ = 1, 100 do NS.Ledger:Reconcile() end   -- unchanged: one hold line, not a hundred
+    later(7)
+    NS.Ledger:Reconcile()
+  end)
+  local held, dropped = {}, {}
+  for _, line in ipairs(tagged(lines, "Diff")) do
+    if line:find("held up to", 1, true) then held[#held + 1] = line end
+    if line:find("never settled", 1, true) then dropped[#dropped + 1] = line end
+  end
+  assertEqual(#held, 1, table.concat(lines, " | "))
+  assertTrue(held[1]:find("[Diff] one-sided change held up to 6s: 19019 bags +2", 1, true) ~= nil, held[1])
+  assertEqual(#dropped, 1, table.concat(lines, " | "))
+  assertTrue(dropped[1]:find("one-sided change never settled; baseline re-anchored: 19019 bags +2", 1, true) ~= nil,
+    dropped[1])
+end)
+
+test("debug: a close names the change it drops", function()
+  -- red under: the closed line's held suffix naming nothing. An item that joined a hold already
+  -- under way has no hold line of its own, so this is the only place it is named.
+  local lines = visit({ [BAG_ID] = { slots = 1 }, [BANK_ID] = { slots = 1 } }, function()
+    NS.Ledger:OpenContext("BANK_FRAME")
+    mocks.__containers[BANK_ID][1] = { itemID = 19020, count = 3 }
+    NS.Ledger:Reconcile()
+    NS.Ledger:CloseContext()
+  end)
+  assertTrue(hasLine(lines, "[Store] BANK_FRAME closed, held change dropped: 19020 BANK +3"),
+    table.concat(lines, " | "))
+end)
+
+test("debug: gold that could not be recorded is named with the reason", function()
+  -- red under: the hold and re-anchor lines leaving gold out. A deposit whose store balance cannot
+  -- be read is held and dropped like a looted item, and the log must say it was gold and why.
+  local savedMoney, savedGuild, savedVisible = mocks.__money, NS.Compat.GetStoreMoney, mocks.__guildVisible
+  mocks.__guildVisible = true
+  local balance
+  NS.Compat.GetStoreMoney = function() return balance end
+  local function play()
+    return visit({ [BAG_ID] = { slots = 1 } }, function(later)
+      mocks.__money = 90000
+      NS.Ledger:OpenContext("GUILD_BANK")
+      mocks.__money = 85000
+      NS.Ledger:Reconcile()
+      later(7)
+      NS.Ledger:Reconcile()
+    end)
+  end
+  local ok, err = pcall(function()
+    local lines = play()
+    assertTrue(hasLine(lines, "held up to 6s: gold -5000 (GUILD_BANK balance unreadable)"),
+      table.concat(lines, " | "))
+    assertTrue(hasLine(lines, "baseline re-anchored: gold -5000 (GUILD_BANK balance unreadable)"),
+      table.concat(lines, " | "))
+    balance = 700
+    lines = play()
+    assertTrue(hasLine(lines, "held up to 6s: gold -5000 (GUILD_BANK balance unchanged)"),
+      table.concat(lines, " | "))
+  end)
+  mocks.__money, NS.Compat.GetStoreMoney, mocks.__guildVisible = savedMoney, savedGuild, savedVisible
+  if not ok then error(err, 0) end
+end)
+
+test("debug: a long held change is cut at ten names", function()
+  -- red under: the held summary with no cap. A bank sorted mid-visit can hold a hundred ids.
+  local lines = visit({ [BAG_ID] = { slots = 12 }, [BANK_ID] = { slots = 1 } }, function()
+    NS.Ledger:OpenContext("BANK_FRAME")
+    for i = 1, 12 do mocks.__containers[BAG_ID][i] = { itemID = 50000 + i, count = 1 } end
+    NS.Ledger:Reconcile()
+  end)
+  assertTrue(hasLine(lines, "50010 bags +1, +2 more"), table.concat(lines, " | "))
+  assertFalse(hasLine(lines, "50011 bags"), table.concat(lines, " | "))
+end)
+
+-- ── One close, one session end (DC-3) ──────────────────────────────────────────
+
+test("debug: a guild bank close writes one [Store] line and one [Session] line", function()
+  -- red under: the final pass's self-disarm writing its own line under CloseContext, or
+  -- SW:EndSession tracing a session that is no longer active. The second count was always 0.
+  local savedTabs, savedQueried, savedVisible = mocks.__guildTabs, mocks.__guildQueried, mocks.__guildVisible
+  mocks.__guildTabs, mocks.__guildQueried = { [1] = {} }, {}
+  mocks.__guildVisible = true
+  local ok, err = pcall(function()
+    local lines = visit({
+      [BAG_ID] = { slots = 2, [1] = { itemID = 171276, count = 4 } },
+    }, function()
+      NS.Ledger:OpenContext("GUILD_BANK")
+      mocks.__containers[BAG_ID][1] = nil
+      mocks.__guildTabs[1][1] = { itemID = 171276, count = 4 }
+      NS.Ledger:Reconcile()
+      mocks.__containers[BAG_ID][2] = { itemID = 19019, count = 1 }
+      NS.Ledger:Reconcile()
+      mocks.__guildVisible = false
+      NS.Ledger:CloseContext()
+    end)
+    local store, session = {}, {}
+    for _, line in ipairs(tagged(lines, "Store")) do
+      if line:find("closed", 1, true) or line:find("disarmed", 1, true) then store[#store + 1] = line end
+    end
+    for _, line in ipairs(tagged(lines, "Session")) do
+      if line:find("ended", 1, true) then session[#session + 1] = line end
+    end
+    assertEqual(#store, 1, table.concat(lines, " | "))
+    assertTrue(store[1]:find("[Store] GUILD_BANK closed, held change dropped: 19019 bags +1", 1, true) ~= nil,
+      store[1])
+    assertEqual(#session, 1, table.concat(lines, " | "))
+    assertTrue(session[1]:find("[Session] ended, 1 movements", 1, true) ~= nil, session[1])
+  end)
+  NS.Database:Delete(function(e) return e.itemID == 171276 end)
+  mocks.__guildTabs, mocks.__guildQueried, mocks.__guildVisible = savedTabs, savedQueried, savedVisible
+  if not ok then error(err, 0) end
+end)
+
+test("debug: a guild bank window that vanished without a close still says it disarmed", function()
+  -- The other half of DC-3: the self-disarm is the only record of a frame that never announced its
+  -- close, so its line stays, and names a held change it throws away.
+  local savedVisible = mocks.__guildVisible
+  mocks.__guildVisible = true
+  local ok, err = pcall(function()
+    local lines = visit({ [BAG_ID] = { slots = 1 } }, function()
+      NS.Ledger:OpenContext("GUILD_BANK")
+      mocks.__guildVisible = false
+      mocks.__containers[BAG_ID][1] = { itemID = 19019, count = 1 }
+      NS.Ledger:Reconcile()
+    end)
+    assertTrue(hasLine(lines, "[Store] GUILD_BANK disarmed (window gone), held change dropped: 19019 bags +1"),
+      table.concat(lines, " | "))
+    assertEqual(#tagged(lines, "Session"), 2, "started and ended once: " .. table.concat(lines, " | "))
+  end)
+  mocks.__guildVisible = savedVisible
+  if not ok then error(err, 0) end
 end)
 
 -- ── Quiet steady state: the reconcile pass ─────────────────────────────────────

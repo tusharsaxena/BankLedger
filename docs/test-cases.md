@@ -1721,7 +1721,7 @@ Total.
 - Migrate v9: every other stored window stays, Always included
 - Migrate v9: a 30 chosen after the step stays, and a second step over a 90 moves nothing
 
-### test_debug_coverage.lua (18)
+### test_debug_coverage.lua (26)
 
 - debug: a stand-up writes the event record's one [State] line, and a stand-down none
 - debug: a stand-down inside the login prune window says the prune was postponed
@@ -1736,6 +1736,14 @@ Total.
 - debug: the [Init] summary carries the dependency tail
 - debug: a one-sided change writes one hold line, and its settling writes the flush
 - debug: a close that drops a held change says so
+- debug: with logging off a bank visit builds no text in the capture engine
+- debug: an export's log line is built only while logging is on
+- debug: a held change names the item, and so does its timeout
+- debug: a close names the change it drops
+- debug: gold that could not be recorded is named with the reason
+- debug: a long held change is cut at ten names
+- debug: a guild bank close writes one [Store] line and one [Session] line
+- debug: a guild bank window that vanished without a close still says it disarmed
 - debug: reconcile passes that change nothing write nothing after the first
 - debug: a pass that records a movement still writes its [Diff] and [Move] lines
 - debug: a pass that skips several movements writes one [Skip] line naming each
@@ -2431,7 +2439,7 @@ Total.
 | test_report_verbs.lua | 6 |
 | test_profiles.lua | 32 |
 | test_profiles_migrations.lua | 24 |
-| test_debug_coverage.lua | 18 |
+| test_debug_coverage.lua | 26 |
 | test_debug_library.lua | 10 |
 | test_sim_seam.lua | 12 |
 | test_sim_world.lua | 19 |
@@ -2468,4 +2476,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2067** |
+| **Total** | **2075** |
