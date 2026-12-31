@@ -871,7 +871,7 @@ Total.
 - SessionWindow: a simulation's visit shows the strip under the title bar and moves the rows
 - SessionWindow: the preview session carries the amber test strip, and turning it off hides it (TS-5)
 - SessionWindow: test mode puts no strip on the session window
-- SessionWindow: the title bar reads Bank Ledger - Current Banking Session, never the Ka0s brand
+- SessionWindow: the title bar reads Bank Ledger · Current Banking Session, never the Ka0s brand
 
 ### test_insights.lua (86)
 
@@ -962,7 +962,7 @@ Total.
 - Insights: an empty slice hides the heatmap with the rest
 - Insights: without LibKa0s-Charts-1.0 the heatmap is skipped and the rest lays out
 
-### test_export.lua (62)
+### test_export.lua (64)
 
 - Export:CSV emits a header row even with no data
 - Export:CSV emits one row per entry
@@ -1000,6 +1000,8 @@ Total.
 - Export:CSV leaves the wowhead cell empty for a gold row
 - Export modal: it is LibKa0s-Export-1.0's ExportWindow, with a real Data set dropdown
 - Export modal: the History view offers CSV and TSV, Insights every format
+- Export modal: the title reads the bare name and the view, from the ledger window's button
+- Export copy window: the title reads the bare name, then how to copy
 - Export modal: with no Widgets library it opens nothing instead of raising
 - Export modal: hiding the modal closes an open dropdown menu
 - Export modal: the titlebar close button closes the menu with the modal
@@ -2418,7 +2420,7 @@ Total.
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
 | test_insights.lua | 86 |
-| test_export.lua | 62 |
+| test_export.lua | 64 |
 | test_debuglog.lua | 18 |
 | test_schema.lua | 62 |
 | test_schema_runtime.lua | 18 |
@@ -2486,4 +2488,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2085** |
+| **Total** | **2087** |

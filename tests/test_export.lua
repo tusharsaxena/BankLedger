@@ -304,13 +304,34 @@ end)
 
 test("Export modal: the History view offers CSV and TSV, Insights every format", function()
   local ns = loadEnv(true)
-  local h = ns.Export:View({ title = "Export History" })
+  local h = ns.Export:View()
   assertEqual(table.concat(h.formats, ","), "csv,tsv", "History's 19 columns: csv and tsv only")
   assertEqual(h.default, "allData")
   assertEqual(h.datasets[1].key .. "," .. h.datasets[2].key, "allData,currentView")
-  local i = ns.Export:View({ tab = "Insights", title = "Export Insights" })
+  local i = ns.Export:View({ tab = "Insights" })
   assertEqual(i.formats, nil, "Insights' four columns read in every format")
   assertTrue(type(i.datasets[1].prepare) == "function", "the Insights data set steps its Stats pass")
+end)
+
+-- BL-63 (standalone-windows, Title text): the bare name, a middle dot, then the view.
+test("Export modal: the title reads the bare name and the view, from the ledger window's button", function()
+  local ns = loadEnv(true)
+  local B = ns.Browser
+  B:Show()
+  B:SelectTab("History")
+  B:OpenExport()
+  local f = ns.Export:GetWindow()
+  assertEqual(f.title:GetText(), "Bank Ledger \194\183 Export History")
+  B:SelectTab("Insights")
+  B:OpenExport()
+  assertEqual(f.title:GetText(), "Bank Ledger \194\183 Export Insights")
+end)
+
+test("Export copy window: the title reads the bare name, then how to copy", function()
+  local ns = loadEnv(true)
+  ns.Export:Open({})
+  ns.Export.__showCopy("text")
+  assertEqual(ns.Export.__copyWindow:GetFrame().title:GetText(), "Bank Ledger \194\183 Export (Ctrl+C, then Esc)")
 end)
 
 test("Export modal: with no Widgets library it opens nothing instead of raising", function()
@@ -638,11 +659,11 @@ test("Export: reopening the modal for another tab drops the build under way", fu
   -- red under: an Open that leaves the old view's build running; it would land the old rows under
   -- the new title.
   withSmallExport(function()
-    local f = NS.Export:Open({ title = "Export History", allData = function() return rowsOf(40) end })
+    local f = NS.Export:Open({ allData = function() return rowsOf(40) end })
     NS.Export.__showCopy("before")
     click(f)
     assertTrue(preparing(), "no build is under way")
-    NS.Export:Open({ tab = "Insights", title = "Export Insights" })
+    NS.Export:Open({ tab = "Insights" })
     assertTrue(not preparing(), "the reopen left the old build running")
     assertEqual(f.button.text:GetText(), "Export to CSV", "the button kept saying Preparing")
     for _ = 1, 40 do exportFrame() end

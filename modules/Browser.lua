@@ -901,10 +901,11 @@ end
 
 -- Route the Export button to the right view for the active tab (modules/Export.lua E:View). History
 -- exports the ledger rows; Insights exports the summary computed off the Insights tab's own filter.
+-- The view picks its own title.
 -- The modal and its stepped build are LibKa0s-Export-1.0's (LibKa0s#159).
 function B:OpenExport()
   NS.Export:Open({
-    tab = lastTab, title = "Export " .. tostring(lastTab),
+    tab = lastTab,
     filter = function() return B:CurrentFilter() end,
   })
 end

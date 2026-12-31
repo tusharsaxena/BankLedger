@@ -285,8 +285,10 @@ end
 local function allRows() return NS.Database:Query({}) end
 
 local ALL, CURRENT = "All Data", "Current View"
+-- Every title here is the bare name, a middle dot, then the view (standalone-windows, Title text).
+local TITLE = NS.BRAND_SHORT .. " \194\183 Export"
 
---- The modal's view for `cfg`: `tab` ("Insights", else History), `title`, and for History the two
+--- The modal's view for `cfg`: `tab` ("Insights", else History), and for History the two
 --- row providers `allData` and `currentView` (each defaulting to the ledger's), for Insights
 --- `filter`, the Current View filter (default: none).
 function E:View(cfg)
@@ -294,7 +296,7 @@ function E:View(cfg)
   if cfg.tab == "Insights" then
     local current = cfg.filter or function() return {} end
     return {
-      title = cfg.title or "Export Insights",
+      title = TITLE .. " Insights",
       default = "allData",
       datasets = {
         { key = "allData", label = ALL, prepare = E:InsightsPrepare(function() return {} end) },
@@ -304,7 +306,7 @@ function E:View(cfg)
   end
   local all, current = cfg.allData or allRows, cfg.currentView or currentViewRows
   return {
-    title = cfg.title or "Export History",
+    title = TITLE .. " History",
     default = "allData",
     -- 19 columns read as a spreadsheet, not as a Markdown or plain-text table (the library's rule 5).
     formats = { "csv", "tsv" },
@@ -417,7 +419,7 @@ function E:Handle()
     addonName  = addonName,
     name       = "BankLedgerExportWindow",
     copyName   = "BankLedgerExportCopyWindow",
-    copyTitle  = "Export \226\128\148 Ctrl+C, then Esc",
+    copyTitle  = TITLE .. " (Ctrl+C, then Esc)",
     font       = C.FONT_MONO,
     -- MODAL (DIALOG): above the ledger window (HIGH) that opens it, below the CSV copy window
     -- (FULLSCREEN) and the dropdown menu (FULLSCREEN_DIALOG). The library makes it toplevel, so a

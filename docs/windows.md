@@ -173,6 +173,11 @@ now too narrow.
 | Ledger | `BankLedgerWindow` | `/bl show`, the minimap button | History table + Insights, over one filter bar; each tab keeps its own filter state and saved view |
 | Current Banking Session | `BankLedgerSessionWindow` | a bank frame opening (`SessionChanged`), or `/bl session` | One slim table of this visit's movements |
 
+**Every title is the bare name, then the view** (standalone-windows, *Title text*; BL-63), built from
+`NS.BRAND_SHORT` and never the brand: *Bank Ledger* on the ledger window, *Bank Ledger · Current Banking
+Session*, *Bank Ledger · Export History* or *Bank Ledger · Export Insights* on the export dialog, and
+*Bank Ledger · Export (Ctrl+C, then Esc)* on its copy window. `modules/Export.lua` owns both export titles.
+
 **The ledger window's chrome stacks in the standard's order** (`standalone-windows`, *Window chrome
 geometry*): the title bar (30), the mode strip while one shows (`TEST_STRIP.HEIGHT`, 18), the tab
 strip, the filter bar, both panes, and the footer (`FOOTER.HEIGHT`, 24).

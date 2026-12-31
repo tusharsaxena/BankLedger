@@ -1075,13 +1075,16 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   with test mode's rows. Leave the preview → the window fades out and is gone. Put both durations back.
   **Fail:** a pop-in, a window left open after the preview it was opened for, or a Lua error. Added
   2026-12-16. Result: pass (owner-marked 2026-12-17)
-- **LEDG-83. The title bars read the bare name (WT-BL).** Client: both. `/bl show` → the ledger
+- **LEDG-83. The title bars read the bare name (WT-BL, BL-63).** Client: both. `/bl show` → the ledger
   window's title bar reads **Bank Ledger**, not *Ka0s Bank Ledger*. Open a bank → the session window
-  reads **Bank Ledger - Current Banking Session**. `/bl sim` → the step panel reads **Bank Ledger -
-  SIM**. `/bl debug show` → the console reads **Bank Ledger — Debug**. The brand stays where the addon
+  reads **Bank Ledger · Current Banking Session**, clear of its marks at the window's smallest width.
+  The bar's **Export** on History → the dialog reads **Bank Ledger · Export History**; on Insights →
+  **Bank Ledger · Export Insights**. Export either → the copy window reads **Bank Ledger · Export
+  (Ctrl+C, then Esc)**. `/bl sim` → the step panel reads **Bank Ledger - SIM**. `/bl debug show` → the console reads **Bank Ledger — Debug**. The brand stays where the addon
   sits beside others: the settings category and page headers, the key-binding header and the broker
   label still read *Ka0s Bank Ledger*. **Fail:** any of these title bars reading *Ka0s Bank Ledger*,
-  or a Lua error. Added 2026-12-18. Result: pass (owner-marked 2026-12-19)
+  a title cut off or under a mark, or a Lua error. Added 2026-12-18. Rewritten 2026-12-31 (BL-63: the
+  middle dot, and the export dialog's and copy window's titles). Result:
 - **LEDG-84. The search box's clear mark (PL-R-BankLedger, LibKa0s v1.137.0).** Client: both.
   `/bl show`, type part of an item name → an "x" appears at the box's right edge and the typed text
   stops short of it; the table filters a moment after the last key (one pause, not two). Hover the
@@ -1107,10 +1110,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   second press while it reads Preparing does nothing. Do it again on Insights → the same, with the
   Insights CSV. Press it, then close the dialog before the copy window opens → no copy window opens
   and the button reads *Export to CSV* next time. Press it on History, then (still Preparing) click
-  the Insights tab and the bar's **Export** → the dialog reads *Export Insights*, the button *Export
-  to CSV*, and no History CSV opens. A small export (Current View with a narrow filter)
+  the Insights tab and the bar's **Export** → the dialog reads *Bank Ledger · Export Insights*, the
+  button *Export to CSV*, and no History CSV opens. A small export (Current View with a narrow filter)
   opens the copy window at once. **Fail:** a freeze on the press, a CSV missing rows, a copy window
-  after the close, the button stuck on Preparing, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
+  after the close, the button stuck on Preparing, or a Lua error. Added 2026-12-20. Rewritten
+  2026-12-31 (BL-63: the dialog's title). Result:
 - **LEDG-87. Search suggestions keep up with typing (PL-R-BankLedger item 7).** Client: both. On a
   big ledger, type an item name into the search box letter by letter, then delete back → the list
   under the box follows without a stutter and still ranks the names as before. Change the Character
@@ -1118,8 +1122,8 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   then type its name → it is offered. **Fail:** a stutter per key, a name from outside the filter, a
   newly recorded item missing, or a Lua error. Added 2026-12-20. Result: owner reported pass (2026-12-25)
 - **LEDG-88. The Export dialog is the library's (IR-R-BankLedger, LibKa0s#159).** Client: both. On
-  History press the bar's **Export** → a dialog titled *Export History* over the ledger window, centered
-  on it, with a **Data set** dropdown (All Data, Current View), a **Format** dropdown offering *CSV* and
+  History press the bar's **Export** → a dialog titled *Bank Ledger · Export History* over the
+  ledger window, centered on it, with a **Data set** dropdown (All Data, Current View), a **Format** dropdown offering *CSV* and
   *TSV* only, and a full-width **Export to CSV** button with the export mark just left of the words; the
   title bar carries the close alone. Pick TSV → the button reads *Export to TSV*; export → paste into a
   spreadsheet → the same columns as CSV, lined up. On Insights the Format dropdown offers CSV, TSV,
@@ -1129,18 +1133,19 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   before (locked: the title bar does not drag), and the skin paints it on a switch. **Fail:** a
   missing Data set or Format row, the mark away from the words, a column moved or missing, a menu
   left floating after the close, the dialog under the ledger window, or a Lua error. Added
-  2026-12-22. Result: owner reported pass (2026-12-25)
+  2026-12-22. Rewritten 2026-12-31 (BL-63: the dialog's title). Result:
 - **LEDG-89. A big export steps, shows its progress and cancels (IR-R-BankLedger, LibKa0s#159).**
   Client: both. On a ledger of several thousand rows open Export, All Data, CSV, press the button →
   it reads *Preparing... N% (click to cancel)* with N climbing and no freeze, then the copy window
   opens with every row. Press again, then click the button while it reads Preparing → it returns to
   *Export to CSV* and no copy window opens. Press, then close the dialog (its close, or Escape) →
   no copy window opens. Press, then switch to Insights and press the bar's **Export** → the dialog
-  reads *Export Insights* and no History CSV opens. Insights' own export opens its copy window
+  reads *Bank Ledger · Export Insights* and no History CSV opens. Insights' own export opens its copy window
   (briefly Preparing when its summary is not cached). Start one in combat → it still completes
   with no error. Supersedes LEDG-86's "a second press does nothing": a press on Preparing now
   cancels. **Fail:** a freeze before the copy window, a copy window after a cancel or close, the
-  button stuck on Preparing, a missing row, or a Lua error. Added 2026-12-22. Result: owner reported pass (2026-12-25)
+  button stuck on Preparing, a missing row, or a Lua error. Added 2026-12-22. Rewritten 2026-12-31
+  (BL-63: the dialog's title). Result:
 - **LEDG-90. Titles and settings pages after LibKa0s v1.138.0 (IR-R-BankLedger, #140, #160).**
   Client: both. Shrink the ledger window to its minimum and fold it; open the session window
   (`/bl session`), the Export dialog, the sim panel (`/bl sim`) and the debug console → every
@@ -2776,6 +2781,10 @@ awaiting the owner on both clients: DIAG-37 (a held change's names, one line for
 
 The test and sim re-look of 2026-12-31 (`docs/test-sim/2026-12-31/`, TS-1) adds no check. SIM-5 now quotes the
 dropped line as the log writes it since DC-2; its steps and what it checks are unchanged, so its pass stays.
+
+Rewritten by the audit fixes of 2026-12-31 (`docs/audits/2026-12-31/`, BL-63), awaiting the owner on both
+clients: LEDG-83 (the session window's, export dialog's and copy window's titles), LEDG-86, LEDG-88 and
+LEDG-89 (the export dialog's title). All four had passed with the old titles.
 
 ## Release load check
 
