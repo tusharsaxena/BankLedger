@@ -29,8 +29,8 @@ local function col(name, export) return { key = name, label = name, export = exp
 
 local COLUMNS = {
   col("ts",           function(e) return e.ts end),
-  col("date",         function(e) return NS.Util.FormatDate(e.ts) end),
-  col("time",         function(e) return NS.Util.FormatClock(e.ts) end),
+  col("date",         function(e) return NS.Util.ExportDate(e.ts) end),
+  col("time",         function(e) return NS.Util.ExportClock(e.ts) end),
   col("char",         function(e) return e.char end),
   col("classFile",    function(e) return e.classFile end),
   col("direction",    function(e) return C.DirectionLabel[e.direction] or e.direction end),
@@ -132,7 +132,7 @@ local function addSummary(rows, t)
   addRow(rows, "Summary", "Active days", t.activeDays or 0)
   if t.firstTs and t.lastTs then
     addRow(rows, "Summary", "Date range",
-      NS.Util.FormatDate(t.firstTs) .. " to " .. NS.Util.FormatDate(t.lastTs))
+      NS.Util.ExportDate(t.firstTs) .. " to " .. NS.Util.ExportDate(t.lastTs))
   end
   if t.busiestDay then
     addRow(rows, "Summary", "Busiest day", t.busiestDay.day .. " (" .. t.busiestDay.count .. ")")

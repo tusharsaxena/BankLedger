@@ -630,13 +630,21 @@ Total.
 - LedgerTable:SortEntries lowers a text key once per entry until the ledger moves
 - LedgerTable:GroupEntries folds a group without grouping the list again
 
-### test_table_settings.lua (5)
+### test_table_settings.lua (13)
 
 - Row height: the default is the 18 px both tables always drew
 - Row height: a change reaches both open tables at once, rows already built included
 - Row height: the scroll bar stays on the row the table is showing
 - Row height: /bl set holds it to 14 to 28, and a hand-edited value is clamped at the read
 - Row height: a profile switch, a copy and a reset each refresh the cached height
+- Date and Time format: the defaults write exactly what the addon always wrote
+- Date and Time format: every choice reaches the cells and the Day heading
+- Date format: the open table regroups in the new form, its kept groups dropped
+- Date format: the open Insights tab redraws its date range
+- Date and Time format: the export never moves
+- Time format: the 12-hour clock widens its column and the window's floor, and both come back
+- Date and Time format: /bl set refuses an unknown form, and a hand-edited one draws the default
+- Date and Time format: a profile switch, a copy and a reset each refresh the cached forms
 
 ### test_browser.lua (56)
 
@@ -2380,7 +2388,7 @@ Total.
 | test_database.lua | 56 |
 | test_stats.lua | 58 |
 | test_ledgertable.lua | 70 |
-| test_table_settings.lua | 5 |
+| test_table_settings.lua | 13 |
 | test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
 | test_browser_costs.lua | 18 |
@@ -2457,4 +2465,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2056** |
+| **Total** | **2064** |

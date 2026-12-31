@@ -60,6 +60,11 @@ version does not move.
 `db.profile.settings.rowHeight = 18`, 14 to 28 px, for the ledger and session tables. The default is
 the height both tables hardcoded before. A new key with a default, so no migration.
 
+**The date and time forms** (the same tab and review) are `db.profile.settings.dateFormat =
+"dd-mmm-yyyy"` and `timeFormat = "24h"`, each a `value` of `C.DATE_FORMATS` or `C.TIME_FORMATS`
+(`core/Constants.lua`); a stored value on neither list draws the default. They change how the ledger
+window writes `ts`, never what is stored or exported. New keys with defaults, so no migration.
+
 One ledger entry per movement, appended to `db.global.ledger` (oldest first):
 
 | Field | Notes |

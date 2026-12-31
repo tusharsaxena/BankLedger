@@ -415,6 +415,7 @@ local function applyProfileEffects()
   local U, B, SW = NS.Util, NS.Browser, NS.SessionWindow
   -- Stored geometry and the saved views belong to the profile: re-anchor both windows from it, and
   -- put every ledger-window tab back on the new profile's view for that tab (or stock), silently.
+  if B and B.SyncMinWidth then B:SyncMinWidth() end   -- the new profile's clock sets the floor
   if B and B.ApplyGeometry then B:ApplyGeometry() end
   if SW and SW.ApplyGeometry then SW:ApplyGeometry() end
   if B and B.ClearAllTabs then B:ClearAllTabs() end

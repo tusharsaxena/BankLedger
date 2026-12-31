@@ -80,6 +80,11 @@ NS.defaults.profile = {
     -- slider sees no change. Read through NS.Util.RowHeight, which clamps it to NS.Constants.ROW_HEIGHT_*.
     rowHeight = 18,
 
+    -- How the ledger window writes a date and a time of day: a `value` of NS.Constants.DATE_FORMATS and
+    -- TIME_FORMATS. These two are the forms core/Util.lua hardcoded before the settings.
+    dateFormat = "dd-mmm-yyyy",
+    timeFormat = "24h",
+
     -- The live "Current Banking Session" window: shown automatically whenever a bank frame is open.
     showSessionWindow = true,
     sessionWindow     = {},    -- its own persisted position/size (same carve-out as `window`)

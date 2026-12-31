@@ -61,6 +61,8 @@ local STORED_SURFACE = {
   { "settings.rowHoverAlphaFromSkin",  true, "bool" },
   -- The settings review of 2026-12-30 (SC-2): the tables' 18 px row, now a setting.
   { "settings.rowHeight",         18,       "number", 14,  28,  1 },
+  { "settings.dateFormat",        "dd-mmm-yyyy", "string" },
+  { "settings.timeFormat",        "24h",    "string" },
   { "settings.sim.stepDelay",     1,        "number", 0.5, 10,  0.5 },
   { "settings.retentionDays",     90,       "number" },
   -- The General > Window tab's fade (FF-2, LibKa0s#98): the library's three rows (O.FadeRows),
@@ -323,7 +325,7 @@ local PARTITION = {
     { tab = "Master controls", rows = 9 },
     { tab = "Capture",         rows = 4 },
     { tab = "Filters",         rows = 1 },
-    { tab = "Interface",       rows = 7 },
+    { tab = "Interface",       rows = 9 },
     { tab = "History",         rows = 1 },
     { tab = "Window",          rows = 4 },
     { tab = "Appearance",      rows = 8 },
@@ -370,10 +372,10 @@ test("schema: the live and library-absent row counts, and the composed delta", f
   local DS = Env.loadDegraded().Schema
   local live = { schema = #S.Schema, page = #S:PageRows() }
   local degraded = { schema = #DS.Schema, page = #DS:PageRows() }
-  assertEqual(live.schema, 33, "live #S.Schema")
-  assertEqual(degraded.schema, 20, "library-absent #S.Schema")
-  assertEqual(live.page, 34, "live #S:PageRows()")
-  assertEqual(degraded.page, 21, "library-absent #S:PageRows()")
+  assertEqual(live.schema, 35, "live #S.Schema")
+  assertEqual(degraded.schema, 22, "library-absent #S.Schema")
+  assertEqual(live.page, 36, "live #S:PageRows()")
+  assertEqual(degraded.page, 23, "library-absent #S:PageRows()")
   local why = " — the delta is the Master-controls block S:ComposeMaster gets from "
     .. "O.MasterControls and the Window tab's four rows S:ComposeWindow gets from O.FadeRows, "
     .. "both of which compose nothing without the library"

@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 41 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height |
+| PANEL-1 – 42 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height, the date and time forms |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -202,7 +202,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 - **PANEL-7. Interface tab.** Interface → a **Ledger and session windows** heading over *Show session window* alone on
   its line, then *Row stripe opacity · Row hover opacity*, the two sliders side by side on the next
   line, *Use the skin's stripe opacity · Use the skin's hover opacity* under them, *Row height (px)* alone
-  under those, then a
+  under those, *Date format · Time format* on the next line, then a
   **Simulator** heading over *Simulation step delay (seconds)*. Neither heading reads "Interface"
   (`options-ui-§7`), and there is no Table rows heading. Rewritten 2026-10-24 (item 020); the
   companions' line added 2026-11-20 (SD-SK-BL.1). Rewritten 2026-12-31 (the settings review:
@@ -401,6 +401,15 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   `/bl set settings.rowHeight 99` → the slider reads 28. Switch profile and back (Profiles) → each
   profile keeps its own height. **Fail:** rows that overlap or leave gaps, a table that changes only
   after a reopen, a jump at the first wheel turn, or a Lua error. Result:
+- **PANEL-42. Date and time format.** Client: both. Open the ledger window on History, Group: Day, and
+  General → Interface beside it. **Date format** reads 11-Jul-2026 and **Time format** reads 24-hour.
+  Pick each of the other three dates → the Date cells and the Day headings change at once. Pick 12-hour
+  → the Time cells read like 09:05 PM, uncut, and a ledger window at its smallest width grows a little;
+  drag its corner in → no column runs into the next. On the Insights tab the date range card follows the
+  date form. Export the current view: the `date` and `time` columns still read like 11-Jul-2026 and
+  21:05. `/bl set settings.timeFormat 24h` → the cells change back. Switch profile and back → each
+  profile keeps its own forms. **Fail:** a heading left in the old form, a cut-off time, an export that
+  changed, or a Lua error. Result:
 
 ## PROFILE
 
@@ -2402,8 +2411,8 @@ What this addon reads in the player's language:
   `subClassID`; unlike `quality` and `store`, these two have no `*Raw` column.
 - **`NS.Item.QualityLabel`** (`core/ItemSetup.lua`): `_G["ITEM_QUALITY" .. q .. "_DESC"]`,
   localized by design, with the numeric `qualityRaw` beside it in the CSV.
-- **`Util.FormatDate`** (`core/Util.lua`): `date("%d-%b-%Y")`, whose `%b` is the month in the
-  client's language.
+- **`Util.FormatDate`** and **`Util.ExportDate`** (`core/Util.lua`): `date("%d-%b-%Y")` by default
+  (always, in the export), whose `%b` is the month in the client's language.
 - **Case folding**: `modules/LedgerTable.lua`'s `LT.COLUMNS` sort the Item, Type, Sub-type and Character columns on `:lower()`, and
   `core/Database.lua` (`textOK`, `Database:QueryList`) lowercases names and search text. Lua's `string.lower` folds ASCII
   only.
@@ -2711,7 +2720,7 @@ Added by the pre-release fixes of 2026-12-31 (TS-2 of the same re-look), awaitin
 clients: INS-26 (the per-day strip keeps today after the clocks go back).
 
 Added by the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, built 2026-12-31), awaiting the
-owner on both clients: PANEL-41 (Row height). PANEL-7 was rewritten by the same review.
+owner on both clients: PANEL-41 (Row height) and PANEL-42 (Date format and Time format). PANEL-7 was rewritten by the same review.
 
 ## Release load check
 

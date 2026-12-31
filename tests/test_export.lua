@@ -450,7 +450,7 @@ test("Export:InsightsCSV characterization: the full document, byte for byte", fu
     "Summary,Items deposited,12,", "Summary,Items withdrawn,4,", "Summary,Net items,8,",
     "Summary,Gold in,,1g 23s 45c", "Summary,Gold out,,0g 1s 0c", "Summary,Net gold,,1g 22s 45c",
     "Summary,Gold moved,,1g 24s 45c", "Summary,Active days,2,",
-    "Summary,Date range," .. NS.Util.FormatDate(NOW - 86400) .. " to " .. NS.Util.FormatDate(NOW) .. ",",
+    "Summary,Date range," .. NS.Util.ExportDate(NOW - 86400) .. " to " .. NS.Util.ExportDate(NOW) .. ",",
     "Summary,Busiest day,2026-01-02 (3),",
     "By Store,Character Bank,3,", "By Store,Guild Bank,2,",
     "Net by Store,Character Bank,2,", "Net by Store,Guild Bank,-1,",

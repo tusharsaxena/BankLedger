@@ -77,8 +77,8 @@ for each, in this order, after dropping any text typed in a settings box and not
 5. **Every setting's effect re-applied** (`applyProfileEffects`): both windows re-anchored from the
    new profile's geometry, every ledger-window tab put back on the new profile's saved view for that
    tab (or stock), each tab's live filter state dropped (`B:ClearAllTabs`), master
-   scale, alpha and lock, visibility, the row tint and the row height
-   (its cached copy re-read right after step 1, `NS.Util.ResolveTableSettings`). **No retention prune**: the window is
+   scale, alpha and lock, visibility, the row tint, the row height
+   and the date and time forms (their cached copy re-read right after step 1, `NS.Util.ResolveTableSettings`). **No retention prune**: the window is
    account-wide and a profile event never deletes history (D6).
 6. **The open panel refreshed** (`options-ui-§11`).
 7. **Exactly one debug line for the act** (`debug-logging-§10`), worded by the event:

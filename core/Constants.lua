@@ -234,6 +234,21 @@ C.ROW_HEIGHT_MIN  = 14
 C.ROW_HEIGHT_MAX  = 28
 C.ROW_HEIGHT_STEP = 1
 
+-- The date and time forms the ledger window offers (settings.dateFormat and settings.timeFormat), in the
+-- order the dropdowns list them. `fmt` is what core/Util.lua hands date(); the FIRST entry of each is the
+-- shipped default and what an unknown stored value falls back to. `width` is the Time column's width for
+-- that form (modules/LedgerTable.lua). The export keeps its own form (Util.ExportDate, Util.ExportClock).
+C.DATE_FORMATS = {
+  { value = "dd-mmm-yyyy", text = "11-Jul-2026",             fmt = "%d-%b-%Y" },
+  { value = "yyyy-mm-dd",  text = "2026-07-11",              fmt = "%Y-%m-%d" },
+  { value = "dd/mm/yyyy",  text = "11/07/2026 (day first)",  fmt = "%d/%m/%Y" },
+  { value = "mm/dd/yyyy",  text = "07/11/2026 (month first)", fmt = "%m/%d/%Y" },
+}
+C.TIME_FORMATS = {
+  { value = "24h", text = "24-hour", fmt = "%H:%M",    width = 40 },
+  { value = "12h", text = "12-hour", fmt = "%I:%M %p", width = 58 },
+}
+
 -- Retention presets; 0 means "Always" (cleanup disabled).
 C.RETENTION_OPTIONS = {
   { value = 7,   text  = "7 days" },

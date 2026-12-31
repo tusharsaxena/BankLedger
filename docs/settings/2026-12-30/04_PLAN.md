@@ -47,7 +47,7 @@ Interface has nine rows in two sections, inside the ceilings of 12 and 6 (option
 |---|---|---|---|---|---|---|---|
 | D-2, the section name | SL-1 | fix | settings/Schema.lua | test_schema.lua, "heads each KIND of control" | PANEL-7 | done | the commit that opens this ledger |
 | D-5 | SC-2 | build | core/Util.lua, core/Constants.lua, core/Database.lua, defaults/Profile.lua, modules/LedgerTable.lua, modules/SessionWindow.lua, settings/Schema.lua | test_table_settings.lua, "Row height" | PANEL-41 | done | SC-2 |
-| D-4 | SC-1 | build | | | PANEL-42 | open | |
+| D-4 | SC-1 | build | core/Util.lua, core/Constants.lua, core/Database.lua, defaults/Profile.lua, modules/LedgerTable.lua, modules/Browser_Chrome.lua, modules/Export.lua, settings/Schema.lua | test_table_settings.lua, "Date format" and "Time format" | PANEL-42 | done | SC-1 |
 | D-7 | SC-4 to SC-8 | fixed | docs/settings-panel.md | none, documents only | none | open | |
 | D-1 | SR-1 to SR-4 | fix | | | PANEL-43 | open | |
 | D-2, the words | SR-5 to SR-8 | fix | | | PANEL-44 | open | |

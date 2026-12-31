@@ -358,6 +358,19 @@ function B:IsMinimized()
   return (frame and frame.fold and frame.fold:IsFolded()) and true or false
 end
 
+--- Re-read the window's smallest width: the Time column is wider for the 12-hour clock
+--- (settings.timeFormat). The bounds and a window narrower than the new floor both follow; a window that
+--- is already wide enough keeps its size.
+function B:SyncMinWidth()
+  local frame = B:GetWindow()
+  if not frame then return end
+  local minW = B:MinWidth()
+  if minW == B._minW then return end
+  B._minW = minW
+  NS.Util.SetResizeFloor(frame, minW, B._minH)
+  if frame:GetWidth() < minW then frame:SetWidth(minW) end
+end
+
 function B:ApplyGeometry()
   local frame = B:GetWindow()
   if not frame then return end

@@ -71,7 +71,7 @@ LT.COLUMNS = {
     desc = "Date the movement happened.",
     valueFn = function(e) return NS.Util.FormatDate(e.ts) end,
     sortFn = function(e) return e.ts or 0 end },
-  { key = "time", label = "Time", width = 40, align = "LEFT",
+  { key = "time", label = "Time", width = C.TIME_FORMATS[1].width, align = "LEFT",
     desc = "Time of day the movement happened.",
     valueFn = function(e) return NS.Util.FormatClock(e.ts) end,
     sortFn = function(e) return e.ts or 0 end },
@@ -463,6 +463,13 @@ function LT:BuildGroups(entries)
 end
 
 local groupMemo = {}
+
+--- The player picked another date or time form (NS.Util.ResolveTableSettings): the Time column takes that
+--- clock's width, and the kept groups go, because a Day group's label is written in the old form.
+function LT:OnFormatsChanged(clockWidth)
+  COLUMN_BY_KEY.time.width = clockWidth
+  groupMemo.entries = nil
+end
 
 function LT:GroupEntries(entries)
   local list = {}
