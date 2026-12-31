@@ -38,16 +38,16 @@
       "asked_by": "audit",
       "apply_in": "fixes",
       "kind": "code",
-      "question": "Correct the wrong and undated counts in the live docs and .luacheckrc (05_EXECUTION_PLAN.md step 1; documentation-§5 MUST and documentation-§6 SHOULD; Low)?",
-      "evidence": "docs/ARCHITECTURE.md:93",
-      "before": "The docs say 31 schema rows and three Window rows, but there are 32 and four; docs/testing.md and .luacheckrc carry old file and stanza counts.",
-      "after": "Each count is corrected and dated, or replaced by a rule that cannot go stale.",
-      "recommendation": "Yes. Documents and comments only.",
+      "question": "Row 1 (Documents) of docs/audits/2026-12-31/05_EXECUTION_PLAN.md, documentation-§5 and documentation-§6 (MUST), Low: drop the wrong count of launcher menu entries in docs/testing.md and the undated count of settings rows in docs/ARCHITECTURE.md?",
+      "evidence": "docs/testing.md:418, docs/ARCHITECTURE.md:480",
+      "before": "the options menu's four entries (the suite pins five); the thirty-five rows (right today, but undated)",
+      "after": "the options menu's entries; every schema row",
+      "recommendation": "Yes. The tests already pin both numbers.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": "yes, as recommended",
-      "date": "2026-12-31",
-      "applied": true
+      "answer": null,
+      "date": null,
+      "applied": false
     },
     {
       "id": "SETTINGS:words:General/Capture",
@@ -511,6 +511,22 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
+      "applied": false
+    },
+    {
+      "id": "BL-63",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Row 2 (Window titles) of docs/audits/2026-12-31/05_EXECUTION_PLAN.md, standalone-windows Title text (MUST), Low: write the session window's, export dialog's and export copy window's titles in the standard's form, Bank Ledger, a middle dot, then the view?",
+      "evidence": "modules/SessionWindow.lua:32, modules/Browser.lua:907, modules/Export.lua:420",
+      "before": "Bank Ledger - Current Banking Session; Export History or Export Insights; Export, a dash, then Ctrl+C, then Esc",
+      "after": "Bank Ledger · Current Banking Session; Bank Ledger · Export History or Export Insights; Bank Ledger · Export (Ctrl+C, then Esc). Tests, docs/windows.md and the smoke rows follow, with blank results.",
+      "recommendation": "Yes. You passed the hyphen title in smoke row LEDG-83, so if you prefer it, answer no and the titles get a row in Documented deviations instead.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
       "applied": false
     }
   ],
