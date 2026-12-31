@@ -392,7 +392,9 @@ tests/
                            --   prune, the combat edge and its silence under `always`, refusals
                            --   naming their guard (window show, session window, test mode, the
                            --   guild frame over an armed bank), the [Init] dependency tail, the
-                           --   settle hold's two lines, one [Skip] line per pass however many
+                           --   settle hold's two lines and the names they carry (what is held or
+                           --   dropped), one line per guild bank close, the excluded stores, filter
+                           --   lists, view and skin picker by name, one [Skip] line per pass however many
                            --   movements it refused, and the reconcile pass's quiet steady
                            --   state asserted on the whole buffer
   test_debug_library.lua   -- the lines LibKa0s v1.65.0 writes into this console through the
@@ -509,7 +511,7 @@ tests/
   hand-maintained load list. `libs\` lines are skipped — it cannot see inside an XML — so a vendored
   library the suites need must be spelled out in `run.lua`.
   Both varargs are passed to every file; only a file that needs the addon FOLDER name binds the first
-  one as `addonName` (twenty-one of the fifty as counted on 2026-12-30: for `NS.name`, the message-bus
+  one as `addonName` (twenty-two of the fifty-one as counted on 2026-12-31: for `NS.name`, the message-bus
   catalog, the AceDB store and AceAddon names, and the owner or descriptor name a LibKa0s factory is
   handed, `settings/OptionsSetup.lua`'s Options descriptor (LibKa0s#42) among them). Every other file opens
   `local _, NS = ...` (`M4c-06`).

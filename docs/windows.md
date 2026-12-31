@@ -163,7 +163,10 @@ follows the grip's shown state. With the library absent, the seam's fallback is 
 `SaveGeometry()` refuses to write a point-less table — one would make `ApplyGeometry()` fall through
 to the default and silently discard a real position — and `ApplyGeometry()` clamps a restored size to
 the window's floor on the way *in* as well as out, so a size saved against an older column set (or a
-hand-edited SavedVariables) cannot reopen a window too small to read.
+hand-edited SavedVariables) cannot reopen a window too small to read. The ledger window's floor
+follows the **Time format** setting: the 12-hour clock's wider Time column raises it by 18 px, and
+`B:SyncMinWidth` (`modules/Browser_Chrome.lua`) moves the grip's bounds and widens a window that is
+now too narrow.
 
 | Window | Frame | Opened by | Contents |
 |---|---|---|---|

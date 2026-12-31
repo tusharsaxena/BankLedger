@@ -74,7 +74,7 @@ The skin notice's combat retry (`NS.MaybeShowSkinNotice`) is the second row adde
 The probe's in-combat writes (`modules/Probe.lua`, the `/bl probe` verbs) are the third, and the owner ruled on them on 2026-11-22 (ruling F3, `Ka0sAddonsCommonTasks/docs/2026-11-22-LIBKA0S_101_CONTAINER_READER/inputs/OWNER_RULINGS_FOREVER_FOLLOWUPS.md`): they are an **accepted debug-only exemption**, not a combat path. `BAG_CONTAINER_UPDATE` and `BANK_TABS_CHANGED` can append an entry to `db.global.probe` mid-fight, but only while the player has run `/bl probe start` by hand, and the log is capped at `P.CAP` (200) entries. Nothing is armed by default, and the stand-down disarms it. A started probe keeps recording across logins and reloads until `/bl probe stop`, which is the player's own choice carried forward and still inside the exemption. **Re-check trigger:** the exemption ends if the probe ever arms without the player having run `/bl probe start` (by default, from a setting, or on a fresh profile), if the 200-entry cap is raised or removed, or if a probe entry starts doing work beyond appending one capped entry. Any of those makes it a combat path, and the register row's trigger applies.
 
 **No `OnUpdate` handler exists in this repo** — `grep -rn "OnUpdate" core modules settings` returns
-nothing — and **no repeating ticker**: no `C_Timer.NewTicker`, no `ScheduleRepeatingTimer`. Every
+one comment and no handler — and **no repeating ticker**: no `C_Timer.NewTicker`, no `ScheduleRepeatingTimer`. Every
 timer above is a one-shot.
 
 The whole capture engine hangs off one gate: `NS.State.openContext`, set only by a bank or

@@ -35,9 +35,9 @@ answer is one or two lines and stays in chat: `/bl session` toggles the session 
 says which way it went, and `/bl list` is the reserved settings list (`slash-commands-§5`).
 `tests/test_report_verbs.lua` holds both report verbs to this.
 
-**The probe verbs** (WoW Forever port, ruling R4) are words of the same `debug` row, and none is a
-report: `start`, `stop`, `status` and `clear` each answer one chat line, and an unknown word prints the
-usage. A probe listens on its own AceEvent target (`PLAYER_INTERACTION_MANAGER_FRAME_SHOW`,
+**The probe verbs** (WoW Forever port, ruling R4) are the `probe` row's, and words of the `debug` row as
+their alias. `start`, `stop` and `clear` each answer one chat line, and an unknown word prints the
+usage; `status` is a report, written through the same `D:Report` with its one chat pointer. A probe listens on its own AceEvent target (`PLAYER_INTERACTION_MANAGER_FRAME_SHOW`,
 `BANKFRAME_OPENED`, `GUILDBANKFRAME_OPENED`, `BAG_CONTAINER_UPDATE`, `BANK_TABS_CHANGED`), registered
 through `NS.RegisterEventSafely`, so while one runs `/bl debug scan`'s `events registered` line names
 them too. `start` is refused while the addon is disabled; `NS.StandDown` disarms a running probe and

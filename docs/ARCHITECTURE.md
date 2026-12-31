@@ -116,8 +116,8 @@ The **Profiles** page (`settings/Profiles.lua`, `options-ui-§3`) is AceDBOption
 subcategory, registered after General, with no Defaults button. AceDB's three profile callbacks all
 reach **`NS.OnProfileEvent`** (`core/Database.lua`), the one adopt path: the migration runner, the
 enable latch, one `SettingsChanged("profile")` and one `LedgerChanged`, every setting's effect
-re-applied (window geometry and chrome, each tab's saved view, visibility, the row tint), the panel
-refreshed, and exactly one debug line for the act (`debug-logging-§10`). It never runs the retention
+re-applied (window geometry and chrome, each tab's saved view, visibility, the row tint and height,
+the date and time forms), the panel refreshed, and exactly one debug line for the act (`debug-logging-§10`). It never runs the retention
 prune: no profile event deletes history (D6). The global reset is `db:ResetProfile()`
 (`options-ui-§12`, the "addon with both" form), so it is the same act as the Profiles page's Reset
 Profile and it never deletes history or moves the retention window; `/bl purge` deletes history,
@@ -549,8 +549,8 @@ also where a decline is recorded from the 2026-12-08 sweep on, never as an issue
 per file, with its terminal state: an open issue naming the seam a peel would follow, a ratified
 deviation row above, or a scheduled peel.
 
-Nothing is over the cap today. The largest authored file is `modules/Browser.lua`; read its
-current size with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
+Nothing is over the cap today. Read which authored files are the largest, and their current sizes,
+with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
 sort -n`. This page carries no line figure on purpose (the live one is the watch list in
 `docs/automated-tests/RESULTS.md`); `tests/_kit/test_layout_cap.lua` asserts membership
 in both directions -- an over-cap file missing from this census, or a row here naming a file that
