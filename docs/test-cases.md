@@ -1247,7 +1247,7 @@ Total.
 - Panel: no settings row draws unheaded after a subsection (OptionsFlow minor 4, options-ui-§7)
 - panel: a composed row's tooltip says its default once
 
-### test_panel_filters.lua (43)
+### test_panel_filters.lua (45)
 
 - Panel: the Filters tab draws a SECONDARY strip and renders only the selected list
 - Filters tab: an item id typed into the box goes through Filters:AddBlacklist
@@ -1283,6 +1283,8 @@ Total.
 - Panel: a boolean row is a CheckBox and a range row is a Slider
 - Panel: the Master controls tab closes with the two reset buttons
 - Panel: a numeric ENUM row is a Dropdown, not a slider over its indices
+- Panel: Minimum quality is grayed while Record items is off, and comes back with it
+- Panel: every bank box answers a hover with its own name and what it does
 - Panel: a checkbox write goes through the single write seam
 - Panel: History draws Purge alone — Reset all left with the Master controls tab
 - Panel: the store grid renders as an inverted checkbox set, host-drawn
@@ -2404,7 +2406,7 @@ Total.
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
 | test_panel.lua | 40 |
-| test_panel_filters.lua | 43 |
+| test_panel_filters.lua | 45 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
 | test_confirm_combat.lua | 6 |
@@ -2465,4 +2467,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2064** |
+| **Total** | **2066** |

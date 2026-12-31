@@ -503,8 +503,12 @@ test("Schema: Capture puts the quality gate beside the item toggle, and gold on 
   -- The gate does nothing with Record items off, so its tooltip names its parent; the parent is on
   -- the same tab, so no location tail (options-ui-§21, settings rework 2026-12-09 D2).
   assertEqual(S:FindRow("settings.qualityThreshold").tooltip,
-    "Only record items at or above this quality. Needs Record items. Gold is not affected. Items on "
-      .. "General > Filters > Whitelist are always recorded.")
+    "Only record items at or above this quality. Gold is not affected. Items on General > Filters > "
+      .. "Whitelist are always recorded. Default: Poor and above. Needs Record items.")
+  -- Every Capture row names its default (SR-1 to SR-4 of docs/settings/2026-12-30/).
+  for _, row in ipairs(rows) do
+    assertTrue(row.tooltip:find("Default: ", 1, true) ~= nil, row.path .. " does not say its default")
+  end
 end)
 
 test("Schema: Capture's three toggles sit under one Items and gold subsection, ahead of the grid", function()

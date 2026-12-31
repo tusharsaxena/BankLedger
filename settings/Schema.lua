@@ -46,7 +46,7 @@ S.Schema = {
   -- (options-ui-§7; settings rework 2026-12-09, D1).
   { path = "settings.trackItems", default = true, type = "bool", widget = "CheckBox",
     group = "Capture", subgroup = "Items and gold", label = "Record items",
-    tooltip = "Record items moving between your bags and a bank.",
+    tooltip = "Record items moving between your bags and a bank. Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "trackItems") end
     end },
@@ -54,7 +54,7 @@ S.Schema = {
   { path = "settings.trackMoney", default = true, type = "bool", widget = "CheckBox",
     group = "Capture", subgroup = "Items and gold", label = "Record gold",
     tooltip = "Record gold deposited to or withdrawn from " .. C.COIN_BANKS_TEXT .. ". "
-      .. "The character bank has no gold slot, so it is never counted.",
+      .. "The character bank has no gold slot, so it is never counted. Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "trackMoney") end
     end },
@@ -62,8 +62,11 @@ S.Schema = {
   { path = "settings.qualityThreshold", default = 0, type = "number", widget = "Dropdown",
     group = "Capture", subgroup = "Items and gold", label = "Minimum quality",
     values = C.QualityOptions,
-    tooltip = "Only record items at or above this quality. Needs Record items. Gold is not "
-      .. "affected. Items on General > Filters > Whitelist are always recorded.",
+    tooltip = "Only record items at or above this quality. Gold is not affected. Items on "
+      .. "General > Filters > Whitelist are always recorded. Default: Poor and above. Needs Record "
+      .. "items.",
+    -- Grayed while Record items is off: the gate judges items alone, so it does nothing then.
+    disabledIf = function() return not NS.Schema:Get("settings.trackItems") end,
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "quality") end
     end },
@@ -82,9 +85,10 @@ S.Schema = {
     wide = true, invert = true, skipRender = true,
     group = "Capture", subgroup = "Banks to record", label = "Record movements to and from",
     values = C.STORE_OPTIONS,
-    -- Spells the inversion out: the stored value is the MUTED set, so a ticked box means "record".
-    tooltip = "Tick a store to record movements to and from it. Unticking mutes that store; "
-      .. "capture for every other store is unaffected.",
+    -- Every box's hover text (makeMultiCheck, settings/Panel.lua), so it speaks of one bank. The stored
+    -- value is the MUTED set; a ticked box means "record".
+    tooltip = "Record movements to and from this bank. Unticking it leaves the other banks alone. "
+      .. "Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "stores") end
     end },

@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 42 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height, the date and time forms |
+| PANEL-1 – 43 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height, the date and time forms |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -410,6 +410,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   21:05. `/bl set settings.timeFormat 24h` → the cells change back. Switch profile and back → each
   profile keeps its own forms. **Fail:** a heading left in the old form, a cut-off time, an export that
   changed, or a Lua error. Result:
+- **PANEL-43. Capture's hover texts and the grayed quality row.** Client: both. General → Capture: hover
+  every control, each bank box included → each says what it does and ends with its default ("Default:
+  on.", and "Default: Poor and above." on *Minimum quality*, followed by "Needs Record items."). Untick
+  *Record items* → *Minimum quality* grays at once; tick it → it comes back with the same choice. On
+  WoW Forever the gold text names the guild bank alone. **Fail:** a box with no hover text, a default
+  missing or said twice, a quality row that stays live, or a Lua error. Result:
 
 ## PROFILE
 
@@ -2720,7 +2726,8 @@ Added by the pre-release fixes of 2026-12-31 (TS-2 of the same re-look), awaitin
 clients: INS-26 (the per-day strip keeps today after the clocks go back).
 
 Added by the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, built 2026-12-31), awaiting the
-owner on both clients: PANEL-41 (Row height) and PANEL-42 (Date format and Time format). PANEL-7 was rewritten by the same review.
+owner on both clients: PANEL-41 (Row height), PANEL-42 (Date format and Time format) and PANEL-43 (Capture's hover texts and
+the grayed quality row). PANEL-7 was rewritten by the same review.
 
 ## Release load check
 
