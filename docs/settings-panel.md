@@ -563,8 +563,10 @@ another height. The row menu's lines and the header band keep their own heights.
 `NS.Util.ResolveTableSettings` turns each stored value into its strftime string once, falling back to
 the first of its list for a value it does not know, and drops the memoized Day labels when the date
 form moves. `Util.FormatDate` and `Util.FormatClock` read those strings: the Date and Time columns, the
-Day group headings and the Insights date range. The Insights chart axes keep their short forms, and the
-export reads `Util.ExportDate` and `Util.ExportClock`, which no setting moves. `NS.Util.RefreshFormats`
+Day group headings and the Insights date range. The Insights charts follow both forms too (SC-1 of the
+review of 2026-12-31): `Util.DayText` writes a day in a hover text and on the *busiest day* card,
+`Util.ShortDay` the short day under a bar (7/11, 11/7 for the day-first form, 07-11 for the year-first
+one), and `Util.HourText` an hour (18:00, or 6 PM). The export reads `Util.ExportDate` and `Util.ExportClock`, which no setting moves. `NS.Util.RefreshFormats`
 is both rows' `onChange`. The 12-hour clock widens the Time column from 40 to 58 px, so
 `B:SyncMinWidth` raises the ledger window's smallest width with it.
 

@@ -253,9 +253,10 @@ test("InsightsWidgets.DayKeys lists every day once when the clocks go forward", 
   end)
 end)
 
-test("InsightsWidgets.ShortDay compacts an ISO day key for the axis", function()
-  assertEqual(W.ShortDay("2026-07-04"), "7/4")
-  assertEqual(W.ShortDay("nonsense"), "nonsense")
+test("Util.ShortDay compacts an ISO day key for the axis", function()
+  assertEqual(NS.Util.ShortDay("2026-07-04"), "7/4")
+  assertEqual(NS.Util.ShortDay("nonsense"), "nonsense")
+  assertEqual(NS.Util.DayText("nonsense"), "nonsense")
 end)
 
 -- ── Sorting + normalizing ──────────────────────────────────────────────────────
@@ -459,7 +460,7 @@ test("Insights.CardValues renders every declared card", function()
   assertEqual(v.goldOut, "50s")
   assertTrue(v.netItems:find("+22", 1, true) ~= nil, "net items is signed")
   assertTrue(v.netGold:find("40ff40", 1, true) ~= nil, "net gold is signed and colored")
-  assertTrue(v.busiest:find("2026-02-01", 1, true) ~= nil)
+  assertTrue(v.busiest:find("01-Feb-2026", 1, true) ~= nil)
   assertTrue(v.busiest:find("(9)", 1, true) ~= nil, "the busiest day carries its count")
   assertTrue(v.span:find("\226\128\147", 1, true) ~= nil, "the range uses an en-dash")
 end)

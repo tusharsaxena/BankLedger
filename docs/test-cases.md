@@ -630,7 +630,7 @@ Total.
 - LedgerTable:SortEntries lowers a text key once per entry until the ledger moves
 - LedgerTable:GroupEntries folds a group without grouping the list again
 
-### test_table_settings.lua (13)
+### test_table_settings.lua (17)
 
 - Row height: the default is the 18 px both tables always drew
 - Row height: a change reaches both open tables at once, rows already built included
@@ -645,6 +645,10 @@ Total.
 - Time format: the 12-hour clock widens its column and the window's floor, and both come back
 - Date and Time format: /bl set refuses an unknown form, and a hand-edited one draws the default
 - Date and Time format: a profile switch, a copy and a reset each refresh the cached forms
+- Date format: every choice reaches the Insights day axes, their hover texts and the busiest day
+- Time format: the 12-hour clock reaches the hour strip and the heatmap, and 24-hour is unchanged
+- Date and Time format: the Insights export keeps its own day and hour forms
+- Date and Time format: a profile switch, a copy and a reset each refresh the chart forms
 
 ### test_browser.lua (56)
 
@@ -904,7 +908,7 @@ Total.
 - InsightsWidgets.DayKeys is empty without both ends, or when they are inverted
 - InsightsWidgets.DayKeys lists every day once when the clocks go back, the newest included
 - InsightsWidgets.DayKeys lists every day once when the clocks go forward
-- InsightsWidgets.ShortDay compacts an ISO day key for the axis
+- Util.ShortDay compacts an ISO day key for the axis
 - InsightsWidgets.SortedByCount ranks count-desc then key-asc
 - InsightsWidgets.NormalizeFractions makes the largest bar fill its track
 - InsightsWidgets.NormalizeFractions leaves an all-zero list alone
@@ -2405,7 +2409,7 @@ Total.
 | test_database.lua | 56 |
 | test_stats.lua | 58 |
 | test_ledgertable.lua | 70 |
-| test_table_settings.lua | 13 |
+| test_table_settings.lua | 17 |
 | test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
 | test_browser_costs.lua | 18 |
@@ -2482,4 +2486,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2081** |
+| **Total** | **2085** |

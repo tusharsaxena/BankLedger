@@ -237,16 +237,18 @@ C.ROW_HEIGHT_STEP = 1
 -- The date and time forms the ledger window offers (settings.dateFormat and settings.timeFormat), in the
 -- order the dropdowns list them. `fmt` is what core/Util.lua hands date(); the FIRST entry of each is the
 -- shipped default and what an unknown stored value falls back to. `width` is the Time column's width for
--- that form (modules/LedgerTable.lua). The export keeps its own form (Util.ExportDate, Util.ExportClock).
+-- that form (modules/LedgerTable.lua). `axis` is the short day under an Insights chart's bars, month
+-- then day unless `dayFirst`, and `ampm` puts the charts' hours on the 12-hour clock (Util.ShortDay,
+-- Util.HourText). The export keeps its own form (Util.ExportDate, Util.ExportClock).
 C.DATE_FORMATS = {
-  { value = "dd-mmm-yyyy", text = "11-Jul-2026",             fmt = "%d-%b-%Y" },
-  { value = "yyyy-mm-dd",  text = "2026-07-11",              fmt = "%Y-%m-%d" },
-  { value = "dd/mm/yyyy",  text = "11/07/2026 (day first)",  fmt = "%d/%m/%Y" },
-  { value = "mm/dd/yyyy",  text = "07/11/2026 (month first)", fmt = "%m/%d/%Y" },
+  { value = "dd-mmm-yyyy", text = "11-Jul-2026",             fmt = "%d-%b-%Y", axis = "%d/%d" },
+  { value = "yyyy-mm-dd",  text = "2026-07-11",              fmt = "%Y-%m-%d", axis = "%02d-%02d" },
+  { value = "dd/mm/yyyy",  text = "11/07/2026 (day first)",  fmt = "%d/%m/%Y", axis = "%d/%d", dayFirst = true },
+  { value = "mm/dd/yyyy",  text = "07/11/2026 (month first)", fmt = "%m/%d/%Y", axis = "%d/%d" },
 }
 C.TIME_FORMATS = {
   { value = "24h", text = "24-hour", fmt = "%H:%M",    width = 40 },
-  { value = "12h", text = "12-hour", fmt = "%I:%M %p", width = 58 },
+  { value = "12h", text = "12-hour", fmt = "%I:%M %p", width = 58, ampm = true },
 }
 
 -- Retention presets; 0 means "Always" (cleanup disabled).

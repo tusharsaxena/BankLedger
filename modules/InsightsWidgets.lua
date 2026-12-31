@@ -221,13 +221,6 @@ function W.DayKeys(firstTs, lastTs, maxBars)
   return keys
 end
 
--- "YYYY-MM-DD" → compact "M/D" for a strip's x-axis label.
-function W.ShortDay(key)
-  local m, d = tostring(key or ""):match("^%d+%-(%d+)%-(%d+)$")
-  if m then return tonumber(m) .. "/" .. tonumber(d) end
-  return tostring(key or "")
-end
-
 W.WEEKDAY_LABEL = { [0] = "Sun", [1] = "Mon", [2] = "Tue", [3] = "Wed",
                     [4] = "Thu", [5] = "Fri", [6] = "Sat" }
 

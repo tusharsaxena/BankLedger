@@ -302,3 +302,122 @@ test("Date and Time format: a profile switch, a copy and a reset each refresh th
   profileRoutes("dateFormat", "yyyy-mm-dd", "2026-07-11", "11-Jul-2026", function() return U.FormatDate(STAMP) end)
   profileRoutes("timeFormat", "12h", "09:05 PM", "21:05", function() return U.FormatClock(STAMP) end)
 end)
+
+-- ── The Insights charts in both forms (docs/settings/2026-12-31/, SC-1) ─────────
+
+--- Insights open over an item at STAMP, an item two days before it at 00:05 and gold at STAMP.
+local function withInsights(fn)
+  local I = NS.Insights
+  local ledger, filter = NS.db.global.ledger, B.activeFilter
+  local function item(ts)
+    return { ts = ts, char = "A-R", kind = "ITEM", direction = "DEPOSIT", store = "BANK",
+      itemID = 2589, itemName = "Linen Cloth", quantity = 1 }
+  end
+  local ok, err = pcall(function()
+    muted(function()
+      B:Show()
+      B:SelectTab("Insights")
+      NS.db.global.ledger = { item(STAMP - 2 * 86400 - 21 * 3600), item(STAMP),
+        { ts = STAMP, char = "A-R", kind = "MONEY", direction = "DEPOSIT", store = "GUILD_BANK", quantity = 20000 } }
+      B.activeFilter = {}
+      I:Refresh()
+    end)
+    fn(I)
+  end)
+  NS.db.global.ledger, B.activeFilter = ledger, filter
+  muted(function() B:SelectTab("History"); B:Hide() end)
+  if not ok then error(err, 0) end
+end
+
+--- A strip's axis words and its hover texts, each joined in bar order.
+local function stripWords(I, key)
+  local axis, tips = {}, {}
+  for i, f in ipairs(I.pools[key].active) do axis[i], tips[i] = f.axis:GetText(), f._tip end
+  return table.concat(axis, " "), table.concat(tips, "|")
+end
+
+test("Date format: every choice reaches the Insights day axes, their hover texts and the busiest day", function()
+  -- The first form keeps the axis the charts always drew (options-ui-§26). red under: W.ShortDay
+  -- writing month/day whatever the setting, or a hover text or the card built from the ISO day key.
+  local want = {
+    ["dd-mmm-yyyy"] = { "7/9 7/10 7/11", "11-Jul-2026" },
+    ["yyyy-mm-dd"]  = { "07-09 07-10 07-11", "2026-07-11" },
+    ["dd/mm/yyyy"]  = { "9/7 10/7 11/7", "11/07/2026" },
+    ["mm/dd/yyyy"]  = { "7/9 7/10 7/11", "07/11/2026" },
+  }
+  restoring({ DATE }, function()
+    withInsights(function(I)
+      for i = #NS.Constants.DATE_FORMATS, 1, -1 do
+        local form = NS.Constants.DATE_FORMATS[i].value
+        S:Set(DATE, form)
+        local axis, tips = stripWords(I, "perDay")
+        assertEqual(axis, want[form][1], form .. " per-day axis")
+        assertTrue(tips:find(want[form][2] .. ":  2 movements", 1, true) ~= nil, form .. ": " .. tips)
+        axis, tips = stripWords(I, "goldDay")
+        assertEqual(axis, want[form][1], form .. " gold axis")
+        assertTrue(tips:find(want[form][2] .. ":  2g", 1, true) ~= nil, form .. ": " .. tips)
+        assertEqual(I.CardValues({ busiestDay = { day = "2026-07-11", count = 2 } }).busiest,
+          want[form][2] .. "  (2)", form .. " busiest day")
+      end
+    end)
+  end)
+end)
+
+test("Time format: the 12-hour clock reaches the hour strip and the heatmap, and 24-hour is unchanged", function()
+  -- red under: an hour label or hover text formatted with a fixed %02d:00, or noon and midnight as 0.
+  local function heat(I)
+    local axis, colTip = {}, nil
+    for _, f in ipairs(I.charts:Pool("heatLabels").active) do
+      local words = f.text:GetText()
+      if words:match("^%d") then
+        axis[#axis + 1] = words
+        colTip = colTip or f._tip(1)[1]
+      end
+    end
+    -- 2026-07-11 was a Saturday, the sixth row; 21:05 is its twenty-second cell.
+    return table.concat(axis, " "), colTip, I.charts:Pool("heat").active[5 * 24 + 22]._tip[1]
+  end
+  restoring({ TIME }, function()
+    withInsights(function(I)
+      S:Set(TIME, "12h")
+      local bars = I.pools.hour.active
+      local tips = {}
+      for _, h in ipairs({ 0, 1, 11, 12, 13, 21, 23 }) do tips[#tips + 1] = bars[h + 1]._tip end
+      assertEqual(table.concat(tips, "|"), "12 AM  1 movements|1 AM  0 movements|11 AM  0 movements|"
+        .. "12 PM  0 movements|1 PM  0 movements|9 PM  2 movements|11 PM  0 movements")
+      assertEqual(bars[1].axis:GetText(), "12 AM")
+      local axis, colTip, cell = heat(I)
+      assertEqual(axis, "12 AM 6 AM 12 PM 6 PM")
+      assertEqual(colTip, "12 AM")
+      assertEqual(cell, "Saturday 9 PM")
+      S:Set(TIME, "24h")
+      assertEqual(bars[1].axis:GetText(), "00")
+      assertEqual(bars[22]._tip, "21:00  2 movements")
+      axis, colTip, cell = heat(I)
+      assertEqual(axis, "00 06 12 18")
+      assertEqual(colTip, "00:00")
+      assertEqual(cell, "Saturday 21:00")
+    end)
+  end)
+end)
+
+test("Date and Time format: the Insights export keeps its own day and hour forms", function()
+  -- red under: modules/Export.lua reading Util.DayText or Util.HourText.
+  local stats = { totals = { firstTs = STAMP, lastTs = STAMP, busiestDay = { day = "2026-07-11", count = 2 } },
+    byDay = { ["2026-07-11"] = 2 }, byHour = { [21] = 2 } }
+  restoring({ DATE, TIME }, function()
+    local before = NS.Export:InsightsCSV(stats)
+    assertTrue(before:find("Busiest day,2026-07-11 (2)", 1, true) ~= nil, before)
+    assertTrue(before:find("By Hour,21:00,2", 1, true) ~= nil, before)
+    S:Set(DATE, "dd/mm/yyyy")
+    S:Set(TIME, "12h")
+    assertEqual(NS.Export:InsightsCSV(stats), before)
+  end)
+end)
+
+test("Date and Time format: a profile switch, a copy and a reset each refresh the chart forms", function()
+  -- options-ui-§29. red under: a chart form resolved anywhere but Util.ResolveTableSettings.
+  profileRoutes("dateFormat", "dd/mm/yyyy", "11/7 11/07/2026", "7/11 11-Jul-2026",
+    function() return U.ShortDay("2026-07-11") .. " " .. U.DayText("2026-07-11") end)
+  profileRoutes("timeFormat", "12h", "9 PM", "21:00", function() return U.HourText(21) end)
+end)

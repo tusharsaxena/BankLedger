@@ -168,18 +168,18 @@ S.Schema = {
       .. "screen. Default: 18 px.",
     onChange = function() NS.Util.RefreshRowHeight() end },
   -- How the ledger window writes a date and a time (SC-1): the Date and Time columns, the Day group
-  -- headings and the Insights date range. The Insights chart axes keep their short forms and the export
+  -- headings and the days and hours on the Insights tab, whose axes use a short form. The export
   -- keeps its own (Util.ExportDate, Util.ExportClock).
   { path = "settings.dateFormat", default = PD.settings.dateFormat, type = "string", widget = "Dropdown",
     group = "Interface", subgroup = "Ledger and session windows", label = "Date format",
     values = C.DATE_FORMATS,
-    tooltip = "How dates are written in the ledger table and the Insights date range. The export keeps "
-      .. "its own form. Default: 11-Jul-2026.",
+    tooltip = "How dates are written in the ledger window. The export keeps its own form. "
+      .. "Default: 11-Jul-2026.",
     onChange = function() NS.Util.RefreshFormats() end },
   { path = "settings.timeFormat", default = PD.settings.timeFormat, type = "string", widget = "Dropdown",
     group = "Interface", subgroup = "Ledger and session windows", label = "Time format",
     values = C.TIME_FORMATS,
-    tooltip = "How times are written in the ledger table. The export keeps its own form. "
+    tooltip = "How times are written in the ledger window. The export keeps its own form. "
       .. "Default: 24-hour.",
     onChange = function() NS.Util.RefreshFormats() end },
 

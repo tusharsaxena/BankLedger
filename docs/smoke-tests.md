@@ -404,8 +404,8 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Pick each of the other three dates → the Date cells and the Day headings change at once. Pick 12-hour
   → the Time cells read like 09:05 PM, uncut, and a ledger window at its smallest width grows a little;
   drag its corner in → no column runs into the next. On the Insights tab the date range card follows the
-  date form. Export the current view: the `date` and `time` columns still read like 11-Jul-2026 and
-  21:05. `/bl set settings.timeFormat 24h` → the cells change back. Switch profile and back → each
+  date form (the charts are INS-27). Export the current view: the `date` and `time` columns still read
+  like 11-Jul-2026 and 21:05. `/bl set settings.timeFormat 24h` → the cells change back. Switch profile and back → each
   profile keeps its own forms. **Fail:** a heading left in the old form, a cut-off time, an export that
   changed, or a Lua error. Result:
 - **PANEL-43. Capture's hover texts and the grayed quality row.** Client: both. General → Capture: hover
@@ -1257,6 +1257,17 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   the change and one from today, open Insights on Date: All, Character: All → the Day strip's last bar is
   today's, and the day of the change has one bar. **Fail:** yesterday as the last bar, a day listed
   twice, or a Lua error. Added 2026-12-31. Result:
+- **INS-27. The charts follow Date format and Time format (SC-1 of `docs/settings/2026-12-31/`).**
+  Client: both. `/bl test`, open Insights, and General → Interface beside it. On the defaults the days
+  under Movements Over Time and Gold Moved Over Time read like 7/11 and the hours like 18, as before;
+  hover a day → its date reads like 11-Jul-2026, as the *busiest day* card does. Pick each other **Date
+  format** → the open charts change at once: 07-11 for the year-first form, 11/7 for day first, 7/11
+  for month first, with the full date in that form in the hover texts and on the card. Pick 12-hour →
+  Movements By Hour Of Day and When The Bank Is Used read like 6 PM, uncut, axis and hover texts alike. Hover
+  both rows in the settings → "How dates are written in the ledger window." and "How times are written
+  in the ledger window.". Export Insights → its days and hours still read like 2026-07-11 and 18:00.
+  **Fail:** a chart left in the old form, an hour label cut off or over its neighbor, an export that
+  changed, or a Lua error. Added 2026-12-31. Result:
 
 ## FILT
 
@@ -2755,6 +2766,9 @@ Added by the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, built 2
 owner on both clients: PANEL-41 (Row height), PANEL-42 (Date format and Time format), PANEL-43 (Capture's hover texts and
 the grayed quality row), PANEL-44 (Interface's hover texts and the percent read-outs) and PANEL-45
 (History's hover text). PANEL-7 was rewritten by the same review.
+
+Added by the settings review of 2026-12-31 (`docs/settings/2026-12-31/`), awaiting the owner on both
+clients: INS-27 (the Insights charts follow Date format and Time format).
 
 Added by the debug coverage review of 2026-12-30 (`docs/debug-coverage/2026-12-30/`, built 2026-12-31),
 awaiting the owner on both clients: DIAG-37 (a held change's names, one line for a guild bank close), DIAG-38

@@ -85,6 +85,36 @@ function Util.DayLabel(dayNum)
   return s
 end
 
+-- ── The Insights charts' days and hours, in the same two forms ─────────────────
+-- Resolved beside dateFmt and clockFmt (SC-1 of docs/settings/2026-12-31/); shipped defaults here too.
+local axisFmt, axisDayFirst, hourAmPm = "%d/%d", false, false
+
+-- An ISO day key's year, month and day as numbers; nil for anything else.
+local function keyParts(key)
+  local y, m, d = tostring(key or ""):match("^(%d+)%-(%d+)%-(%d+)$")
+  if y then return tonumber(y), tonumber(m), tonumber(d) end
+end
+
+--- An ISO day key in the player's date form, for a chart's hover text and the busiest day card.
+function Util.DayText(key)
+  local y, m, d = keyParts(key)
+  return y and Util.DayLabel(daysFromCivil(y, m, d)) or tostring(key or "")
+end
+
+--- An ISO day key as the short day under a chart's bar: 7/11, 11/7 or 07-11.
+function Util.ShortDay(key)
+  local y, m, d = keyParts(key)
+  if not y then return tostring(key or "") end
+  if axisDayFirst then m, d = d, m end
+  return axisFmt:format(m, d)
+end
+
+--- An hour of the day (0..23) as 18:00, or 6 PM on the 12-hour clock. `short` is the axis form: 18.
+function Util.HourText(hour, short)
+  if hourAmPm then return ("%d %s"):format((hour + 11) % 12 + 1, hour < 12 and "AM" or "PM") end
+  return (short and "%02d" or "%02d:00"):format(hour)
+end
+
 local DayClock = {}
 DayClock.__index = DayClock
 
@@ -368,6 +398,7 @@ local function resolveFormats(g)
   if day.fmt == dateFmt and clock.fmt == clockFmt then return end
   if day.fmt ~= dateFmt then DAY_LABEL = {} end
   dateFmt, clockFmt = day.fmt, clock.fmt
+  axisFmt, axisDayFirst, hourAmPm = day.axis, day.dayFirst, clock.ampm
   if NS.LedgerTable and NS.LedgerTable.OnFormatsChanged then NS.LedgerTable:OnFormatsChanged(clock.width) end
 end
 
