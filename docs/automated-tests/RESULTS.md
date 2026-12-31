@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20270101-031041`](20270101-031041/) | `e3a0969` | clean | 2.2.0 → 2.3.0 | 0/0 | 147 | 2087/4/2091 | pass (budgets 38/38) | 40382 | 6451 | 6.2 | 2.1 | 15 | 0 | **green** |
 | [`20261226-134106`](20261226-134106/) | `c121bff` | clean | 2.1.1 → 2.2.0 | 0/0 | 143 | 2020/4/2024 | pass (budgets 38/38) | 38815 | 6194 | 6.2 | 2.1 | 15 | 0 | **green** |
 | [`20261226-115422`](20261226-115422/) | `157caf0` | clean | 2.1.0 → 2.1.1 | 0/0 | 143 | 2020/4/2024 | pass (budgets 38/38) | 38815 | 6194 | 6.2 | 2.1 | 15 | 0 | **green** |
 | [`20261217-223434`](20261217-223434/) | `50510e3` | clean | 2.0.0 → 2.1.0 | 0/0 | 141 | 1976/4/1980 | skip | 37250 | 5888 | 6.2 | 2.1 | 15 | 0 | **green** |
@@ -66,18 +67,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2024 cases** — 2020 passed, 0 failed, 4 skipped. The generated inventory
-[`20261226-134106/test-cases.md`](20261226-134106/test-cases.md) is the authority on which cases existed at this run;
+**2091 cases** — 2087 passed, 0 failed, 4 skipped. The generated inventory
+[`20270101-031041/test-cases.md`](20270101-031041/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 2024 cases.
+Moved **2024 → 2091** since the previous run.
 
 **4 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 143 files** (`luacheck .`).
+**0 warnings / 0 errors over 147 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -87,10 +88,10 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **0 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261226-134106/perf.json`](20261226-134106/perf.json).
+[`20270101-031041/perf.json`](20270101-031041/perf.json).
 
 This run's `tests/perf.lua` printed no scenario table this generator could read, so the
-names are in [`20261226-134106/perf.txt`](20261226-134106/perf.txt) rather than here.
+names are in [`20270101-031041/perf.txt`](20270101-031041/perf.txt) rather than here.
 
 **Frame budgets: 38 of 38 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
@@ -98,52 +99,52 @@ their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `ledgerFirstOpen` | open | ok | `ms=22.149/100 bytes=2597282/2680800 api=728/744 rows=40/40 frames=83/85 queries=1/1 stats=0/0 storage=1/1 widgets=0/0` |
-| `ledgerReopen` | open | ok | `ms=2.694/100 bytes=383287/401800 api=55/57 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `filterCharacter` | repaint | ok | `ms=9.636/32 bytes=623589/636100 api=42/43 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `searchApply` | repaint | ok | `ms=12.290/32 bytes=651923/665300 api=44/45 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `suggestNames` | frame | ok | `ms=7.780/32 bytes=466442/475100 api=1442/1471 rows=0/0 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `suggestTyping` | frame | ok | `ms=2.451/32 bytes=85114/86900 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `sortColumn` | repaint | ok | `ms=13.804/32 bytes=981482/1001200 api=42/43 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `groupByTypeSub` | repaint | ok | `ms=5.721/32 bytes=489662/499500 api=40/41 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `groupByDay` | repaint | ok | `ms=5.172/32 bytes=629893/642500 api=284/290 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `groupFold` | transition | ok | `ms=1.870/32 bytes=362218/369500 api=40/41 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `scrollBind` | frame | ok | `ms=1.835/32 bytes=248384/253400 api=42/43 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `windowFold` | transition | ok | `ms=0.192/32 bytes=10053/10300 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `viewClear` | transition | ok | `ms=5.974/32 bytes=283550/289300 api=46/48 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `insightsFirst` | transition | ok | `ms=1.790/32 bytes=584733/606200 api=108/111 rows=0/0 frames=47/47 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `insightsFirstLands` | step | ok | `ms=17.198/100 bytes=4915220/5009600 api=1840/1877 rows=0/0 steps=6/6 frames=358/358 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `insightsFilter` | repaint | ok | `ms=5.931/32 bytes=1134239/1157000 api=639/652 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `insightsFilterLands` | step | ok | `ms=6.326/32 bytes=1212603/1236900 api=576/588 rows=0/0 steps=6/6 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `insightsStatsStepped` | step | ok | `ms=4.332/10 bytes=1253523/1278600 api=148/151 rows=0/0 steps=6/6 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `historyReturn` | transition | ok | `ms=2.384/32 bytes=380767/398800 api=54/56 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `insightsAgain` | transition | ok | `ms=6.858/32 bytes=1151164/1184600 api=651/665 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `rowMenuFirstOpen` | open | ok | `ms=0.650/100 bytes=48186/49100 api=40/41 rows=0/0 frames=5/5 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `exportFirstOpen` | open | ok | `ms=1.157/100 bytes=221877/222000 api=39/44 rows=0/0 frames=12/12 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `exportClick` | transition | ok | `ms=3.806/32 bytes=148876/151600 api=4/5 rows=0/0 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `exportLands` | step | ok | `ms=13.140/32 bytes=13752255/14124700 api=10423/10451 rows=0/0 steps=21/21 frames=9/9 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `bankingRepaint` | transition | ok | `ms=19.963/32 bytes=636491/649300 api=58/60 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `storageWalk` | frame | ok | `ms=3.859/32 bytes=0/0 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=1/1 widgets=0/0` |
-| `testModeStart` | transition | ok | `ms=10.000/32 bytes=2705050/2759200 api=116/119 rows=40/40 frames=0/0 queries=2/2 stats=0/0 storage=0/0 widgets=0/0` |
-| `testModeEnd` | transition | ok | `ms=13.282/32 bytes=306682/312900 api=61/64 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `sessionFirstOpen` | open | ok | `ms=3.677/100 bytes=800338/814000 api=271/280 rows=0/0 frames=35/35 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `simStart` | transition | ok | `ms=2.785/32 bytes=627075/640000 api=168/189 rows=0/0 frames=36/36 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
-| `settingsFirstOpen` | open | ok | `ms=1.623/100 bytes=479383/487400 api=13/14 rows=0/0 frames=10/10 queries=0/0 stats=0/0 storage=0/0 widgets=25/25` |
-| `settingsTabCapture` | transition | ok | `ms=1.064/32 bytes=265913/268500 api=1/2 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=18/18` |
-| `settingsTabFilters` | transition | ok | `ms=2.815/32 bytes=362429/368400 api=603/616 rows=0/0 frames=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=13/13` |
-| `settingsTabHistory` | transition | ok | `ms=0.753/32 bytes=177682/178700 api=2/3 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=9/9` |
-| `settingsFiltersSub` | transition | ok | `ms=1.561/32 bytes=293216/297900 api=4/5 rows=0/0 frames=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=13/13` |
-| `reportDiagnostics` | frame | ok | `ms=9.257/32 bytes=432863/447300 api=1031/1061 rows=0/0 frames=18/18 lines=131/138 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `reportPanel` | frame | ok | `ms=0.380/32 bytes=4852/4900 api=2/3 rows=0/0 frames=0/0 lines=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
-| `reportScan` | frame | ok | `ms=0.931/32 bytes=33384/42000 api=885/909 rows=0/0 frames=0/0 lines=46/53 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `ledgerFirstOpen` | open | ok | `ms=13.443/100 bytes=2552818/2680800 api=724/744 rows=40/40 frames=81/85 queries=1/1 stats=0/0 storage=1/1 widgets=0/0` |
+| `ledgerReopen` | open | ok | `ms=1.419/100 bytes=383287/401800 api=55/57 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `filterCharacter` | repaint | ok | `ms=6.126/32 bytes=623589/636100 api=42/43 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `searchApply` | repaint | ok | `ms=5.991/32 bytes=651923/665300 api=44/45 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `suggestNames` | frame | ok | `ms=4.780/32 bytes=466442/475100 api=1442/1471 rows=0/0 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `suggestTyping` | frame | ok | `ms=1.601/32 bytes=85114/86900 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `sortColumn` | repaint | ok | `ms=7.709/32 bytes=981482/1001200 api=42/43 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `groupByTypeSub` | repaint | ok | `ms=3.294/32 bytes=489662/499500 api=40/41 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `groupByDay` | repaint | ok | `ms=3.159/32 bytes=629927/642500 api=284/290 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `groupFold` | transition | ok | `ms=1.178/32 bytes=362218/369500 api=40/41 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `scrollBind` | frame | ok | `ms=0.657/32 bytes=248384/253400 api=42/43 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `windowFold` | transition | ok | `ms=0.113/32 bytes=10053/10300 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `viewClear` | transition | ok | `ms=3.301/32 bytes=283550/289300 api=46/48 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `insightsFirst` | transition | ok | `ms=1.091/32 bytes=612173/634600 api=132/135 rows=0/0 frames=47/47 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `insightsFirstLands` | step | ok | `ms=15.310/100 bytes=6500903/6630200 api=2003/2104 rows=0/0 steps=6/6 frames=548/548 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `insightsFilter` | repaint | ok | `ms=5.125/32 bytes=1446939/1475300 api=586/652 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `insightsFilterLands` | step | ok | `ms=4.509/32 bytes=1530354/1560300 api=523/588 rows=0/0 steps=6/6 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `insightsStatsStepped` | step | ok | `ms=3.467/10 bytes=1258219/1278600 api=148/151 rows=0/0 steps=6/6 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `historyReturn` | transition | ok | `ms=1.398/32 bytes=380767/398800 api=54/56 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `insightsAgain` | transition | ok | `ms=5.340/32 bytes=1463864/1502900 api=598/665 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `rowMenuFirstOpen` | open | ok | `ms=0.525/100 bytes=48186/49100 api=40/41 rows=0/0 frames=5/5 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `exportFirstOpen` | open | ok | `ms=0.780/100 bytes=226795/227000 api=39/44 rows=0/0 frames=12/12 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `exportClick` | transition | ok | `ms=2.320/32 bytes=152836/155900 api=4/5 rows=0/0 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `exportLands` | step | ok | `ms=8.154/32 bytes=13752496/14124700 api=10423/10451 rows=0/0 steps=21/21 frames=9/9 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `bankingRepaint` | transition | ok | `ms=10.323/32 bytes=636491/649300 api=58/60 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `storageWalk` | frame | ok | `ms=1.670/32 bytes=0/0 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=1/1 widgets=0/0` |
+| `testModeStart` | transition | ok | `ms=7.357/32 bytes=2706342/2759200 api=117/119 rows=40/40 frames=0/0 queries=2/2 stats=0/0 storage=0/0 widgets=0/0` |
+| `testModeEnd` | transition | ok | `ms=5.877/32 bytes=306740/312900 api=61/64 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `sessionFirstOpen` | open | ok | `ms=1.894/100 bytes=800210/814000 api=271/280 rows=0/0 frames=35/35 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `simStart` | transition | ok | `ms=1.947/32 bytes=628379/640000 api=168/189 rows=0/0 frames=36/36 queries=1/1 stats=0/0 storage=0/0 widgets=0/0` |
+| `settingsFirstOpen` | open | ok | `ms=1.143/100 bytes=482823/487400 api=13/14 rows=0/0 frames=10/10 queries=0/0 stats=0/0 storage=0/0 widgets=25/25` |
+| `settingsTabCapture` | transition | ok | `ms=0.525/32 bytes=267313/268500 api=1/2 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=18/18` |
+| `settingsTabFilters` | transition | ok | `ms=1.697/32 bytes=362557/368400 api=603/616 rows=0/0 frames=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=13/13` |
+| `settingsTabHistory` | transition | ok | `ms=0.544/32 bytes=177810/178700 api=2/3 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=9/9` |
+| `settingsFiltersSub` | transition | ok | `ms=0.660/32 bytes=293344/297900 api=4/5 rows=0/0 frames=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=13/13` |
+| `reportDiagnostics` | frame | ok | `ms=5.019/32 bytes=443559/447300 api=1034/1061 rows=0/0 frames=18/18 lines=134/142 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `reportPanel` | frame | ok | `ms=0.223/32 bytes=4994/5100 api=2/3 rows=0/0 frames=0/0 lines=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
+| `reportScan` | frame | ok | `ms=0.575/32 bytes=33528/42000 api=885/909 rows=0/0 frames=0/0 lines=46/53 queries=0/0 stats=0/0 storage=0/0 widgets=0/0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261226-134106`](20261226-134106/) — **this run's measurement, not its diff.** Max CCN **15** across 6194
-functions, **0** of them warned on; 10 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20270101-031041`](20270101-031041/) — **this run's measurement, not its diff.** Max CCN **15** across 6451
+functions, **0** of them warned on; 9 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -162,16 +163,15 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `modules/Browser.lua` | 1345 | **Accepted — already tracked as `BL-24`** (`docs/audits/2026-08-04/02_DEVIATIONS.md`). In the band at every release run (1.1.0 1251, 1.2.0 1221, 1.3.0 1179, 2.0.0 1240, 2.1.0 1292); FX-BL-SIZE moved the chrome into `modules/Browser_Chrome.lua` after it reached 1323. Grew 52 lines since 2.0.0 with the fold (MIN-BL) and the fader routes (FF-2). Next seam: the mode strips (`STRIP_GAP` to `buildModeStrip`). Re-check trigger: 1300 LOC, now 8 lines off. Tracked, so the three-consecutive-releases rule is discharged. At the 2.1.1 release run ([`20261226-115422`](20261226-115422/)): 1345 LOC, past the 1300 re-check trigger, so the BL-24 peel (the mode strips) is due. At the 2.2.0 release run ([`20261226-134106`](20261226-134106/)): 1345 LOC, unchanged; the 2.1.1 tree re-versioned, so the 2.1.1 ruling stands. **Peeled 2026-12-31 (`BL-62`):** the mode strips moved to `modules/Browser_Strips.lua`, leaving 1211 LOC. Next seam: the search suggestions (`trimLower` to `B.PickName`). Re-check trigger: 1300 LOC. |
-| 1000–1500 (on notice) | `modules/Ledger.lua` | 1187 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: one capture engine (snapshot, diff, settle). Peel seam: the snapshot diff helpers around `idChanged` and `mergeHeld` into a sibling module. Peel trigger: 1300 LOC. |
-| 1000–1500 (on notice) | `modules/LedgerTable.lua` | 1162 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: one pooled-row table (filter, sort, group, slice, bind). Peel seam: the row menu (`EnsureRowMenu` to `LT:ShowRowMenu`). Peel trigger: 1300 LOC. |
-| 1000–1500 (on notice) | `settings/Schema.lua` | 1146 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: declarative row tables. Peel seam: the runtime half, with `S:ComposeWindow` beside `S:ComposeMaster`. Peel trigger: 1300 LOC. |
+| 1000–1500 (on notice) | `modules/Browser.lua` | 1212 | **Tracked as `BL-24`** (`docs/audits/2026-08-04/02_DEVIATIONS.md`), owner Tushar Saxena. In the band at every release run since 1.1.0. **Peeled 2026-12-31 (`BL-62`):** the mode strips moved to `modules/Browser_Strips.lua`, taking it from 1345 LOC to 1211. Next seam: the search suggestions (`trimLower` to `B.PickName`). Re-check trigger: 1300 LOC, not reached at the 2.3.0 release run ([`20270101-031041`](20270101-031041/)). |
+| 1000–1500 (on notice) | `modules/Ledger.lua` | 1217 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: one capture engine (snapshot, diff, settle). Peel seam: the snapshot diff helpers around `idChanged` and `mergeHeld` into a sibling module. Peel trigger: 1300 LOC. |
+| 1000–1500 (on notice) | `modules/LedgerTable.lua` | 1168 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: one pooled-row table (filter, sort, group, slice, bind). Peel seam: the row menu (`EnsureRowMenu` to `LT:ShowRowMenu`). Peel trigger: 1300 LOC. |
+| 1000–1500 (on notice) | `settings/Schema.lua` | 1209 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: declarative row tables. Peel seam: the runtime half, with `S:ComposeWindow` beside `S:ComposeMaster`. Peel trigger: 1300 LOC. |
 | 1000–1500 (on notice) | `tests/test_browser.lua` | 1211 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 1.3.0. Kept whole: one flat suite over the ledger window. Peel seam: the mode-strip or search-box block. Peel trigger: 1300 LOC. |
 | 1000–1500 (on notice) | `tests/test_disabled.lua` | 1010 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.1.0. Kept whole: the stand-down conformance suite (slash-commands-§7). Peel seam: the launcher cases with their fakes, or the SavedVariables write survey. Peel trigger: 1200 LOC. |
 | 1000–1500 (on notice) | `tests/test_ledger.lua` | 1045 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: one flat suite over the capture engine. Peel seam: the capture-gate or bonus-link section. Peel trigger: 1200 LOC. |
-| 1000–1500 (on notice) | `tests/test_panel_filters.lua` | 1030 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: one suite for the Filters tab. Peel seam: the suggestions block. Peel trigger: 1200 LOC. |
-| 1000–1500 (on notice) | `tests/test_profiles.lua` | 1098 | **Accepted ×3 — owed a fix or a tracked deviation ID (anti-pattern #53).** Third consecutive release run in the band (1010 at 1.3.0, 1098 at 2.0.0, 1098 at 2.1.0, unchanged): the adopt path, the Profiles page, the reset veto, the verb and the v3 to v5 migration steps. Not peeled for 2.1.0. Peel seam: the migration steps into `tests/test_profiles_migrations.lua`. Re-check trigger: 1200 LOC, or a new migration step. At the 2.1.1 release run ([`20261226-115422`](20261226-115422/)): 1098 LOC, **fourth consecutive release run in the band**; the fix or tracked deviation ID owed since 2.1.0 is still owed. At the 2.2.0 release run ([`20261226-134106`](20261226-134106/)): 1098 LOC, unchanged; the 2.1.1 tree re-versioned, so the 2.1.1 ruling stands. **Peeled 2026-12-31 (`BL-62`):** the migration steps moved to `tests/test_profiles_migrations.lua`, leaving 721 LOC, out of the band. |
-| 1000–1500 (on notice) | `tests/test_schema.lua` | 1089 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: flat schema-row assertions. Peel seam: one suite file per settings page. Peel trigger: 1300 LOC. |
+| 1000–1500 (on notice) | `tests/test_panel_filters.lua` | 1062 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: one suite for the Filters tab. Peel seam: the suggestions block. Peel trigger: 1200 LOC. |
+| 1000–1500 (on notice) | `tests/test_schema.lua` | 1116 | **Tracked as `BL-62`** (`docs/audits/2026-12-30/02_DEVIATIONS.md`), owner Tushar Saxena, by the owner's ruling of 2026-12-31. In the band at every release run since 2.0.0. Kept whole: flat schema-row assertions. Peel seam: one suite file per settings page. Peel trigger: 1300 LOC. |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
