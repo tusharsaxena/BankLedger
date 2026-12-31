@@ -130,6 +130,9 @@ modules\Browser_Views.lua
 # The window chrome and geometry persistence, peeled out of Browser. Conventional: it only extends
 # NS.Browser, and every caller reaches these methods at run time.
 modules\Browser_Chrome.lua
+# The test and simulation strips and the anchors that make room for them, peeled out of Browser
+# (BL-62). Conventional: it only extends NS.Browser, and EnsureFrame reaches it at run time.
+modules\Browser_Strips.lua
 modules\LedgerTable.lua
 # Extends NS.LedgerTable with the test dataset and LT:SetTestMode. Conventional rather than
 # load-bearing: both files open NS.LedgerTable = NS.LedgerTable or {}, and every caller reaches the

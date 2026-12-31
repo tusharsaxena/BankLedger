@@ -1640,35 +1640,11 @@ Total.
 - report verbs: /bl debug panel with no settings panel refuses in chat and writes nothing
 - report verbs: without LibKa0s the stub streams /bl debug scan to chat with no pointer
 
-### test_profiles.lua (56)
+### test_profiles.lua (32)
 
 - Profiles: the defaults split — the ledger, its retention window and the minimap table are account-wide, everything else configured is per profile
 - Profiles: a schema write lands in the active profile, never in db.global
 - Profiles: the filter lists are written into the active profile
-- Migrate v3: every stored setting, both lists and the saved view land in the Default profile, and leave db.global
-- Migrate v3: the retention window stays in db.global and is not lifted (D6)
-- Migrate v3: the recorded ledger and LibDBIcon's table are not touched
-- Migrate v3: reads resolve against the lifted profile, and unset rows read their defaults
-- Migrate v3: idempotent — a second run moves nothing and changes nothing
-- Migrate v3: a store with nothing to lift is stamped and gains no profile keys
-- Migrate v3: the [Migrate] line counts each value it moved
-- Migrate v4: a profile's retention window goes back to db.global, the Default profile's value winning
-- Migrate v4: idempotent — a second run moves nothing, and the runner stamps past v4
-- Migrate v4: a 30 in db.global is that build's default, not a player's choice
-- Migrate v4: a player choice already in db.global is kept over a profile's copy
-- Migrate v4: a Default profile with no stored window keeps its implicit 30 over another profile's shorter one
-- Migrate v4: a store with no Default profile resolves to the pre-D6 default, not the first other profile
-- Migrate v4: a store with no profile window is left alone
-- Migrate v5: a profile's saved view is copied into BOTH tabs' slots and the old key leaves
-- Migrate v5: a profile with no saved view gains nothing
-- Migrate v5: idempotent, and a slot a later build already wrote is never overwritten
-- Migrate v6: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu in every profile, Blizzard's Friz kept
-- Migrate v7: a stored row tint pick keeps its slider, every other profile follows the skin
-- Migrate v8: the retired vendor buy price setting leaves every stored profile
-- Migrate v9: a store with no window reads 90 days
-- Migrate v9: a stored 30 becomes a written 90, never an empty key
-- Migrate v9: every other stored window stays, Always included
-- Migrate v9: a 30 chosen after the step stays, and a second step over a 90 moves nothing
 - Profiles: a switch re-reads every setting from the new profile
 - Profiles: a switch re-caches the capture gate, and leaves the recorded ledger alone
 - Profiles: a switch to a disabled profile stands the addon down, and back stands it up
@@ -1698,6 +1674,33 @@ Total.
 - Profile verb: an unknown name is refused, suggests the near match, and creates nothing
 - Profile verb: the current profile answers already-on, and switches nothing
 - Profile verb: a switch in combat is refused
+
+### test_profiles_migrations.lua (24)
+
+- Migrate v3: every stored setting, both lists and the saved view land in the Default profile, and leave db.global
+- Migrate v3: the retention window stays in db.global and is not lifted (D6)
+- Migrate v3: the recorded ledger and LibDBIcon's table are not touched
+- Migrate v3: reads resolve against the lifted profile, and unset rows read their defaults
+- Migrate v3: idempotent — a second run moves nothing and changes nothing
+- Migrate v3: a store with nothing to lift is stamped and gains no profile keys
+- Migrate v3: the [Migrate] line counts each value it moved
+- Migrate v4: a profile's retention window goes back to db.global, the Default profile's value winning
+- Migrate v4: idempotent — a second run moves nothing, and the runner stamps past v4
+- Migrate v4: a 30 in db.global is that build's default, not a player's choice
+- Migrate v4: a player choice already in db.global is kept over a profile's copy
+- Migrate v4: a Default profile with no stored window keeps its implicit 30 over another profile's shorter one
+- Migrate v4: a store with no Default profile resolves to the pre-D6 default, not the first other profile
+- Migrate v4: a store with no profile window is left alone
+- Migrate v5: a profile's saved view is copied into BOTH tabs' slots and the old key leaves
+- Migrate v5: a profile with no saved view gains nothing
+- Migrate v5: idempotent, and a slot a later build already wrote is never overwritten
+- Migrate v6: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu in every profile, Blizzard's Friz kept
+- Migrate v7: a stored row tint pick keeps its slider, every other profile follows the skin
+- Migrate v8: the retired vendor buy price setting leaves every stored profile
+- Migrate v9: a store with no window reads 90 days
+- Migrate v9: a stored 30 becomes a written 90, never an empty key
+- Migrate v9: every other stored window stays, Always included
+- Migrate v9: a 30 chosen after the step stays, and a second step over a 90 moves nothing
 
 ### test_debug_coverage.lua (18)
 
@@ -2406,7 +2409,8 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_diagnostics.lua | 29 |
 | test_report_verbs.lua | 6 |
-| test_profiles.lua | 56 |
+| test_profiles.lua | 32 |
+| test_profiles_migrations.lua | 24 |
 | test_debug_coverage.lua | 18 |
 | test_debug_library.lua | 10 |
 | test_sim_seam.lua | 12 |

@@ -176,12 +176,12 @@ strip, the filter bar, both panes, and the footer (`FOOTER.HEIGHT`, 24).
 
 **One strip per mode on the ledger window, and the badge only where no strip was built**
 (BankLedger#23, #24, LibKa0s#88). `LibKa0s-Widgets-1.0`'s `TestStrip` (LibKa0s#48; the `kind`
-flavor since minor 14) is built twice by one local, `buildModeStrip(kind, text)`, and both are
+flavor since minor 14) is built twice by `B.BuildModeStrips` (`modules/Browser_Strips.lua`), and both are
 **docked by the library directly under the title bar** (`dock = "title"`, `titleBar`, `window`,
 Widgets minor 27; `preview-mode`, *Where the strip sits*), full width inside the window's edge; the
 host never anchors them. `frame.testStrip` is the amber test flavor with the `info` mark and *TEST
 MODE: a sample ledger, not your bank. Combat ends it.*, and `frame.simStrip` the cyan simulation
-flavor. Their texts go through `NS.L`. While either shows, `anchorPanes()` moves everything below
+flavor. Their texts go through `NS.L`. While either shows, `B.AnchorPanes()` moves everything below
 the title bar (the tab strip, the filter bar and the History and Insights panes) down by that
 strip's `strip:BodyOffset()`, its height, and by 0 otherwise or with no Widgets library; the strip's
 `onOffset` and `B:UpdateTestStrip()` (from `B:Show` and `B:OnDatasetChanged`, so `/bl test`, the

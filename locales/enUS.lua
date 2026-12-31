@@ -8,8 +8,8 @@ NS.L = setmetatable(NS.L or {}, { __index = function(_, k) return k end })
 -- English-only and almost entirely UNWRAPPED: nearly every label, tooltip and message is hardcoded
 -- English (an accepted scope decision for the first release, not an oversight). The exceptions are
 -- the slash help rows in settings/Schema.lua, the library-absent line in settings/Slash.lua and
--- core/DebugLogSetup.lua, and the ledger window's test-mode badge, strip and strip tooltip in
--- modules/Browser.lua, the Show window key binding's label and tooltip in core/LauncherSetup.lua, and the
+-- core/DebugLogSetup.lua, and the ledger window's test-mode badge in modules/Browser.lua, its
+-- strips' text and tooltips in modules/Browser_Strips.lua, the Show window key binding's label and tooltip in core/LauncherSetup.lua, and the
 -- simulator-absent line in core/SimSetup.lua, the simulated world's invented alt and guild names in
 -- modules/SimWorld.lua, the simulator's start, refusal and stop lines in modules/Sim.lua, its scenario
 -- and step labels in modules/SimScenario.lua, and the two simulation refusals in

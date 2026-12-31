@@ -156,6 +156,7 @@ files["core/DebugLogSetup.lua"] = {
 -- would leave those probes nothing to find.
 files["modules/Browser.lua"]       = { ignore = { "212/self" } }
 files["modules/Browser_Chrome.lua"] = { ignore = { "212/self" } }
+files["modules/Browser_Strips.lua"] = { ignore = { "212/self" } }
 files["modules/Export.lua"]        = { ignore = { "212/self" } }
 files["modules/Filters.lua"]       = { ignore = { "212/self" } }
 files["modules/Ledger.lua"]        = { ignore = { "212/self" } }

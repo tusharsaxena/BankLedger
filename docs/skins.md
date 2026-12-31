@@ -115,7 +115,7 @@ for member.
   `EllesmereUIDB` is the library's documented deviation, not this addon's.
 - **Owners on every library surface.** Each LibKa0s factory is handed the owner in the form it reads:
   `opts.owner` for the filter-bar and export dropdowns (and the shared menu they open), the search
-  box, its autocomplete list and both mode strips (`modules/Browser.lua`, `modules/SessionWindow.lua`);
+  box, its autocomplete list and both mode strips (`modules/Browser_Strips.lua`, `modules/SessionWindow.lua`);
   the descriptor's `addonName` for the debug console and its copy window (`core/DebugLogSetup.lua`)
   and the export modal and its copy window (`modules/Export.lua`); the Sim descriptor's `name` for the sim panel
   (`modules/Sim.lua`); the Options instance's `addonName` for the settings chrome. The console and

@@ -104,7 +104,7 @@ test("marks: the × is DRAWN in exactly one place, so one edit reached the three
   -- SetText lines only, deliberately: modules/Insights.lua spells six chart titles "By Character ×
   -- Store", and that × is prose in a heading, not a control anybody clicks.
   local drawn = {}
-  for _, file in ipairs({ "modules/Browser.lua", "modules/Browser_Chrome.lua", "modules/SessionWindow.lua",
+  for _, file in ipairs({ "modules/Browser.lua", "modules/Browser_Chrome.lua", "modules/Browser_Strips.lua", "modules/SessionWindow.lua",
                           "modules/Export.lua", "modules/LedgerTable.lua", "modules/Insights.lua",
                           "modules/Insights_Render.lua",
                           "modules/InsightsWidgets.lua" }) do

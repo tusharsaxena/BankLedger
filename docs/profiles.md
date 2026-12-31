@@ -161,12 +161,14 @@ A v2 store takes v3 first (which lifts `savedView` into `Default`) and then v5. 
 
 ## Tests
 
-`tests/test_profiles.lua` pins the split, the v3 lift (values land in `Default`, `db.global` is
+`tests/test_profiles_migrations.lua` pins the migration steps: the v3 lift (values land in `Default`, `db.global` is
 cleared, the retention window stays, the ledger is untouched, a second run is a no-op, reads resolve
 against the profile), the v4 return of the window (the `Default` profile's value wins, its implicit 30 included, a
 global choice is kept, every profile is cleared, a second run is a no-op), the v5 split of the saved
 view (both slots get separate copies, the old key leaves, a profile with none gains nothing, an
-existing slot is kept, a second run is a no-op), the account-wide window (a write
+existing slot is kept, a second run is a no-op) and v6 to v9.
+
+`tests/test_profiles.lua` pins the split, the account-wide window (a write
 lands in `db.global`, every profile and the prune read the one value, a stale profile copy is
 ignored, the tooltip says so), the adopt path (a switch re-reads settings, re-caches the gate, drives
 the latch, re-applies chrome and geometry, sends one message of each kind and logs one line; a copy
