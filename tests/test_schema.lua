@@ -541,7 +541,7 @@ test("Schema: rest and hover sit on ONE line, so they are read across and not do
   -- An ODD number of PAIRING rows before them in their own subgroup would push the pair onto
   -- separate lines. A subgroup heading flushes the pending line before it draws
   -- (libs/LibKa0s/OptionsFlow.lua, startSubgroup), and so does a `solo` row, which takes a line
-  -- of its own -- which is how Show session window shares the Windows subsection with the pair
+  -- of its own -- which is how Show session window shares its subsection with the pair
   -- (BAN-L01) without splitting it. So the count stops at either.
   local since = 0
   for i = at - 1, 1, -1 do
@@ -579,7 +579,7 @@ end)
 test("Schema: the Interface tab heads each KIND of control it mixes", function()
   -- options-ui-§7: a tab mixing kinds must break them up, and those headings are NOT suppressed the
   -- way the tab's own section heading is. Interface holds two kinds -- how the windows look and
-  -- behave (the session window and the table row tints, one Windows subsection since BAN-L01) and
+  -- behave (the session window and the table row tints, one subsection since BAN-L01) and
   -- the pace of a playing simulation -- so every row on it carries a `subgroup`, and no subgroup may
   -- repeat the tab's own name.
   --
@@ -592,7 +592,9 @@ test("Schema: the Interface tab heads each KIND of control it mixes", function()
     if not kinds[row.subgroup] then kinds[row.subgroup] = true; order[#order + 1] = row.subgroup end
   end
   assertEqual(#order, 2, "Interface should head exactly two kinds of control")
-  assertEqual(order[1], "Windows")
+  -- red under: the old name "Windows", one letter from the Window tab two tabs along (SL-1 of
+  -- docs/settings/2026-12-30/).
+  assertEqual(order[1], "Ledger and session windows")
   assertEqual(order[2], "Simulator")
 end)
 

@@ -92,13 +92,14 @@ S.Schema = {
   -- ── Interface ──
   -- Everything about what is on screen and how it looks, and it mixes two kinds of control — how
   -- the windows look and behave (whether the session window appears, and the tint of a table row,
-  -- one "Windows" subsection since item 020, BAN-L01) and the pace of the simulator — so each
+  -- one "Ledger and session windows" subsection, "Windows" until the settings review of
+  -- 2026-12-30, which found that name too close to the Window tab's) and the pace of the simulator — so each
   -- block carries a `subgroup` heading (options-ui-§7). The session row is `solo`, a line of its
   -- own, so the tint pair below it still shares one line. Master scale left this tab for Master
   -- controls: it was never a per-window setting, both windows have always read the one key (see
   -- S.MASTER_SPEC below).
   { path = "settings.showSessionWindow", default = true, type = "bool", widget = "CheckBox",
-    group = "Interface", subgroup = "Windows", solo = true, label = "Show session window",
+    group = "Interface", subgroup = "Ledger and session windows", solo = true, label = "Show session window",
     tooltip = "Opens the Current Banking Session window at a bank, listing what you move. "
       .. "Turning this off never stops capture, only the window.",
     onChange = function()
@@ -120,7 +121,7 @@ S.Schema = {
   -- error, it is a table drawn opaque white.
   { path = "settings.rowStripeAlpha", default = PD.settings.rowStripeAlpha, type = "number", min = 0,
     max = 0.3, step = 0.01, widget = "Slider", fmt = "%.2f",
-    group = "Interface", subgroup = "Windows", label = "Row stripe opacity",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Row stripe opacity",
     tooltip = "How strongly every second row in the ledger and session tables is tinted. "
       .. "0 turns the banding off.",
     disabledIf = "settings.rowStripeAlphaFromSkin",
@@ -129,7 +130,7 @@ S.Schema = {
 
   { path = "settings.rowHoverAlpha", default = PD.settings.rowHoverAlpha, type = "number", min = 0,
     max = 0.4, step = 0.01, widget = "Slider", fmt = "%.2f",
-    group = "Interface", subgroup = "Windows", label = "Row hover opacity",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Row hover opacity",
     tooltip = "How strongly the row under your cursor is highlighted in the ledger and session "
       .. "tables. 0 turns the highlight off.",
     disabledIf = "settings.rowHoverAlphaFromSkin",
@@ -138,14 +139,14 @@ S.Schema = {
 
   { path = "settings.rowStripeAlphaFromSkin", default = PD.settings.rowStripeAlphaFromSkin,
     type = "bool", widget = "CheckBox",
-    group = "Interface", subgroup = "Windows", label = "Use the skin's stripe opacity",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Use the skin's stripe opacity",
     tooltip = "Band every second row as strongly as the skin does. Untick it to set Row stripe "
       .. "opacity yourself.",
     onChange = function() NS.Util.RefreshRowTint() end },
 
   { path = "settings.rowHoverAlphaFromSkin", default = PD.settings.rowHoverAlphaFromSkin,
     type = "bool", widget = "CheckBox",
-    group = "Interface", subgroup = "Windows", label = "Use the skin's hover opacity",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Use the skin's hover opacity",
     tooltip = "Highlight the row under your cursor as strongly as the skin does. Untick it to set "
       .. "Row hover opacity yourself.",
     onChange = function() NS.Util.RefreshRowTint() end },

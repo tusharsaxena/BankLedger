@@ -199,13 +199,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   an uncolored row is the Item seam failing. Rewritten 2026-10-24 (item 020); rewritten again
   2026-12-09 (settings rework: the Items and gold heading), owes a new in-game sign-off.
   Result: pass (owner-marked 2026-12-10)
-- **PANEL-7. Interface tab.** Interface → a **Windows** heading over *Show session window* alone on
+- **PANEL-7. Interface tab.** Interface → a **Ledger and session windows** heading over *Show session window* alone on
   its line, then *Row stripe opacity · Row hover opacity*, the two sliders side by side on the next
   line, *Use the skin's stripe opacity · Use the skin's hover opacity* under them, then a
   **Simulator** heading over *Simulation step delay (seconds)*. Neither heading reads "Interface"
   (`options-ui-§7`), and there is no Table rows heading. Rewritten 2026-10-24 (item 020); the
-  companions' line added 2026-11-20 (SD-SK-BL.1). Result: PASS (owner, 2026-11-24) on WoW Forever
-  Result: PASS (owner, 2026-11-24) on Retail
+  companions' line added 2026-11-20 (SD-SK-BL.1). Rewritten 2026-12-31 (the settings review:
+  the heading's name, the three new rows), owes a new in-game sign-off. Result:
 - **PANEL-8. History tab.** History → *Keep history for*, the storage read-out ("N movements recorded
   over N days." then "Database size: ~X", with no "(estimated)"), then **Purge history…** alone.
   Hover it → *Delete every recorded movement on this account. Your settings are left alone. Asks
