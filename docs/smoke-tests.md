@@ -61,10 +61,11 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   `Right-click: Options menu`. Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. Left-click.** Left-click the button → the settings panel opens on its landing page
   (`launcher-§2`); the ledger window does not toggle. Result: pass (owner-marked 2026-10-10)
-- **INSTALL-5. The options menu.** Right-click the button → a menu titled Ka0s Bank Ledger with four
-  checkboxes in this order: Enabled (ticked), Locked, Test mode, Show window. Click Show window → the
+- **INSTALL-5. The options menu.** Right-click the button → a menu titled Ka0s Bank Ledger with five
+  checkboxes in this order: Enabled (ticked), Locked, Test mode, Sim mode, Show window; then two plain
+  entries, Open settings and Open skin selector. Click Show window → the
   ledger opens exactly as `/bl toggle` opens it, and on the next right-click Show window is ticked.
-  Click Show window again → the ledger closes. The menu closes after every click. Result: pass (owner-marked 2026-10-10)
+  Click Show window again → the ledger closes. The menu closes after every click. Result:
 - **INSTALL-6. Menu entries echo their verbs.** In the menu click Test mode → chat prints
   `test mode on` and the ledger shows the sample. Click Locked → chat prints `settings.locked = true`,
   the ledger can no longer be dragged and Master controls' *Lock frame* is ticked. Click each again →
@@ -74,20 +75,22 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   registered twice). Result: pass (owner-marked 2026-10-10)
 - **INSTALL-8. The migration ladder runs on a real store.** Copy
   `WTF/Account/<ACCOUNT>/SavedVariables/BankLedger.lua` somewhere safe. Edit the file: delete the
-  `["schemaVersion"] = 5,` line under `["global"]` and add `["vendorPrice"] = 20,` to one ledger entry
+  `["schemaVersion"] = 9,` line under `["global"]` and add `["vendorPrice"] = 20,` to one ledger entry
   (note which). Log in → zero Lua errors, and `/bl debug diagnostics` → its `[State]` section reads
-  `schema stored=5 code=5`. **Fail:** `stored=0`, the default showing through because the ladder did
+  `schema stored=9 code=9`. **Fail:** `stored=0`, the default showing through because the ladder did
   not run. Do not look for a `[Migrate]` line: the ladder runs in `addon:OnInitialize`, before any
   slash command can turn logging on, and logging is off at every login, so the line never reaches a
   client's console. The stamp alone cannot tell a walked store from one left alone; INSTALL-9 reads
-  what the walk did from the file. Result: pass (owner-marked 2026-10-10)
+  what the walk did from the file. Result:
 - **INSTALL-9. The walk shows in the file, and the stamp survives a logout.** After INSTALL-8, exit to
-  desktop (the strip runs on `PLAYER_LOGOUT`) and reopen the file → `["schemaVersion"] = 5,` is under
+  desktop (the strip runs on `PLAYER_LOGOUT`) and reopen the file → `["schemaVersion"] = 9,` is under
   `["global"]`, the planted `vendorPrice` key is gone from the entry you noted, and the settings still
-  sit under `["profiles"]` (on a store already at v5 no profile holds a retention window or a
-  single `savedView`, so the v3, v4 and v5 steps find nothing to move). **Fail:** `vendorPrice` still there (the v2 step did not run),
+  sit under `["profiles"]` (on a store already at v9 no profile holds a retention window or a
+  single `savedView`, so the v3, v4 and v5 steps find nothing to move). One setting can change: if
+  *Keep history for* was set to 30 days, it reads 90 now, because the v9 step cannot tell a 30 you
+  picked from the old default. **Fail:** `vendorPrice` still there (the v2 step did not run),
   or the stamp missing again, meaning something declared a default equal to a real version
-  (`savedvariables-§1`). Result: pass (owner-marked 2026-10-10)
+  (`savedvariables-§1`). Result:
 - **INSTALL-10. A stamped store is left alone.** After INSTALL-9, log back in. `/bl debug on`, open the
   console. On the Profiles page create a profile (any name), then choose `Default` again → two
   `[Profile] switched to profile '…'` lines and no `[Migrate]` line. Every profile event re-runs the
@@ -340,10 +343,9 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   build before 2026-11-20 set Row stripe opacity to 0.20 (20%) and leave Row hover opacity alone; log out.
   Install this build and log in → General → Interface: *Use the skin's stripe opacity* is unticked
   and Row stripe opacity still reads 20% (the band draws it); *Use the skin's hover opacity* is
-  ticked and the hover wash takes the skin's 0.16. With debug on, the login's `[Migrate]` line reads
-  `v6 -> v7, 1 rows touched`. **Fail:** a moved slider snapped onto the skin, or an untouched one
-  left off it. Result: PASS (owner, 2026-11-24) on WoW Forever
-  Result: PASS (owner, 2026-11-24) on Retail
+  ticked and the hover wash takes the skin's 0.16. Do not look for a `[Migrate]` line: logging is off
+  at every login, so it never reaches the console (INSTALL-8). **Fail:** a moved slider snapped onto the skin, or an untouched one
+  left off it. Run it on Retail and on WoW Forever. Result:
 - **PANEL-35. Each note keeps the row gap under it (LibKa0s#127, RV-BankLedger).** Open General →
   History: the storage read-out (*N movements recorded over N days.* and *Database size*) has the
   same 8 px gap above the *Purge history…* button that a setting row has under its line, where it sat
@@ -474,9 +476,10 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   this build and log in → all of it as you left it, History complete. Log out and open
   `BankLedger.lua` → settings and both lists under `["profiles"]["Default"]`, and the saved view as
   `savedViews` with the same view under both `History` and `Insights` (v5); `["global"]`
-  holds only `ledger`, `minimap`, `schemaVersion = 6` (5 before R3-FRIZ) and, if you changed Keep history for, a
-  `settings` table holding `retentionDays` alone (D6). **Fail:** a setting back at its default, or any
-  other key in a `settings` table under `["global"]`. Result: not run (re-opened by R3-FRIZ: the stamp is 6)
+  holds `ledger`, `minimap`, `schemaVersion = 9` and, if you changed Keep history for, a
+  `settings` table holding `retentionDays` alone (D6). It may also hold the addon's own records:
+  `bankShape` after a bank visit, `probe` after `/bl probe start`, `skinNotice` after the skin picker's notice. **Fail:** a setting back at its default, or any
+  other key in a `settings` table under `["global"]`. Result:
 
 ## STATE
 
@@ -489,8 +492,8 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   new console line. **Fail:** any line: the addon is still registered for that edge. Result: pass (owner-marked 2026-10-10)
 - **STATE-4. The minimap button while disabled.** Disabled, left-click the button → the settings panel
   opens and nothing prints. Hover → `Enabled: No`. Right-click → Enabled unticked and live; Locked,
-  Test mode and Show window grayed out, each reading `(enable the addon first)`, and clicking one does
-  nothing. Result: pass (owner-marked 2026-10-10)
+  Test mode, Sim mode, Show window and Open skin selector grayed out, each reading
+  `(enable the addon first)`, and clicking one does nothing. Open settings stays live. Result:
 - **STATE-5. Disabled survives a reload.** `/reload` while disabled → still disabled, still silent,
   still answering every live verb. Result: pass (owner-marked 2026-10-10)
 - **STATE-6. Re-enabling resumes without a reload.** Tick the box again (or right-click the button ▸
@@ -1327,8 +1330,8 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 
 ## SESS
 
-- **SESS-1. It opens with the bank.** Open your character bank → a second window, Ka0s Bank Ledger -
-  Current Banking Session, empty, reading "Nothing has moved yet this session." Result: pass (owner-marked 2026-10-10)
+- **SESS-1. It opens with the bank.** Open your character bank → a second window, *Bank Ledger ·
+  Current Banking Session*, empty, reading "Nothing has moved yet this session." Result:
 - **SESS-2. Its shape.** No tabs, filter bar, search, Clear, Export or footer. Columns: Direction,
   Store, Item, Qty, Quality, Type, Sub-type; no Date, Time or Character. Result: pass (owner-marked 2026-10-10)
 - **SESS-3. Headers do not sort.** Click a header → nothing; hover → the column's explanation. Result: pass (owner-marked 2026-10-10)
@@ -1494,9 +1497,9 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   run turns logging on first, DIAG-29). Chat prints one line, *Diagnostic report written to the debug
   console: N lines. Use Copy to share it.* `/bl debug off`. Result: pass (owner-marked 2026-10-10)
 - **DIAG-14. The report's sections.** In order, each under its tag: `[State]`, `[Set]`, `[Filter]`,
-  `[Ledger]`, `[Capture]`, `[Session]`, `[Scan]`, `[Window]`, `[Launcher]`, `[Env]`, ending
+  `[Ledger]`, `[Capture]`, `[Session]`, `[Sim]`, `[Scan]`, `[Window]`, `[Launcher]`, `[Env]`, `[TIMING]`, ending
   `[Diag] ==== Ka0s Bank Ledger diagnostics end: N line(s) ====` with the chat line's N. A
-  `section <name> failed:` line names a section that raised. Result: pass (owner-marked 2026-10-10)
+  `section <name> failed:` line names a section that raised. Result:
 - **DIAG-15. A second report and the copy.** `/bl debug diagnostics` → a second report of the same shape
   below the first. Copy, paste into an editor → the trace and both reports, no `|c`, `|T` or `|H`
   escapes; ledger entries show an item id and a plain name, never a link. Result: pass (owner-marked 2026-10-10)
@@ -1629,7 +1632,7 @@ failure.
 
 - **SIM-1. A bank simulation, start to stop (SM-BL-18).** `/bl sim start bank` → the ledger window
   opens with the cyan strip `SIM: Personal bank. Nothing here is saved. /bl sim stop ends it.` under
-  the title bar (no red TEST MODE badge), and the step panel, *Ka0s Bank Ledger - SIM*, docks beside
+  the title bar (no red TEST MODE badge), and the step panel, *Bank Ledger - SIM*, docks beside
   the window. The run plays on its own → the five steps play in order (procedure amended for
   auto-play, BL-01, 2026-10-23; the strip's color for one strip per mode, BL-10, 2026-10-23); History gains three
   Character Bank rows (two deposits, one withdrawal) named after items from your own bags, Insights
@@ -1638,7 +1641,8 @@ failure.
   go, the window shows your real history, and the tooltip's movement count is the number you noted.
   **Fail:** a simulated row left in the real history, a changed count, or the TEST MODE badge.
   Amended 2026-12-09 (TS-4: the strip's line, its place under the title bar and the panel's title as
-  the code draws them; last pass owner-marked 2026-10-23). Result: pass (owner-marked 2026-12-10)
+  the code draws them); amended 2027-01-01 (the panel's title is the plain name now; last pass
+  owner-marked 2026-12-10). Result:
 - **SIM-2. Each refusal is one line (SM-BL-19).** Try `/bl sim start bank` in each state below → the
   quoted line, nothing opens and no strip appears. In combat (a training dummy): `A simulation cannot
   start in combat.` With `/bl test` on: `Turn test mode off before starting a simulation.` (turn it
@@ -2785,6 +2789,12 @@ dropped line as the log writes it since DC-2; its steps and what it checks are u
 Rewritten by the audit fixes of 2026-12-31 (`docs/audits/2026-12-31/`, BL-63), awaiting the owner on both
 clients: LEDG-83 (the session window's, export dialog's and copy window's titles), LEDG-86, LEDG-88 and
 LEDG-89 (the export dialog's title). All four had passed with the old titles.
+
+Corrected by the docs sync of 2027-01-01 to what the code draws, so their old results came off, awaiting
+the owner: INSTALL-5 and STATE-4 (the menu's *Sim mode*, Open settings and Open skin selector entries),
+INSTALL-8, INSTALL-9 and PROFILE-14 (the schema stamp is 9; PROFILE-14 also names the other account-wide records), PANEL-34 (no `[Migrate]` line reaches the
+console at login), SESS-1 (the session window's title), DIAG-14 (the report's `[Sim]` and `[TIMING]`
+sections) and SIM-1 (the step panel's title). PROFILE-14 had not been run; the other eight had passed.
 
 ## Release load check
 

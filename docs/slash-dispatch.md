@@ -123,11 +123,12 @@ reach it, and the entry that used to sit in `locales/enUS.lua` was deleted rathe
 
 **The minimap button runs these same verbs.** Since Launcher minor 4 (LibKa0s v1.58.0,
 `launcher-§2` as of standard v2.67.0) its left click opens the settings panel in either state, and
-its right click opens an options menu whose four checkboxes call the handlers in `NS.COMMANDS`
+its right click opens an options menu, four of whose five checkboxes call the handlers in `NS.COMMANDS`
 directly: *Enabled* → `enable` / `disable`, *Locked* → `lock` / `unlock`, *Test mode* →
-`test`, *Show window* → `toggle` (`core/LauncherSetup.lua`'s `verb`). The menu does not go through
+`test`, *Show window* → `toggle` (`core/LauncherSetup.lua`'s `verb`). The fifth, *Sim mode*, calls
+`NS.ToggleSim`. The menu does not go through
 `Sl:OnSlash`, so it does not meet this gate: while the addon is disabled the **library** grays
-Locked, Test mode and Show window instead, and a grayed entry calls nothing. *Enabled* stays live,
+Locked, Test mode, Sim mode and Show window instead, and a grayed entry calls nothing. *Enabled* stays live,
 the way `enable` does here. Until v1.58.0 the left click was rung (a)'s ledger toggle and printed
 this refusal line while disabled; that refusal and the `disabledLine` field that fed it are retired.
 
