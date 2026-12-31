@@ -308,16 +308,13 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
     library's sentence, then *Here it opens the ledger window on a sample ledger, and your real
     ledger is untouched. Combat ends it. The same as /bl test. To place the session window, use
     /bl session.*
-  - **Capture** → as PANEL-6. Hover *Minimum quality* → *Only record items at or above this quality.
-    Needs Record items. Gold is not affected. Items on General > Filters > Whitelist are always
-    recorded.*
+  - **Capture** → as PANEL-6. Its hover texts were reworded on 2026-12-31 and are PANEL-43's to check.
   - **Filters** → as PANEL-9. The Blacklist blurb reads *Never recorded. Applies to future movements
     only; rows already recorded stay. An item can be on one list only; adding it here takes it off the
     other.*; the Whitelist blurb opens *Always recorded, even below your Minimum quality (General >
     Capture).* and ends with the same two sentences. Click **Clear all…** → the confirm opens (cancel it).
-  - **Interface** → as PANEL-7. Hover *Show session window* → *Opens the Current Banking Session
-    window at a bank, listing what you move. Turning this off never stops capture, only the window.*
-    Hover *Simulation step delay (seconds)* → it opens *Paces /bl sim:*, and the slider still reads
+  - **Interface** → as PANEL-7. The hover text of *Show session window* was reworded on 2026-12-31 and is
+    PANEL-44's to check. Hover *Simulation step delay (seconds)* → it opens *Paces /bl sim:*, and the slider still reads
     `1.0 s`.
   - **History** → as PANEL-8. Hover *Keep history for* → it opens *Account-wide: shared by every
     profile.*
