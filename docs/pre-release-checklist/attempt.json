@@ -431,7 +431,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "README:insights-hours-and-weekdays",
@@ -447,7 +447,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:modules/InsightsWidgets.lua:chart-dates",
@@ -475,6 +475,38 @@
       "before": "Nothing. The start waits in the shared queue, and if the player presses Apply to all on the other picker it never shows; only the setting write that marks it seen is logged.",
       "after": "\"[UI] skin picker held: another addon's picker is open\", once, when the start is queued.",
       "recommendation": "Leave it for a later release. It needs two Ka0s addons on a first run, and the picker's own line follows when it shows.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:date-and-time-format",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Mention the new Date format and Time format settings in the README's section on the History tab?",
+      "evidence": "settings/Schema.lua:173",
+      "before": "The README never names the two settings, which are new since 2.2.0. A player reading it does not learn that dates can be day first or month first, or that the clock can be 12-hour.",
+      "after": "One sentence at the end of the History tab's first paragraph: \"Dates read 11-Jul-2026 and times are 24-hour until you pick another **Date format** or **Time format** on the settings' Interface tab.\"",
+      "recommendation": "Yes. Both settings are new in this release, and the section stays well under its 300-word cap.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:row-height",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Mention the new Row height (px) setting in the README's section on the History tab?",
+      "evidence": "settings/Schema.lua:163",
+      "before": "The README never names Row height (px), which is new since 2.2.0.",
+      "after": "One sentence at the end of the History tab's first paragraph: \"**Row height (px)** on the settings' Interface tab makes the lines shorter, so more fit on screen, or taller; the session window follows it too.\"",
+      "recommendation": "Yes. The setting is new in this release, and the section stays well under its 300-word cap.",
       "changes_files": true,
       "blocks_release": false,
       "answer": null,

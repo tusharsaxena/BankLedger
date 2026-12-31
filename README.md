@@ -76,8 +76,9 @@ simulation in that mode's color (amber for test mode and the preview, cyan for a
 
 Windows fade in when they open and out when they close. The settings' Window tab turns that off
 (**Fade windows and displays**) or sets how long each way takes (**Fade-in duration (s)** and
-**Fade-out duration (s)**, 0.2 seconds by default; 0 means no fade). Master controls also holds
-**General visibility** (Always, Only in combat, Only out of combat or Never), **Master scale**,
+**Fade-out duration (s)**, 0.2 seconds by default; 0 means no fade). **Tool window scale** on the
+same tab sets the size of the export, simulator, skin picker and debug windows. Master controls also
+holds **General visibility** (Always, Only in combat, Only out of combat or Never), **Master scale**,
 **Master opacity** and the **Minimap button** box.
 
 ### The History tab
@@ -95,9 +96,9 @@ gets recorded from now on; what's already in the book stays.
 ### Insights and export
 
 The Insights tab turns whatever you've filtered into headline figures and charts, so both tabs
-describe the same rows. **Export** gives you either tab as CSV or TSV (Insights also as Markdown or
-plain text), all of it or just the current view, in a box you copy with Ctrl+C; History rows carry a
-Wowhead link to the item.
+describe the same rows. Some of those charts show the hours and weekdays you use the bank most.
+**Export** gives you either tab as CSV or TSV (Insights also as Markdown or plain text), all of it or
+just the current view, in a box you copy with Ctrl+C; History rows carry a Wowhead link to the item.
 
 ### History retention and profiles
 
