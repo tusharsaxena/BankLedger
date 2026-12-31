@@ -27,7 +27,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 | INS-1 – 26 | Insights | Cards, charts, companions, the heatmap, Top Of The List, the GOLD block, live updates, every tip beside the window, the cards in the figure-box look |
 | FILT-1 – 15 | Filter lists | Blacklist and whitelist, the add box and its dropdown, the two-column grid |
 | SESS-1 – 25 | Session window | The Current Banking Session window at every store, its resize grip, the simulation strip, raising it over the ledger window, the strip docked under the title bar, its settings mark, where its tooltips open, the preview's sample strip, the preview overflowing the window, the preview's sample "you", the window folded to its title bar, the folded window opened by the preview or a simulation, the window fading in and out, the folded mode word as the fold's own |
-| DIAG-1 – 37 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab, the names in a held change's lines |
+| DIAG-1 – 39 | Debug and diagnostics | The console, its chrome, the addon's dumps, the diagnostics report, resizing the console and its copy windows, debug coverage, the Diagnostics link, diagnostics turning logging on, the library's own lines (slash refusals, Lifecycle edges), the identity header, a report's one chat pointer, the console folded to its title bar, the library's windows following the Window tab, the names in a held change's lines, the excluded stores and list changes by name with the view in the report, the skin picker's lines |
 | SIM-1 – 20 | Simulator | `/bl sim`: the four scenarios, the start refusals, what stops it, the step panel, purge and test mode refused during it, the 12.1.5 warband event check, the step delay, auto-play, no stall on a refused item, the idle panel's real item names, the Master controls Sim mode box, the box following the step panel, every start showing the step panel, the panel pinned for the whole session, the sample "you", the windows fading in and out |
 | SKIN-1 – 49 | Skins | Ka0s Default and what changed on it, the Skin tab, each skin live on every window, the close control, the row bands, game colors, the tool windows, the settings pages, fonts and the font and texture overrides, EllesmereUI on and off, the copy, profiles, combat, tooltips, the first-run skin picker, the Font outline, From skin flags, width parity, characters every face draws, the overrides reset on a skin change, the skin paints the media rows, the sort arrow, a stored pick of the deleted Friz, a picker list closing on a click outside it, Ka0s Default's gold title band, no line under any window's title, the library's HUD icon edge leaving the windows alone, round 5's darker band and the skin list closing on an outside press, each header on its band, the round 6 picker loading, the picker's test-mode preview, the Minimum quality labels on a skinned page |
 | DEGRADED-1 – 18 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore, the fallback resize grip, the TEST MODE badge as the only marker, the fallback grip over the rows, today's look without the skin engine, a report streamed to chat, the fallback grip following Lock frame |
@@ -1591,6 +1591,17 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   its `[Move]` line, then close the window → one `[Store] GUILD_BANK closed` line and one `[Session]
   ended, 1 movements` line. `/bl debug off`. **Fail:** a held line with no name, a `disarmed (window
   gone)` line beside the close, a second `ended` line, or a Lua error. Added 2026-12-31. Result:
+- **DIAG-38. Settings, lists and the view are named (DC-4, DC-5, DC-6).** Client: both. With logging on,
+  on the Capture tab untick Guild Bank under Banks to record and tick it again → `[Set] settings.excludedStores =
+  {GUILD_BANK}` and then `(none)`. Add an item id to the Blacklist, then to the Whitelist, then remove it →
+  three `[Filters]` lines naming the id: `added to blacklist`, `moved to whitelist`, `removed from
+  whitelist`. Open the ledger window, pick one Store, `/bl diagnostics` → a `[Window] view:` line naming the
+  tab, your character and that store, and a `saved views:` line. **Fail:** `table: 0x`, a line with sizes
+  alone, a filter missing from the view line, or a Lua error. Added 2026-12-31. Result:
+- **DIAG-39. The skin picker is in the log (DC-7).** Client: both. With logging on and the ledger window
+  closed, `/bl skin` → `[UI] skin picker shown` above the `[Table] test mode on` line it causes; close the
+  picker → `[UI] skin picker closed`. **Fail:** the test-mode line with no picker line above it, a line
+  written twice, or a Lua error. Added 2026-12-31. Result:
 
 ## SIM
 
@@ -2746,7 +2757,8 @@ the grayed quality row), PANEL-44 (Interface's hover texts and the percent read-
 (History's hover text). PANEL-7 was rewritten by the same review.
 
 Added by the debug coverage review of 2026-12-30 (`docs/debug-coverage/2026-12-30/`, built 2026-12-31),
-awaiting the owner on both clients: DIAG-37 (a held change's names, one line for a guild bank close).
+awaiting the owner on both clients: DIAG-37 (a held change's names, one line for a guild bank close), DIAG-38
+(the excluded stores, the lists and the view by name) and DIAG-39 (the skin picker's lines).
 
 ## Release load check
 

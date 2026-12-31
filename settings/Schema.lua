@@ -754,6 +754,7 @@ end
 --     write, a panel widget and a reset all repaint by one route. It runs after the row's onChange,
 --     for session-only rows too. P:Refresh skips every page that is not on screen, and re-syncing a
 --     widget's value does not fire its OnValueChanged, so it cannot loop back through the seam.
+--   * format -- how the [Set] line writes the one set-valued row; run only while logging is on.
 --   * debug / debugEnabled -- the [Set] line goes to NS.Debug, read at call time, and only while the
 --     session logging flag is on, so nothing is formatted with logging off.
 --   * resetExempt -- launcher-§3's Minimap button row and D6's retention row. The library honors it
@@ -951,6 +952,21 @@ if not SchemaLib then
   SchemaLib = stub
 end
 
+--- A value the libraries have no words for, or nil for "not mine" (the caller falls through to its
+--- own renderer). `settings.excludedStores` is a SET of muted stores: the Schema library would log it
+--- as a table address, and lib.FormatValue ends at Core's SafeToString, which probes table.concat,
+--- refuses a table and answers "<secret>". The one renderer for `/bl get`, the `[Set]` line and the
+--- diagnostics report, so the three always read the same.
+function S.FormatValue(row, v)
+  if not (row and row.type == "table") then return nil end
+  if type(v) ~= "table" then return tostring(v) end
+  local keys = {}
+  for k, on in pairs(v) do if on then keys[#keys + 1] = tostring(k) end end
+  table.sort(keys)
+  if #keys == 0 then return "(none)" end
+  return "{" .. table.concat(keys, ", ") .. "}"
+end
+
 -- Published for introspection only: tests/test_surface_parity.lua holds the stub to the live major.
 NS.__schemaLib = SchemaLib
 
@@ -960,6 +976,7 @@ local inst = SchemaLib:New({
   announce     = function() if NS.Panel and NS.Panel.Refresh then NS.Panel:Refresh() end end,
   debug        = function(tag, fmt, ...) if NS.Debug then NS.Debug(tag, fmt, ...) end end,
   debugEnabled = function() return NS.State ~= nil and NS.State.debug == true end,
+  format       = S.FormatValue,
   print        = function(line) print(line) end,
   resetExempt  = S.RESET_EXEMPT,
   writeThrough = S.WRITE_THROUGH,

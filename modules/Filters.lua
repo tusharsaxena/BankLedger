@@ -69,11 +69,15 @@ end
 -- Propagate a list change: re-cache the Ledger's list upvalues by a direct cross-module call (not a
 -- bus message — the lists aren't schema settings, and the Ledger is the only capture-side consumer),
 -- then broadcast LedgerChanged through Database's sole emitter so the views refresh.
-function F:_notify()
+--
+-- `change` is what happened, for the trace: a format string and its arguments, joined to the two
+-- sizes only while logging is on. One line per change, naming the id or the list.
+function F:_notify(change, ...)
   if NS.Ledger and NS.Ledger.RefreshUpvalues then NS.Ledger:RefreshUpvalues() end
   if NS.Database and NS.Database.FireLedgerChanged then NS.Database:FireLedgerChanged() end
   if NS.State and NS.State.debug and NS.Debug then
-    NS.Debug("Filters", "blacklist=%s whitelist=%s",
+    local a, b = ...
+    NS.Debug("Filters", "%s (blacklist=%s whitelist=%s)", (change or "changed"):format(a, b),
       self:Count(self:Blacklist()), self:Count(self:Whitelist()))
   end
 end
@@ -86,11 +90,12 @@ function F:_move(listKey, id)
   local siblingKey = (listKey == "blacklist") and "whitelist" or "blacklist"
   local target, sibling = currentSet(listKey), currentSet(siblingKey)
   if target[id] and not sibling[id] then return false end
+  local moved = sibling[id]
   local t = setCopy(target); t[id] = true; NS.db.profile[listKey] = t
-  if sibling[id] then
+  if moved then
     local s = setCopy(sibling); s[id] = nil; NS.db.profile[siblingKey] = s
   end
-  self:_notify()
+  self:_notify(moved and "%s moved to %s" or "%s added to %s", id, listKey)
   return true
 end
 
@@ -101,7 +106,7 @@ function F:_remove(listKey, id)
   local target = currentSet(listKey)
   if not target[id] then return false end
   local t = setCopy(target); t[id] = nil; NS.db.profile[listKey] = t
-  self:_notify()
+  self:_notify("%s removed from %s", id, listKey)
   return true
 end
 
@@ -118,7 +123,7 @@ function F:ClearList(listKey)
   local removed = self:Count(currentSet(listKey))
   if removed == 0 then return 0 end
   NS.db.profile[listKey] = {}
-  self:_notify()
+  self:_notify("%s cleared, %s removed", listKey, removed)
   return removed
 end
 

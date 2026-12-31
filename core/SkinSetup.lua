@@ -433,6 +433,23 @@ end
 local PICKER_PATH = "settings.appearance.pickerSeen"
 local pickerTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while a start is held
 local quietClose = false -- true while NS.HideSkinPicker takes the picker down
+local pickerUp = false   -- true from the trace of a showing to the trace of its close
+
+--- The picker's three trace lines (debug-logging-§8): held for combat, shown, closed. It turns test
+--- mode on by itself, so without them the log shows sample rows nobody asked for. `/bl skin` refused
+--- in combat is the library's `[Cfg]` line.
+local function tracePicker(what)
+  if NS.State.debug and NS.Debug then NS.Debug("UI", "skin picker %s", what) end
+end
+
+--- A showing began. Every route ends in the library's own show (the login start, the notice's retry,
+--- `/bl skin`, the queue behind another addon's picker), and the first thing that asks of the host is
+--- the preview's `isActive`, before it enters test mode; that is where NS.SkinPickerSpec calls this.
+local function pickerShown()
+  if pickerUp then return end
+  pickerUp = true
+  tracePicker("shown")
+end
 
 local previewOpened = false -- true while the ledger window is up because the preview's enter opened it
 
@@ -480,6 +497,10 @@ end
 --- closed. Then, on the player's close, the picker seen and nothing else (the library's put-back
 --- wears the stored choice already).
 local function pickerClosed()
+  if pickerUp then
+    pickerUp = false
+    tracePicker("closed")
+  end
   if previewOpened then
     previewOpened = false
     if NS.Browser and NS.Browser.Hide then NS.Browser:Hide() end
@@ -491,6 +512,9 @@ local function pickerClosed()
 end
 
 function NS.SkinPickerSpec()
+  -- One spec, one showing at most: after its close the library may still ask isActive (a preview
+  -- restore parked through combat), and that is not a new showing.
+  local over = false
   return {
     owner = addonName, get = NS.SkinChoice, set = NS.WriteSkinChoice,
     -- The gear's default: O.OpenOptionsPanel("general") opens that page's own subcategory, then
@@ -501,9 +525,16 @@ function NS.SkinPickerSpec()
     page = "general", tab = "Appearance",
     preview = {
       mode = "test", enter = previewEnter, exit = previewExit,
-      isActive = previewActive, isShown = previewShown,
+      isActive = function()
+        if not over then pickerShown() end
+        return previewActive()
+      end,
+      isShown = previewShown,
     },
-    onClose = pickerClosed,
+    onClose = function()
+      over = true
+      pickerClosed()
+    end,
   }
 end
 
@@ -545,6 +576,7 @@ function NS.MaybeShowSkinPicker()
     if pickerTarget then return nil end
     pickerTarget = NS.NewBusTarget and NS.NewBusTarget()
     if not pickerTarget then return nil end
+    if not NS.SkinNoticePending() then tracePicker("held: in combat") end
     NS.RegisterEventSafely(pickerTarget, "PLAYER_REGEN_ENABLED", function()
       dropPickerDeferral()
       NS.MaybeShowSkinPicker()
@@ -569,6 +601,11 @@ local notice = nil   -- the O.SkinNoticeArm handle, built on the first ask
 
 function NS.CancelSkinNotice()
     if notice then notice.Cancel() end
+end
+
+--- Is the notice waiting out combat? Its own held line is then in the log already.
+function NS.SkinNoticePending()
+    return notice ~= nil and notice.Pending()
 end
 
 local function noticeGlobal()
@@ -602,7 +639,10 @@ function NS.MaybeShowSkinNotice()
     notice = notice or O.SkinNoticeArm(function() return NS.SkinPickerSpec() end, noticeStore, {
         isStoodDown = isStoodDown, schedule = scheduleRetry, cancel = cancelRetry,
     })
-    return notice.Ask()
+    local waiting = notice.Pending() or pickerTarget ~= nil
+    local frame, why = notice.Ask()
+    if why == "combat" and not waiting then tracePicker("held: in combat") end
+    return frame, why
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker

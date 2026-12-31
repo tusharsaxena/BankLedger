@@ -1618,7 +1618,7 @@ Total.
 - lintconfig: every files[...] ignore is narrowed to a file or a name
 - lintconfig: no source file carries a bare inline luacheck ignore
 
-### test_diagnostics.lua (29)
+### test_diagnostics.lua (30)
 
 - diagnostics: the descriptor names the full brand in both markers
 - diagnostics: every DX-BL section runs, in order, without a failure line
@@ -1636,6 +1636,7 @@ Total.
 - diagnostics: the capture section summarizes an open frame's snapshot
 - diagnostics: a stood-down addon says so instead of reporting an empty engine
 - diagnostics: the session section reports the live banking session
+- diagnostics: the windows section says what the ledger window is showing
 - diagnostics: Ledger:Diagnose is folded in as the scan section
 - diagnostics: a closed guild-bank frame labels the tab counts as not fact
 - diagnostics: the report never queries the guild bank and never clears the console
@@ -1721,7 +1722,7 @@ Total.
 - Migrate v9: every other stored window stays, Always included
 - Migrate v9: a 30 chosen after the step stays, and a second step over a 90 moves nothing
 
-### test_debug_coverage.lua (26)
+### test_debug_coverage.lua (29)
 
 - debug: a stand-up writes the event record's one [State] line, and a stand-down none
 - debug: a stand-down inside the login prune window says the prune was postponed
@@ -1744,6 +1745,9 @@ Total.
 - debug: a long held change is cut at ten names
 - debug: a guild bank close writes one [Store] line and one [Session] line
 - debug: a guild bank window that vanished without a close still says it disarmed
+- debug: the [Set] line of the excluded stores names them
+- debug: with logging off a store write renders no value
+- debug: each filter-list change names the item or the list, once
 - debug: reconcile passes that change nothing write nothing after the first
 - debug: a pass that records a movement still writes its [Diff] and [Move] lines
 - debug: a pass that skips several movements writes one [Skip] line naming each
@@ -2108,7 +2112,7 @@ Total.
 - tooltips: the source guard reads the whole repo, XML includes and Bindings.xml too
 - tooltips: the addon's own code anchors no tooltip at the cursor or a corner, and reads no cursor
 
-### test_skin_picker.lua (15)
+### test_skin_picker.lua (18)
 
 - Skin picker: pickerSeen defaults to false, a skip-render row on the Skin tab
 - Skin picker: the spec names this owner, its seams, the Skin tab and the eye
@@ -2118,6 +2122,9 @@ Total.
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
 - Skin picker: a new profile and a reset profile show it again
+- Skin picker: the log says held, shown and closed, each once
+- Skin picker: this addon's own hide and /bl skin are in the log too
+- Skin picker: the one-time notice held for combat says so once
 - Skin picker: the player's close marks it seen; this addon's own hide does not
 - Skin picker: a profile that has seen it takes a shown picker down, unmarked
 - Skin picker: the title is Choose a skin and this addon is named on its own line
@@ -2435,11 +2442,11 @@ Total.
 | test_register.lua | 1 |
 | test_docs.lua | 4 |
 | test_lintconfig.lua | 4 |
-| test_diagnostics.lua | 29 |
+| test_diagnostics.lua | 30 |
 | test_report_verbs.lua | 6 |
 | test_profiles.lua | 32 |
 | test_profiles_migrations.lua | 24 |
-| test_debug_coverage.lua | 26 |
+| test_debug_coverage.lua | 29 |
 | test_debug_library.lua | 10 |
 | test_sim_seam.lua | 12 |
 | test_sim_world.lua | 19 |
@@ -2459,7 +2466,7 @@ Total.
 | test_grip_lock.lua | 8 |
 | test_fade.lua | 16 |
 | test_tooltip_place.lua | 18 |
-| test_skin_picker.lua | 15 |
+| test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 17 |
 | test_skin_tools.lua | 10 |
 | test_skin_outline.lua | 12 |
@@ -2476,4 +2483,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2075** |
+| **Total** | **2082** |

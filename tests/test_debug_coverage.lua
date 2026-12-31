@@ -571,6 +571,66 @@ test("debug: a guild bank window that vanished without a close still says it dis
   if not ok then error(err, 0) end
 end)
 
+-- ── Settings and lists (DC-4, DC-5) ────────────────────────────────────────────
+
+test("debug: the [Set] line of the excluded stores names them", function()
+  -- red under: settings/Schema.lua handing the Schema library no `format`. The value is a set, and
+  -- its tostring is a table address.
+  local PATH = "settings.excludedStores"
+  local saved = S:Get(PATH)
+  local lines = debugLines(function()
+    S:Set(PATH, { GUILD_BANK = true, BANK = true })
+    S:Set(PATH, {})
+  end)
+  S:Set(PATH, saved)
+  local set = tagged(lines, "Set")
+  assertEqual(#set, 2, table.concat(lines, " | "))
+  assertTrue(set[1]:find("[Set] settings.excludedStores = {BANK, GUILD_BANK}", 1, true) ~= nil, set[1])
+  assertTrue(set[2]:find("[Set] settings.excludedStores = (none)", 1, true) ~= nil, set[2])
+end)
+
+test("debug: with logging off a store write renders no value", function()
+  -- red under: rendering the set before the library's own debug check.
+  local savedDebug, saved = NS.State.debug, S:Get("settings.excludedStores")
+  NS.State.debug = false
+  local built = stringsBuiltIn("settings/Schema", function()
+    S:Set("settings.excludedStores", { BANK = true })
+  end)
+  S:Set("settings.excludedStores", saved)
+  NS.State.debug = savedDebug
+  assertEqual(built, 0, "strings built with logging off")
+end)
+
+test("debug: each filter-list change names the item or the list, once", function()
+  -- red under: F:_notify writing the two sizes alone. The report shows the lists as they are now;
+  -- only the trace can say when an item went on one.
+  local F = NS.Filters
+  local function play()
+    F:AddBlacklist(171277)
+    F:AddWhitelist(171277)
+    F:RemoveWhitelist(171277)
+    F:AddBlacklist(171278)
+    F:ClearList("blacklist")
+  end
+  local got = tagged(debugLines(play), "Filters")
+  local want = {
+    "171277 added to blacklist (blacklist=1 whitelist=0)",
+    "171277 moved to whitelist (blacklist=0 whitelist=1)",
+    "171277 removed from whitelist (blacklist=0 whitelist=0)",
+    "171278 added to blacklist (blacklist=1 whitelist=0)",
+    "blacklist cleared, 1 removed (blacklist=0 whitelist=0)",
+  }
+  assertEqual(#got, #want, table.concat(got, " | "))
+  for i, text in ipairs(want) do
+    assertTrue(got[i]:find("[Filters] " .. text, 1, true) ~= nil, got[i])
+  end
+  local savedDebug = NS.State.debug
+  NS.State.debug = false
+  local built = stringsBuiltIn("modules/Filters", play)
+  NS.State.debug = savedDebug
+  assertEqual(built, 0, "strings built with logging off")
+end)
+
 -- ── Quiet steady state: the reconcile pass ─────────────────────────────────────
 
 test("debug: reconcile passes that change nothing write nothing after the first", function()

@@ -249,6 +249,87 @@ test("Skin picker: a new profile and a reset profile show it again", clean(funct
   if db.DeleteProfile then quietly(function() pcall(db.DeleteProfile, db, "PickerProbe", true) end) end
 end))
 
+-- ── what the log says (debug-logging-§8, DC-7) ───────────────────────────────────────────────
+
+--- The `skin picker` lines `fn` writes with logging on, in order, without their time stamps.
+local function pickerLines(fn)
+  local saved = NS.State.debug
+  NS.State.debug = true
+  NS.DebugLog:Clear()
+  local ok, err = pcall(quietly, fn)
+  local out, all = {}, {}
+  for _, line in ipairs(NS.DebugLog.buffer) do
+    all[#all + 1] = line
+    local text = line:match("%[UI%] skin picker .*")
+    if text then out[#out + 1] = text end
+  end
+  NS.DebugLog:Clear()
+  NS.State.debug = saved
+  if not ok then error(err, 0) end
+  return out, all
+end
+
+test("Skin picker: the log says held, shown and closed, each once", clean(function()
+  -- red under: the picker writing nothing. It turns test mode on by itself, so the log read
+  -- "test mode on: 275 sample rows" with no cause, and a start held for combat left no line.
+  local real = mocks.InCombatLockdown
+  NS.Browser:Hide()
+  local ok, err = pcall(function()
+    local got, all = pickerLines(function()
+      mocks.InCombatLockdown = function() return true end
+      NS.MaybeShowSkinPicker()
+      NS.MaybeShowSkinPicker()   -- still held: no second line
+      mocks.InCombatLockdown = function() return false end
+      mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+      NS.MaybeShowSkinPicker()   -- already up: no second line
+      O.HideSkinPicker()
+      NS.MaybeShowSkinPicker()   -- seen now: nothing
+    end)
+    assertEqual(table.concat(got, " | "),
+      "[UI] skin picker held: in combat | [UI] skin picker shown | [UI] skin picker closed")
+    local shownAt, testAt
+    for i, line in ipairs(all) do
+      if line:find("skin picker shown", 1, true) then shownAt = i end
+      if line:find("test mode on: ", 1, true) then testAt = testAt or i end
+    end
+    assertTrue(testAt ~= nil and shownAt < testAt, "the cause sits above the test mode it starts: "
+      .. table.concat(all, " | "))
+  end)
+  mocks.InCombatLockdown = real
+  if not ok then error(err, 0) end
+end))
+
+test("Skin picker: this addon's own hide and /bl skin are in the log too", clean(function()
+  -- red under: tracing the first-run start alone. The verb shows the same window, and the
+  -- stand-down takes it down.
+  local got = pickerLines(function()
+    NS.RunSkinVerb()
+    NS.HideSkinPicker()
+    NS.HideSkinPicker()   -- nothing up: nothing said
+  end)
+  assertEqual(table.concat(got, " | "), "[UI] skin picker shown | [UI] skin picker closed")
+end))
+
+test("Skin picker: the one-time notice held for combat says so once", clean(function()
+  -- red under: tracing the profile's own start alone. On a profile that has seen the picker the
+  -- notice is the only thing waiting, and it asks again every five seconds.
+  local real, savedNotice = mocks.InCombatLockdown, NS.db.global.skinNotice
+  local OL = mocks.LibStub("LibKa0s-Options-1.0")
+  local claimed = OL.__noticeClaimed
+  NS.Schema:Set(PATH, true)
+  NS.db.global.skinNotice, OL.__noticeClaimed = nil, nil
+  mocks.InCombatLockdown = function() return true end
+  local ok, err = pcall(function()
+    local got = pickerLines(function()
+      for _ = 1, 3 do NS.MaybeShowSkinPicker() end
+    end)
+    assertEqual(table.concat(got, " | "), "[UI] skin picker held: in combat")
+  end)
+  NS.CancelSkinNotice()
+  mocks.InCombatLockdown, NS.db.global.skinNotice, OL.__noticeClaimed = real, savedNotice, claimed
+  if not ok then error(err, 0) end
+end))
+
 -- ── the real window ──────────────────────────────────────────────────────────────────────────
 
 test("Skin picker: the player's close marks it seen; this addon's own hide does not", clean(function()
