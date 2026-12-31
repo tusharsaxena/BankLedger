@@ -75,6 +75,13 @@ context is made in `I:Attach` and its pools are released in `I:Layout` with the 
 empty-slice return. Without the library, or with no movement in the slice, the section is left out,
 heading and all. The CSV export does not carry it.
 
+**Days and hours follow the player's two forms** (`settings.dateFormat`, `settings.timeFormat`). A day
+under a bar is `Util.ShortDay` (7/11, 11/7 or 07-11), a day in a hover text or on the *busiest day*
+card is `Util.DayText`, and an hour, the heatmap's included, is `Util.HourText` (18 on an axis and
+18:00 in a hover text, or 6 PM for both). `NS.Util.RefreshFormats` refreshes an open pane on a change.
+`Stats` keeps its ISO day keys and hour numbers, and the exports write those, so no setting moves them
+([settings-panel.md](settings-panel.md)).
+
 Last comes "TOP OF THE LIST", reorganized into a three-column grid grouped under **ITEMS**
 (Top Items By Movements, Top Items By Quantity), **CATEGORIES** (Top Type · Sub-type), **WHERE**
 (Top Banking Spots) and **BY STORE** (one panel per store with movements). Each metric renders as one

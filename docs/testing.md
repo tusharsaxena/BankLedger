@@ -329,7 +329,9 @@ tests/
                            --   reason; read by _kit/test_prose.lua. Not a suite
   test_<module>.lua        -- one suite per module
   test_table_settings.lua  -- the table settings of docs/settings/2026-12-30/: the default, the
-                           --   bounds, the live redraw, and every route that refreshes the cache
+                           --   bounds, the live redraw, and every route that refreshes the cache;
+                           --   plus the Insights charts' days and hours in the two forms, and the
+                           --   exports that never move (docs/settings/2026-12-31/)
   test_autocomplete.lua    -- the search box's suggestion list (P9): the B:MakeAutocomplete seam
                            --   (copied opts, nil without the library), the list hung under the
                            --   box at its width, B.SuggestNames (distinct names, prefix first,
