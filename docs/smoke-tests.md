@@ -1647,8 +1647,8 @@ failure.
   `Sample Company` (amended for AD-87-BL, 2026-11-18, was `Simulated Guild`). **Fail:** a row from
   the first step, or a guild row with no guild name. Result: owner reported pass (2026-12-25)
 - **SIM-5. A one-sided visit records nothing (SM-BL-22).** `/bl debug on`, `/bl sim start onesided`,
-  run it all → no row in History or the session window, and the console has a `[Store]` line ending
-  `closed, held change dropped` when the simulated bank closes. `/bl sim stop`, `/bl debug off`.
+  run it all → no row in History or the session window, and the console has a `[Store]` line saying
+  `closed, held change dropped:` and what was dropped when the simulated bank closes. `/bl sim stop`, `/bl debug off`.
   **Fail:** any row, or no dropped-change line. Result: pass (owner-marked 2026-10-23)
 - **SIM-6. What stops it (SM-BL-23).** Start a simulation and open your real bank → it stops at
   once with `Simulation stopped: a real bank window opened or closed.`, and a real deposit at that
@@ -2759,6 +2759,9 @@ the grayed quality row), PANEL-44 (Interface's hover texts and the percent read-
 Added by the debug coverage review of 2026-12-30 (`docs/debug-coverage/2026-12-30/`, built 2026-12-31),
 awaiting the owner on both clients: DIAG-37 (a held change's names, one line for a guild bank close), DIAG-38
 (the excluded stores, the lists and the view by name) and DIAG-39 (the skin picker's lines).
+
+The test and sim re-look of 2026-12-31 (`docs/test-sim/2026-12-31/`, TS-1) adds no check. SIM-5 now quotes the
+dropped line as the log writes it since DC-2; its steps and what it checks are unchanged, so its pass stays.
 
 ## Release load check
 

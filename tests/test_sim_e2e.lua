@@ -21,7 +21,7 @@ local Host = NS.SimHost
 local GOLD = 10000
 
 -- The pool tests/sim_support.lua's real backpack gives, sorted by id: A, C, D (the bonus link), E.
-local A, CC, D = 2589, 4306, 19019
+local A, CC, D, E = 2589, 4306, 19019, 171276
 local LINK = {
   [A] = "|Hitem:2589::::::::::|h[Linen Cloth]|h",
   [CC] = "|Hitem:4306::::::::::|h[Silk Cloth]|h",
@@ -116,12 +116,15 @@ local function play(name, restart)
   return out
 end
 
-local function hasLine(lines, text)
+local function countLines(lines, text)
+  local n = 0
   for _, line in ipairs(lines) do
-    if tostring(line):find(text, 1, true) then return true end
+    if tostring(line):find(text, 1, true) then n = n + 1 end
   end
-  return false
+  return n
 end
+
+local function hasLine(lines, text) return countLines(lines, text) > 0 end
 
 -- Asserts each row against { store, direction, kind, quantity, itemID?, char, classFile, guild? }.
 local function assertRows(rows, want, what)
@@ -228,6 +231,12 @@ test("Sim e2e: guild records 3 GUILD_BANK rows stamped with the guild", function
   }, "guild")
   assertEqual(#r.window, 3, "the session window did not receive the rows")
   assertEqual(r.recorded[1], 0, "guild data while away recorded a row")
+  -- The simulated window goes the way the real one does, so its close is one line per tag too.
+  -- red under: an EndSession or a disarm that writes its line on a close.
+  assertEqual(countLines(r.lines, "[Store] GUILD_BANK closed"), 1, "the close's line")
+  assertEqual(countLines(r.lines, "[Session] ended, 3 movements"), 1, "the session's end")
+  assertEqual(countLines(r.lines, "[Session] ended"), 1, "a second end")
+  assertEqual(countLines(r.lines, "disarmed (window gone)"), 0, "a disarm beside the close")
   assertClean(r, before, count, "guild")
 end)
 
@@ -269,9 +278,17 @@ test("Sim e2e: onesided records 0 rows and the close drops the held change", fun
   local r = play("onesided")
   assertEqual(#r.rows, 0, "the onesided scenario recorded a row")
   assertEqual(#r.window, 0, "the session window took a row")
-  assertTrue(hasLine(r.lines, "[Diff] one-sided change never settled; baseline re-anchored"),
-    table.concat(r.lines, " | "))
-  assertTrue(hasLine(r.lines, "[Store] BANK_FRAME closed, held change dropped"), table.concat(r.lines, " | "))
+  -- Each line names what it is about (debug-logging-§8): the loot, then what the close threw away,
+  -- which is the warband deposit on Retail and the repair on WoW Forever.
+  -- red under: a line that says only that something was held.
+  local dropped = NS.Constants.FEATURE.warbandBank and (A .. " bags -5") or "gold -250000 (no gold store here)"
+  for _, want in ipairs({
+    ("[Diff] one-sided change held up to 6s: %d bags +2"):format(E),
+    ("[Diff] one-sided change never settled; baseline re-anchored: %d bags +2"):format(E),
+    "[Store] BANK_FRAME closed, held change dropped: " .. dropped,
+  }) do
+    assertEqual(countLines(r.lines, want), 1, want .. " not in " .. table.concat(r.lines, " | "))
+  end
   assertClean(r, before, count, "onesided")
 end)
 
