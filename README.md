@@ -87,7 +87,9 @@ The bar above the table has a search box for item names and dropdowns for date, 
 quality, type, sub-type and character. The Group dropdown folds rows into blocks you can collapse,
 and a click on a column header sorts by it. History and Insights keep their own filters: **Save**
 makes the current view the one that tab opens on, **Clear** brings the tab back to it, and **Reset**
-sends the tab back to stock.
+sends the tab back to stock. Dates read 11-Jul-2026 and times are 24-hour until you pick
+another **Date format** or **Time format** on the settings' Interface tab. **Row height (px)** on the
+same tab makes the lines shorter, so more fit on screen, or taller; the session window follows it too.
 
 Hover a row for the item's tooltip, or shift-click it to link the item in chat. Right-click for a
 menu to link it, delete that line, or blacklist or whitelist the item. The two lists only decide what
