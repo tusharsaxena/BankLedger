@@ -448,6 +448,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "SETTINGS:gap:modules/InsightsWidgets.lua:chart-dates",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Should the Insights charts follow the new Date format and Time format settings too?",
+      "evidence": "modules/InsightsWidgets.lua:225",
+      "before": "The charts always write days as 7/11 (month first) or 2026-07-11 and hours as 18:00, whatever the two settings say.",
+      "after": "The day and hour labels, their hover texts and the Busiest day card follow the two settings. On the defaults the axis and hours stay as they are, and the hover texts and the card read 11-Jul-2026.",
+      "recommendation": "Yes. A day-first player otherwise reads 7/11 as 7 November on the charts.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
