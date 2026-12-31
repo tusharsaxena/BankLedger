@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 43 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height, the date and time forms |
+| PANEL-1 – 44 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height, the date and time forms |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -282,7 +282,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 - **PANEL-28. What Yes resets.** Save a view on History AND a different one on Insights, blacklist
   and whitelist an item, change a few settings (row tints included), tick Test mode, open the
   console, hide the minimap button, move both windows. Reset all settings ▸ Yes → every setting at
-  stock (tints back on the skin, both companions ticked, sliders at 0.08 and 0.16), both lists empty, both saved views discarded (Clear on History
+  stock (tints back on the skin, both companions ticked, sliders at 8% and 16%), both lists empty, both saved views discarded (Clear on History
   and Clear on Insights each land on stock), test mode off, the console closed, both windows
   recentered, the minimap button still hidden. History keeps every row. Its tint line rewritten
   2026-11-20 (SD-SK-BL.1). Result: PASS (owner, 2026-11-24) on WoW Forever
@@ -330,7 +330,8 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   another tab than above, or a value lost on `/reload`. Added 2026-10-24 (item 020). Result: pass (owner, 2026-10-24)
 - **PANEL-33. The row tint opacities follow the skin (SD-SK-BL.1).** On a profile that never moved a
   row slider, General → Interface → *Use the skin's stripe opacity* and *Use the skin's hover opacity*
-  are ticked and both sliders are grayed, reading the skin's alpha (0.08 and 0.16 under Ka0s Default).
+  are ticked and both sliders are grayed, reading the skin's opacity (8% and 16% under Ka0s Default;
+  the percent read-out is newer than the results below and is PANEL-44's to check).
   Switch the Skin tab to a skin with its own row alphas (EllesmereUI, or any other) → the band and
   the wash in both tables change strength with the skin, live, and the grayed sliders read the new
   values. Untick one box → its slider comes alive at its own value and the table draws that. Tick it
@@ -339,9 +340,9 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Result: PASS (owner, 2026-11-24) on WoW Forever
   Result: PASS (owner, 2026-11-24) on Retail
 - **PANEL-34. An upgrade keeps a moved row slider (SD-SK-BL.1, schema v7).** Before you update, on a
-  build before 2026-11-20 set Row stripe opacity to 0.20 and leave Row hover opacity alone; log out.
+  build before 2026-11-20 set Row stripe opacity to 0.20 (20%) and leave Row hover opacity alone; log out.
   Install this build and log in → General → Interface: *Use the skin's stripe opacity* is unticked
-  and Row stripe opacity still reads 0.20 (the band draws it); *Use the skin's hover opacity* is
+  and Row stripe opacity still reads 20% (the band draws it); *Use the skin's hover opacity* is
   ticked and the hover wash takes the skin's 0.16. With debug on, the login's `[Migrate]` line reads
   `v6 -> v7, 1 rows touched`. **Fail:** a moved slider snapped onto the skin, or an untouched one
   left off it. Result: PASS (owner, 2026-11-24) on WoW Forever
@@ -416,6 +417,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   *Record items* → *Minimum quality* grays at once; tick it → it comes back with the same choice. On
   WoW Forever the gold text names the guild bank alone. **Fail:** a box with no hover text, a default
   missing or said twice, a quality row that stays live, or a Lua error. Result:
+- **PANEL-44. Interface's hover texts and the percent read-outs.** Client: both. General → Interface:
+  hover every control → each ends with its default. Both opacity sliders read in percent: 8% and 16%
+  while they follow Ka0s Default. Untick *Use the skin's stripe opacity*, drag the slider → whole
+  percents from 0% to 30%, and the banding follows. `/bl get settings.rowStripeAlpha` still prints a
+  number like 0.08. Tick the box again. **Fail:** a read-out like 0.08 on the slider, a hover text with
+  no default, a band that changed strength by itself, or a Lua error. Result:
 
 ## PROFILE
 
@@ -2726,8 +2733,8 @@ Added by the pre-release fixes of 2026-12-31 (TS-2 of the same re-look), awaitin
 clients: INS-26 (the per-day strip keeps today after the clocks go back).
 
 Added by the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, built 2026-12-31), awaiting the
-owner on both clients: PANEL-41 (Row height), PANEL-42 (Date format and Time format) and PANEL-43 (Capture's hover texts and
-the grayed quality row). PANEL-7 was rewritten by the same review.
+owner on both clients: PANEL-41 (Row height), PANEL-42 (Date format and Time format), PANEL-43 (Capture's hover texts and
+the grayed quality row) and PANEL-44 (Interface's hover texts and the percent read-outs). PANEL-7 was rewritten by the same review.
 
 ## Release load check
 

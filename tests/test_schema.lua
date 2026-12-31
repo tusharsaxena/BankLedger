@@ -578,8 +578,8 @@ test("Schema: the Interface tab opens with the control most players reach for", 
   assertEqual(first.path, "settings.showSessionWindow")
   assertEqual(first.label, "Show session window")
   assertTrue(first.solo == true, "the session row must take a line of its own")
-  assertEqual(first.tooltip, "Opens the Current Banking Session window at a bank, listing what you "
-    .. "move. Turning this off never stops capture, only the window.")
+  assertEqual(first.tooltip, "Show the Current Banking Session window while you are at a bank, "
+    .. "listing what you move. Turning it off never stops recording. Default: on.")
   assertEqual(S:FindRow("minimap.shown").group, "Master controls",
     "the minimap row must not be on the Interface tab as well")
 end)
@@ -604,6 +604,20 @@ test("Schema: the Interface tab heads each KIND of control it mixes", function()
   -- docs/settings/2026-12-30/).
   assertEqual(order[1], "Ledger and session windows")
   assertEqual(order[2], "Simulator")
+end)
+
+test("Schema: every Interface row says its default, and both opacities read in percent", function()
+  -- SR-5 to SR-8 of docs/settings/2026-12-30/. The stored numbers and the slash read-out are as before.
+  -- red under: a row whose tooltip leaves its default out, or an opacity slider without `isPercent`.
+  for _, row in ipairs(pageRowsOf("Interface")) do
+    assertTrue(row.tooltip:find("Default: ", 1, true) ~= nil, row.path .. " does not say its default")
+  end
+  for _, path in ipairs({ "settings.rowStripeAlpha", "settings.rowHoverAlpha" }) do
+    local row = S:FindRow(path)
+    assertEqual(row.isPercent, true, path .. " does not read in percent")
+    assertEqual(row.fmt, "%.2f", path .. "'s slash read-out")
+    assertTrue(row.tooltip:find("0% turns it off", 1, true) ~= nil, row.tooltip)
+  end
 end)
 
 test("Schema: the simulator's step delay is a 0.5-10 s slider on Interface, defaulting to 1 s", function()

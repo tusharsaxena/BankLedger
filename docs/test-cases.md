@@ -1044,7 +1044,7 @@ Total.
 - DebugLog: the header toggle flips the same flag as the slash verb
 - DebugLog:UpdateScrollBar is a clean no-op under a stub frame
 
-### test_schema.lua (61)
+### test_schema.lua (62)
 
 - Schema: every row's path resolves against the defaults table
 - Schema: every row declares a label, a widget and a group
@@ -1081,6 +1081,7 @@ Total.
 - Schema: rest and hover sit on ONE line, so they are read across and not down
 - Schema: the Interface tab opens with the control most players reach for
 - Schema: the Interface tab heads each KIND of control it mixes
+- Schema: every Interface row says its default, and both opacities read in percent
 - Schema: the simulator's step delay is a 0.5-10 s slider on Interface, defaulting to 1 s
 - Schema: Keep history for says it is account-wide in its opening, and carries no suffix
 - Schema: each tint slider defaults to Ka0s Default's own alpha, never fainter
@@ -2401,7 +2402,7 @@ Total.
 | test_insights.lua | 86 |
 | test_export.lua | 62 |
 | test_debuglog.lua | 18 |
-| test_schema.lua | 61 |
+| test_schema.lua | 62 |
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
@@ -2467,4 +2468,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2066** |
+| **Total** | **2067** |

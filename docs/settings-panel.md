@@ -430,8 +430,8 @@ composed rows carry their own; the two tint sliders declare `0.01` and the simul
 | `settings.qualityThreshold` | number | `0` | Capture | Items and gold | *Minimum quality*; `disabledIf` Record items is off; drawn beside `trackItems` (`S.CAPTURE_PAGE_ORDER`); its `values` is `C.QualityOptions`, read when the row draws, so the labels follow the skin on a skinned page |
 | `settings.excludedStores` | table (muted set) | `{}` | Capture | Banks to record | `wide`, `skipRender` — drawn by `renderStoreGrid`, each box with the row's tooltip under its own name |
 | `settings.showSessionWindow` | bool | `true` | Interface | Ledger and session windows | *Show session window*; `solo`, a line of its own above the tint pair |
-| `settings.rowStripeAlpha` | number | `0.08` | Interface | Ledger and session windows | pairs with `rowHoverAlpha` — rest beside hover, read across the line; disabled, showing the skin's alpha, while its companion is on |
-| `settings.rowHoverAlpha` | number | `0.16` | Interface | Ledger and session windows | disabled, showing the skin's alpha, while its companion is on |
+| `settings.rowStripeAlpha` | number | `0.08` | Interface | Ledger and session windows | pairs with `rowHoverAlpha` — rest beside hover, read across the line; `isPercent`, so the slider reads 8% while `/bl get` prints `0.08`; disabled, showing the skin's alpha, while its companion is on |
+| `settings.rowHoverAlpha` | number | `0.16` | Interface | Ledger and session windows | `isPercent`; disabled, showing the skin's alpha, while its companion is on |
 | `settings.rowStripeAlphaFromSkin` | bool | `true` | Interface | Ledger and session windows | *Use the skin's stripe opacity*; pairs with the hover companion on the line under the sliders (SD-SK-BL.1) |
 | `settings.rowHoverAlphaFromSkin` | bool | `true` | Interface | Ledger and session windows | *Use the skin's hover opacity* |
 | `settings.rowHeight` | number | `18` | Interface | Ledger and session windows | *Row height (px)*, 14 to 28 in steps of 1 px, for both tables; `solo`, a line of its own |

@@ -50,6 +50,6 @@ Interface has nine rows in two sections, inside the ceilings of 12 and 6 (option
 | D-4 | SC-1 | build | core/Util.lua, core/Constants.lua, core/Database.lua, defaults/Profile.lua, modules/LedgerTable.lua, modules/Browser_Chrome.lua, modules/Export.lua, settings/Schema.lua | test_table_settings.lua, "Date format" and "Time format" | PANEL-42 | done | SC-1 |
 | D-7 | SC-4 to SC-8 | fixed | docs/settings-panel.md | none, documents only | none | done | SC-4 |
 | D-1 | SR-1 to SR-4 | fix | settings/Schema.lua, settings/Panel.lua | test_schema.lua, test_panel_filters.lua "Minimum quality is grayed", "every bank box" | PANEL-43 | done | SR-1 |
-| D-2, the words | SR-5 to SR-8 | fix | | | PANEL-44 | open | |
+| D-2, the words | SR-5 to SR-8 | fix | settings/Schema.lua | test_schema.lua, "every Interface row says its default" | PANEL-44 | done | SR-5 |
 | D-3 | SR-9 | fix | | | PANEL-45 | open | |
 | D-6 | SC-3 | later | none | none | none | carried forward | |

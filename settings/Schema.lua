@@ -104,8 +104,8 @@ S.Schema = {
   -- S.MASTER_SPEC below).
   { path = "settings.showSessionWindow", default = true, type = "bool", widget = "CheckBox",
     group = "Interface", subgroup = "Ledger and session windows", solo = true, label = "Show session window",
-    tooltip = "Opens the Current Banking Session window at a bank, listing what you move. "
-      .. "Turning this off never stops capture, only the window.",
+    tooltip = "Show the Current Banking Session window while you are at a bank, listing what you "
+      .. "move. Turning it off never stops recording. Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "sessionWindow") end
     end },
@@ -125,18 +125,21 @@ S.Schema = {
   -- error, it is a table drawn opaque white.
   { path = "settings.rowStripeAlpha", default = PD.settings.rowStripeAlpha, type = "number", min = 0,
     max = 0.3, step = 0.01, widget = "Slider", fmt = "%.2f",
+    isPercent = true,
     group = "Interface", subgroup = "Ledger and session windows", label = "Row stripe opacity",
-    tooltip = "How strongly every second row in the ledger and session tables is tinted. "
-      .. "0 turns the banding off.",
+    tooltip = "Opacity of the tint on every second row of the ledger and session tables. 0% turns it "
+      .. "off. Untick Use the skin's stripe opacity to set it. Default: the skin's opacity.",
     disabledIf = "settings.rowStripeAlphaFromSkin",
     skinValue = function() return NS.Util.FollowedRowTintAlpha("rowStripeAlpha") end,
     onChange = function() NS.Util.RefreshRowTint() end },
 
   { path = "settings.rowHoverAlpha", default = PD.settings.rowHoverAlpha, type = "number", min = 0,
     max = 0.4, step = 0.01, widget = "Slider", fmt = "%.2f",
+    isPercent = true,
     group = "Interface", subgroup = "Ledger and session windows", label = "Row hover opacity",
-    tooltip = "How strongly the row under your cursor is highlighted in the ledger and session "
-      .. "tables. 0 turns the highlight off.",
+    tooltip = "Opacity of the highlight on the row under your cursor in the ledger and session "
+      .. "tables. 0% turns it off. Untick Use the skin's hover opacity to set it. Default: the "
+      .. "skin's opacity.",
     disabledIf = "settings.rowHoverAlphaFromSkin",
     skinValue = function() return NS.Util.FollowedRowTintAlpha("rowHoverAlpha") end,
     onChange = function() NS.Util.RefreshRowTint() end },
@@ -145,14 +148,14 @@ S.Schema = {
     type = "bool", widget = "CheckBox",
     group = "Interface", subgroup = "Ledger and session windows", label = "Use the skin's stripe opacity",
     tooltip = "Band every second row as strongly as the skin does. Untick it to set Row stripe "
-      .. "opacity yourself.",
+      .. "opacity yourself. Default: on.",
     onChange = function() NS.Util.RefreshRowTint() end },
 
   { path = "settings.rowHoverAlphaFromSkin", default = PD.settings.rowHoverAlphaFromSkin,
     type = "bool", widget = "CheckBox",
     group = "Interface", subgroup = "Ledger and session windows", label = "Use the skin's hover opacity",
     tooltip = "Highlight the row under your cursor as strongly as the skin does. Untick it to set "
-      .. "Row hover opacity yourself.",
+      .. "Row hover opacity yourself. Default: on.",
     onChange = function() NS.Util.RefreshRowTint() end },
 
   -- One height for both tables, as the tints are one answer for both (SC-2 of
@@ -192,7 +195,7 @@ S.Schema = {
     group = "Interface", subgroup = "Simulator", label = "Simulation step delay (seconds)",
     tooltip = "Paces /bl sim: how many seconds the simulator waits between steps as it plays. "
       .. "A step that needs the ledger to settle can wait longer. A change takes effect from the "
-      .. "next step.",
+      .. "next step. Default: 1 second.",
     validate = function(v) return NS.SimHost.ValidStepDelay(v) end },
 
   -- ── History ──
