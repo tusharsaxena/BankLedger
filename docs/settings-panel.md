@@ -572,7 +572,7 @@ is both rows' `onChange`. The 12-hour clock widens the Time column from 40 to 58
 
 ## The General page's tabs and the Filters tab
 
-The thirty-five schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
+The schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
 the array's declaration order is the tab order, and the strip reads **Master controls** (9) ·
 **Capture** (4) · **Filters** · **Interface** (9) · **History** (1) · **Window** (4, composed by `S:ComposeWindow`) · **Skin** (8, the Appearance group,
 drawn by the library's entry), then the library's host tab **Keybindings** (`options-ui-§20`, above). Filters carries no settings at
