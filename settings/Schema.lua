@@ -215,8 +215,8 @@ S.Schema = {
   { path = "settings.retentionDays", default = NS.defaults.global.settings.retentionDays, type = "number",
     widget = "Dropdown", group = "History", label = "Keep history for",
     values = C.RETENTION_OPTIONS,
-    tooltip = "Account-wide: shared by every profile. Automatically drop movements older than "
-      .. "this. 'Always' keeps everything.",
+    tooltip = "Account-wide: shared by every profile. Movements older than this are deleted "
+      .. "automatically. Always keeps everything. Default: 90 days.",
     get = function()
       local g = NS.db and NS.db.global
       local st = g and g.settings

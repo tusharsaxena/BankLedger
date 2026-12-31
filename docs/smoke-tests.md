@@ -18,7 +18,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 |---|---|---|
 | INSTALL-1 – 10 | Install and load | Clean login, version, the minimap launcher and its menu, the migration ladder on a real store |
 | SLASH-1 – 12 | Slash commands | Bare `/bl`, help, the panel/CLI round trip, verbs while disabled, the Show window key binding, its own Keybindings section and the General > Keybindings tab, `/bl skin`, the top-level `/bl probe` and its report |
-| PANEL-1 – 44 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height, the date and time forms |
+| PANEL-1 – 45 | Settings panel | Landing page, General's tabs, the Window tab, Master controls, row tints, slash repaint, the full reset, the item 020 layout, the row tint opacities on the skin and a moved slider kept, each note's row gap, the windows Tool window scale's tooltip names, the tables' row height, the date and time forms |
 | PROFILE-1 – 14 | Profiles | The Profiles page, the schema v3 lift, retention staying account-wide, the `/bl profile` verb |
 | STATE-1 – 14 | Enable, stand-down, lock | Disabled means not running, re-enable, Lock frame, General visibility, the ledger window's lock mark, `/bl lock` and `/bl unlock`, the lock mark's face swapped through the library, the locked ledger and session windows hiding their resize grips |
 | COMBAT-1 – 10 | Combat | The panel in combat, test mode and visibility on combat edges, diagnostics in combat, the visibility rule acting at the pull itself |
@@ -423,6 +423,10 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   percents from 0% to 30%, and the banding follows. `/bl get settings.rowStripeAlpha` still prints a
   number like 0.08. Tick the box again. **Fail:** a read-out like 0.08 on the slider, a hover text with
   no default, a band that changed strength by itself, or a Lua error. Result:
+- **PANEL-45. History's hover text.** Client: both. General → History: hover *Keep history for* →
+  "Account-wide: shared by every profile. Movements older than this are deleted automatically. Always
+  keeps everything. Default: 90 days." **Fail:** other words, or a default that is not the one a new
+  account starts on. Result:
 
 ## PROFILE
 
@@ -2734,7 +2738,8 @@ clients: INS-26 (the per-day strip keeps today after the clocks go back).
 
 Added by the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, built 2026-12-31), awaiting the
 owner on both clients: PANEL-41 (Row height), PANEL-42 (Date format and Time format), PANEL-43 (Capture's hover texts and
-the grayed quality row) and PANEL-44 (Interface's hover texts and the percent read-outs). PANEL-7 was rewritten by the same review.
+the grayed quality row), PANEL-44 (Interface's hover texts and the percent read-outs) and PANEL-45
+(History's hover text). PANEL-7 was rewritten by the same review.
 
 ## Release load check
 

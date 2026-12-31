@@ -649,8 +649,9 @@ test("Schema: Keep history for says it is account-wide in its opening, and carri
   -- options-ui-§21's shared family name for an account-wide row (BAN-L10).
   local row = S:FindRow("settings.retentionDays")
   assertEqual(row.label, "Keep history for")
-  assertEqual(row.tooltip, "Account-wide: shared by every profile. Automatically drop movements "
-    .. "older than this. 'Always' keeps everything.")
+  assertEqual(row.tooltip, "Account-wide: shared by every profile. Movements older than this are "
+    .. "deleted automatically. Always keeps everything. Default: 90 days.")
+  assertEqual(row.default, 90, "the default the tooltip names")
 end)
 
 -- ── The promoted chrome literals (Step 4) ─────────────────────────────────────
