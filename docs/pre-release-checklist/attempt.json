@@ -464,6 +464,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker:queued",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Say in the log when the skin picker waits behind another Ka0s addon's picker?",
+      "evidence": "core/SkinSetup.lua:586",
+      "before": "Nothing. The start waits in the shared queue, and if the player presses Apply to all on the other picker it never shows; only the setting write that marks it seen is logged.",
+      "after": "\"[UI] skin picker held: another addon's picker is open\", once, when the start is queued.",
+      "recommendation": "Leave it for a later release. It needs two Ka0s addons on a first run, and the picker's own line follows when it shows.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

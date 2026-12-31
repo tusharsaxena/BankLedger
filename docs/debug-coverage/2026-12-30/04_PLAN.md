@@ -1,6 +1,6 @@
 # Bank Ledger: debug coverage, plan, 2026-12-30
 
-Status: building
+Status: closed
 
 The owner answered all eight rows on 2026-12-31: yes, as recommended.
 
@@ -21,8 +21,12 @@ The eight questions are saved in `docs/pre-release-checklist/attempt.json` under
 
 ## Counts
 
-| | Before (Retail, Forever) | After |
+| | Before (Retail, Forever) | After (Retail, Forever) |
 |---|---|---|
-| Lines in a normal session | 92, 80 | |
-| Lines in a steady state of 100 passes | 2, 1 | |
-| Lines in the diagnostics report | 128, 133 | |
+| Lines in a normal session | 92, 80 | 90, 78 |
+| Lines in a steady state of 100 passes | 2, 1 | 2, 1 |
+| Lines in the diagnostics report | 128, 133 | 131, 136 |
+
+The guild bank close is two lines shorter. The report's new lines are the view and the
+saved views; it had already grown by one, to 129 and 134, before the fixes. The log can now say which item or how much gold a dropped change was about, and why. The same session was
+played again in `docs/debug-coverage/2026-12-31/`.
