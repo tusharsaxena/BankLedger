@@ -2,7 +2,6 @@
 
 ## A command
 
-- B4: the commit gate at HEAD, which this run was told not to run. `/dev-copilot:wow-release-checklist commit` runs it and rewrites this record. The release battery for 2.3.0 still covers the tree and need not run again.
 - `/dev-copilot:wow-screenshot-showcase` refreshes the screenshots (W3), if wanted.
 
 ## The owner, a decision
@@ -45,7 +44,7 @@ No question is open in the attempt file.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once this record is ready.
+- B12: `/dev-copilot:bump-version 2.3.0`, once the owner has confirmed the version. This record is ready. `/dev-copilot:wow-release BankLedger` runs it with the steps after it.
 
 ## After the bump is merged and pushed
 

@@ -9,6 +9,7 @@
 
 ## Every commit since 2.2.0-release
 
+- 625e10b Record release checklist 2027-01-01: none (touches only paths .pkgmeta ignores)
 - c897570 Smoke tests: the open release checks passed, the owner's word 2027-01-01: none (touches only paths .pkgmeta ignores)
 - 709200c Pre-release: the owner's answers to the last list, 2027-01-01: none (touches only paths .pkgmeta ignores)
 - 3a4c5e9 Sync docs with the code 2027-01-01: nine smoke rows and the minimap menu's entries: none (touches only paths .pkgmeta ignores)

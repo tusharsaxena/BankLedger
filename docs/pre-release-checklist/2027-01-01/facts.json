@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/BankLedger",
   "addon": "BankLedger",
-  "head": "c8975707ef7216ecc184113308645d99c4eda999",
+  "head": "625e10b2964ae4566152f7dd32422ae52dd27c8d",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 71,
+  "commits_since_tag": 72,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 437,
@@ -472,6 +472,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "625e10b296",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "c8975707ef",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
