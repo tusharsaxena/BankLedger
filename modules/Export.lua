@@ -29,8 +29,8 @@ local function col(name, export) return { key = name, label = name, export = exp
 
 local COLUMNS = {
   col("ts",           function(e) return e.ts end),
-  col("date",         function(e) return NS.Util.FormatDate(e.ts) end),
-  col("time",         function(e) return NS.Util.FormatClock(e.ts) end),
+  col("date",         function(e) return NS.Util.ExportDate(e.ts) end),
+  col("time",         function(e) return NS.Util.ExportClock(e.ts) end),
   col("char",         function(e) return e.char end),
   col("classFile",    function(e) return e.classFile end),
   col("direction",    function(e) return C.DirectionLabel[e.direction] or e.direction end),
@@ -132,7 +132,7 @@ local function addSummary(rows, t)
   addRow(rows, "Summary", "Active days", t.activeDays or 0)
   if t.firstTs and t.lastTs then
     addRow(rows, "Summary", "Date range",
-      NS.Util.FormatDate(t.firstTs) .. " to " .. NS.Util.FormatDate(t.lastTs))
+      NS.Util.ExportDate(t.firstTs) .. " to " .. NS.Util.ExportDate(t.lastTs))
   end
   if t.busiestDay then
     addRow(rows, "Summary", "Busiest day", t.busiestDay.day .. " (" .. t.busiestDay.count .. ")")
@@ -285,8 +285,10 @@ end
 local function allRows() return NS.Database:Query({}) end
 
 local ALL, CURRENT = "All Data", "Current View"
+-- Every title here is the bare name, a middle dot, then the view (standalone-windows, Title text).
+local TITLE = NS.BRAND_SHORT .. " \194\183 Export"
 
---- The modal's view for `cfg`: `tab` ("Insights", else History), `title`, and for History the two
+--- The modal's view for `cfg`: `tab` ("Insights", else History), and for History the two
 --- row providers `allData` and `currentView` (each defaulting to the ledger's), for Insights
 --- `filter`, the Current View filter (default: none).
 function E:View(cfg)
@@ -294,7 +296,7 @@ function E:View(cfg)
   if cfg.tab == "Insights" then
     local current = cfg.filter or function() return {} end
     return {
-      title = cfg.title or "Export Insights",
+      title = TITLE .. " Insights",
       default = "allData",
       datasets = {
         { key = "allData", label = ALL, prepare = E:InsightsPrepare(function() return {} end) },
@@ -304,7 +306,7 @@ function E:View(cfg)
   end
   local all, current = cfg.allData or allRows, cfg.currentView or currentViewRows
   return {
-    title = cfg.title or "Export History",
+    title = TITLE .. " History",
     default = "allData",
     -- 19 columns read as a spreadsheet, not as a Markdown or plain-text table (the library's rule 5).
     formats = { "csv", "tsv" },
@@ -401,6 +403,15 @@ local function debugSink(tag, message)
   if NS.State.debug and NS.Debug then NS.Debug(tag, "%s", message) end
 end
 
+--- The export flow's one line (debug-logging-§8): which data set and format, how big the text was.
+--- Never the text itself.
+local function onExport(info)
+  if not (NS.State.debug and NS.Debug) then return end
+  NS.Debug("UI", "export %s: data set=%s, %s rows, %s chars%s", info.format, info.dataset,
+    info.rows or 0, info.chars or 0, info.stepped and ", stepped" or "")
+end
+E.__onExport = onExport   -- published for the suites, as E.__showCopy is
+
 --- The addon's one export modal handle, or nil without LibKa0s-Export-1.0.
 function E:Handle()
   if win or not (X and type(X.Window) == "function") then return win end
@@ -408,7 +419,7 @@ function E:Handle()
     addonName  = addonName,
     name       = "BankLedgerExportWindow",
     copyName   = "BankLedgerExportCopyWindow",
-    copyTitle  = "Export \226\128\148 Ctrl+C, then Esc",
+    copyTitle  = TITLE .. " (Ctrl+C, then Esc)",
     font       = C.FONT_MONO,
     -- MODAL (DIALOG): above the ledger window (HIGH) that opens it, below the CSV copy window
     -- (FULLSCREEN) and the dropdown menu (FULLSCREEN_DIALOG). The library makes it toplevel, so a
@@ -425,12 +436,7 @@ function E:Handle()
     -- a step that lands while the latch is down drops it too.
     lifecycle  = NS.Lifecycle,
     debug      = debugSink,
-    -- The export flow's one line (debug-logging-§8): which data set and format, how big the text
-    -- was. Never the text itself.
-    onExport   = function(info)
-      debugSink("UI", ("export %s: data set=%s, %d rows, %d chars%s"):format(tostring(info.format),
-        tostring(info.dataset), info.rows or 0, info.chars or 0, info.stepped and ", stepped" or ""))
-    end,
+    onExport   = onExport,
   })
   return win
 end

@@ -151,7 +151,7 @@ Which answer is right depends entirely on whether rows exist:
 
 `locales/enUS.lua` publishes `NS.L` with a metatable fallback returning the key itself, so a missing
 key never errors. The addon ships **English-only**: every label is hardcoded English, an accepted
-scope decision, except four strings that read `NS.L["…"]` at their call site (listed in the
+scope decision, except the strings that read `NS.L["…"]` at their call site (listed in the
 `localization-§1` row of `ARCHITECTURE.md` → `## Documented deviations`). `enUS.lua` overrides no
 key, so it carries no `local L` alias and stays luacheck-clean; the first override adds the alias in
 the same change.

@@ -59,6 +59,10 @@ local STORED_SURFACE = {
   -- SD-SK-BL.1 (the owner's R-2 of 2026-11-20): each opacity follows the skin through a companion.
   { "settings.rowStripeAlphaFromSkin", true, "bool" },
   { "settings.rowHoverAlphaFromSkin",  true, "bool" },
+  -- The settings review of 2026-12-30 (SC-2): the tables' 18 px row, now a setting.
+  { "settings.rowHeight",         18,       "number", 14,  28,  1 },
+  { "settings.dateFormat",        "dd-mmm-yyyy", "string" },
+  { "settings.timeFormat",        "24h",    "string" },
   { "settings.sim.stepDelay",     1,        "number", 0.5, 10,  0.5 },
   { "settings.retentionDays",     90,       "number" },
   -- The General > Window tab's fade (FF-2, LibKa0s#98): the library's three rows (O.FadeRows),
@@ -321,7 +325,7 @@ local PARTITION = {
     { tab = "Master controls", rows = 9 },
     { tab = "Capture",         rows = 4 },
     { tab = "Filters",         rows = 1 },
-    { tab = "Interface",       rows = 6 },
+    { tab = "Interface",       rows = 9 },
     { tab = "History",         rows = 1 },
     { tab = "Window",          rows = 4 },
     { tab = "Appearance",      rows = 8 },
@@ -368,10 +372,10 @@ test("schema: the live and library-absent row counts, and the composed delta", f
   local DS = Env.loadDegraded().Schema
   local live = { schema = #S.Schema, page = #S:PageRows() }
   local degraded = { schema = #DS.Schema, page = #DS:PageRows() }
-  assertEqual(live.schema, 32, "live #S.Schema")
-  assertEqual(degraded.schema, 19, "library-absent #S.Schema")
-  assertEqual(live.page, 33, "live #S:PageRows()")
-  assertEqual(degraded.page, 20, "library-absent #S:PageRows()")
+  assertEqual(live.schema, 35, "live #S.Schema")
+  assertEqual(degraded.schema, 22, "library-absent #S.Schema")
+  assertEqual(live.page, 36, "live #S:PageRows()")
+  assertEqual(degraded.page, 23, "library-absent #S:PageRows()")
   local why = " — the delta is the Master-controls block S:ComposeMaster gets from "
     .. "O.MasterControls and the Window tab's four rows S:ComposeWindow gets from O.FadeRows, "
     .. "both of which compose nothing without the library"
@@ -499,8 +503,12 @@ test("Schema: Capture puts the quality gate beside the item toggle, and gold on 
   -- The gate does nothing with Record items off, so its tooltip names its parent; the parent is on
   -- the same tab, so no location tail (options-ui-§21, settings rework 2026-12-09 D2).
   assertEqual(S:FindRow("settings.qualityThreshold").tooltip,
-    "Only record items at or above this quality. Needs Record items. Gold is not affected. Items on "
-      .. "General > Filters > Whitelist are always recorded.")
+    "Only record items at or above this quality. Gold is not affected. Items on General > Filters > "
+      .. "Whitelist are always recorded. Default: Poor and above. Needs Record items.")
+  -- Every Capture row names its default (SR-1 to SR-4 of docs/settings/2026-12-30/).
+  for _, row in ipairs(rows) do
+    assertTrue(row.tooltip:find("Default: ", 1, true) ~= nil, row.path .. " does not say its default")
+  end
 end)
 
 test("Schema: Capture's three toggles sit under one Items and gold subsection, ahead of the grid", function()
@@ -541,7 +549,7 @@ test("Schema: rest and hover sit on ONE line, so they are read across and not do
   -- An ODD number of PAIRING rows before them in their own subgroup would push the pair onto
   -- separate lines. A subgroup heading flushes the pending line before it draws
   -- (libs/LibKa0s/OptionsFlow.lua, startSubgroup), and so does a `solo` row, which takes a line
-  -- of its own -- which is how Show session window shares the Windows subsection with the pair
+  -- of its own -- which is how Show session window shares its subsection with the pair
   -- (BAN-L01) without splitting it. So the count stops at either.
   local since = 0
   for i = at - 1, 1, -1 do
@@ -570,8 +578,8 @@ test("Schema: the Interface tab opens with the control most players reach for", 
   assertEqual(first.path, "settings.showSessionWindow")
   assertEqual(first.label, "Show session window")
   assertTrue(first.solo == true, "the session row must take a line of its own")
-  assertEqual(first.tooltip, "Opens the Current Banking Session window at a bank, listing what you "
-    .. "move. Turning this off never stops capture, only the window.")
+  assertEqual(first.tooltip, "Show the Current Banking Session window while you are at a bank, "
+    .. "listing what you move. Turning it off never stops recording. Default: on.")
   assertEqual(S:FindRow("minimap.shown").group, "Master controls",
     "the minimap row must not be on the Interface tab as well")
 end)
@@ -579,7 +587,7 @@ end)
 test("Schema: the Interface tab heads each KIND of control it mixes", function()
   -- options-ui-§7: a tab mixing kinds must break them up, and those headings are NOT suppressed the
   -- way the tab's own section heading is. Interface holds two kinds -- how the windows look and
-  -- behave (the session window and the table row tints, one Windows subsection since BAN-L01) and
+  -- behave (the session window and the table row tints, one subsection since BAN-L01) and
   -- the pace of a playing simulation -- so every row on it carries a `subgroup`, and no subgroup may
   -- repeat the tab's own name.
   --
@@ -592,8 +600,24 @@ test("Schema: the Interface tab heads each KIND of control it mixes", function()
     if not kinds[row.subgroup] then kinds[row.subgroup] = true; order[#order + 1] = row.subgroup end
   end
   assertEqual(#order, 2, "Interface should head exactly two kinds of control")
-  assertEqual(order[1], "Windows")
+  -- red under: the old name "Windows", one letter from the Window tab two tabs along (SL-1 of
+  -- docs/settings/2026-12-30/).
+  assertEqual(order[1], "Ledger and session windows")
   assertEqual(order[2], "Simulator")
+end)
+
+test("Schema: every Interface row says its default, and both opacities read in percent", function()
+  -- SR-5 to SR-8 of docs/settings/2026-12-30/. The stored numbers and the slash read-out are as before.
+  -- red under: a row whose tooltip leaves its default out, or an opacity slider without `isPercent`.
+  for _, row in ipairs(pageRowsOf("Interface")) do
+    assertTrue(row.tooltip:find("Default: ", 1, true) ~= nil, row.path .. " does not say its default")
+  end
+  for _, path in ipairs({ "settings.rowStripeAlpha", "settings.rowHoverAlpha" }) do
+    local row = S:FindRow(path)
+    assertEqual(row.isPercent, true, path .. " does not read in percent")
+    assertEqual(row.fmt, "%.2f", path .. "'s slash read-out")
+    assertTrue(row.tooltip:find("0% turns it off", 1, true) ~= nil, row.tooltip)
+  end
 end)
 
 test("Schema: the simulator's step delay is a 0.5-10 s slider on Interface, defaulting to 1 s", function()
@@ -625,8 +649,9 @@ test("Schema: Keep history for says it is account-wide in its opening, and carri
   -- options-ui-§21's shared family name for an account-wide row (BAN-L10).
   local row = S:FindRow("settings.retentionDays")
   assertEqual(row.label, "Keep history for")
-  assertEqual(row.tooltip, "Account-wide: shared by every profile. Automatically drop movements "
-    .. "older than this. 'Always' keeps everything.")
+  assertEqual(row.tooltip, "Account-wide: shared by every profile. Movements older than this are "
+    .. "deleted automatically. Always keeps everything. Default: 90 days.")
+  assertEqual(row.default, 90, "the default the tooltip names")
 end)
 
 -- ── The promoted chrome literals (Step 4) ─────────────────────────────────────

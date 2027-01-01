@@ -46,7 +46,7 @@ S.Schema = {
   -- (options-ui-§7; settings rework 2026-12-09, D1).
   { path = "settings.trackItems", default = true, type = "bool", widget = "CheckBox",
     group = "Capture", subgroup = "Items and gold", label = "Record items",
-    tooltip = "Record items moving between your bags and a bank.",
+    tooltip = "Record items moving between your bags and a bank. Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "trackItems") end
     end },
@@ -54,7 +54,7 @@ S.Schema = {
   { path = "settings.trackMoney", default = true, type = "bool", widget = "CheckBox",
     group = "Capture", subgroup = "Items and gold", label = "Record gold",
     tooltip = "Record gold deposited to or withdrawn from " .. C.COIN_BANKS_TEXT .. ". "
-      .. "The character bank has no gold slot, so it is never counted.",
+      .. "The character bank has no gold slot, so it is never counted. Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "trackMoney") end
     end },
@@ -62,8 +62,11 @@ S.Schema = {
   { path = "settings.qualityThreshold", default = 0, type = "number", widget = "Dropdown",
     group = "Capture", subgroup = "Items and gold", label = "Minimum quality",
     values = C.QualityOptions,
-    tooltip = "Only record items at or above this quality. Needs Record items. Gold is not "
-      .. "affected. Items on General > Filters > Whitelist are always recorded.",
+    tooltip = "Only record items at or above this quality. Gold is not affected. Items on "
+      .. "General > Filters > Whitelist are always recorded. Default: Poor and above. Needs Record "
+      .. "items.",
+    -- Grayed while Record items is off: the gate judges items alone, so it does nothing then.
+    disabledIf = function() return not NS.Schema:Get("settings.trackItems") end,
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "quality") end
     end },
@@ -82,9 +85,10 @@ S.Schema = {
     wide = true, invert = true, skipRender = true,
     group = "Capture", subgroup = "Banks to record", label = "Record movements to and from",
     values = C.STORE_OPTIONS,
-    -- Spells the inversion out: the stored value is the MUTED set, so a ticked box means "record".
-    tooltip = "Tick a store to record movements to and from it. Unticking mutes that store; "
-      .. "capture for every other store is unaffected.",
+    -- Every box's hover text (makeMultiCheck, settings/Panel.lua), so it speaks of one bank. The stored
+    -- value is the MUTED set; a ticked box means "record".
+    tooltip = "Record movements to and from this bank. Unticking it leaves the other banks alone. "
+      .. "Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "stores") end
     end },
@@ -92,15 +96,16 @@ S.Schema = {
   -- ── Interface ──
   -- Everything about what is on screen and how it looks, and it mixes two kinds of control — how
   -- the windows look and behave (whether the session window appears, and the tint of a table row,
-  -- one "Windows" subsection since item 020, BAN-L01) and the pace of the simulator — so each
+  -- one "Ledger and session windows" subsection, "Windows" until the settings review of
+  -- 2026-12-30, which found that name too close to the Window tab's) and the pace of the simulator — so each
   -- block carries a `subgroup` heading (options-ui-§7). The session row is `solo`, a line of its
   -- own, so the tint pair below it still shares one line. Master scale left this tab for Master
   -- controls: it was never a per-window setting, both windows have always read the one key (see
   -- S.MASTER_SPEC below).
   { path = "settings.showSessionWindow", default = true, type = "bool", widget = "CheckBox",
-    group = "Interface", subgroup = "Windows", solo = true, label = "Show session window",
-    tooltip = "Opens the Current Banking Session window at a bank, listing what you move. "
-      .. "Turning this off never stops capture, only the window.",
+    group = "Interface", subgroup = "Ledger and session windows", solo = true, label = "Show session window",
+    tooltip = "Show the Current Banking Session window while you are at a bank, listing what you "
+      .. "move. Turning it off never stops recording. Default: on.",
     onChange = function()
       if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "sessionWindow") end
     end },
@@ -120,35 +125,63 @@ S.Schema = {
   -- error, it is a table drawn opaque white.
   { path = "settings.rowStripeAlpha", default = PD.settings.rowStripeAlpha, type = "number", min = 0,
     max = 0.3, step = 0.01, widget = "Slider", fmt = "%.2f",
-    group = "Interface", subgroup = "Windows", label = "Row stripe opacity",
-    tooltip = "How strongly every second row in the ledger and session tables is tinted. "
-      .. "0 turns the banding off.",
+    isPercent = true,
+    group = "Interface", subgroup = "Ledger and session windows", label = "Row stripe opacity",
+    tooltip = "Opacity of the tint on every second row of the ledger and session tables. 0% turns it "
+      .. "off. Untick Use the skin's stripe opacity to set it. Default: the skin's opacity.",
     disabledIf = "settings.rowStripeAlphaFromSkin",
     skinValue = function() return NS.Util.FollowedRowTintAlpha("rowStripeAlpha") end,
     onChange = function() NS.Util.RefreshRowTint() end },
 
   { path = "settings.rowHoverAlpha", default = PD.settings.rowHoverAlpha, type = "number", min = 0,
     max = 0.4, step = 0.01, widget = "Slider", fmt = "%.2f",
-    group = "Interface", subgroup = "Windows", label = "Row hover opacity",
-    tooltip = "How strongly the row under your cursor is highlighted in the ledger and session "
-      .. "tables. 0 turns the highlight off.",
+    isPercent = true,
+    group = "Interface", subgroup = "Ledger and session windows", label = "Row hover opacity",
+    tooltip = "Opacity of the highlight on the row under your cursor in the ledger and session "
+      .. "tables. 0% turns it off. Untick Use the skin's hover opacity to set it. Default: the "
+      .. "skin's opacity.",
     disabledIf = "settings.rowHoverAlphaFromSkin",
     skinValue = function() return NS.Util.FollowedRowTintAlpha("rowHoverAlpha") end,
     onChange = function() NS.Util.RefreshRowTint() end },
 
   { path = "settings.rowStripeAlphaFromSkin", default = PD.settings.rowStripeAlphaFromSkin,
     type = "bool", widget = "CheckBox",
-    group = "Interface", subgroup = "Windows", label = "Use the skin's stripe opacity",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Use the skin's stripe opacity",
     tooltip = "Band every second row as strongly as the skin does. Untick it to set Row stripe "
-      .. "opacity yourself.",
+      .. "opacity yourself. Default: on.",
     onChange = function() NS.Util.RefreshRowTint() end },
 
   { path = "settings.rowHoverAlphaFromSkin", default = PD.settings.rowHoverAlphaFromSkin,
     type = "bool", widget = "CheckBox",
-    group = "Interface", subgroup = "Windows", label = "Use the skin's hover opacity",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Use the skin's hover opacity",
     tooltip = "Highlight the row under your cursor as strongly as the skin does. Untick it to set "
-      .. "Row hover opacity yourself.",
+      .. "Row hover opacity yourself. Default: on.",
     onChange = function() NS.Util.RefreshRowTint() end },
+
+  -- One height for both tables, as the tints are one answer for both (SC-2 of
+  -- docs/settings/2026-12-30/). `solo`, a line of its own under the companions.
+  { path = "settings.rowHeight", default = PD.settings.rowHeight, type = "number",
+    min = C.ROW_HEIGHT_MIN, max = C.ROW_HEIGHT_MAX, step = C.ROW_HEIGHT_STEP, widget = "Slider",
+    fmt = "%d px", solo = true,
+    group = "Interface", subgroup = "Ledger and session windows", label = "Row height (px)",
+    tooltip = "Height of one row in the ledger and session tables, in pixels. Lower fits more on "
+      .. "screen. Default: 18 px.",
+    onChange = function() NS.Util.RefreshRowHeight() end },
+  -- How the ledger window writes a date and a time (SC-1): the Date and Time columns, the Day group
+  -- headings and the days and hours on the Insights tab, whose axes use a short form. The export
+  -- keeps its own (Util.ExportDate, Util.ExportClock).
+  { path = "settings.dateFormat", default = PD.settings.dateFormat, type = "string", widget = "Dropdown",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Date format",
+    values = C.DATE_FORMATS,
+    tooltip = "How dates are written in the ledger window. The export keeps its own form. "
+      .. "Default: 11-Jul-2026.",
+    onChange = function() NS.Util.RefreshFormats() end },
+  { path = "settings.timeFormat", default = PD.settings.timeFormat, type = "string", widget = "Dropdown",
+    group = "Interface", subgroup = "Ledger and session windows", label = "Time format",
+    values = C.TIME_FORMATS,
+    tooltip = "How times are written in the ledger window. The export keeps its own form. "
+      .. "Default: 24-hour.",
+    onChange = function() NS.Util.RefreshFormats() end },
 
   -- The simulator's pace (BankLedger#24; the owner's 2026-10-23 ask): the seconds a playing
   -- simulation waits after a step. Its own subgroup, since it is not about a window; the label,
@@ -162,7 +195,7 @@ S.Schema = {
     group = "Interface", subgroup = "Simulator", label = "Simulation step delay (seconds)",
     tooltip = "Paces /bl sim: how many seconds the simulator waits between steps as it plays. "
       .. "A step that needs the ledger to settle can wait longer. A change takes effect from the "
-      .. "next step.",
+      .. "next step. Default: 1 second.",
     validate = function(v) return NS.SimHost.ValidStepDelay(v) end },
 
   -- ── History ──
@@ -182,8 +215,8 @@ S.Schema = {
   { path = "settings.retentionDays", default = NS.defaults.global.settings.retentionDays, type = "number",
     widget = "Dropdown", group = "History", label = "Keep history for",
     values = C.RETENTION_OPTIONS,
-    tooltip = "Account-wide: shared by every profile. Automatically drop movements older than "
-      .. "this. 'Always' keeps everything.",
+    tooltip = "Account-wide: shared by every profile. Movements older than this are deleted "
+      .. "automatically. Always keeps everything. Default: 90 days.",
     get = function()
       local g = NS.db and NS.db.global
       local st = g and g.settings
@@ -721,6 +754,7 @@ end
 --     write, a panel widget and a reset all repaint by one route. It runs after the row's onChange,
 --     for session-only rows too. P:Refresh skips every page that is not on screen, and re-syncing a
 --     widget's value does not fire its OnValueChanged, so it cannot loop back through the seam.
+--   * format -- how the [Set] line writes the one set-valued row; run only while logging is on.
 --   * debug / debugEnabled -- the [Set] line goes to NS.Debug, read at call time, and only while the
 --     session logging flag is on, so nothing is formatted with logging off.
 --   * resetExempt -- launcher-§3's Minimap button row and D6's retention row. The library honors it
@@ -918,6 +952,21 @@ if not SchemaLib then
   SchemaLib = stub
 end
 
+--- A value the libraries have no words for, or nil for "not mine" (the caller falls through to its
+--- own renderer). `settings.excludedStores` is a SET of muted stores: the Schema library would log it
+--- as a table address, and lib.FormatValue ends at Core's SafeToString, which probes table.concat,
+--- refuses a table and answers "<secret>". The one renderer for `/bl get`, the `[Set]` line and the
+--- diagnostics report, so the three always read the same.
+function S.FormatValue(row, v)
+  if not (row and row.type == "table") then return nil end
+  if type(v) ~= "table" then return tostring(v) end
+  local keys = {}
+  for k, on in pairs(v) do if on then keys[#keys + 1] = tostring(k) end end
+  table.sort(keys)
+  if #keys == 0 then return "(none)" end
+  return "{" .. table.concat(keys, ", ") .. "}"
+end
+
 -- Published for introspection only: tests/test_surface_parity.lua holds the stub to the live major.
 NS.__schemaLib = SchemaLib
 
@@ -927,6 +976,7 @@ local inst = SchemaLib:New({
   announce     = function() if NS.Panel and NS.Panel.Refresh then NS.Panel:Refresh() end end,
   debug        = function(tag, fmt, ...) if NS.Debug then NS.Debug(tag, fmt, ...) end end,
   debugEnabled = function() return NS.State ~= nil and NS.State.debug == true end,
+  format       = S.FormatValue,
   print        = function(line) print(line) end,
   resetExempt  = S.RESET_EXEMPT,
   writeThrough = S.WRITE_THROUGH,

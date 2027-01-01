@@ -94,7 +94,7 @@ end
 ---   sort-down      modules/LedgerTable.lua  the descending column-header arrow
 ---   export         modules/Export.lua   the modal's "Export to …" button
 ---   search         modules/Browser.lua  the item-name search box
----   info           modules/Browser.lua  the test-mode strip's mark
+---   info           modules/Browser_Strips.lua  the test-mode strip's mark
 ---   lock           modules/Browser_Chrome.lua  the ledger window's lock mark, while locked (AF-HDR-BL)
 ---   unlock         modules/Browser_Chrome.lua  the same mark, while unlocked
 NS.ICON_NAMES = {

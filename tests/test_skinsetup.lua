@@ -349,12 +349,13 @@ test("Skin seam: every Widgets factory this addon calls is handed the owner", fu
   for _, name in ipairs({ "Dropdown", "SearchBox", "Autocomplete" }) do
     assertEqual(seen[name], OWNER, name .. " was not handed the owner")
   end
-  -- The two mode strips (modules/Browser.lua buildModeStrip, modules/SessionWindow.lua buildStrip)
+  -- The two mode strips (modules/Browser_Strips.lua buildModeStrip, modules/SessionWindow.lua buildStrip)
   -- are built inside their windows' first show, so they are held by the source.
-  for _, path in ipairs({ "modules/Browser.lua", "modules/SessionWindow.lua" }) do
+  for _, path in ipairs({ "modules/Browser_Strips.lua", "modules/SessionWindow.lua" }) do
     local f = assert(io.open(path, "rb"))
     local src = f:read("*a")
     f:close()
+    assertTrue(src:find("W.TestStrip(", 1, true) ~= nil, path .. " builds no TestStrip any more")
     for call in src:gmatch("W%.TestStrip%b()") do
       assertTrue(call:find("owner = addonName", 1, true) ~= nil, path .. ": a TestStrip without the owner")
     end

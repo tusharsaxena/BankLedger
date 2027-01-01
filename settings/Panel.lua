@@ -94,6 +94,7 @@ local function makeMultiCheck(ctx, row, scroll)
   for _, opt in ipairs(row.values) do
     local cb = acquire("CheckBox")
     cb:SetLabel(opt.text); cb:SetWidth(170)
+    O.AttachTooltip(cb, opt.text, row.tooltip)   -- no maker draws these boxes, so nothing else would
     cb:SetCallback("OnValueChanged", function(_, _, v)
       local cur = NS.Schema:Get(row.path) or {}
       local copy = {}

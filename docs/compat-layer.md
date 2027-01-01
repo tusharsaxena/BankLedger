@@ -80,13 +80,15 @@ source scan in `tests/test_compat.lua` holds the boundary.
 ## The simulator's seam wraps every member
 
 `core/SimSetup.lua` loads straight after this file and wraps `NS.Compat` in place with
-`LibKa0s-Sim-1.0`'s `Sim:NewSeam` (BankLedger#24). Every function member is wrapped but three, so
+`LibKa0s-Sim-1.0`'s `Sim:NewSeam` (BankLedger#24). Every function member is wrapped but the thirteen in `PURE`, so
 while a simulation runs the simulator answers it and otherwise the live member does, at one field
 test per call:
 
 - **Pure, never wrapped:** `GuildBankTabSize` (a constant), and `GetItemDetails` and `ItemNameQuality`
   (real facts about real cached items: the simulator's item pool comes from the player's own bags,
-  so the client's answer is the right one).
+  so the client's answer is the right one); `ContainerGroups` and `UnreadyBankContainers`; and the client
+  and name facts `IsForever`, `IsRetail`, `ClientKey`, `ForClient`, `RegionalNames`, `UnitCharacterName`,
+  `CharacterKey` and `RealmKey`.
 - **Guarded:** `QueryGuildBankTab`, the addon's one outward request. While a session runs its live
   body never runs, inside `Live` included; the guarded answer marks the tab queried in the simulated
   world and fires the asynchronous `GUILDBANKBAGSLOTS_CHANGED` reply on the session timer.

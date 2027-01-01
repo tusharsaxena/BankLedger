@@ -12,7 +12,8 @@ local frame
 -- state and its own saved view: a tab switch captures the outgoing tab's state and paints the
 -- incoming tab's onto the bar, and Save · Reset · Clear act on the tab on screen alone.
 -- That per-tab view machinery lives in modules/Browser_Views.lua (see B._viewSeam below), and the
--- skin edge, the close control and the geometry persistence in modules/Browser_Chrome.lua.
+-- skin edge, the close control and the geometry persistence in modules/Browser_Chrome.lua. The test
+-- and simulation strips, and the anchors that make room for them, are in modules/Browser_Strips.lua.
 
 -- The window CHROME's geometry: every height the layout is measured from. No color is here: the
 -- window's look is the player's skin (the Skin tab; core/SkinSetup.lua's NS.Skin, over
@@ -115,7 +116,6 @@ local function openTimer(label, kind)
   local D = NS.DebugLog
   return (D and D.OpenTimer and D:OpenTimer(label, kind)) or NO_TIMER
 end
-B._openTimer = openTimer
 
 function B:SelectTab(name)
   if not frame then return end
@@ -702,76 +702,6 @@ B._viewSeam = {
   setSearchQuiet = setSearchQuiet,
 }
 
--- ── The mode strips' body offset (BankLedger#23, #24; LibKa0s#88) ─────────────────────────────
--- One strip per kind: the test strip (frame.testStrip) and the simulation strip (frame.simStrip),
--- both docked in the same place, directly under the title bar (dock = "title", Widgets minor 27;
--- preview-mode, *Where the strip sits*), and at most one shown. The library places the strip; the
--- host never anchors it. While one shows, everything below the title bar moves down by that strip's
--- strip:BodyOffset() (its height, TEST_STRIP.HEIGHT), and by 0 when both are hidden or were never
--- built (no Widgets library).
-local function stripOffset()
-  if not frame then return 0 end
-  for _, strip in ipairs({ frame.testStrip or false, frame.simStrip or false }) do
-    if strip and strip:IsShown() and strip.BodyOffset then return strip:BodyOffset() end
-  end
-  return 0
-end
-
--- The chrome under the title bar, in the stack's order: the tab strip (2 px under the 1px
--- dividerBar it hangs from), the filter bar and both panes, each moved down by the strip's offset.
--- The panes' BOTTOMRIGHT never moves: FOOTER.HEIGHT above the window's bottom edge, over the
--- footer's hairline. EnsureFrame records `_paneTop` and `_barTop` before the first call; a band not
--- built yet is skipped.
-local function anchorPanes()
-  if not (frame and frame.panes and frame._paneTop) then return end
-  local off = stripOffset()
-  if frame.tabStrip and frame.dividerBar then
-    frame.tabStrip:ClearAllPoints()
-    frame.tabStrip:SetPoint("TOPLEFT", frame.dividerBar, "BOTTOMLEFT", 6, -2 - off)
-    frame.tabStrip:SetPoint("TOPRIGHT", frame.dividerBar, "BOTTOMRIGHT", -6, -2 - off)
-  end
-  if frame.filterHost and frame._barTop then
-    frame.filterHost:ClearAllPoints()
-    frame.filterHost:SetPoint("TOPLEFT",  frame, "TOPLEFT",   6, -(frame._barTop + off))
-    frame.filterHost:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -(frame._barTop + off))
-  end
-  local top = frame._paneTop + off
-  for _, pane in pairs(frame.panes) do
-    pane:ClearAllPoints()
-    pane:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -top)
-    pane:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, frame._footerH)
-  end
-end
-
--- A synthetic dataset (Database:DatasetKind ~= "live") is marked by one strip per kind under the
--- title bar: the amber test strip, which always says TEST_LINE, or under a simulation
--- (BankLedger#24) the cyan simulation strip, saying `SIM: <scenario>. Nothing here is saved.
--- /bl sim stop ends it.` (NS.SimHost.MarkerText). Folded to its title bar, the window hides the
--- strip with the body and the fold's own marker says the mode in the title bar (FF-3: W.Fold's
--- `spec.marker`, B.FoldMarker; preview-mode, *A minimized window keeps a marker*); this repaints it
--- on every dataset change. The red title badge is the library-absent marker alone: test mode where
--- no strip was built (no Widgets library, so no fold either). All follow the dataset, and the panes
--- make room for the shown strip in the same breath.
-local TEST_LINE = NS.L["TEST MODE: a sample ledger, not your bank. Combat ends it."]
-
-function B:UpdateTestStrip()
-  if not frame then return end
-  local kind = NS.Database:DatasetKind()
-  local folded = B:IsMinimized()
-  if frame.testStrip then frame.testStrip:SetShown(kind == "test" and not folded) end
-  local sim = frame.simStrip
-  if sim then
-    if kind == "sim" then
-      local host = NS.SimHost
-      sim.text:SetText(host and host.MarkerText and host.MarkerText() or "")
-    end
-    sim:SetShown(kind == "sim" and not folded)
-  end
-  if frame.testBadge then frame.testBadge:SetShown(kind == "test" and frame.testStrip == nil) end
-  if frame.fold and frame.fold.RefreshMarker then frame.fold:RefreshMarker() end
-  anchorPanes()
-end
-
 -- The fold's layout (MIN-BL; B:NewFold, modules/Browser_Chrome.lua): the height (B.FoldHeight), the
 -- active tab's pane (the fold's `body` takes the tab strip, the filter bar and the footer, but a pane
 -- is the active tab's alone, so it is laid here), and the mode strip, which hides with the body while
@@ -791,57 +721,6 @@ local function foldLayout(_, down, changed)
     if B._autocomplete then B._autocomplete:Close() end
   end
   B:UpdateTestStrip()
-end
-
---- The strip's tooltip, for the dataset it marks: a title line, then what it shows and what ends it.
---- The session window's strip (modules/SessionWindow.lua) reads the same lines.
-function B.StripTipLines()
-  if NS.Database:DatasetKind() == "sim" then
-    return { NS.L["SIM"], NS.L["Shows: a simulated bank visit; nothing here is saved"],
-      NS.L["Ended by: /bl sim stop, combat, a real bank window"] }
-  end
-  return { NS.L["Test mode"], NS.L["Shows: a sample ledger, not your bank"],
-    NS.L["Ended by: combat, /bl test, the launcher menu"] }
-end
-
--- One mode strip of the given kind ("test" or "sim"), docked by the library directly under the
--- title bar, with the mouse on and the dataset's tooltip (B.StripTipLines). nil without the Widgets
--- library.
---- The strip tooltip's lines (B.StripTipLines) onto GameTooltip: the first in gtip.title, the rest
---- (wrapped) in gtip.body. Shared by both windows' strips (modules/SessionWindow.lua) and read at each
---- hover, so a skin switch needs no repaint.
-function B.AddStripTip()
-  for i, line in ipairs(B.StripTipLines()) do
-    if i == 1 then
-      local r, g, b = NS.SkinColor("gtip.title")
-      GameTooltip:AddLine(line, r, g, b)
-    else
-      local r, g, b = NS.SkinColor("gtip.body")
-      GameTooltip:AddLine(line, r, g, b, true)
-    end
-  end
-end
-
-local function buildModeStrip(kind, text)
-  if not (W and W.TestStrip) then return nil end
-  -- sim / onEnd (LibKa0s Widgets minor 21, SF-F1): the strip's right-click menu ends the mode.
-  -- dock (Widgets minor 27, LibKa0s#88): the library anchors it under the title bar, and tells
-  -- anchorPanes the body offset on each show and hide.
-  local isSim = kind == "sim"
-  local strip = W.TestStrip(frame, { kind = kind, text = text, icon = NS.Icon and NS.Icon("info"),
-    owner = addonName, sim = isSim and NS.Sim or nil,
-    onEnd = (not isSim) and function() NS.LedgerTable:SetTestMode(false) end or nil,
-    dock = "title", titleBar = frame.titleBar, window = frame, onOffset = function() anchorPanes() end })
-  strip:EnableMouse(true)
-  strip:HookScript("OnEnter", function(self2)
-    local tip = NS.Util.TipOwn(self2)
-    if not tip then return end
-    B.AddStripTip()
-    tip:Show()
-    NS.Util.TipAttached(tip, self2)   -- chrome: the strip, above it (AD-92-BL)
-  end)
-  strip:HookScript("OnLeave", function(self2) NS.Util.TipHide(self2) end)
-  return strip
 end
 
 --- The footer of a degraded install (no Widgets library; with it the footer is always W.Footer):
@@ -1022,10 +901,11 @@ end
 
 -- Route the Export button to the right view for the active tab (modules/Export.lua E:View). History
 -- exports the ledger rows; Insights exports the summary computed off the Insights tab's own filter.
+-- The view picks its own title.
 -- The modal and its stepped build are LibKa0s-Export-1.0's (LibKa0s#159).
 function B:OpenExport()
   NS.Export:Open({
-    tab = lastTab, title = "Export " .. tostring(lastTab),
+    tab = lastTab,
     filter = function() return B:CurrentFilter() end,
   })
 end
@@ -1124,8 +1004,8 @@ local function EnsureFrame()
   local barTop  = SKIN.titleBarH + SKIN.tabStripH + SKIN.contentGap
   local paneTop = barTop + FILTERBAR_H + FILTER_GAP
 
-  -- The tab strip, the filter bar and the panes are anchored by anchorPanes() (above
-  -- B:UpdateTestStrip), which adds the shown strip's body offset to these tops.
+  -- The tab strip, the filter bar and the panes are anchored by B.AnchorPanes
+  -- (modules/Browser_Strips.lua), which adds the shown strip's body offset to these tops.
   frame._paneTop, frame._barTop, frame._footerH = paneTop, barTop, FOOTER_H
   frame.panes = {}
   for _, name in ipairs(TABS) do
@@ -1133,14 +1013,14 @@ local function EnsureFrame()
     pane:Hide()
     frame.panes[name] = pane
   end
-  anchorPanes()
+  B.AnchorPanes()
 
   CreateTabStrip()
 
   local filterHost = CreateFrame("Frame", nil, frame)
   filterHost:SetHeight(FILTERBAR_H)
   frame.filterHost = filterHost
-  anchorPanes()
+  B.AnchorPanes()
 
   -- One mode strip per kind (LibKa0s-Widgets-1.0's TestStrip, BankLedger#23/#24): the test
   -- flavor and the simulation flavor (kind = "sim"), each born hidden and mouse-off. Both are docked
@@ -1148,8 +1028,7 @@ local function EnsureFrame()
   -- one and moves the tab strip, the filter bar and the panes down by its body offset, and the
   -- tooltip says what the data is and what ends it. Without the library neither is built, and the
   -- title badge marks test mode instead.
-  frame.testStrip = buildModeStrip("test", TEST_LINE)
-  frame.simStrip = buildModeStrip("sim", "")
+  B.BuildModeStrips()
   if fold then fold.spec.marker.strips = { frame.testStrip, frame.simStrip } end
 
   -- Shared footer (LibKa0s#89): LibKa0s-Widgets-1.0's Footer (standalone-windows, *The footer*),

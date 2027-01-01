@@ -46,7 +46,7 @@ end
 -- warband: a warband transfer between characters. Expect 4 WARBAND_BANK rows: main's item and gold
 -- deposits, then the alt's item and gold withdrawals, stamped with the alt's key
 -- (the shared sample paladin, Sampleblade-Samplerealm, or the sample warrior for a paladin) and class. The lagged store half runs the held-baseline path: [Diff]
--- "one-sided change: baseline held", then "held change settled".
+-- "one-sided change held up to 6s: ...", then "held change settled".
 local function warbandTimeline()
   return {
     { kind = "OpenBank", label = L["Open the bank"] },

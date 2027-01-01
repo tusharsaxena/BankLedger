@@ -1,0 +1,39 @@
+budget: ledgerFirstOpen open ok ms=13.443/100 bytes=2552818/2680800 api=724/744 rows=40/40 frames=81/85 queries=1/1 stats=0/0 storage=1/1 widgets=0/0
+budget: ledgerReopen open ok ms=1.419/100 bytes=383287/401800 api=55/57 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: filterCharacter repaint ok ms=6.126/32 bytes=623589/636100 api=42/43 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: searchApply repaint ok ms=5.991/32 bytes=651923/665300 api=44/45 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: suggestNames frame ok ms=4.780/32 bytes=466442/475100 api=1442/1471 rows=0/0 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: suggestTyping frame ok ms=1.601/32 bytes=85114/86900 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: sortColumn repaint ok ms=7.709/32 bytes=981482/1001200 api=42/43 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: groupByTypeSub repaint ok ms=3.294/32 bytes=489662/499500 api=40/41 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: groupByDay repaint ok ms=3.159/32 bytes=629927/642500 api=284/290 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: groupFold transition ok ms=1.178/32 bytes=362218/369500 api=40/41 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: scrollBind frame ok ms=0.657/32 bytes=248384/253400 api=42/43 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: windowFold transition ok ms=0.113/32 bytes=10053/10300 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: viewClear transition ok ms=3.301/32 bytes=283550/289300 api=46/48 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: insightsFirst transition ok ms=1.091/32 bytes=612173/634600 api=132/135 rows=0/0 frames=47/47 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: insightsFirstLands step ok ms=15.310/100 bytes=6500903/6630200 api=2003/2104 rows=0/0 steps=6/6 frames=548/548 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: insightsFilter repaint ok ms=5.125/32 bytes=1446939/1475300 api=586/652 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: insightsFilterLands step ok ms=4.509/32 bytes=1530354/1560300 api=523/588 rows=0/0 steps=6/6 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: insightsStatsStepped step ok ms=3.467/10 bytes=1258219/1278600 api=148/151 rows=0/0 steps=6/6 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: historyReturn transition ok ms=1.398/32 bytes=380767/398800 api=54/56 rows=20/20 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: insightsAgain transition ok ms=5.340/32 bytes=1463864/1502900 api=598/665 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: rowMenuFirstOpen open ok ms=0.525/100 bytes=48186/49100 api=40/41 rows=0/0 frames=5/5 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: exportFirstOpen open ok ms=0.780/100 bytes=226795/227000 api=39/44 rows=0/0 frames=12/12 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: exportClick transition ok ms=2.320/32 bytes=152836/155900 api=4/5 rows=0/0 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: exportLands step ok ms=8.154/32 bytes=13752496/14124700 api=10423/10451 rows=0/0 steps=21/21 frames=9/9 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: bankingRepaint transition ok ms=10.323/32 bytes=636491/649300 api=58/60 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: storageWalk frame ok ms=1.670/32 bytes=0/0 api=0/0 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=1/1 widgets=0/0
+budget: testModeStart transition ok ms=7.357/32 bytes=2706342/2759200 api=117/119 rows=40/40 frames=0/0 queries=2/2 stats=0/0 storage=0/0 widgets=0/0
+budget: testModeEnd transition ok ms=5.877/32 bytes=306740/312900 api=61/64 rows=20/20 frames=0/0 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: sessionFirstOpen open ok ms=1.894/100 bytes=800210/814000 api=271/280 rows=0/0 frames=35/35 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: simStart transition ok ms=1.947/32 bytes=628379/640000 api=168/189 rows=0/0 frames=36/36 queries=1/1 stats=0/0 storage=0/0 widgets=0/0
+budget: settingsFirstOpen open ok ms=1.143/100 bytes=482823/487400 api=13/14 rows=0/0 frames=10/10 queries=0/0 stats=0/0 storage=0/0 widgets=25/25
+budget: settingsTabCapture transition ok ms=0.525/32 bytes=267313/268500 api=1/2 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=18/18
+budget: settingsTabFilters transition ok ms=1.697/32 bytes=362557/368400 api=603/616 rows=0/0 frames=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=13/13
+budget: settingsTabHistory transition ok ms=0.544/32 bytes=177810/178700 api=2/3 rows=0/0 frames=0/0 queries=0/0 stats=0/0 storage=0/0 widgets=9/9
+budget: settingsFiltersSub transition ok ms=0.660/32 bytes=293344/297900 api=4/5 rows=0/0 frames=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=13/13
+budget: reportDiagnostics frame ok ms=5.019/32 bytes=443559/447300 api=1034/1061 rows=0/0 frames=18/18 lines=134/142 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: reportPanel frame ok ms=0.223/32 bytes=4994/5100 api=2/3 rows=0/0 frames=0/0 lines=2/2 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: reportScan frame ok ms=0.575/32 bytes=33528/42000 api=885/909 rows=0/0 frames=0/0 lines=46/53 queries=0/0 stats=0/0 storage=0/0 widgets=0/0
+budget: 38 checks, 0 over (factor 2)

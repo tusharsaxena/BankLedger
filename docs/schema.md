@@ -56,6 +56,15 @@ defaults still there). `NS.Util.RegisterFadeConfig` hands LibKa0s-Widgets-1.0's 
 next fade. New keys with defaults: AceDB merges them into every profile, no migration, and the schema
 version does not move.
 
+**The row height** (the General > Interface tab; the settings review of 2026-12-30) is
+`db.profile.settings.rowHeight = 18`, 14 to 28 px, for the ledger and session tables. The default is
+the height both tables hardcoded before. A new key with a default, so no migration.
+
+**The date and time forms** (the same tab and review) are `db.profile.settings.dateFormat =
+"dd-mmm-yyyy"` and `timeFormat = "24h"`, each a `value` of `C.DATE_FORMATS` or `C.TIME_FORMATS`
+(`core/Constants.lua`); a stored value on neither list draws the default. They change how the ledger
+window writes `ts`, never what is stored or exported. New keys with defaults, so no migration.
+
 One ledger entry per movement, appended to `db.global.ledger` (oldest first):
 
 | Field | Notes |
@@ -239,9 +248,9 @@ The stamp is account-wide and no reset touches it: the global reset is a profile
 (`db:ResetProfile()`), which never reaches `db.global`. `NS.OnProfileEvent` runs the runner on every
 profile event anyway, where it returns at once while the stamp is current.
 
-No step so far is **profile-scoped**. The first one that reshapes data inside a profile has to walk
-`db.sv.profiles` or carry a per-profile stamp (`savedvariables-§1`); the account-wide stamp alone
-would run it for the active profile only.
+A step that reshapes data inside a profile has to walk every stored profile (`db.sv.profiles`) or
+carry a per-profile stamp (`savedvariables-§1`): the stamp is account-wide, so a step that touched only
+the active profile would never run for the others. Steps v4 to v8 walk the stored profiles raw.
 
 #### Accepted deviation — the CSV export contract broke
 
@@ -294,15 +303,15 @@ Without the library, `settings/Schema.lua` builds the same instance from a **run
 log-silent** stub (`options-ui-§1`), the shape the major's document prescribes, trimmed to what this
 addon calls: reads, writes, reactions, the repaint and the sweep veto work, so the host verbs keep
 writing. It also honors the descriptor's `writeThrough` (`S.WRITE_THROUGH`, today `settings.enabled`
-alone), so `/bl enable` and `/bl disable` keep working with the composed row absent
-(below). It writes no `[Set]` line, keeps no tally and runs no check; the
+and `settings.locked`), so `/bl enable`, `/bl disable`, `/bl lock` and `/bl unlock` keep working with
+the composed rows absent (below). It writes no `[Set]` line, keeps no tally and runs no check; the
 degraded DebugLog stub would discard the line anyway. `tests/test_surface_parity.lua` holds the stub
 to the live instance and the stub library to the major.
 
 With `libs/LibKa0s` missing, `settings/Schema.lua` builds `NS.SchemaRuntime` from its
 runtime-completing stub (the paragraph above says what it carries), and the composed
-Master controls rows do not exist, because their composer is `LibKa0s-Options-1.0`. One of them is a
-path a host verb writes: `settings.enabled`, written by `/bl enable` and `/bl disable`, and
+Master controls rows do not exist, because their composer is `LibKa0s-Options-1.0`. Two of them are
+paths a host verb writes: `settings.enabled`, written by `/bl enable` and `/bl disable`, and
 `settings.locked`, written by `/bl lock` and `/bl unlock` (AF-HDR-BL). So both are
 listed in **`S.WRITE_THROUGH`** and handed to the seam as the descriptor's `writeThrough`
 (`options-ui-§1` route (a)). A row-less listed path is stored raw (a copy), announced, and refused
@@ -352,12 +361,22 @@ compliance. It has no `Documented deviations` row.
     runs on a profile event ([profiles.md](profiles.md)). The session latch is set when
     the prune runs, so a disable inside those five seconds postpones it to the next
     `PLAYER_ENTERING_WORLD` rather than skipping it.
+- **Repair pass.** The login backfill, `NS.Backfill` (`modules/Backfill.lua`), fills fields on rows
+  that are already there: an item row's **nil** name, quality, type, sub-type and link. It never
+  overwrites a present field and never adds or removes a row. It reports the change through
+  `Database:FireLedgerChanged`, so Database stays that message's one sender.
 - **Why none of those is a player choice.** Deleting entries, purging the log and pruning it by the
   retention row are the owner's operations on recorded data. The rule allows all three.
 - **Load pass.** `NS:RunMigrations` may rewrite entries in place, as its v1 → v2 step does when it
   strips `vendorPrice`, and is not a writer to name. No reset reaches the log: the global reset is a
   profile reset, and the ledger is in no profile. Test mode reads `NS.State.testRecords` and never
   writes the log.
+- **The dataset kinds** (BankLedger#24). The read path, `Database:ActiveLedger()`, resolves the
+  simulator's rows, then test mode's (`NS.State.testRecords`), then the log, and
+  `Database:DatasetKind()` names which in that order (`"sim"`, `"test"`, `"live"`). Every reader that
+  must refuse a synthetic dataset asks `DatasetKind() ~= "live"`: the row menu's mutating actions, the
+  default character scope, the tab baseline and the test strip. The session window prunes against the
+  sink below, never the read path.
 - **Session-only sink.** `NS.State.simLog` (`core/State.lua`), **never saved**. While a simulator
   sets it, `Database:Sink()` is that array instead of `db.global.ledger`, so `Database:Add` writes
   there (stamping `sim = true`) and the log is untouched; `Delete`, `DeleteAt`, `Purge` and
@@ -417,7 +436,7 @@ touches any of the six. AceDB's profile switch, copy and reset replace all but t
 else in the profile; the standard does not count a wholesale replacement as a writer to name. **The
 minimap position is account-wide**: `db.global.minimap` is in no profile, so no profile event reaches it, and
 both keys in it are per-installation display preferences rather than settings (`launcher-§3` — see
-[ARCHITECTURE.md → Launcher](ARCHITECTURE.md#launcher)).
+[launcher.md](launcher.md#the-button-survives-a-reset-and-that-is-a-property-of-the-setting)).
 
 ## Storage carve-outs
 

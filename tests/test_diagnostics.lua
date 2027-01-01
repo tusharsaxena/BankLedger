@@ -247,6 +247,34 @@ test("diagnostics: the session section reports the live banking session", functi
   assertTrue(has(lines, "[Session] active=false entries=0 preview=false"), "the session line")
 end)
 
+test("diagnostics: the windows section says what the ledger window is showing", function()
+  -- red under: a report with the window's place and size alone (DC-6). The window opens on the
+  -- current character, so "rows are missing from my ledger" is usually a filter.
+  local B, LT, p = NS.Browser, NS.LedgerTable, NS.db.profile
+  local filter, views = B.activeFilter, p.savedViews
+  local group, sortKey, sortAsc = LT.groupBy, LT.sortKey, LT.sortAsc
+  B.activeFilter = { char = { ["Tester-Realm"] = true }, store = { BANK = true, GUILD_BANK = true }, text = "linen" }
+  LT.groupBy, LT.sortKey, LT.sortAsc = "store", "date", false
+  p.savedViews = { History = {} }
+  local ok, err = pcall(function()
+    local want = "[Window] view: tab=" .. B:ActiveTab() .. " minimized=no group=store sort=date desc "
+      .. "filters: char=Tester-Realm, store=BANK/GUILD_BANK, text=linen"
+    assertTrue(has(build(), want), "the view line: " .. table.concat(build(), "\n"))
+    assertTrue(has(build(), "[Window] saved views: History=yes Insights=no"), "the saved views")
+    B.activeFilter, p.savedViews = {}, nil
+    assertTrue(has(build(), "sort=date desc filters: -"), "no filter reads as none")
+    assertTrue(has(build(), "[Window] saved views: History=no Insights=no"), "nothing saved")
+    NS.SetDisabledHold(true)
+    local lines = build()
+    assertTrue(has(lines, "[Window] view: tab="), "the line prints on a stood-down addon")
+    assertEqual(count(lines, "failed:"), 0, "a section raised while stood down")
+  end)
+  NS.SetDisabledHold(false)
+  B.activeFilter, p.savedViews = filter, views
+  LT.groupBy, LT.sortKey, LT.sortAsc = group, sortKey, sortAsc
+  if not ok then error(err, 0) end
+end)
+
 test("diagnostics: Ledger:Diagnose is folded in as the scan section", function()
   local lines = build()
   for _, line in ipairs(NS.Ledger:Diagnose()) do

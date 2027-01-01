@@ -117,16 +117,9 @@ end
 --- The set-typed row (`settings.excludedStores`) as its members, the way `/bl get` renders it;
 --- every other value as itself.
 local function formatValue(row, v)
-  if row and row.type == "table" and type(v) == "table" then
-    local keys = {}
-    for k, on in pairs(v) do
-      if on then keys[#keys + 1] = tostring(k) end
-    end
-    table.sort(keys)
-    if #keys == 0 then return "(none)" end
-    return "{" .. table.concat(keys, ", ") .. "}"
-  end
-  return v
+  local shown = NS.Schema and NS.Schema.FormatValue(row, v)
+  if shown == nil then return v end
+  return shown
 end
 
 function X.Settings(out)
@@ -269,10 +262,36 @@ local function windowLine(out, label, frame, stored)
     yn(frame and frame:IsShown()), geometry(stored))
 end
 
+-- One filter of the active tab: a set as its members (`BANK/GUILD_BANK`), a date bound or the search
+-- text as itself.
+local function filterValue(out, v)
+  if type(v) ~= "table" then return out:plain(v) end
+  local names = {}
+  for name, on in pairs(v) do if on then names[#names + 1] = out:str(name) end end
+  table.sort(names)
+  return table.concat(names, "/")
+end
+
+--- What the ledger window is showing: its tab, whether it is folded, the group and sort, and the
+--- active tab's filters. It opens on the current character alone, so a filter is the usual answer to
+--- "rows are missing from my ledger".
+local function viewLine(out, B, LT)
+  local parts, filters = {}, B.activeFilter or {}
+  for key, v in pairs(filters) do parts[#parts + 1] = out:str(key) .. "=" .. filterValue(out, v) end
+  table.sort(parts)
+  out:joined("Window", ("view: tab=%s minimized=%s group=%s sort=%s %s filters:"):format(
+    B:ActiveTab(), yn(B:IsMinimized()), out:str(LT.groupBy), out:str(LT.sortKey),
+    LT.sortAsc and "asc" or "desc"), parts)
+end
+
 function X.Windows(out)
   local s = profile().settings or {}
   local B, SW = NS.Browser, NS.SessionWindow
   windowLine(out, "ledger", B and B.GetWindow and B:GetWindow(), s.window)
+  if B and B.ActiveTab and NS.LedgerTable then viewLine(out, B, NS.LedgerTable) end
+  local views = profile().savedViews
+  views = type(views) == "table" and views or {}
+  out:add("Window", "saved views: History=%s Insights=%s", yn(views.History), yn(views.Insights))
   windowLine(out, "session", SW and SW.GetWindow and SW:GetWindow(), s.sessionWindow)
   out:add("Window", "console: shown=%s scale=%s", yn(NS.DebugLog and NS.DebugLog:IsShown()),
     s.windowScale)

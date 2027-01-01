@@ -9,7 +9,7 @@ how the old account-wide settings got into a profile. The stored shape is in
 
 | Scope | Where | What |
 |---|---|---|
-| **Profile** (`db.profile`) | `defaults/Profile.lua` | Every schema row but the two account-wide ones, retention and the Minimap button (`settings.*`: enabled, capture, visibility, scale, alpha, lock, row tints, the session window switch), both item-id filter lists (`blacklist`, `whitelist`), the saved ledger views (`savedViews`, one per tab: `History`, `Insights`), and both windows' stored geometry (`settings.window`, `settings.sessionWindow`) |
+| **Profile** (`db.profile`) | `defaults/Profile.lua` | Every schema row but the two account-wide ones, retention and the Minimap button (`settings.*`: enabled, capture, visibility, scale, alpha, lock, row tints, the session window switch, the simulator's step delay, the window fade, Tool window scale, the skin choice), both item-id filter lists (`blacklist`, `whitelist`), the saved ledger views (`savedViews`, one per tab: `History`, `Insights`), and both windows' stored geometry (`settings.window`, `settings.sessionWindow`) |
 | **Account-wide** (`db.global`) | `defaults/Global.lua` | The recorded ledger (`ledger`), the retention window that governs it (`settings.retentionDays`, *Keep history for*), LibDBIcon's `minimap` table (whether the button is shown, and its angle), the `schemaVersion` stamp |
 | **Session only** | `NS.State` | Test mode, the debug console window, the debug logging flag, the open banking session |
 
@@ -76,7 +76,8 @@ for each, in this order:
 5. **Every setting's effect re-applied** (`applyProfileEffects`): both windows re-anchored from the
    new profile's geometry, every ledger-window tab put back on the new profile's saved view for that
    tab (or stock), each tab's live filter state dropped (`B:ClearAllTabs`), master
-   scale, alpha and lock, visibility, and the row tint. **No retention prune**: the window is
+   scale, alpha and lock, visibility, the row tint, the row height
+   and the date and time forms (their cached copy re-read right after step 1, `NS.Util.ResolveTableSettings`). **No retention prune**: the window is
    account-wide and a profile event never deletes history (D6).
 6. **The open panel refreshed** (`options-ui-§11`).
 7. **Exactly one debug line for the act** (`debug-logging-§10`), worded by the event:
@@ -160,12 +161,14 @@ A v2 store takes v3 first (which lifts `savedView` into `Default`) and then v5. 
 
 ## Tests
 
-`tests/test_profiles.lua` pins the split, the v3 lift (values land in `Default`, `db.global` is
+`tests/test_profiles_migrations.lua` pins the migration steps: the v3 lift (values land in `Default`, `db.global` is
 cleared, the retention window stays, the ledger is untouched, a second run is a no-op, reads resolve
 against the profile), the v4 return of the window (the `Default` profile's value wins, its implicit 30 included, a
 global choice is kept, every profile is cleared, a second run is a no-op), the v5 split of the saved
 view (both slots get separate copies, the old key leaves, a profile with none gains nothing, an
-existing slot is kept, a second run is a no-op), the account-wide window (a write
+existing slot is kept, a second run is a no-op) and v6 to v9.
+
+`tests/test_profiles.lua` pins the split, the account-wide window (a write
 lands in `db.global`, every profile and the prune read the one value, a stale profile copy is
 ignored, the tooltip says so), the adopt path (a switch re-reads settings, re-caches the gate, drives
 the latch, re-applies chrome and geometry, sends one message of each kind and logs one line; a copy

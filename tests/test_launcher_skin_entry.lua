@@ -14,10 +14,10 @@ test("launcher descriptor passes openSkinPicker, which runs the skin verb", func
 end)
 
 test("mode strips pass sim or onEnd, so the right-click menu has something to end (SF-F1)", function()
-  local f0 = assert(io.open("modules/Browser.lua", "r"))
+  local f0 = assert(io.open("modules/Browser_Strips.lua", "r"))
   local src0 = f0:read("*a")
   f0:close()
-  assertTrue(src0:find("onEnd") ~= nil or src0:find("sim%s*=") ~= nil, "modules/Browser.lua passes sim or onEnd")
+  assertTrue(src0:find("onEnd") ~= nil or src0:find("sim%s*=") ~= nil, "modules/Browser_Strips.lua passes sim or onEnd")
   local f1 = assert(io.open("modules/SessionWindow.lua", "r"))
   local src1 = f1:read("*a")
   f1:close()

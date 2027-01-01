@@ -64,7 +64,7 @@ match, so it was left alone rather than folded into the rename.
 ## While the addon is disabled
 
 **Disabled means the addon is not running** - every registration gone, every timer canceled, every
-window shut (`slash-commands-§7`; see [ARCHITECTURE.md](ARCHITECTURE.md) ▸ *The stand-down*). This
+window shut (`slash-commands-§7`; see [stand-down.md](stand-down.md)). This
 page is about the other half of that ruling: the command surface, which is **not** the addon.
 
 `/bl` and every verb reachable from it stay registered while the addon is off — the dispatcher and
@@ -123,11 +123,12 @@ reach it, and the entry that used to sit in `locales/enUS.lua` was deleted rathe
 
 **The minimap button runs these same verbs.** Since Launcher minor 4 (LibKa0s v1.58.0,
 `launcher-§2` as of standard v2.67.0) its left click opens the settings panel in either state, and
-its right click opens an options menu whose four checkboxes call the handlers in `NS.COMMANDS`
+its right click opens an options menu, four of whose five checkboxes call the handlers in `NS.COMMANDS`
 directly: *Enabled* → `enable` / `disable`, *Locked* → `lock` / `unlock`, *Test mode* →
-`test`, *Show window* → `toggle` (`core/LauncherSetup.lua`'s `verb`). The menu does not go through
+`test`, *Show window* → `toggle` (`core/LauncherSetup.lua`'s `verb`). The fifth, *Sim mode*, calls
+`NS.ToggleSim`. The menu does not go through
 `Sl:OnSlash`, so it does not meet this gate: while the addon is disabled the **library** grays
-Locked, Test mode and Show window instead, and a grayed entry calls nothing. *Enabled* stays live,
+Locked, Test mode, Sim mode and Show window instead, and a grayed entry calls nothing. *Enabled* stays live,
 the way `enable` does here. Until v1.58.0 the left click was rung (a)'s ledger toggle and printed
 this refusal line while disabled; that refusal and the `disabledLine` field that fed it are retired.
 
@@ -143,9 +144,11 @@ disabled. This addon takes no `perf` hold, so that is the only refusal a press c
 - **`groupKey`** — this schema groups by `group`, not by `page`, so the help renderer is told which
   field to bucket on. `group` also names the panel **tab** the row draws on (`options-ui-§13`), so
   `/bl list`'s headings and the settings strip are the same partition read two ways — *Master
-  controls*, *Capture*, *Interface*, *History*, in declaration order. *Master controls* leads because
+  controls*, *Capture*, *Interface*, *History*, *Window*, *Appearance* (the Skin tab's key), in
+  declaration order. *Master controls* leads because
   `S:ComposeMaster` splices the composed rows at the **head** of `S.Schema`; in a degraded install
-  the composer emits nothing and that heading is simply absent from `/bl list` along with its rows.
+  the composers emit nothing, so *Master controls* and *Window* are simply absent from `/bl list`
+  along with their rows.
 - **A `format` hook** for the set-typed `settings.excludedStores` row, which has no scalar rendering.
 - **A `parse` override** that refuses a chat edit of that same row by name — a muted-store set is not
   something a `set` line can express unambiguously.

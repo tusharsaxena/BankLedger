@@ -16,11 +16,11 @@ only. The finer tree is everything below it.
 | Tab | Covers |
 | --- | ------ |
 | Master controls | The addon as a whole, and the same first tab in every Ka0s addon: turn Bank Ledger off, choose when its windows are shown at all, scale and fade them, lock them in place, open the debug console, put a sample ledger on screen (**Test mode**, the same switch as `/bl test`), run the simulator (**Sim mode**, the same as `/bl sim`), put the windows back where they started, or return every setting to stock. |
-| Capture | What actually gets recorded, under two headings. **Items and gold**: **Record items** beside **Minimum quality** (items only; gold has no quality, and the gate does nothing while Record items is off), **Record gold** under them. **Banks to record**: which banks you care about. |
+| Capture | What actually gets recorded, under two headings. **Items and gold**: **Record items** beside **Minimum quality** (items only; gold has no quality, and the row is grayed while Record items is off), **Record gold** under them. **Banks to record**: which banks you care about. |
 | Filters | Two lists of items by id, one per sub-tab. Blacklisted items are never recorded; whitelisted items are always recorded, even below your Minimum quality. Add an item by typing its id or its name, or by shift-clicking its link into the box. As you type, a list of matching items drops down under the box — click one (or pick it with Up/Down and Enter) to add it; an item made in several quality ranks shows one row for each rank you carry or your ledger or lists hold, and typing a name several of those ranks share and pressing Enter without picking adds nothing and asks you to pick. If only one rank is known here, Enter adds that rank: the game has no item-name search, so other ranks stay unknown until you carry them. Use the id to add any rank you want. A name works for an item you carry (or carried this session), one on either list, or one your ledger has recorded; for anything else use the id or shift-click a link. Each entry shows an **X** on the left, then the item's icon, name and id — click the X to remove it — and **Clear all…**, below the list, empties it after asking. Both lists only affect what happens from now on — nothing already in your ledger is ever hidden or removed by them. |
-| Interface | What is on screen, under two headings. **Windows**: **Show session window** (whether the Current Banking Session window appears at a bank), then how strongly the tables band their rows and highlight the one under your cursor. **Simulator**: how long a playing simulation waits between steps (**Simulation step delay (seconds)**, 1 second by default). The minimap button is **not** here — it is a Master controls row (`launcher-§3`). |
+| Interface | What is on screen, under two headings. **Ledger and session windows**: **Show session window** (whether the Current Banking Session window appears at a bank), then how strongly the tables band their rows and highlight the one under your cursor, and how tall a row is (**Row height (px)**), and how the ledger window writes dates and times (**Date format**, **Time format**). **Simulator**: how long a playing simulation waits between steps (**Simulation step delay (seconds)**, 1 second by default). The minimap button is **not** here — it is a Master controls row (`launcher-§3`). |
 | History | How much is kept — 90 days by default, for every profile at once — with a read-out of how many movements you have recorded and roughly how big the database is, and **Purge history…**, which empties the history after asking first. |
-| Window | How the addon's windows come and go: **Fade windows and displays** (on by default), **Fade-in duration (s)** and **Fade-out duration (s)** (0 to 1 second in steps of 0.05, 0.2 by default; 0 is no fade). The ledger window, the session window, the Export dialog and the library's own windows (the debug console, its copy box, the simulator's step panel, the skin picker) fade in when they open and out when they close; opening one while it fades out brings it straight back. Both sliders are grayed while the fade is off. Per profile. |
+| Window | How the addon's windows come and go: **Fade windows and displays** (on by default), **Fade-in duration (s)** and **Fade-out duration (s)** (0 to 1 second in steps of 0.05, 0.2 by default; 0 is no fade). The ledger window, the session window, the Export dialog and the library's own windows (the debug console, its copy box, the simulator's step panel, the skin picker) fade in when they open and out when they close; opening one while it fades out brings it straight back. Both sliders are grayed while the fade is off. **Tool window scale** (0.5 to 2, 1 by default) sizes the debug console, copy, export, simulator and skin picker windows. Per profile. |
 | Skin | The skin this addon wears: the skin source (Ka0s skins, or EllesmereUI when it can skin the addon), the nine Ka0s skins with their swatches, **Font and texture** (a **Font** and a **Texture** dropdown over the skin's own, the **Reset font** and **Reset texture** buttons, and the **Font outline** dropdown: All text, HUD text only (the default) or Off), the Scope (**Ignore settings panel**, **Ignore fonts**), **Copy to every Ka0s addon…**, and a note that skins change every visual element. Per profile, like every other setting. |
 | Keybindings | The one key binding, **Toggle ledger window** (`options-ui-§20`). |
 
@@ -77,7 +77,7 @@ General is **tabbed**: a strip pinned in the page's chrome band, between the hea
 A tabbed page draws **no section headings** — the tab is the heading. A tab that mixes *kinds* of
 control heads each kind with a **subsection** heading instead, declared by the row's `subgroup`, and
 those are deliberately not suppressed (`options-ui-§7`). Capture heads its three toggles **Items and
-gold** and its store grid **Banks to record**; Interface heads **Windows** and **Simulator**. Every row
+gold** and its store grid **Banks to record**; Interface heads **Ledger and session windows** and **Simulator**. Every row
 on those two tabs sits under a heading, because only a leading master switch may go unheaded, and the
 addon's master switch is on Master controls (settings rework 2026-12-09). From LibKa0s v1.130.0
 (OptionsFlow minor 4) the flow engine reports a drawn row with no `subgroup` after a subsection as a
@@ -87,7 +87,7 @@ recording handler and wants no report.
 | Page | Tab strip, in order | Rows per tab |
 |---|---|---|
 | Landing page | — (exempt: the host's own `buildMain`, `options-ui-§13`) | — |
-| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Window** · **Skin** · **Keybindings** | 9 · 4 · 1 · 6 · 1 · 3 · 8 · 0 |
+| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Window** · **Skin** · **Keybindings** | 9 · 4 · 1 · 9 · 1 · 4 · 8 · 0 |
 
 Inside **Filters** a **secondary** strip (`O.SubTabStrip`, `options-ui-§13`) divides **Blacklist**
 from **Whitelist**. Its selection is `ctx.activeSubTab["Filters"]` — a table keyed by the primary
@@ -199,7 +199,7 @@ window already open is left alone. In combat test mode refuses and says so. The 
 General page itself and selects its Skin tab, then closes the picker. Closing it by Apply, the gear,
 its close control or Escape sets `pickerSeen`, so it does not show again on that profile. One picker
 is up at a time across Ka0s addons; while another's is up this one waits in the library's queue. A
-stand-down, or a profile event (first, before the new profile's skin is applied), takes it down, or
+stand-down, or a profile event (before the new profile's skin is applied), takes it down, or
 out of the queue, without setting it.
 
 **This addon's own widgets wear the skin too.** Every AceGUI widget `settings/Panel.lua` acquires
@@ -256,7 +256,7 @@ shape for a tail anyway.
 
 The **first** tab of the General page in every Ka0s addon, under that exact name, holding the
 controls that govern the addon as a whole. It is **composed, not typed out** — `H.MasterControls`
-emits the canonical set from one declaration, so nine addons cannot drift into nine orders.
+emits the canonical set from one declaration, so the addons cannot drift into different orders.
 
 | | |
 |---|---|
@@ -306,16 +306,16 @@ frameless** and every frame-only row applies.
   minimap button and only some have a test mode, so the always-present row takes column 1 and the
   optional one pairs beside it. Its sense is inverted at the write seam — see the note under the
   row table — and the button it drives is `NS.Launcher`'s
-  ([ARCHITECTURE.md ▸ Launcher](ARCHITECTURE.md#launcher)). It REPLACED the Interface tab's *Hide
+  ([launcher.md](launcher.md)). It REPLACED the Interface tab's *Hide
   minimap button*, on the same stored path. The button's hover tooltip (drawn by LibKa0s-Launcher
   minor 3, enabled or disabled) reports this block's states back: `Enabled` from the *Enable* row's
   latch, `Locked` from *Lock frame*'s stored `settings.locked`, and `Test mode` from the *Test mode*
   row's own `get`, each read on every hover. The button's **left** click opens this panel, and its
   **right** click opens the options menu (LibKa0s-Launcher minor 4, standard v2.67.0), whose checkboxes
-  are three of this block's rows plus the ledger window: *Enabled* runs `/bl enable|disable` (the
+  are four of this block's rows plus the ledger window: *Enabled* runs `/bl enable|disable` (the
   *Enable* row's path), *Locked* runs `/bl lock` or `/bl unlock` (the *Lock frame* row, through `Sl:CliLocked`, as the ledger window's lock mark does), *Test mode*
-  runs `/bl test` (the *Test mode* row's switch), and *Show window* runs `/bl toggle`. While the addon
-  is disabled only *Enabled* is live. Beside *Show window* sits its **key binding** (`launcher-§6`):
+  runs `/bl test` (the *Test mode* row's switch), *Sim mode* runs `NS.ToggleSim` (the *Sim mode* row's own pair), and
+  *Show window* runs `/bl toggle`. While the addon is disabled, *Enabled* is the only live checkbox. Beside *Show window* sits its **key binding** (`launcher-§6`):
   **Toggle ledger window**, set under Options → Keybindings → Ka0s Bank Ledger or on General >
   Keybindings in this addon's settings (`options-ui-§20`), with no default key, which clicks a hidden button running that same `/bl toggle` handler and, while the addon is
   disabled, answers with `/bl toggle`'s refusal line instead.
@@ -427,15 +427,22 @@ composed rows carry their own; the two tint sliders declare `0.01` and the simul
 | `state.sim` | bool (session-only) | `false` | Master controls | — | `startsLine`, alone on the fifth line (compose minor 19) |
 | `settings.trackItems` | bool | `true` | Capture | Items and gold | *Record items*; on the page pairs with `qualityThreshold` |
 | `settings.trackMoney` | bool | `true` | Capture | Items and gold | *Record gold*; on the page alone on the second line |
-| `settings.qualityThreshold` | number | `0` | Capture | Items and gold | *Minimum quality*; drawn beside `trackItems` (`S.CAPTURE_PAGE_ORDER`); its `values` is `C.QualityOptions`, read when the row draws, so the labels follow the skin on a skinned page |
-| `settings.excludedStores` | table (muted set) | `{}` | Capture | Banks to record | `wide`, `skipRender` — drawn by `renderStoreGrid` |
-| `settings.showSessionWindow` | bool | `true` | Interface | Windows | *Show session window*; `solo`, a line of its own above the tint pair |
-| `settings.rowStripeAlpha` | number | `0.08` | Interface | Windows | pairs with `rowHoverAlpha` — rest beside hover, read across the line; disabled, showing the skin's alpha, while its companion is on |
-| `settings.rowHoverAlpha` | number | `0.16` | Interface | Windows | disabled, showing the skin's alpha, while its companion is on |
-| `settings.rowStripeAlphaFromSkin` | bool | `true` | Interface | Windows | *Use the skin's stripe opacity*; pairs with the hover companion on the line under the sliders (SD-SK-BL.1) |
-| `settings.rowHoverAlphaFromSkin` | bool | `true` | Interface | Windows | *Use the skin's hover opacity* |
+| `settings.qualityThreshold` | number | `0` | Capture | Items and gold | *Minimum quality*; `disabledIf` Record items is off; drawn beside `trackItems` (`S.CAPTURE_PAGE_ORDER`); its `values` is `C.QualityOptions`, read when the row draws, so the labels follow the skin on a skinned page |
+| `settings.excludedStores` | table (muted set) | `{}` | Capture | Banks to record | `wide`, `skipRender` — drawn by `renderStoreGrid`, each box with the row's tooltip under its own name |
+| `settings.showSessionWindow` | bool | `true` | Interface | Ledger and session windows | *Show session window*; `solo`, a line of its own above the tint pair |
+| `settings.rowStripeAlpha` | number | `0.08` | Interface | Ledger and session windows | pairs with `rowHoverAlpha` — rest beside hover, read across the line; `isPercent`, so the slider reads 8% while `/bl get` prints `0.08`; disabled, showing the skin's alpha, while its companion is on |
+| `settings.rowHoverAlpha` | number | `0.16` | Interface | Ledger and session windows | `isPercent`; disabled, showing the skin's alpha, while its companion is on |
+| `settings.rowStripeAlphaFromSkin` | bool | `true` | Interface | Ledger and session windows | *Use the skin's stripe opacity*; pairs with the hover companion on the line under the sliders (SD-SK-BL.1) |
+| `settings.rowHoverAlphaFromSkin` | bool | `true` | Interface | Ledger and session windows | *Use the skin's hover opacity* |
+| `settings.rowHeight` | number | `18` | Interface | Ledger and session windows | *Row height (px)*, 14 to 28 in steps of 1 px, for both tables; `solo`, a line of its own |
+| `settings.dateFormat` | string | `dd-mmm-yyyy` | Interface | Ledger and session windows | *Date format*, a dropdown over `C.DATE_FORMATS`: `dd-mmm-yyyy`, `yyyy-mm-dd`, `dd/mm/yyyy`, `mm/dd/yyyy` |
+| `settings.timeFormat` | string | `24h` | Interface | Ledger and session windows | *Time format*, a dropdown over `C.TIME_FORMATS`: `24h`, `12h`; pairs with *Date format* |
 | `settings.sim.stepDelay` | number | `1` | Interface | Simulator | *Simulation step delay (seconds)*, its tooltip opening "Paces /bl sim: "; alone under its heading; slider 0.5–10 s in 0.5 s steps, with a `validate` (`NS.SimHost.ValidStepDelay`) |
 | `settings.retentionDays` | number | `90` | History | — | **Account-wide**: stored in `db.global.settings`, not the profile (owner decision D6), through the row's own `get`/`set`; the tooltip says so |
+| `settings.fade` | bool | `true` | Window | — | *Fade windows and displays*; composed by the library, as the three below are (`S:ComposeWindow`) |
+| `settings.fadeIn` | number | `0.2` | Window | — | *Fade-in duration (s)*; 0–1 s in 0.05 s steps, grayed while the fade is off |
+| `settings.fadeOut` | number | `0.2` | Window | — | *Fade-out duration (s)*; the same range, grayed the same way |
+| `settings.toolScale` | number | `1` | Window | — | *Tool window scale*; 0.5–2 in 0.05 steps, not grayed by the fade; the library's `onChange` resizes the open windows |
 | `settings.appearance.source` | string | `"ka0s"` | Skin (key `Appearance`) | — | `skipRender`: the library's Skin tab draws it. `ka0s` or `eui` (`NS.SKIN_SOURCE_OPTIONS`); `onChange` applies only the source half |
 | `settings.appearance.skin` | string | `"ka0s"` | Skin | — | `skipRender`. One of the nine registered skins (`NS.SKIN_OPTIONS`), so `/bl set` refuses a key no skin has; `ka0s` is Ka0s Default |
 | `settings.appearance.ignorePanel` | bool | `true` | Skin | — | `skipRender`. **Ignore settings panel**: this addon's settings pages stay the client's; its windows still wear the skin |
@@ -484,7 +491,7 @@ and `S:ApplyDefault` honors it. The global reset needs nothing more: since schem
 `db:ResetProfile()`, and the `minimap` table lives in `db.global`, which no profile event reaches
 (until then the reset emptied `db.global` wholesale and held the table across the wipe).
 A targeted `/bl reset minimap.shown` is not a sweep and still works. See
-[ARCHITECTURE.md → Launcher](ARCHITECTURE.md#launcher).
+[launcher.md](launcher.md).
 
 **No color rows.** Nothing here is `type = "color"`, so `options-ui-§17`'s class-color companion has
 nothing to attach to and `settings/OptionsSetup.lua`'s descriptor carries no
@@ -545,11 +552,29 @@ nothing without the player's Yes, and Yes is the profile reset (`db:ResetProfile
 profile's settings, both filter lists and the saved views (one per tab) go back to their defaults,
 and the recorded ledger, which is account-wide, is kept. `/bl purge` is the act that deletes history.
 
+**The row height is the third promoted literal** (`settings.rowHeight`, the settings review of
+2026-12-30, SC-2). Both tables hardcoded 18 px. It is resolved once into a local of `core/Util.lua` by
+`NS.Util.ResolveTableSettings`, clamped to `NS.Constants.ROW_HEIGHT_MIN` and `ROW_HEIGHT_MAX`, at load,
+in the row's `onChange` (`NS.Util.RefreshRowHeight`) and on every profile event; `NS.Util.RowHeight`
+reads the local. `Bind` places the rows by it and `NS.Util.SizeRow` resizes a pooled row built at
+another height. The row menu's lines and the header band keep their own heights.
+
+**Two forms, one resolve** (`settings.dateFormat`, `settings.timeFormat`; the same review, SC-1).
+`NS.Util.ResolveTableSettings` turns each stored value into its strftime string once, falling back to
+the first of its list for a value it does not know, and drops the memoized Day labels when the date
+form moves. `Util.FormatDate` and `Util.FormatClock` read those strings: the Date and Time columns, the
+Day group headings and the Insights date range. The Insights charts follow both forms too (SC-1 of the
+review of 2026-12-31): `Util.DayText` writes a day in a hover text and on the *busiest day* card,
+`Util.ShortDay` the short day under a bar (7/11, 11/7 for the day-first form, 07-11 for the year-first
+one), and `Util.HourText` an hour (18:00, or 6 PM). The export reads `Util.ExportDate` and `Util.ExportClock`, which no setting moves. `NS.Util.RefreshFormats`
+is both rows' `onChange`. The 12-hour clock widens the Time column from 40 to 58 px, so
+`B:SyncMinWidth` raises the ledger window's smallest width with it.
+
 ## The General page's tabs and the Filters tab
 
-The thirty-one schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
+The schema rows all live on the **General** page, which is **tabbed** (`options-ui-§13`): `group` names a tab,
 the array's declaration order is the tab order, and the strip reads **Master controls** (9) ·
-**Capture** (4) · **Filters** · **Interface** (6) · **History** (1) · **Window** (3, composed by `S:ComposeWindow`) · **Skin** (8, the Appearance group,
+**Capture** (4) · **Filters** · **Interface** (9) · **History** (1) · **Window** (4, composed by `S:ComposeWindow`) · **Skin** (8, the Appearance group,
 drawn by the library's entry), then the library's host tab **Keybindings** (`options-ui-§20`, above). Filters carries no settings at
 all — it is the retired **Filters** page's id-lists, drawn from an `afterGroup` hook under one
 renderer-only row (`S.BespokeRows`) that exists to name a tab and nothing else, which is why
@@ -585,7 +610,7 @@ stored paths. Three of its rows are new — `settings.visibility`, `settings.alp
 `settings.locked` — and each is honored in `NS.Util` rather than merely declared. Two other rows are
 chrome literals promoted to settings in the tabbed-panel pass — `settings.rowStripeAlpha` and
 `settings.rowHoverAlpha`, each following the skin's alpha through its companion (SD-SK-BL.1), under
-the Interface tab's **Windows** subsection beside the session window's switch. Its second subsection, **Simulator**,
+the Interface tab's **Ledger and session windows** subsection beside the session window's switch. Its second subsection, **Simulator**,
 holds the simulator's step delay (`settings.sim.stepDelay`).
 
 ## Bulk writes and the reset routes
@@ -621,9 +646,32 @@ per row.
 
 Where `libs/LibKa0s` is missing entirely, `settings/OptionsSetup.lua` takes its load-completing stub
 branch and there is no settings panel at all — which is the documented degradation. One consequence
-is worth stating because it is not obvious: the **Master controls rows are composed by the library**,
-so on that path they are absent from `NS.Schema.Schema` and `/bl list`, `/bl set` and `/bl reset`
-cannot reach those eight paths. `/bl get` still can — `Schema:Get` falls through to the stored value —
+is worth stating because it is not obvious: the **Master controls and Window rows are composed by the
+library**, so on that path they are absent from `NS.Schema.Schema` and `/bl list`, `/bl set` and `/bl reset`
+cannot reach those thirteen paths (nine and four). `/bl get` still can — `Schema:Get` falls through to the stored value —
 and every stored one is still read and honored by the drawing code, because the defaults live in
-`defaults/Global.lua`. The two session-only ones keep their verbs: `/bl debug` and `/bl test`. The alternative would be a host copy of the canonical block in the stub, which
-is exactly the drift the composer exists to end (anti-pattern #73).
+`defaults/Profile.lua` (the Minimap button's in `defaults/Global.lua`). The three session-only ones keep
+their verbs: `/bl debug`, `/bl test`, and `/bl sim`, which there only prints that the simulator needs
+`LibKa0s-Sim-1.0`. The alternative would be a host copy of the canonical block in the stub, which is exactly the drift the composer exists to end (anti-pattern #73).
+
+## Fixed by design
+
+What Bank Ledger decides that a player cannot change, on purpose (options-ui-§27). Each row says why,
+and names what would reopen it.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Column widths, the gap between columns, header height | modules/LedgerTable.lua:11 to 13, modules/SessionWindow.lua:26 to 31 | 8 px gap, 20 px header, 150 px item column | Geometry inside a complex window; the item column takes the spare width. | A player reports a cut-off cell that widening the window does not cure. | 2026-12-31, settings/2026-12-30 |
+| Toolbar, tab and title bar sizes | modules/Browser.lua:24 to 57 | fixed layout | Geometry inside a complex window. | The toolbar gains a control that does not fit. | 2026-12-31, settings/2026-12-30 |
+| Smallest window sizes | modules/Browser.lua:28, modules/SessionWindow.lua:42 | 440 px and 200 px high | Below these the toolbar and columns overlap. The player sets any larger size by dragging. | The windows gain a compact mode. | 2026-12-31, settings/2026-12-30 |
+| Insights card and chart layout | modules/Insights.lua:22, modules/InsightsWidgets.lua:49 | four cards across | Geometry inside a complex window. | A card or chart is added that does not fit the grid. | 2026-12-31, settings/2026-12-30 |
+| How much Insights draws | modules/Insights.lua:20, :21; modules/InsightsWidgets.lua:46, :48 | 12 bars, 10 list rows, 60 days, 9 segments | Each cap keeps its chart inside its section; the History tab holds every row. | A player asks to see past the last bar. | 2026-12-31, settings/2026-12-30 |
+| Session window closes with the bank | modules/SessionWindow.lua:149 | closes and forgets its list | The list is one bank visit by definition; the same movements stay on the History tab. | A player asks to read a visit after leaving the bank. | 2026-12-31, settings/2026-12-30 |
+| Tab the ledger opens on after a login | modules/Browser.lua:75 | History, then the last one used | A start tab would override the last tab used, which the window already remembers for the session. | The window gains a third tab. | 2026-12-31, settings/2026-12-30 |
+| Row tooltip and its hint line | modules/LedgerTable.lua:704 | item tooltip, then one hint line | The hint is the only place the table names its right-click menu. | The menu gets a visible button. | 2026-12-31, settings/2026-12-30 |
+| Row menu size | modules/LedgerTable.lua:1105 | 18 px rows, 160 px wide | Geometry sized to its own labels. | A label no longer fits. | 2026-12-31, settings/2026-12-30 |
+| Search suggestions | modules/Browser.lua:539 | 8 | Geometry: the list hangs over the table and has no scroll bar. | The suggestion list gains a scroll bar. | 2026-12-31, settings/2026-12-30 |
+| Export columns and date form | modules/Export.lua:32, core/Util.lua:38 and :39 | dates like 11-Jul-2026, 24-hour times | A spreadsheet built on one export has to read the next. | The export gains a format choice. | 2026-12-31, settings/2026-12-30 |
+| Window layer | core/Constants.lua:192 | high | A lower layer would put the ledger under the bags and the bank window it is read beside. | The game moves its bank window to another layer. | 2026-12-31, settings/2026-12-30 |
+| Login timings | core/BankLedger.lua:353, :389; core/Constants.lua:217, :218 | clean-up 5 s (1 s after combat), skin picker 2 s, 40 item names in 10 s | No player meaning: they keep work out of the login and combat frames. | Login work shows up in a performance report. | 2026-12-31, settings/2026-12-30 |
+| Bank read timings | modules/Ledger.lua:474, :476, :739, :890 | 6 s, 0.5 s, 6 s, 0.35 s | A shorter wait would lose or invent movements when the server answers late. | The game reports when a bank has finished loading. | 2026-12-31, settings/2026-12-30 |

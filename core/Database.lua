@@ -11,6 +11,7 @@ function NS:InitDB()
   -- the pre-profile settings into the Default profile, and a read of db.profile before it would
   -- have AceDB fill the profile with defaults the lift then has to tell apart from player choices.
   NS:RunMigrations()
+  NS.Util.ResolveTableSettings()
   -- THE PROFILE CALLBACKS SURVIVE THE DISABLED STATE (slash-commands-§7), and this is why they
   -- have to: `enabled` is a stored setting like any other and a profile switch can flip it with no
   -- verb and no checkbox being touched, so the addon re-reads the path and re-runs the latch's
@@ -414,6 +415,7 @@ local function applyProfileEffects()
   local U, B, SW = NS.Util, NS.Browser, NS.SessionWindow
   -- Stored geometry and the saved views belong to the profile: re-anchor both windows from it, and
   -- put every ledger-window tab back on the new profile's view for that tab (or stock), silently.
+  if B and B.SyncMinWidth then B:SyncMinWidth() end   -- the new profile's clock sets the floor
   if B and B.ApplyGeometry then B:ApplyGeometry() end
   if SW and SW.ApplyGeometry then SW:ApplyGeometry() end
   if B and B.ClearAllTabs then B:ClearAllTabs() end
@@ -422,9 +424,9 @@ local function applyProfileEffects()
     U.RefreshToolScale()
     U.ApplyVisibility()
   end
-  -- The row tint, repainted directly (Util.RefreshRowTint would send a second bus message).
-  if NS.LedgerTable and NS.LedgerTable.Bind then NS.LedgerTable:Bind() end
-  if SW and SW.Bind then SW:Bind() end
+  -- The row tint and the row height, repainted directly (Util.RefreshRowTint would send a second bus
+  -- message).
+  if U then U.RebindTables() end
   -- No retention prune: the window is account-wide and no profile holds one (D6). The prune runs
   -- at login and when the retention row itself is changed, never on a profile event.
 end
@@ -447,7 +449,9 @@ end
 function NS.OnProfileEvent(event, key)
   if event == "OnProfileReset" then endSessionState() end
   NS:RunMigrations()
-  -- FIRST, the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
+  -- The tables' cached settings (options-ui-§29), before anything below repaints a table.
+  NS.Util.ResolveTableSettings()
+  -- Next, the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
   -- profile it opened on, and taking it down puts back a pending preview (the stored skin, through
   -- the library's revert), so it lands before NS.ApplySkinChoice below and the new profile's whole
   -- pair is the last skin written. A new or reset profile still shows it, fresh, below.
@@ -497,7 +501,7 @@ end
 
 -- Pure [Init] session summary for the SetEnabled seam (debug-logging-§5/§8): addon name + version,
 -- schema version, active profile, entry count, then the dependency tail — e.g.
--- "BankLedger v2.2.0, schema v4, profile 'Default', 412 entries, bank addons: none".
+-- "BankLedger v2.3.0, schema v4, profile 'Default', 412 entries, bank addons: none".
 -- Guarded so it can't error before the DB is ready. All values are plain constants/counts, so a raw
 -- tostring is secret-safe here.
 function NS.InitSummary()

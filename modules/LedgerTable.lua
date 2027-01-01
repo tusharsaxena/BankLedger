@@ -8,7 +8,6 @@ local print = NS.Print   -- secret-safe, [BL]-prefixed shared printer (events-fr
 -- Rows are pooled (events-frames-taint-§6): a 10,000-entry ledger still only ever builds as many
 -- row frames as fit on screen.
 
-local ROW_H = 18
 local HEADER_H = 20
 local ITEM_MIN = 150   -- minimum width of the flex (Item) column
 local COL_GAP = 8      -- horizontal space between columns
@@ -72,7 +71,7 @@ LT.COLUMNS = {
     desc = "Date the movement happened.",
     valueFn = function(e) return NS.Util.FormatDate(e.ts) end,
     sortFn = function(e) return e.ts or 0 end },
-  { key = "time", label = "Time", width = 40, align = "LEFT",
+  { key = "time", label = "Time", width = C.TIME_FORMATS[1].width, align = "LEFT",
     desc = "Time of day the movement happened.",
     valueFn = function(e) return NS.Util.FormatClock(e.ts) end,
     sortFn = function(e) return e.ts or 0 end },
@@ -465,6 +464,13 @@ end
 
 local groupMemo = {}
 
+--- The player picked another date or time form (NS.Util.ResolveTableSettings): the Time column takes that
+--- clock's width, and the kept groups go, because a Day group's label is written in the old form.
+function LT:OnFormatsChanged(clockWidth)
+  COLUMN_BY_KEY.time.width = clockWidth
+  groupMemo.entries = nil
+end
+
 function LT:GroupEntries(entries)
   local list = {}
   local groupBy = self.groupBy
@@ -653,7 +659,6 @@ end
 
 function LT:BuildRow()
   local row = CreateFrame("Button", nil, self.rowHost)
-  row:SetHeight(ROW_H)
   row:SetPoint("LEFT", self.rowHost, "LEFT", 0, 0)
   row:SetPoint("RIGHT", self.rowHost, "RIGHT", 0, 0)
 
@@ -675,7 +680,6 @@ function LT:BuildRow()
     local fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     NS.Skin.Font(fs)   -- the skin's face, once at build; the color is the painter's, at bind
     fs:SetJustifyH(col.align)
-    fs:SetHeight(ROW_H)
     fs:SetWordWrap(false)
     row.cells[col.key] = fs
   end
@@ -685,9 +689,9 @@ function LT:BuildRow()
   glyph:SetFont(C.FONT_MONO, ARROW_SIZE, "")
   glyph:SetJustifyH("CENTER")
   glyph:SetWidth(ARROW_SIZE)
-  glyph:SetHeight(ROW_H)
   glyph:Hide()
   row.dirGlyph = glyph
+  NS.Util.SizeRow(row)
 
   -- Group-header styling; hidden for data rows.
   local header = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -822,7 +826,7 @@ function LT:Attach(pane)
   -- The bottom is raised 16px so the scrollbar's down-arrow clears the window resize grip.
   scroll:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", -24, 16)
   scroll:SetScript("OnVerticalScroll", function(self2, offset)
-    FauxScrollFrame_OnVerticalScroll(self2, offset, ROW_H, function() LT:Bind() end)
+    FauxScrollFrame_OnVerticalScroll(self2, offset, NS.Util.RowHeight(), function() LT:Bind() end)
   end)
   scroll:SetScript("OnSizeChanged", function() LT:Bind() end)
   self.scroll = scroll
@@ -945,11 +949,12 @@ function LT:Bind()
   self:BuildHeaderCells()   -- keep header columns aligned with rows across resizes
   local list = self.displayList or {}
   local scroll = self.scroll
+  local rowH = NS.Util.RowHeight()
   local viewH = scroll:GetHeight()
-  if type(viewH) ~= "number" or viewH <= 0 then viewH = ROW_H * 20 end
-  local numVisible = math.max(1, math.floor(viewH / ROW_H))
+  if type(viewH) ~= "number" or viewH <= 0 then viewH = rowH * 20 end
+  local numVisible = math.max(1, math.floor(viewH / rowH))
 
-  FauxScrollFrame_Update(scroll, #list, numVisible, ROW_H)
+  FauxScrollFrame_Update(scroll, #list, numVisible, rowH)
   local offset = FauxScrollFrame_GetOffset(scroll) or 0
 
   self:ReleaseAllRows()
@@ -966,7 +971,8 @@ function LT:Bind()
     local item = list[offset + i]
     if item then
       local row = self:AcquireRow()
-      row:SetPoint("TOP", self.rowHost, "TOP", 0, -(i - 1) * ROW_H)
+      row:SetPoint("TOP", self.rowHost, "TOP", 0, -(i - 1) * rowH)
+      NS.Util.SizeRow(row)
       self:LayoutRowCells(row)
       self:BindRow(row, item, offset + i)
     end

@@ -312,7 +312,7 @@ local function topStoreText(t)
 end
 
 local function busiestText(t)
-  return t.busiestDay and (t.busiestDay.day .. "  (" .. t.busiestDay.count .. ")") or EM_DASH
+  return t.busiestDay and (NS.Util.DayText(t.busiestDay.day) .. "  (" .. t.busiestDay.count .. ")") or EM_DASH
 end
 
 -- The display value for every card, out of a totals table. Pure and separated from the layout so the
@@ -603,8 +603,8 @@ local HEAT_ROWS = {}
 for r = 1, 7 do HEAT_ROWS[r] = W.WEEKDAY_LABEL[r % 7] end
 
 local function movementsText(n) return n == 1 and "1 movement" or ("%d movements"):format(n) end
-local function hourText(c) return ("%02d:00"):format(c - 1) end
-local function heatAxis(c) return (c - 1) % 6 == 0 and ("%02d"):format(c - 1) or nil end
+local function hourText(c) return NS.Util.HourText(c - 1) end
+local function heatAxis(c) return (c - 1) % 6 == 0 and NS.Util.HourText(c - 1, true) or nil end
 
 -- The grid renderHeatmap reads; nil when no movement in the slice has a time.
 local function heatGrid(byWeekdayHour)
@@ -643,9 +643,8 @@ local function sectionTime(self, y, w, stats, dayKeys)
   local perDay = {}
   for _, key in ipairs(dayKeys) do
     local count = (stats.byDay or {})[key] or 0
-    local label = W.ShortDay(key)
-    perDay[#perDay + 1] = { magnitude = count, label = label,
-      tip = ("%s:  %d movements"):format(key, count) }
+    perDay[#perDay + 1] = { magnitude = count, label = NS.Util.ShortDay(key),
+      tip = ("%s:  %d movements"):format(NS.Util.DayText(key), count) }
   end
   y = self:RenderStrip("perDay", "perDay", self.strips.perDay, perDay, y, w)
 
@@ -653,8 +652,8 @@ local function sectionTime(self, y, w, stats, dayKeys)
   local hourBuckets = {}
   for h = 0, 23 do
     local count = (stats.byHour or {})[h] or 0
-    hourBuckets[#hourBuckets + 1] = { magnitude = count, label = ("%02d"):format(h),
-      tip = ("%02d:00  %d movements"):format(h, count) }
+    hourBuckets[#hourBuckets + 1] = { magnitude = count, label = NS.Util.HourText(h, true),
+      tip = ("%s  %d movements"):format(NS.Util.HourText(h), count) }
   end
   y = self:RenderStrip("hour", "hour", self.strips.hour, hourBuckets, y, w)
 
@@ -697,8 +696,8 @@ local function sectionGold(self, y, w, stats, totals, dayKeys)
   local goldDay = {}
   for _, key in ipairs(dayKeys) do
     local amount = (stats.moneyByDay or {})[key] or 0
-    goldDay[#goldDay + 1] = { magnitude = amount, label = W.ShortDay(key),
-      tip = ("%s:  %s"):format(key, W.Money(amount)) }
+    goldDay[#goldDay + 1] = { magnitude = amount, label = NS.Util.ShortDay(key),
+      tip = ("%s:  %s"):format(NS.Util.DayText(key), W.Money(amount)) }
   end
   y = self:RenderStrip("goldDay", "goldDay", self.strips.goldDay, goldDay, y, w)
 

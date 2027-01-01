@@ -50,7 +50,7 @@ for member.
   launcher follow and test mode's refusals apply (in combat it prints its own line); `exit` closes the
   ledger window only when the preview's own `enter` opened it, so a window the player opened stays
   open, and the close takes down a window the preview opened that is still up (a pull that ended
-  test mode under the picker, or a restore whose start reopened a window the player had closed). `NS.HideSkinPicker` (the stand-down, and first on every profile event) takes it down without
+  test mode under the picker, or a restore whose start reopened a window the player had closed). `NS.HideSkinPicker` (the stand-down, and early in every profile event, before the new skin) takes it down without
   setting `pickerSeen`.
 - **Repaint flow.** `NS.ApplySkinChoice` runs right after `NS:InitDB` (`addon:OnInitialize`) and on
   every profile event (`NS.OnProfileEvent`, `core/Database.lua`), applying the stored Scope and
@@ -115,7 +115,7 @@ for member.
   `EllesmereUIDB` is the library's documented deviation, not this addon's.
 - **Owners on every library surface.** Each LibKa0s factory is handed the owner in the form it reads:
   `opts.owner` for the filter-bar and export dropdowns (and the shared menu they open), the search
-  box, its autocomplete list and both mode strips (`modules/Browser.lua`, `modules/SessionWindow.lua`);
+  box, its autocomplete list and both mode strips (`modules/Browser_Strips.lua`, `modules/SessionWindow.lua`);
   the descriptor's `addonName` for the debug console and its copy window (`core/DebugLogSetup.lua`)
   and the export modal and its copy window (`modules/Export.lua`); the Sim descriptor's `name` for the sim panel
   (`modules/Sim.lua`); the Options instance's `addonName` for the settings chrome. The console and

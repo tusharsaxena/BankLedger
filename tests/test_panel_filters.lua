@@ -782,6 +782,38 @@ test("Panel: a numeric ENUM row is a Dropdown, not a slider over its indices", f
   assertEqual(r.value, NS.Schema:Get("settings.retentionDays"), "seeded from the store")
 end)
 
+test("Panel: Minimum quality is grayed while Record items is off, and comes back with it", function()
+  -- options-ui-§21: a row that does nothing under another row's answer says so by graying.
+  -- red under: the row with no `disabledIf`.
+  local saved = NS.Schema:Get("settings.trackItems")
+  NS.Schema:Set("settings.trackItems", true)
+  local q = widgetLabeled(renderTab("General", "Capture"), "Minimum quality")
+  assertFalse(q.disabled and true or false, "grayed with Record items on")
+  NS.Schema:Set("settings.trackItems", false)
+  local off = widgetLabeled(renderTab("General", "Capture"), "Minimum quality").disabled
+  NS.Schema:Set("settings.trackItems", saved)
+  assertTrue(off and true or false, "live with Record items off")
+end)
+
+test("Panel: every bank box answers a hover with its own name and what it does", function()
+  -- red under: makeMultiCheck without O.AttachTooltip (the boxes said nothing before SR-4).
+  local made = renderTab("General", "Capture")
+  local saved, title, body = mocks.GameTooltip, nil, nil
+  mocks.GameTooltip = setmetatable({ SetText = function(_, s) title = s end,
+    AddLine = function(_, s) body = s end }, { __index = function() return function() end end })
+  local ok, err = pcall(function()
+    for _, opt in ipairs(NS.Constants.STORE_OPTIONS) do
+      title, body = nil, nil
+      widgetLabeled(made, opt.text):__fire("OnEnter")
+      assertEqual(title, opt.text)
+      assertEqual(body, "Record movements to and from this bank. Unticking it leaves the other banks "
+        .. "alone. Default: on.")
+    end
+  end)
+  mocks.GameTooltip = saved
+  if not ok then error(err, 0) end
+end)
+
 test("Panel: a checkbox write goes through the single write seam", function()
   local made = renderTab("General", "Capture")
   local cb = widgetLabeled(made, "Record gold")

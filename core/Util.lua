@@ -18,15 +18,25 @@ function Util.PlayerKey()
   return Util.RecordKey(NS.Compat.PlayerName())
 end
 
--- Clock-only (HH:MM) for the Time column.
+-- The ledger window's date and time forms, resolved from settings.dateFormat and settings.timeFormat by
+-- Util.ResolveTableSettings below, never read from the profile per row (options-ui-§29). The values here
+-- are the shipped defaults: 11-Jul-2026, unambiguous across locales, and the 24-hour clock.
+local dateFmt, clockFmt = "%d-%b-%Y", "%H:%M"
+
+-- Clock-only, for the Time column, in the player's form.
 function Util.FormatClock(ts)
-  return date("%H:%M", ts or 0)
+  return date(clockFmt, ts or 0)
 end
 
--- DD-MMM-YYYY (e.g. 11-Jul-2026) — unambiguous across locales (no US/EU MM/DD confusion).
+-- The calendar date in the player's form.
 function Util.FormatDate(ts)
-  return date("%d-%b-%Y", ts or 0)
+  return date(dateFmt, ts or 0)
 end
+
+-- The export's own forms, which no setting moves: a file read by a script or a sheet keeps one shape
+-- (modules/Export.lua's stable column contract).
+function Util.ExportClock(ts) return date("%H:%M", ts or 0) end
+function Util.ExportDate(ts) return date("%d-%b-%Y", ts or 0) end
 
 -- ── The day clock: local day, hour and weekday from arithmetic (PL-R-BankLedger, CACHE + GC) ──
 -- Database:Stats and the table's group-by-Day arm asked the client's date() once or twice PER ROW
@@ -38,7 +48,8 @@ end
 -- half-hour and 45-minute zones included, since nothing is rounded to an hour.
 --
 -- The day's two strings are pure functions of the local day number, so they are memoized for the
--- session: DAY_KEY ("2026-07-11", the stats and group key) and DAY_LABEL (FormatDate's "11-Jul-2026").
+-- session: DAY_KEY ("2026-07-11", the stats and group key) and DAY_LABEL (FormatDate's form, dropped by
+-- Util.ResolveTableSettings when the player picks another).
 -- Both are formatted in UTC ("!") from the day's own midnight, which is the same calendar day.
 
 -- Days from 1970-01-01 to the civil date y-m-d (proleptic Gregorian; H. Hinnant's days_from_civil).
@@ -67,11 +78,41 @@ function Util.DayKey(dayNum)
   return s
 end
 
---- FormatDate's label ("%d-%b-%Y") of local day number `dayNum`, memoized.
+--- FormatDate's label of local day number `dayNum`, memoized.
 function Util.DayLabel(dayNum)
   local s = DAY_LABEL[dayNum]
-  if not s then s = date("!%d-%b-%Y", dayNum * 86400); DAY_LABEL[dayNum] = s end
+  if not s then s = date("!" .. dateFmt, dayNum * 86400); DAY_LABEL[dayNum] = s end
   return s
+end
+
+-- ── The Insights charts' days and hours, in the same two forms ─────────────────
+-- Resolved beside dateFmt and clockFmt (SC-1 of docs/settings/2026-12-31/); shipped defaults here too.
+local axisFmt, axisDayFirst, hourAmPm = "%d/%d", false, false
+
+-- An ISO day key's year, month and day as numbers; nil for anything else.
+local function keyParts(key)
+  local y, m, d = tostring(key or ""):match("^(%d+)%-(%d+)%-(%d+)$")
+  if y then return tonumber(y), tonumber(m), tonumber(d) end
+end
+
+--- An ISO day key in the player's date form, for a chart's hover text and the busiest day card.
+function Util.DayText(key)
+  local y, m, d = keyParts(key)
+  return y and Util.DayLabel(daysFromCivil(y, m, d)) or tostring(key or "")
+end
+
+--- An ISO day key as the short day under a chart's bar: 7/11, 11/7 or 07-11.
+function Util.ShortDay(key)
+  local y, m, d = keyParts(key)
+  if not y then return tostring(key or "") end
+  if axisDayFirst then m, d = d, m end
+  return axisFmt:format(m, d)
+end
+
+--- An hour of the day (0..23) as 18:00, or 6 PM on the 12-hour clock. `short` is the axis form: 18.
+function Util.HourText(hour, short)
+  if hourAmPm then return ("%d %s"):format((hour + 11) % 12 + 1, hour < 12 and "AM" or "PM") end
+  return (short and "%02d" or "%02d:00"):format(hour)
 end
 
 local DayClock = {}
@@ -333,6 +374,100 @@ function Util.RefreshRowTint()
   if NS.LedgerTable and NS.LedgerTable.Bind then NS.LedgerTable:Bind() end
   if NS.SessionWindow and NS.SessionWindow.Bind then NS.SessionWindow:Bind() end
   if NS.bus then NS.bus:SendMessage(NS.MSG.SETTINGS_CHANGED, "rowTint") end
+end
+
+-- ── The tables' settings, resolved once (options-ui-§29) ────────────────────────
+--
+-- The row height is read for every row placed, so the profile is not walked there: the value is
+-- resolved into the local below at load (NS:InitDB), when its row changes (the onChange) and on every
+-- profile event (NS.OnProfileEvent, core/Database.lua), and read from the local everywhere else.
+-- Clamped, not trusted, for RowTintAlpha's reason: a hand-edited 400 is a table with one row on it.
+-- The date and time forms (`dateFmt` and `clockFmt`, above) are resolved here too: an unknown stored
+-- form falls back to the first of its list, the shipped default.
+local rowHeight = 18
+
+local function optionOf(list, value)
+  for _, opt in ipairs(list) do
+    if opt.value == value then return opt end
+  end
+  return list[1]
+end
+
+local function resolveFormats(g)
+  local day, clock = optionOf(NS.Constants.DATE_FORMATS, g.dateFormat), optionOf(NS.Constants.TIME_FORMATS, g.timeFormat)
+  if day.fmt == dateFmt and clock.fmt == clockFmt then return end
+  if day.fmt ~= dateFmt then DAY_LABEL = {} end
+  dateFmt, clockFmt = day.fmt, clock.fmt
+  axisFmt, axisDayFirst, hourAmPm = day.axis, day.dayFirst, clock.ampm
+  if NS.LedgerTable and NS.LedgerTable.OnFormatsChanged then NS.LedgerTable:OnFormatsChanged(clock.width) end
+end
+
+--- Re-read the tables' settings from the active profile. Paints nothing.
+function Util.ResolveTableSettings()
+  local C = NS.Constants
+  local g = (NS.db and NS.db.profile and NS.db.profile.settings) or {}
+  local h = type(g.rowHeight) == "number" and g.rowHeight or NS.defaults.profile.settings.rowHeight
+  rowHeight = math.max(C.ROW_HEIGHT_MIN, math.min(C.ROW_HEIGHT_MAX, math.floor(h + 0.5)))
+  resolveFormats(g)
+end
+
+--- The height of one row in the ledger and session tables, in pixels.
+function Util.RowHeight() return rowHeight end
+
+--- Give one pooled row, its cells and its direction glyph the current height. Called when a row is
+--- built and each time it is placed, and it does nothing while the height has not moved.
+function Util.SizeRow(row)
+  if row.sizedTo == rowHeight then return end
+  row.sizedTo = rowHeight
+  row:SetHeight(rowHeight)
+  for _, fs in pairs(row.cells) do fs:SetHeight(rowHeight) end
+  row.dirGlyph:SetHeight(rowHeight)
+end
+
+-- The scroll bar counts pixels and the table counts rows, so after a height change the bar still
+-- stands at the old height's pixels and the next turn of the wheel would jump. Put it back at the row
+-- the table is on.
+local function keepScrollRow(scroll)
+  local bar = scroll and scroll.ScrollBar
+  if type(bar) ~= "table" or type(bar.SetValue) ~= "function" then return end
+  bar:SetValue((FauxScrollFrame_GetOffset(scroll) or 0) * rowHeight)
+end
+
+--- Repaint the rows of both tables, each staying on the row it was scrolled to.
+function Util.RebindTables()
+  local LT, SW = NS.LedgerTable, NS.SessionWindow
+  if LT and LT.Bind then LT:Bind(); keepScrollRow(LT.scroll) end
+  if SW and SW.Bind then SW:Bind(); keepScrollRow(SW.scroll) end
+end
+
+--- The Row height row's onChange.
+function Util.RefreshRowHeight()
+  Util.ResolveTableSettings()
+  Util.RebindTables()
+end
+
+--- Move a resizable window's smallest size, keeping the largest one its grip was built with
+--- (NS.MakeResizable sets both once, at construction).
+function Util.SetResizeFloor(frame, minW, minH)
+  if type(frame.SetResizeBounds) ~= "function" then return end
+  local maxW, maxH
+  if type(frame.GetResizeBounds) == "function" then maxW, maxH = select(3, frame:GetResizeBounds()) end
+  if type(maxW) == "number" and type(maxH) == "number" then
+    frame:SetResizeBounds(minW, minH, math.max(maxW, minW), maxH)
+  else
+    frame:SetResizeBounds(minW, minH)
+  end
+end
+
+--- The Date format and Time format rows' onChange: the ledger window's open tab repaints in the new form.
+--- The window grows first when the 12-hour clock's wider column needs it. A tab that is not on screen
+--- repaints when it is next selected.
+function Util.RefreshFormats()
+  Util.ResolveTableSettings()
+  local B, I = NS.Browser, NS.Insights
+  if B and B.SyncMinWidth then B:SyncMinWidth() end
+  if B and B.OnLedgerChanged then B:OnLedgerChanged() end
+  if I and I.pane and I.pane:IsShown() and I.Refresh then I:Refresh() end
 end
 
 -- ── Master controls: the addon-wide chrome (options-ui-§15) ─────────────────────

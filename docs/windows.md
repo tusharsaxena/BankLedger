@@ -163,12 +163,20 @@ follows the grip's shown state. With the library absent, the seam's fallback is 
 `SaveGeometry()` refuses to write a point-less table — one would make `ApplyGeometry()` fall through
 to the default and silently discard a real position — and `ApplyGeometry()` clamps a restored size to
 the window's floor on the way *in* as well as out, so a size saved against an older column set (or a
-hand-edited SavedVariables) cannot reopen a window too small to read.
+hand-edited SavedVariables) cannot reopen a window too small to read. The ledger window's floor
+follows the **Time format** setting: the 12-hour clock's wider Time column raises it by 18 px, and
+`B:SyncMinWidth` (`modules/Browser_Chrome.lua`) moves the grip's bounds and widens a window that is
+now too narrow.
 
 | Window | Frame | Opened by | Contents |
 |---|---|---|---|
 | Ledger | `BankLedgerWindow` | `/bl show`, the minimap button | History table + Insights, over one filter bar; each tab keeps its own filter state and saved view |
 | Current Banking Session | `BankLedgerSessionWindow` | a bank frame opening (`SessionChanged`), or `/bl session` | One slim table of this visit's movements |
+
+**Every title is the bare name, then the view** (standalone-windows, *Title text*; BL-63), built from
+`NS.BRAND_SHORT` and never the brand: *Bank Ledger* on the ledger window, *Bank Ledger · Current Banking
+Session*, *Bank Ledger · Export History* or *Bank Ledger · Export Insights* on the export dialog, and
+*Bank Ledger · Export (Ctrl+C, then Esc)* on its copy window. `modules/Export.lua` owns both export titles.
 
 **The ledger window's chrome stacks in the standard's order** (`standalone-windows`, *Window chrome
 geometry*): the title bar (30), the mode strip while one shows (`TEST_STRIP.HEIGHT`, 18), the tab
@@ -176,12 +184,12 @@ strip, the filter bar, both panes, and the footer (`FOOTER.HEIGHT`, 24).
 
 **One strip per mode on the ledger window, and the badge only where no strip was built**
 (BankLedger#23, #24, LibKa0s#88). `LibKa0s-Widgets-1.0`'s `TestStrip` (LibKa0s#48; the `kind`
-flavor since minor 14) is built twice by one local, `buildModeStrip(kind, text)`, and both are
+flavor since minor 14) is built twice by `B.BuildModeStrips` (`modules/Browser_Strips.lua`), and both are
 **docked by the library directly under the title bar** (`dock = "title"`, `titleBar`, `window`,
 Widgets minor 27; `preview-mode`, *Where the strip sits*), full width inside the window's edge; the
 host never anchors them. `frame.testStrip` is the amber test flavor with the `info` mark and *TEST
 MODE: a sample ledger, not your bank. Combat ends it.*, and `frame.simStrip` the cyan simulation
-flavor. Their texts go through `NS.L`. While either shows, `anchorPanes()` moves everything below
+flavor. Their texts go through `NS.L`. While either shows, `B.AnchorPanes()` moves everything below
 the title bar (the tab strip, the filter bar and the History and Insights panes) down by that
 strip's `strip:BodyOffset()`, its height, and by 0 otherwise or with no Widgets library; the strip's
 `onOffset` and `B:UpdateTestStrip()` (from `B:Show` and `B:OnDatasetChanged`, so `/bl test`, the

@@ -144,7 +144,7 @@ Total.
 - keyring: a key carried from the keyring into the bank is a deposit on WoW Forever only
 - keyring: a key moved between the keyring and the backpack writes nothing
 
-### test_testmode_client.lua (14)
+### test_testmode_client.lua (15)
 
 - test mode: the seeds are a per-client table picked once by the sample key
 - test mode: Retail's seed row has its thirteen classes and the modern capitals (TS-10)
@@ -152,6 +152,7 @@ Total.
 - test mode: WoW Forever's zones are the classic capitals, none of Retail's
 - test mode: every class in each row has a library character, shared or from the seeded crowd
 - test mode: the dataset's classes and zones are this client's own
+- test mode: the sample's hours lean to the evening whatever time it is turned on (TS-1)
 - test mode: Retail's dataset is pinned, row for row (re-pinned for TS-1, TS-6 and TS-10)
 - test mode: WoW Forever's dataset is pinned, row for row (TS-1, TS-6 and TS-10) (skipped: Forever-only: pins WoW Forever's dataset)
 - test mode: WoW Forever's dataset is deterministic across runs
@@ -629,6 +630,26 @@ Total.
 - LedgerTable:SortEntries lowers a text key once per entry until the ledger moves
 - LedgerTable:GroupEntries folds a group without grouping the list again
 
+### test_table_settings.lua (17)
+
+- Row height: the default is the 18 px both tables always drew
+- Row height: a change reaches both open tables at once, rows already built included
+- Row height: the scroll bar stays on the row the table is showing
+- Row height: /bl set holds it to 14 to 28, and a hand-edited value is clamped at the read
+- Row height: a profile switch, a copy and a reset each refresh the cached height
+- Date and Time format: the defaults write exactly what the addon always wrote
+- Date and Time format: every choice reaches the cells and the Day heading
+- Date format: the open table regroups in the new form, its kept groups dropped
+- Date format: the open Insights tab redraws its date range
+- Date and Time format: the export never moves
+- Time format: the 12-hour clock widens its column and the window's floor, and both come back
+- Date and Time format: /bl set refuses an unknown form, and a hand-edited one draws the default
+- Date and Time format: a profile switch, a copy and a reset each refresh the cached forms
+- Date format: every choice reaches the Insights day axes, their hover texts and the busiest day
+- Time format: the 12-hour clock reaches the hour strip and the heatmap, and 24-hour is unchanged
+- Date and Time format: the Insights export keeps its own day and hour forms
+- Date and Time format: a profile switch, a copy and a reset each refresh the chart forms
+
 ### test_browser.lua (56)
 
 - Browser.ResolveCharFilter resolves the Current sentinel to the logged-in character
@@ -850,9 +871,9 @@ Total.
 - SessionWindow: a simulation's visit shows the strip under the title bar and moves the rows
 - SessionWindow: the preview session carries the amber test strip, and turning it off hides it (TS-5)
 - SessionWindow: test mode puts no strip on the session window
-- SessionWindow: the title bar reads Bank Ledger - Current Banking Session, never the Ka0s brand
+- SessionWindow: the title bar reads Bank Ledger · Current Banking Session, never the Ka0s brand
 
-### test_insights.lua (84)
+### test_insights.lua (86)
 
 - InsightsWidgets.PaletteColor returns an rgb triple for rank 1
 - InsightsWidgets.PaletteColor gives adjacent ranks different colors
@@ -885,7 +906,9 @@ Total.
 - InsightsWidgets.DayKeys includes the quiet days in between
 - InsightsWidgets.DayKeys caps a long span to the most recent bars
 - InsightsWidgets.DayKeys is empty without both ends, or when they are inverted
-- InsightsWidgets.ShortDay compacts an ISO day key for the axis
+- InsightsWidgets.DayKeys lists every day once when the clocks go back, the newest included
+- InsightsWidgets.DayKeys lists every day once when the clocks go forward
+- Util.ShortDay compacts an ISO day key for the axis
 - InsightsWidgets.SortedByCount ranks count-desc then key-asc
 - InsightsWidgets.NormalizeFractions makes the largest bar fill its track
 - InsightsWidgets.NormalizeFractions leaves an all-zero list alone
@@ -939,7 +962,7 @@ Total.
 - Insights: an empty slice hides the heatmap with the rest
 - Insights: without LibKa0s-Charts-1.0 the heatmap is skipped and the rest lays out
 
-### test_export.lua (62)
+### test_export.lua (64)
 
 - Export:CSV emits a header row even with no data
 - Export:CSV emits one row per entry
@@ -977,6 +1000,8 @@ Total.
 - Export:CSV leaves the wowhead cell empty for a gold row
 - Export modal: it is LibKa0s-Export-1.0's ExportWindow, with a real Data set dropdown
 - Export modal: the History view offers CSV and TSV, Insights every format
+- Export modal: the title reads the bare name and the view, from the ledger window's button
+- Export copy window: the title reads the bare name, then how to copy
 - Export modal: with no Widgets library it opens nothing instead of raising
 - Export modal: hiding the modal closes an open dropdown menu
 - Export modal: the titlebar close button closes the menu with the modal
@@ -1025,7 +1050,7 @@ Total.
 - DebugLog: the header toggle flips the same flag as the slash verb
 - DebugLog:UpdateScrollBar is a clean no-op under a stub frame
 
-### test_schema.lua (61)
+### test_schema.lua (62)
 
 - Schema: every row's path resolves against the defaults table
 - Schema: every row declares a label, a widget and a group
@@ -1062,6 +1087,7 @@ Total.
 - Schema: rest and hover sit on ONE line, so they are read across and not down
 - Schema: the Interface tab opens with the control most players reach for
 - Schema: the Interface tab heads each KIND of control it mixes
+- Schema: every Interface row says its default, and both opacities read in percent
 - Schema: the simulator's step delay is a 0.5-10 s slider on Interface, defaulting to 1 s
 - Schema: Keep history for says it is account-wide in its opening, and carries no suffix
 - Schema: each tint slider defaults to Ka0s Default's own alpha, never fainter
@@ -1228,7 +1254,7 @@ Total.
 - Panel: no settings row draws unheaded after a subsection (OptionsFlow minor 4, options-ui-§7)
 - panel: a composed row's tooltip says its default once
 
-### test_panel_filters.lua (43)
+### test_panel_filters.lua (45)
 
 - Panel: the Filters tab draws a SECONDARY strip and renders only the selected list
 - Filters tab: an item id typed into the box goes through Filters:AddBlacklist
@@ -1264,6 +1290,8 @@ Total.
 - Panel: a boolean row is a CheckBox and a range row is a Slider
 - Panel: the Master controls tab closes with the two reset buttons
 - Panel: a numeric ENUM row is a Dropdown, not a slider over its indices
+- Panel: Minimum quality is grayed while Record items is off, and comes back with it
+- Panel: every bank box answers a hover with its own name and what it does
 - Panel: a checkbox write goes through the single write seam
 - Panel: History draws Purge alone — Reset all left with the Master controls tab
 - Panel: the store grid renders as an inverted checkbox set, host-drawn
@@ -1596,7 +1624,7 @@ Total.
 - lintconfig: every files[...] ignore is narrowed to a file or a name
 - lintconfig: no source file carries a bare inline luacheck ignore
 
-### test_diagnostics.lua (29)
+### test_diagnostics.lua (30)
 
 - diagnostics: the descriptor names the full brand in both markers
 - diagnostics: every DX-BL section runs, in order, without a failure line
@@ -1614,6 +1642,7 @@ Total.
 - diagnostics: the capture section summarizes an open frame's snapshot
 - diagnostics: a stood-down addon says so instead of reporting an empty engine
 - diagnostics: the session section reports the live banking session
+- diagnostics: the windows section says what the ledger window is showing
 - diagnostics: Ledger:Diagnose is folded in as the scan section
 - diagnostics: a closed guild-bank frame labels the tab counts as not fact
 - diagnostics: the report never queries the guild bank and never clears the console
@@ -1637,35 +1666,11 @@ Total.
 - report verbs: /bl debug panel with no settings panel refuses in chat and writes nothing
 - report verbs: without LibKa0s the stub streams /bl debug scan to chat with no pointer
 
-### test_profiles.lua (55)
+### test_profiles.lua (31)
 
 - Profiles: the defaults split — the ledger, its retention window and the minimap table are account-wide, everything else configured is per profile
 - Profiles: a schema write lands in the active profile, never in db.global
 - Profiles: the filter lists are written into the active profile
-- Migrate v3: every stored setting, both lists and the saved view land in the Default profile, and leave db.global
-- Migrate v3: the retention window stays in db.global and is not lifted (D6)
-- Migrate v3: the recorded ledger and LibDBIcon's table are not touched
-- Migrate v3: reads resolve against the lifted profile, and unset rows read their defaults
-- Migrate v3: idempotent — a second run moves nothing and changes nothing
-- Migrate v3: a store with nothing to lift is stamped and gains no profile keys
-- Migrate v3: the [Migrate] line counts each value it moved
-- Migrate v4: a profile's retention window goes back to db.global, the Default profile's value winning
-- Migrate v4: idempotent — a second run moves nothing, and the runner stamps past v4
-- Migrate v4: a 30 in db.global is that build's default, not a player's choice
-- Migrate v4: a player choice already in db.global is kept over a profile's copy
-- Migrate v4: a Default profile with no stored window keeps its implicit 30 over another profile's shorter one
-- Migrate v4: a store with no Default profile resolves to the pre-D6 default, not the first other profile
-- Migrate v4: a store with no profile window is left alone
-- Migrate v5: a profile's saved view is copied into BOTH tabs' slots and the old key leaves
-- Migrate v5: a profile with no saved view gains nothing
-- Migrate v5: idempotent, and a slot a later build already wrote is never overwritten
-- Migrate v6: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu in every profile, Blizzard's Friz kept
-- Migrate v7: a stored row tint pick keeps its slider, every other profile follows the skin
-- Migrate v8: the retired vendor buy price setting leaves every stored profile
-- Migrate v9: a store with no window reads 90 days
-- Migrate v9: a stored 30 becomes a written 90, never an empty key
-- Migrate v9: every other stored window stays, Always included
-- Migrate v9: a 30 chosen after the step stays, and a second step over a 90 moves nothing
 - Profiles: a switch re-reads every setting from the new profile
 - Profiles: a switch re-caches the capture gate, and leaves the recorded ledger alone
 - Profiles: a switch to a disabled profile stands the addon down, and back stands it up
@@ -1695,7 +1700,34 @@ Total.
 - Profile verb: the current profile answers already-on, and switches nothing
 - Profile verb: a switch in combat is refused
 
-### test_debug_coverage.lua (18)
+### test_profiles_migrations.lua (24)
+
+- Migrate v3: every stored setting, both lists and the saved view land in the Default profile, and leave db.global
+- Migrate v3: the retention window stays in db.global and is not lifted (D6)
+- Migrate v3: the recorded ledger and LibDBIcon's table are not touched
+- Migrate v3: reads resolve against the lifted profile, and unset rows read their defaults
+- Migrate v3: idempotent — a second run moves nothing and changes nothing
+- Migrate v3: a store with nothing to lift is stamped and gains no profile keys
+- Migrate v3: the [Migrate] line counts each value it moved
+- Migrate v4: a profile's retention window goes back to db.global, the Default profile's value winning
+- Migrate v4: idempotent — a second run moves nothing, and the runner stamps past v4
+- Migrate v4: a 30 in db.global is that build's default, not a player's choice
+- Migrate v4: a player choice already in db.global is kept over a profile's copy
+- Migrate v4: a Default profile with no stored window keeps its implicit 30 over another profile's shorter one
+- Migrate v4: a store with no Default profile resolves to the pre-D6 default, not the first other profile
+- Migrate v4: a store with no profile window is left alone
+- Migrate v5: a profile's saved view is copied into BOTH tabs' slots and the old key leaves
+- Migrate v5: a profile with no saved view gains nothing
+- Migrate v5: idempotent, and a slot a later build already wrote is never overwritten
+- Migrate v6: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu in every profile, Blizzard's Friz kept
+- Migrate v7: a stored row tint pick keeps its slider, every other profile follows the skin
+- Migrate v8: the retired vendor buy price setting leaves every stored profile
+- Migrate v9: a store with no window reads 90 days
+- Migrate v9: a stored 30 becomes a written 90, never an empty key
+- Migrate v9: every other stored window stays, Always included
+- Migrate v9: a 30 chosen after the step stays, and a second step over a 90 moves nothing
+
+### test_debug_coverage.lua (29)
 
 - debug: a stand-up writes the event record's one [State] line, and a stand-down none
 - debug: a stand-down inside the login prune window says the prune was postponed
@@ -1710,6 +1742,17 @@ Total.
 - debug: the [Init] summary carries the dependency tail
 - debug: a one-sided change writes one hold line, and its settling writes the flush
 - debug: a close that drops a held change says so
+- debug: with logging off a bank visit builds no text in the capture engine
+- debug: an export's log line is built only while logging is on
+- debug: a held change names the item, and so does its timeout
+- debug: a close names the change it drops
+- debug: gold that could not be recorded is named with the reason
+- debug: a long held change is cut at ten names
+- debug: a guild bank close writes one [Store] line and one [Session] line
+- debug: a guild bank window that vanished without a close still says it disarmed
+- debug: the [Set] line of the excluded stores names them
+- debug: with logging off a store write renders no value
+- debug: each filter-list change names the item or the list, once
 - debug: reconcile passes that change nothing write nothing after the first
 - debug: a pass that records a movement still writes its [Diff] and [Move] lines
 - debug: a pass that skips several movements writes one [Skip] line naming each
@@ -2074,7 +2117,7 @@ Total.
 - tooltips: the source guard reads the whole repo, XML includes and Bindings.xml too
 - tooltips: the addon's own code anchors no tooltip at the cursor or a corner, and reads no cursor
 
-### test_skin_picker.lua (15)
+### test_skin_picker.lua (18)
 
 - Skin picker: pickerSeen defaults to false, a skip-render row on the Skin tab
 - Skin picker: the spec names this owner, its seams, the Skin tab and the eye
@@ -2084,6 +2127,9 @@ Total.
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
 - Skin picker: a new profile and a reset profile show it again
+- Skin picker: the log says held, shown and closed, each once
+- Skin picker: this addon's own hide and /bl skin are in the log too
+- Skin picker: the one-time notice held for combat says so once
 - Skin picker: the player's close marks it seen; this addon's own hide does not
 - Skin picker: a profile that has seen it takes a shown picker down, unmarked
 - Skin picker: the title is Choose a skin and this addon is named on its own line
@@ -2351,7 +2397,7 @@ Total.
 | test_constants.lua | 28 |
 | test_warband_client.lua | 10 |
 | test_keyring_client.lua | 5 |
-| test_testmode_client.lua | 13 |
+| test_testmode_client.lua | 14 |
 | test_names_client.lua | 9 |
 | test_wowhead_client.lua | 6 |
 | test_clients_shape.lua | 8 |
@@ -2365,6 +2411,7 @@ Total.
 | test_database.lua | 56 |
 | test_stats.lua | 58 |
 | test_ledgertable.lua | 70 |
+| test_table_settings.lua | 17 |
 | test_browser.lua | 56 |
 | test_browser_views.lua | 21 |
 | test_browser_costs.lua | 18 |
@@ -2372,15 +2419,15 @@ Total.
 | test_launcher.lua | 44 |
 | test_launcher_skin_entry.lua | 2 |
 | test_sessionwindow.lua | 44 |
-| test_insights.lua | 84 |
-| test_export.lua | 62 |
+| test_insights.lua | 86 |
+| test_export.lua | 64 |
 | test_debuglog.lua | 18 |
-| test_schema.lua | 61 |
+| test_schema.lua | 62 |
 | test_schema_runtime.lua | 18 |
 | test_slash.lua | 59 |
 | test_bus.lua | 10 |
 | test_panel.lua | 40 |
-| test_panel_filters.lua | 43 |
+| test_panel_filters.lua | 45 |
 | test_keybinds.lua | 8 |
 | test_reset_routes.lua | 6 |
 | test_confirm_combat.lua | 6 |
@@ -2400,10 +2447,11 @@ Total.
 | test_register.lua | 1 |
 | test_docs.lua | 4 |
 | test_lintconfig.lua | 4 |
-| test_diagnostics.lua | 29 |
+| test_diagnostics.lua | 30 |
 | test_report_verbs.lua | 6 |
-| test_profiles.lua | 55 |
-| test_debug_coverage.lua | 18 |
+| test_profiles.lua | 31 |
+| test_profiles_migrations.lua | 24 |
+| test_debug_coverage.lua | 29 |
 | test_debug_library.lua | 10 |
 | test_sim_seam.lua | 12 |
 | test_sim_world.lua | 19 |
@@ -2423,7 +2471,7 @@ Total.
 | test_grip_lock.lua | 8 |
 | test_fade.lua | 16 |
 | test_tooltip_place.lua | 18 |
-| test_skin_picker.lua | 15 |
+| test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 17 |
 | test_skin_tools.lua | 10 |
 | test_skin_outline.lua | 12 |
@@ -2440,4 +2488,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 4 |
-| **Total** | **2047** |
+| **Total** | **2087** |

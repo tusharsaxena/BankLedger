@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2047%2F2047_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2087%2F2087_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Bank Ledger: A passbook for your banks](https://media.forgecdn.net/attachments/2505/142/bankledger-showcase-webp.webp)
 
@@ -76,8 +76,9 @@ simulation in that mode's color (amber for test mode and the preview, cyan for a
 
 Windows fade in when they open and out when they close. The settings' Window tab turns that off
 (**Fade windows and displays**) or sets how long each way takes (**Fade-in duration (s)** and
-**Fade-out duration (s)**, 0.2 seconds by default; 0 means no fade). Master controls also holds
-**General visibility** (Always, Only in combat, Only out of combat or Never), **Master scale**,
+**Fade-out duration (s)**, 0.2 seconds by default; 0 means no fade). **Tool window scale** on the
+same tab sets the size of the export, simulator, skin picker and debug windows. Master controls also
+holds **General visibility** (Always, Only in combat, Only out of combat or Never), **Master scale**,
 **Master opacity** and the **Minimap button** box.
 
 ### The History tab
@@ -86,7 +87,9 @@ The bar above the table has a search box for item names and dropdowns for date, 
 quality, type, sub-type and character. The Group dropdown folds rows into blocks you can collapse,
 and a click on a column header sorts by it. History and Insights keep their own filters: **Save**
 makes the current view the one that tab opens on, **Clear** brings the tab back to it, and **Reset**
-sends the tab back to stock.
+sends the tab back to stock. Dates read 11-Jul-2026 and times are 24-hour until you pick
+another **Date format** or **Time format** on the settings' Interface tab. **Row height (px)** on the
+same tab makes the lines shorter, so more fit on screen, or taller; the session window follows it too.
 
 Hover a row for the item's tooltip, or shift-click it to link the item in chat. Right-click for a
 menu to link it, delete that line, or blacklist or whitelist the item. The two lists only decide what
@@ -95,9 +98,9 @@ gets recorded from now on; what's already in the book stays.
 ### Insights and export
 
 The Insights tab turns whatever you've filtered into headline figures and charts, so both tabs
-describe the same rows. **Export** gives you either tab as CSV or TSV (Insights also as Markdown or
-plain text), all of it or just the current view, in a box you copy with Ctrl+C; History rows carry a
-Wowhead link to the item.
+describe the same rows. Some of those charts show the hours and weekdays you use the bank most.
+**Export** gives you either tab as CSV or TSV (Insights also as Markdown or plain text), all of it or
+just the current view, in a box you copy with Ctrl+C; History rows carry a Wowhead link to the item.
 
 ### History retention and profiles
 
@@ -116,7 +119,8 @@ are shared by every profile, so switching, copying or resetting a profile never 
 To see the ledger before you have any history, type `/bl test` or tick **Test mode** on the settings'
 Master controls tab. It fills the window with a sample under an amber strip: real items from your
 client (this season's on Retail, classic ones on WoW Forever), a character of every class and two
-gold amounts near the gold cap. It turns itself off when you enter combat.
+very large gold amounts, one of them just under the gold cap. It turns itself off when you enter
+combat.
 
 `/bl skin` brings back the **Choose a skin** window, which opens once on each profile. Hover or
 select a skin to preview it on the addon's windows; **Apply** keeps it, and closing without applying
@@ -213,6 +217,7 @@ lives.
 
 | Version | Date | Highlights |
 | ------- | ---- | ---------- |
+| 2.3.0 | 2027-01-02 | - Added **Date format** and **Time format** for the ledger window, with four ways to write a date and a 12-hour clock, and **Row height (px)** for the ledger and session tables. All three are on the settings' **Interface** tab<br>- Added an Insights chart, When The Bank Is Used, that shows which weekdays and hours you use the bank most<br>- History is now kept for 90 days by default, up from 30. If yours was set to 30 days, this update moves it to 90 once, and you can pick 30 again<br>- Added **Tool window scale** to the settings' **Window** tab. It sizes the export, copy, simulator, skin picker and debug windows<br>- Fixed the per-day Insights charts listing one day twice and leaving out the newest day after the clocks go back |
 | 2.2.0 | 2026-12-26 | - Opening the ledger, switching tabs and filtering no longer re-read the whole ledger when nothing has changed, and Insights and Export to CSV build a large history over several frames instead of stalling the game<br>- The export window now matches the other Ka0s addons' export windows<br>- The cleanup of old history at login waits until you leave combat<br>- The search box has a clear mark while it holds text, and a typed search answers sooner<br>- Window titles read "Bank Ledger" |
 | 2.1.0 | 2026-12-17 | - The ledger and session windows gained a minimize mark that folds the window to its title bar. A folded window keeps its place and size, stays folded with the profile, and its title shows TEST MODE, SAMPLE or SIM when one of those is on. The debug console folds the same way<br>- Added window fades. The ledger window, the session window and the Export dialog fade in when they open and out when they close, set on the new **Window** tab in the settings (on by default, 0.2 seconds each way)<br>- **Lock frame** and `/bl lock` now also hide the resize corner, so a locked window can't be resized<br>- The simulator and the `/bl session` preview show a sample name and realm instead of your own character's<br>_Checked by lint, tests and complexity. The perf suite was skipped, not measured: the addon has no combat path to time, under its ratified `performance-§12` exemption._ |
 | 2.0.0 | 2026-12-13 | - Added WoW Forever support, in the same download as Retail. On WoW Forever it records your character bank and your guild bank, and a key moved from your keyring into the bank counts as a deposit<br>- Added skins, picked in the **Choose a skin** window (shown on first run and by `/bl skin`) or on a new **Skin** tab in the settings, which also sets the font, texture and text outline and has **Copy to every Ka0s addon…**<br>- Added a simulator. `/bl sim`, or the **Sim mode** box on Master controls, plays a bank visit through the real recording engine in a made-up world and saves nothing. Test mode's sample now shows real items from your client, a character of every class and gold amounts near the cap<br>- The ledger window gained a padlock with `/bl lock` and `/bl unlock`, a settings gear, and a **Toggle ledger window** key binding. **Track items** and **Track gold** were renamed to **Record items** and **Record gold** on the Capture page<br>- Fixed two overlapping moves at the bank or warband bank losing one of their rows, the in-combat **General visibility** choices acting late at the pull, and the row menu opening off the bottom of the screen. Updated for game patch 12.1.7<br>_Checked by lint, tests and complexity. The perf suite was skipped, not measured: the addon has no combat path to time, under its ratified `performance-§12` exemption._ |

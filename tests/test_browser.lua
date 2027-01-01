@@ -410,7 +410,7 @@ test("one grip implementation per arm: neither window hand-builds a grip", funct
   -- working install, the moved pre-library grip on a degraded one. A window that sized itself again
   -- would be a third implementation, free to drift from both.
   local offenders = {}
-  for _, file in ipairs({ "modules/Browser.lua", "modules/Browser_Chrome.lua", "modules/SessionWindow.lua" }) do
+  for _, file in ipairs({ "modules/Browser.lua", "modules/Browser_Chrome.lua", "modules/Browser_Strips.lua", "modules/SessionWindow.lua" }) do
     local fh = assert(io.open(file, "r"))
     local src = fh:read("*a"); fh:close()
     for _, needle in ipairs({ "StartSizing(", "SizeGrabber", "SetResizable(", "SetResizeBounds(" }) do

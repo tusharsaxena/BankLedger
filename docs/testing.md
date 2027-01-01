@@ -38,7 +38,7 @@ it checks the TOC's two numbers, the README's badge and first sentence, the gate
 per-client table has its own suite, run on both profiles: `test_compat_client` (the client
 readers), `test_warband_client` (the Warband Bank, R1), `test_keyring_client` (R5),
 `test_bank_readiness` (R8; with `test_constants`, it also pins the container groups and the
-readiness judgment the addon reads from `LibKa0s-Compat-1.0`, LibKa0s#101), `test_testmode_client` (test-mode seeds and the real per-client sample items, TS-1), `test_names_client` (two-word
+readiness judgment the addon reads from `LibKa0s-Compat-1.0`, LibKa0s#101), `test_testmode_client` (test-mode seeds, the real per-client sample items and the sample's own times of day, TS-1), `test_names_client` (two-word
 name surfaces), `test_wowhead_client` (R7) and `test_probe` (R4). A case about the Warband Bank's own
 behavior passes `T.WARBAND_ONLY` as its skip reason, a declared skip on WoW Forever, and a case
 that pins a Ka0s Default value runs inside `T.onKa0sDefault`, because a new Forever profile wears
@@ -57,7 +57,8 @@ for a warning it did not have, and the first handler to drop its event argument 
 green.
 
 Removing the two lines reported **119** findings, every one of them `212/self`, in 12 of the 60
-files linted at the time (61 once `M4c-06` itself added `tests/test_lintconfig.lua`; 143 today). Eighteen
+files linted at the time (61 once `M4c-06` itself added `tests/test_lintconfig.lua`; 144 on
+2026-12-30). Eighteen
 further suppressions were sitting inline, one per file --
 `local addonName, NS = ...   -- luacheck: ignore addonName`, over a folder name the file never read.
 All eighteen were fixed at source rather than moved somewhere narrower: seventeen files now open
@@ -72,12 +73,11 @@ the bodies reach the module through that file-local upvalue and through `NS`, ne
 receiver. The receiver is still load-bearing, because every call site is a colon call through the
 namespace (`NS.Browser:Show()`, `NS.Schema:Set(path, v)`) -- roughly 900 of them across the addon
 and the suites -- so deleting it would shift every argument one place to the left at all of them.
-Each of those 12 files therefore carries a `files[...]` stanza (16 such stanzas today, as later files
-of the same shape took one each, most recently `modules/Probe.lua`; the other two of `.luacheckrc`'s
-18, `tests/` and `core/CompatClient.lua`, declare globals only) naming that one file and that one
-variable, with a comment saying which convention forces it. Re-measured 2026-12-25 with the
-`212/self` ignore stripped from all 16 stanzas: 159 `212/self` findings across exactly those 16 of
-the 143 linted files, and nothing else.
+Each of those 12 files therefore carries a `files[...]` stanza naming that one file and that one
+variable, with a comment saying which convention forces it, and each later file of the same shape
+takes one too (the stanzas for `tests/` and `core/CompatClient.lua` declare globals only). Re-measured
+2026-12-25 with the `212/self` ignore stripped from all 16 stanzas of that day: 159 `212/self`
+findings across exactly those 16 of the 143 files linted then, and nothing else.
 
 That the narrowing is real was **measured, not assumed**: a method with an unread `self` added to
 `core/Util.lua` and an unread `event` parameter added to `core/Compat.lua` -- two files with no
@@ -328,6 +328,10 @@ tests/
   prose_waivers.lua        -- the kit prose gate's per-file, per-word waivers, each with its
                            --   reason; read by _kit/test_prose.lua. Not a suite
   test_<module>.lua        -- one suite per module
+  test_table_settings.lua  -- the table settings of docs/settings/2026-12-30/: the default, the
+                           --   bounds, the live redraw, and every route that refreshes the cache;
+                           --   plus the Insights charts' days and hours in the two forms, and the
+                           --   exports that never move (docs/settings/2026-12-31/)
   test_autocomplete.lua    -- the search box's suggestion list (P9): the B:MakeAutocomplete seam
                            --   (copied opts, nil without the library), the list hung under the
                            --   box at its width, B.SuggestNames (distinct names, prefix first,
@@ -390,7 +394,9 @@ tests/
                            --   prune, the combat edge and its silence under `always`, refusals
                            --   naming their guard (window show, session window, test mode, the
                            --   guild frame over an armed bank), the [Init] dependency tail, the
-                           --   settle hold's two lines, one [Skip] line per pass however many
+                           --   settle hold's two lines and the names they carry (what is held or
+                           --   dropped), one line per guild bank close, the excluded stores, filter
+                           --   lists, view and skin picker by name, one [Skip] line per pass however many
                            --   movements it refused, and the reconcile pass's quiet steady
                            --   state asserted on the whole buffer
   test_debug_library.lua   -- the lines LibKa0s v1.65.0 writes into this console through the
@@ -399,17 +405,19 @@ tests/
                            --   Launcher's and the login's state lines through the at-enable
                            --   queue, and the [Diff] gate re-armed by a Clear; each landing here
                            --   and written once, with no host line beside it
-  test_profiles.lua        -- settings per AceDB profile (schema v3/v4/v5, docs/profiles.md): the
-                           --   global/profile defaults split, the v3 lift into `Default` (values
-                           --   land, db.global cleared, the ledger untouched, idempotent), the v4
-                           --   return of the retention window to db.global, the v5 per-tab saved
-                           --   views, the account-wide
+  test_profiles_migrations.lua -- the SavedVariables ladder's steps v3 to v9 over the store an
+                           --   older build left: the v3 lift into `Default` (values land, db.global
+                           --   cleared, the ledger untouched, idempotent), the v4 return of the
+                           --   retention window to db.global, the v5 per-tab saved views, the v6
+                           --   font move, the v7 row tint, the v8 retired setting, the v9 window
+  test_profiles.lua        -- settings per AceDB profile (docs/profiles.md): the
+                           --   global/profile defaults split, the account-wide
                            --   window (D6), reads resolving against the profile, NS.OnProfileEvent
                            --   on a switch, a copy and a page-driven reset (and never a prune), the
                            --   global reset's named veto; plus the Profiles page itself and
                            --   the /bl profile verb (list, switch, quotes, unknown, combat)
   test_launcher.lua        -- the LibKa0s-Launcher-1.0 seam: left-click settings, the options
-                           --   menu's four entries and the verb each runs (through
+                           --   menu's entries and the verb each runs (through
                            --   tests/menu_mock.lua, a fake MenuUtil), the folder-name
                            --   registration, the inverting Minimap button row, the two reserved
                            --   verbs, and both degraded arms (no broker libraries; no LibKa0s).
@@ -504,12 +512,10 @@ tests/
   and fall back to real `_G`. It also provides `Loader.tocFiles`, which is what removed the
   hand-maintained load list. `libs\` lines are skipped — it cannot see inside an XML — so a vendored
   library the suites need must be spelled out in `run.lua`.
-  Both varargs are passed to every file; only the **eleven** that actually need the addon FOLDER
-  name bind the first one as `addonName` -- `core/Namespace.lua` (`NS.name`), `core/EnvSetup.lua`,
-  `core/Constants.lua` (the message-bus catalog), `core/MediaSetup.lua`, `core/Database.lua` (the
-  AceDB store name), `core/DebugLogSetup.lua`, `core/LifecycleSetup.lua`, `core/LauncherSetup.lua`,
-  `core/BankLedger.lua` (the AceAddon name), `modules/Export.lua` and `settings/OptionsSetup.lua`
-  (the Options descriptor's `addonName`, LibKa0s#42). Every other file opens
+  Both varargs are passed to every file; only a file that needs the addon FOLDER name binds the first
+  one as `addonName` (twenty-two of the fifty-one as counted on 2026-12-31: for `NS.name`, the message-bus
+  catalog, the AceDB store and AceAddon names, and the owner or descriptor name a LibKa0s factory is
+  handed, `settings/OptionsSetup.lua`'s Options descriptor (LibKa0s#42) among them). Every other file opens
   `local _, NS = ...` (`M4c-06`).
 - `_kit/framework.lua` **skips** a listed suite whose file is missing rather than raising, which is
   the opposite of the old runner. `test_harness.lua` closes that hole: it asserts the suite list and

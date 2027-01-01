@@ -420,22 +420,11 @@ if not lib then
   return
 end
 
--- Render a stored value the library has no type for. `settings.excludedStores` is a SET of muted
--- stores, and lib.FormatValue ends at Core's SafeToString — which probes table.concat, refuses a
--- table, and answers "<secret>". A user being told a plain settings value is combat-protected is
--- worse than an ugly one, so this is the reason LibKa0s grew a `format` hook at Slash minor 5.
--- Byte-identical to what the deleted Sl.FormatSchemaValue rendered.
-local function formatValue(row, v)
-  if row and row.type == "table" then
-    if type(v) ~= "table" then return tostring(v) end
-    local keys = {}
-    for k, on in pairs(v) do if on then keys[#keys + 1] = tostring(k) end end
-    table.sort(keys)
-    if #keys == 0 then return "(none)" end
-    return "{" .. table.concat(keys, ", ") .. "}"
-  end
-  return nil   -- nil means "not mine" — the caller falls through to the library's own renderer
-end
+-- Render a stored value the library has no type for (the excluded stores' set), or nil for "not
+-- mine". A user being told a plain settings value is combat-protected is worse than an ugly one, so
+-- this is the reason LibKa0s grew a `format` hook at Slash minor 5. The words are the schema's
+-- (settings/Schema.lua, S.FormatValue).
+local function formatValue(row, v) return NS.Schema.FormatValue(row, v) end
 
 -- The descriptor's live set: the library's reserved verbs, then this addon's HOST_LIVE_VERBS. A
 -- copy, so the library's own table is never appended to.

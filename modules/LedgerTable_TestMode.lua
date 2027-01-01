@@ -15,9 +15,10 @@ local C = NS.Constants
 -- waiting to actually fill a bank. A deliberately NON-uniform spread so the charts read like real
 -- play: weighted stores/directions/classes/zones/types/qualities/timestamps, a handful of "hot"
 -- items over a long tail, and an evening-leaning hour curve. A deterministic PRNG (fixed seed,
--- NOT math.random) keeps the data byte-identical every run so the headless tests stay stable. A
--- coverage seed pass first guarantees every store, both directions, every quality and every
--- character appear and that the range spans >14 days regardless of how the dice fall.
+-- NOT math.random) keeps the rows identical every run, their times of day included (testClock,
+-- below), so the headless tests stay stable. A coverage seed pass first guarantees every store, both
+-- directions, every quality and every character appear and that the range spans >14 days regardless
+-- of how the dice fall.
 --
 -- EVERY ITEM IS REAL (TS-1 of docs/test-sim/2026-12-09/). A row's item comes from the running
 -- client's own table in modules/SampleItems.lua, read from that client's DB2: its id, its name, its
@@ -99,6 +100,7 @@ do
 end
 local TEST_DAY = 86400
 local TEST_SPAN_DAYS = 21
+local TEST_EVENING = 21 * 3600   -- the fixed rows sit shortly before 21:00
 -- The client's item pools, one per quality (NS.SampleItems.items, modules/SampleItems.lua), read at
 -- build time. The first two of each pool are its "hot" items (recur often), the rest a long tail,
 -- so the ranked lists have real shape.
@@ -184,16 +186,29 @@ local function testQuantity(rng, isGear, quality)
   return 1 + rng(8)
 end
 
+-- The sample's clock: at(dayOffset, secInto) is `secInto` seconds after local midnight, `dayOffset` days
+-- back. The time of day is the row's own, never counted back from now, so By Hour Of Day and the
+-- heatmap read the same whatever time test mode is turned on. A time still to come today moves to
+-- the day before. A row across a daylight-saving switch may sit an hour off, which is only looks.
+local function testClock(now)
+  local d = date("*t", now)
+  local midnight = now - d.hour * 3600 - d.min * 60 - d.sec
+  return function(dayOffset, secInto)
+    local ts = midnight - dayOffset * TEST_DAY + secInto
+    return ts <= now and ts or ts - TEST_DAY
+  end
+end
+
 -- Build one entry from the pivot values; everything else is derived and jittered.
 -- Draw order: zone -> item -> second-of-day -> quantity.
-local function makeTestEntry(out, rng, now, store, dir, quality, cls, dayOffset)
+local function makeTestEntry(out, rng, at, store, dir, quality, cls, dayOffset)
   local zone = TEST_ZONES[testPick(rng, TEST_ZONE_W)]
   local item = testItem(rng, quality)
   local isGear = (item[3] == "Armor" or item[3] == "Weapon")
   local secInto = testPick(rng, TEST_HOUR_W) * 3600 + (rng(60) - 1) * 60 + (rng(60) - 1)
   local quantity = testQuantity(rng, isGear, quality)
   out[#out + 1] = {
-    ts = now - dayOffset * TEST_DAY - secInto,
+    ts = at(dayOffset, secInto),
     char = testCharName(cls), classFile = cls,
     kind = C.Kind.ITEM, direction = dir, store = store,
     guild = testGuild(store),
@@ -207,11 +222,11 @@ end
 -- 1) Coverage seed: every store, both directions, every quality 0-5 and every class appear at least
 --    once, and the timestamps walk the full window. seedN is what guarantees all four invariants
 --    regardless of how the dice fall.
-local function seedCoverage(out, rng, now)
+local function seedCoverage(out, rng, at)
   local stores = TEST_COVER_STORES
   local seedN = math.max(#stores, #TEST_CLASSES, 6, TEST_SPAN_DAYS)
   for i = 1, seedN do
-    makeTestEntry(out, rng, now,
+    makeTestEntry(out, rng, at,
       stores[((i - 1) % #stores) + 1],
       (i % 2 == 0) and C.Direction.DEPOSIT or C.Direction.WITHDRAW,
       (i - 1) % 6,
@@ -222,11 +237,11 @@ end
 
 -- 2) Weighted bulk: deposits outnumber withdrawals, as a real bank does, and a third of the
 --    movements cluster onto the last few days.
-local function bulkMovements(out, rng, now)
+local function bulkMovements(out, rng, at)
   for _ = 1, 220 do
     local dayOffset = rng(TEST_SPAN_DAYS) - 1
     if rng(3) == 1 then dayOffset = rng(5) - 1 end
-    makeTestEntry(out, rng, now,
+    makeTestEntry(out, rng, at,
       testPick(rng, TEST_STORE_W),
       (rng(10) <= 6) and C.Direction.DEPOSIT or C.Direction.WITHDRAW,
       testPick(rng, TEST_QUALITY_W), testPick(rng, TEST_CLASS_W), dayOffset)
@@ -236,13 +251,14 @@ end
 -- 3) Gold movements, at the stores that hold coin (the guild bank alone on WoW Forever).
 -- Draw order: class -> zone -> ts day -> ts seconds -> direction -> amount. The store comes from
 -- the loop index, not the dice.
-local function goldMovements(out, rng, now)
+local function goldMovements(out, rng, at)
   for i = 1, 30 do
     local store = (i % 2 == 0) and TEST_GOLD_ALT or "GUILD_BANK"
     local cls = testPick(rng, TEST_CLASS_W)
     local zone = TEST_ZONES[testPick(rng, TEST_ZONE_W)]
+    local dayOffset = rng(TEST_SPAN_DAYS) - 1
     out[#out + 1] = {
-      ts = now - (rng(TEST_SPAN_DAYS) - 1) * TEST_DAY - rng(80000),
+      ts = at(dayOffset, rng(80000)),
       char = testCharName(cls), classFile = cls,
       kind = C.Kind.MONEY,
       direction = (rng(10) <= 7) and C.Direction.DEPOSIT or C.Direction.WITHDRAW,
@@ -257,12 +273,12 @@ end
 -- 4) The fixed rows, after every drawn one: they draw nothing, so the stream above is untouched.
 --    The two large gold amounts (TS-6), and the client's extra qualities (TS-1: Retail's heirloom
 --    and artifact), each on a shared protagonist at the busiest capital, a few days back.
-local function fixedRows(out, now)
+local function fixedRows(out, at)
   local zone = TEST_ZONES[1]
   for i, amount in ipairs(TEST_BIG_GOLD) do
     local store = (i == 1) and "GUILD_BANK" or TEST_GOLD_ALT
     out[#out + 1] = {
-      ts = now - (i + 1) * TEST_DAY - 4321 * i,
+      ts = at(i + 1, TEST_EVENING - 4321 * i),
       char = testCharName("MAGE"), classFile = "MAGE",
       kind = C.Kind.MONEY, direction = C.Direction.DEPOSIT, store = store,
       guild = testGuild(store),
@@ -272,7 +288,7 @@ local function fixedRows(out, now)
   end
   for i, item in ipairs(NS.SampleItems.items.extra) do
     out[#out + 1] = {
-      ts = now - (i + 3) * TEST_DAY - 1234 * i,
+      ts = at(i + 3, TEST_EVENING - 1234 * i),
       char = testCharName("PALADIN"), classFile = "PALADIN",
       kind = C.Kind.ITEM, direction = C.Direction.DEPOSIT, store = "BANK",
       itemID = item[1], itemName = item[2], quality = item[5],
@@ -284,13 +300,13 @@ local function fixedRows(out, now)
 end
 
 function LT:BuildTestData()
-  local now = time()
+  local at = testClock(time())
   local rng = testRng(0x0BA17ED9)   -- fixed seed -> an identical dataset every run
   local out = {}
-  seedCoverage(out, rng, now)
-  bulkMovements(out, rng, now)
-  goldMovements(out, rng, now)
-  fixedRows(out, now)
+  seedCoverage(out, rng, at)
+  bulkMovements(out, rng, at)
+  goldMovements(out, rng, at)
+  fixedRows(out, at)
   return out
 end
 

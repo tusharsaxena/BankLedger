@@ -205,30 +205,20 @@ end
 -- Every calendar day from firstTs to lastTs INCLUSIVE, gaps included, capped to the most recent
 -- MAX_DAY_BARS. Gaps matter: a strip that only plots active days silently compresses a fortnight of
 -- inactivity into no space at all and lies about the shape of the history.
+--
+-- The walk is over local day NUMBERS, never over seconds: a day is 23 or 25 hours long when the
+-- clocks change, so 86,400-second steps drift into the day before (TS-2, docs/test-sim/2026-12-30/).
+-- Util's day clock and DayKey are what the Stats pass keys its days by, so the two always agree.
 function W.DayKeys(firstTs, lastTs, maxBars)
   local keys = {}
   if not (firstTs and lastTs) or lastTs < firstTs then return keys end
-  local function dayStart(ts)
-    local d = date("*t", ts)
-    return ts - (d.hour * 3600 + d.min * 60 + d.sec)
-  end
-  for ts = dayStart(firstTs), dayStart(lastTs), 86400 do
-    keys[#keys + 1] = date("%Y-%m-%d", ts)
-  end
+  local clock = NS.Util.NewDayClock()
+  local firstDay, lastDay = clock:Fields(firstTs), (clock:Fields(lastTs))
   maxBars = maxBars or W.MAX_DAY_BARS
-  if #keys > maxBars then
-    local trimmed = {}
-    for i = #keys - maxBars + 1, #keys do trimmed[#trimmed + 1] = keys[i] end
-    keys = trimmed
+  for day = math.max(firstDay, lastDay - maxBars + 1), lastDay do
+    keys[#keys + 1] = NS.Util.DayKey(day)
   end
   return keys
-end
-
--- "YYYY-MM-DD" → compact "M/D" for a strip's x-axis label.
-function W.ShortDay(key)
-  local m, d = tostring(key or ""):match("^%d+%-(%d+)%-(%d+)$")
-  if m then return tonumber(m) .. "/" .. tonumber(d) end
-  return tostring(key or "")
 end
 
 W.WEEKDAY_LABEL = { [0] = "Sun", [1] = "Mon", [2] = "Tue", [3] = "Wed",

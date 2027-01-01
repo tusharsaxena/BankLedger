@@ -14,7 +14,7 @@ verify it is `docs/testing.md`. The Ka0s WoW Addon Standard itself is the upstre
 | SavedVariables | `BankLedgerDB`: the recorded ledger, its retention window (owner decision D6) and the Minimap button **account-wide** (`global`), every other setting **per AceDB profile** (`profile`, shared `Default` by default); see [profiles.md](profiles.md) |
 | Slash | `/bl`, aliased `/bankledger` |
 | Chat tag | `NS.PREFIX` — the cyan bracketed `[BL]` tag (`\|cff00ffff[BL]\|r`) |
-| Layout | `core/ defaults/ locales/ modules/ settings/`, 49 source files as measured on 2026-12-09 |
+| Layout | `core/ defaults/ locales/ modules/ settings/`, 51 source files as measured on 2026-12-31 |
 | Substrate | Ace3 + vendored `LibKa0s`, all committed under `libs/` |
 
 ## Overview
@@ -34,8 +34,8 @@ choreography — in **[data-flow.md](data-flow.md)**. What is deliberately out o
 
 ## Module Map
 
-49 source files (as measured on 2026-12-09) across `core/ defaults/ locales/ modules/ settings/`. `core/` holds the bootstrap,
-the Compat firewall, the AceDB layer and the ten LibKa0s seams; `defaults/` holds the account-wide
+51 source files (as measured on 2026-12-31) across `core/ defaults/ locales/ modules/ settings/`. `core/` holds the bootstrap,
+the Compat firewall, the AceDB layer and the eleven LibKa0s seams; `defaults/` holds the account-wide
 and the per-profile defaults; `modules/` holds the capture engine and every window; `settings/` holds
 the schema, the slash seam and the settings pages (General and Profiles). The root `Bindings.xml`
 (not in the TOC; the client reads it by name) declares the Show window key binding (`launcher-§6`),
@@ -90,66 +90,16 @@ row here and an expectation on each kit profile. The client behaviors behind the
 
 ## Settings Schema
 
-**Thirty-one** schema rows in `settings/Schema.lua` (nineteen without the library, whose Master-controls
-block and Window tab rows are composed from it) — the single source for the panel widgets, the
-`/bl get|set|list|reset` dispatch and the defaults reset. Every write to a schema-row path goes through
-`NS.Schema:Set`, so a slash write and a panel widget take exactly the same path.
+The schema rows in `settings/Schema.lua` are the single source for the panel widgets, the
+`/bl get|set|list|reset` dispatch and the defaults reset (`tests/test_schema.lua` pins their count).
+Every write to a row's path goes through `NS.Schema:Set`, over `LibKa0s-Schema-1.0`, so a slash write
+and a panel widget take exactly the same path. Every path resolves against the active profile except
+two account-wide rows, the Minimap button and the retention window. The tabs that draw the rows, the
+bulk bracket and the reset routes are in [settings-panel.md](settings-panel.md).
 
-The runtime is `LibKa0s-Schema-1.0` (adopted at LibKa0s v1.55.0); without the library,
-`settings/Schema.lua` builds the same instance from a runtime-completing, log-silent stub
-(`options-ui-§1`). A bulk reset logs one line (`debug-logging-§10`), and every reset control reaches
-the one confirm-gated global reset, `Sl:ResetEverything` (`options-ui-§12`). The rows live on the
-tabbed **General** page (`options-ui-§13`): **Master controls** · **Capture** · **Filters** ·
-**Interface** · **History** · **Window** (the fade's three composed rows, `S:ComposeWindow`) · **Skin**,
-then the library's **Keybindings** host tab. The eight Skin
-rows (`settings.appearance.*`, group `Appearance`) are `skipRender`: the library's Skin tab draws
-them through `core/SkinSetup.lua`'s read and write seams, which write through `NS.Schema:Set` like
-every other row (see **Skins** below). The bulk bracket, the reset routes and the tab strip are in
-`settings-panel.md`.
-
-Every schema path resolves against the **active profile**, `NS.db.profile` (schema v3), except two
-rows whose own `get`/`set` reach the account-wide store (`S.GLOBAL_ROWS`): the Minimap button row
-and the retention window, `db.global.settings.retentionDays` (owner decision D6, schema v4). What is
-stored outside the rows is named per `architecture-§5`:
-- **One structural registry** — the filter id-sets, `db.profile.blacklist` and
-  `db.profile.whitelist`, whose only runtime writer is `NS.Filters` (`modules/Filters.lua`). Two
-  acts replace them wholesale without going through it: the load pass `NS.MIGRATIONS[3]`
-  (`core/Database.lua`), which lifted them out of `db.global` once, and AceDB's own profile switch,
-  copy and reset, after which `NS.OnProfileEvent` re-caches the capture gate and broadcasts
-  `LedgerChanged` exactly as `NS.Filters` does.
-- **The movement log is recorded data** — `db.global.ledger`, account-wide and in no profile,
-  written only by `NS.Database` (`core/Database.lua`): `Add`, `Delete`, `DeleteAt`, `Purge` and
-  `PruneOld`. One repair pass fills fields on rows that are already there: the login backfill,
-  `NS.Backfill` (`modules/Backfill.lua`), writes an item row's **nil** name, quality, type,
-  sub-type and link, never overwrites a present field and never adds or removes a row; it reports
-  the change through `Database:FireLedgerChanged`, so Database stays the message's one sender.
-- **The write sink and the dataset kinds** (BankLedger#24). Every write the capture path reaches
-  goes through `Database:Sink()`: `NS.State.simLog` while a simulator runs, a session-only array
-  that is never saved, otherwise `db.global.ledger`; `Database:Add` stamps a sim row `sim = true`.
-  The read path, `Database:ActiveLedger()`, resolves sim, then test (`NS.State.testRecords`), then
-  live, and `Database:DatasetKind()` names which in that precedence (`"sim"`, `"test"`, `"live"`).
-  Every reader that must refuse a synthetic dataset asks `DatasetKind() ~= "live"`: the row menu's
-  mutating actions, the default character scope, the tab baseline and the test strip. `Count`,
-  `Delete`, `DeleteAt`, `Purge` and `PruneOld` always act on the real ledger, and the session window
-  prunes against the sink, never the read path.
-- **Named non-setting state** — six storage carve-outs written outside `NS.Schema:Set`, none with a
-  `Documented deviations` row:
-  - **Main window geometry**, `db.profile.settings.window`, owned by `NS.Browser`.
-  - **Session window geometry**, `db.profile.settings.sessionWindow`, owned by `NS.SessionWindow`.
-  - **The windows' folded states**, `db.profile.settings.windowMinimized` and
-    `db.profile.settings.sessionWindowMinimized`, written only by each window's minimize mark,
-    owned by `NS.Browser` (MIN-BL; [windows.md](windows.md)).
-  - **Saved ledger views**, `db.profile.savedViews` (one per ledger-window tab, keyed `History` /
-    `Insights`; schema v5 split the single `savedView` into it), owned by `NS.Browser`.
-  - **Minimap button position**, `db.global.minimap.minimapPos`, written by LibDBIcon into the
-    account-wide table `NS.Launcher` hands it; no profile event reaches it (`launcher-§3`, see
-    **Launcher** below).
-
-  The simulator's step panel adds no seventh: its position is session-only (OWNER_SCOPE C.11), held in
-  the LibKa0s-Sim-1.0 instance's memory and forgotten on `/reload`, so a simulation writes nothing
-  to SavedVariables.
-
-The runtime and its stub, and every writer of each with the act that reaches it, are in
+The runtime and its library-absent stub, the filter lists' one registry writer and load pass, the
+movement log, the write sink and the dataset kinds, and every other piece of state stored outside the
+rows, each with its owner and writers, are in
 **[schema.md](schema.md#registry-recorded-data-and-named-state-writers)**.
 
 ## Profiles
@@ -166,8 +116,8 @@ The **Profiles** page (`settings/Profiles.lua`, `options-ui-§3`) is AceDBOption
 subcategory, registered after General, with no Defaults button. AceDB's three profile callbacks all
 reach **`NS.OnProfileEvent`** (`core/Database.lua`), the one adopt path: the migration runner, the
 enable latch, one `SettingsChanged("profile")` and one `LedgerChanged`, every setting's effect
-re-applied (window geometry and chrome, each tab's saved view, visibility, the row tint), the panel
-refreshed, and exactly one debug line for the act (`debug-logging-§10`). It never runs the retention
+re-applied (window geometry and chrome, each tab's saved view, visibility, the row tint and height,
+the date and time forms), the panel refreshed, and exactly one debug line for the act (`debug-logging-§10`). It never runs the retention
 prune: no profile event deletes history (D6). The global reset is `db:ResetProfile()`
 (`options-ui-§12`, the "addon with both" form), so it is the same act as the Profiles page's Reset
 Profile and it never deletes history or moves the retention window; `/bl purge` deletes history,
@@ -190,7 +140,7 @@ the engine's own decision.
 - **The sink and the dataset kinds.** The start sets `NS.State.simLog`, so `Database:Sink()` sends
   every recorded row there (stamped `sim = true`), and `Database:ActiveLedger()` reads it first.
   `Database:DatasetKind()` answers `"sim"`, which the ledger window's simulation strip, the session
-  window's simulation strip and every reader that refuses a synthetic dataset ask (see **Settings Schema** above).
+  window's simulation strip and every reader that refuses a synthetic dataset ask (see [schema.md](schema.md#registry-recorded-data-and-named-state-writers)).
 - **The stop is two-phase, with no final pass.** While the seam still answers, `OnStopGuarded`
   runs `Ledger:DropContext()`: the pending debounce, the settle window and the banking session go
   with **no** `Reconcile`, because a pass with the seam off would diff the simulated baseline
@@ -228,88 +178,12 @@ and the `[Sim]` lines in [debug.md](debug.md).
 
 ## Launcher
 
-One object, registered twice (`launcher-§1`). `core/LauncherSetup.lua` is the
-**LibKa0s-Launcher-1.0 seam**: it builds a single LibDataBroker-1.1 launcher object and hands it to
-LibDBIcon-1.0, so the minimap button and any broker display the player runs draw from the same
-object with the same `OnClick`, the same icon and the same name. Owner **`NS.Launcher`**; registered
-once from `addon:OnEnable` (`core/BankLedger.lua`), idempotently, because the disable/enable cycle
-re-enters it.
-
-| | |
-|---|---|
-| Registration name | `BankLedger` — the **folder** name, for both registrations. LibDBIcon and a broker display key the identity by it. It was `Ka0s Bank Ledger` before adoption. |
-| Broker label | `Ka0s Bank Ledger` — the **brand name in plain text** (`launcher-§1`), which is what a broker display prints in its row beside the collection's other ten. Deliberately **not** the TOC's `## Title` (a Title may carry color escapes) and **not** the folder name (that is the registration name above). It read `Bank Ledger` until the v2.54.0 amendment. |
-| Icon | `Interface\AddOns\BankLedger\media\logos\bankledger.logo.128.tga`, the same file `## IconTexture` names (`launcher-§4`, `layout-§4`): 128×128, uncompressed 32-bit |
-| Left-click | Opens the settings panel (`openSettings`, `NS.Panel:Open`), always and in either state (`launcher-§2` as of standard v2.67.0; Launcher minor 4, LibKa0s v1.58.0). Until v1.58.0 this addon was **rung (a)** and its left click toggled the ledger; the rungs are retired and that toggle is the menu's *Show window*. |
-| Right-click | Opens the **options menu**, the client's own context menu (`MenuUtil.CreateContextMenu`), built by the library and titled `Ka0s Bank Ledger`: **Enabled** (`isEnabled` / `setEnabled` → `/bl enable` or `/bl disable`, `Sl:CliEnabled`), **Locked** (`isLocked` / `toggleLock` → `/bl lock` or `/bl unlock`, `Sl:CliLocked`, the seam the ledger window's lock mark calls too; AF-HDR-BL), **Test mode** (`isTestMode` / `toggleTestMode` → `/bl test`, `LT:ToggleTestMode`) and **Show window** (`isWindowShown` / `toggleWindow` → `/bl toggle`, `B:Toggle`). Each toggle is looked up in `NS.COMMANDS` at click time and runs that verb's own handler, messages and refusals included. While disabled the library grays Locked, Test mode and Show window with `(enable the addon first)`; Enabled stays live. The entries match the row the standard's `ADDONS.md` records for this addon. On a client without `MenuUtil` the right click opens the settings panel. |
-| Tooltip | **Drawn by the library** (Launcher minor 3, LibKa0s v1.57.0; `launcher-§1` as of standard v2.66.0), on every hover and **while disabled**: `Ka0s Bank Ledger  v<version>` (the TOC's, through `NS.Version`), `Enabled: Yes\|No` (from `isEnabled`), `Locked: Yes\|No` (from `isLocked`, the stored `settings.locked` the *Lock frame* row writes), `Test mode: On\|Off` (from `isTestMode`, `LT:IsTestMode`, the *Test mode* row's own `get`), then this addon's one extra line — the live movement count, the only thing its `onTooltipShow` draws — then `Left-click: Open settings` and `Right-click: Options menu`, fixed in both states since Launcher minor 4 (v1.57.0's `Left-click: Toggle ledger window` and its disabled hint are gone with the rungs). Every value is read on each show, never cached. Until v1.57.0 the host hook drew the whole tooltip, title and click hints included. |
-| Visibility | The **Minimap button** row on General ▸ Master controls: CLI path `minimap.shown` (`/bl get minimap.shown`), stored at LibDBIcon's `db.global.minimap.hide` |
-| Resets | **Neither reset reaches the row** (`launcher-§3`). Both did before the v2.54.0 amendment. |
-
-**The row's sense is the inverse of the key's**, and that inversion lives in exactly one place:
-`NS.Schema:Set` and `NS.Schema:Get`, the single write seam (`options-ui-§1`). The row says *shown*;
-LibDBIcon's `hide` says hidden, and `hide` is the library's own field — it writes it itself from the
-button's right-click menu, which is why there is one boolean and not a second one beside it
-(`launcher-§3`). The button follows the row from the row's `onChange`, so a slash write, a panel
-click and a reset all move it.
-
-**The CLI path reads in the row's own sense** since standard v2.65.0 (`launcher-§3`):
-`/bl set minimap.shown false` hides the button. The path is the name a player types and nothing
-more — the stored key is still `db.global.minimap.hide`, so the rename moved no SavedVariables and
-needed no migration, and nothing is ever stored at `minimap.shown` (a stored `shown` key would be the
-second boolean anti-pattern #81 forbids). The old CLI path `minimap.hide` answers `Setting not found`.
-`S:Register` resolves this one row against the declared `hide` default rather than a `shown` key.
-
-### Show window key binding
-
-`launcher-§6`: the root `Bindings.xml` declares one `CLICK BankLedgerToggleWindow:LeftButton`
-binding in the addon's own category, `BINDING_HEADER_BANKLEDGER`, with **no `header=`** (the category
-is the section title on Options → Keybindings, and a header inside it would draw a blank row), **no
-default key** (the player picks one under Options → Keybindings → Ka0s Bank Ledger, or on General >
-Keybindings) and no Lua; the TOC does not list it.
-`core/LauncherSetup.lua` creates the button at load, above the degradation stub's early return so a
-degraded install has it too: a plain, named, hidden, **non-secure** `Button` registered `AnyDown`, so
-one press is one toggle and a press in combat taints nothing (the ledger window is non-secure). Its
-`OnClick` runs `verb("toggle")`, the very call the descriptor's `toggleWindow` makes, so the key, the
-menu's *Show window* and `/bl toggle` are one handler (`B:Toggle`). `verb` skips the dispatcher's
-disabled gate and a key cannot be grayed, so while `NS.IsStoodDown()` the press prints
-`NS.Slash:DisabledLine()`, the line `/bl toggle` answers with, and does nothing else. This addon takes
-no `perf` hold (`performance-§12`), so that is the only refusal by hold a press can owe. The labels
-are set beside the button: `BINDING_HEADER_BANKLEDGER = NS.BRAND_NAME` (the section title) and the
-action label `Toggle ledger window` through `NS.L`, by `rawset`. So is **`NS.BINDINGS`**, the one
-bindings table (`{ command, tooltip }` per `Bindings.xml` line, in file order, Show window first),
-which `settings/Panel.lua` hands to `O.KeybindingsTab` for the General page's last tab
-(`options-ui-§20`) and `tests/test_keybinds.lua` checks `Bindings.xml` against through
-`Kit.assertBindingsXml`. **The button name is permanent**: the client stores a player's key against
-the binding's name, which embeds it, so a rename unbinds every player's key; item 015 moved the
-category and dropped the header and kept the name, so no key was lost.
-
-### The button survives a reset, and that is a property of the setting
-
-Whether the button is shown is a **per-installation display preference**, in the same class as the
-angle the player dragged it to — which LibDBIcon keeps in the very same table, as
-`minimap.minimapPos`, and which no reset in the collection touches. `launcher-§3` therefore requires
-the row (`minimap.shown`, stored as `minimap.hide`) to survive **both** *Reset all settings* and a page-scoped **Defaults** button, and
-neither may re-hide a shown one either.
-
-Until standard v2.54.0 that section *derived* the conclusion — *Reset all settings* is a profile
-reset, the table is global, so the reset cannot reach it. **Until schema v3 neither half of that
-argument held here, and both of this addon's reset implementations reached the row.** Since
-BankLedger-A-02 there is one global reset (`options-ui-§12`), and since schema v3 it is a profile
-reset; the walk below survives as the library's, which no host route runs:
-
-| Reset | Route | Why it reached the row | The carve-out |
-|---|---|---|---|
-| *Reset all settings*, **Defaults** and `/bl resetall` (all confirm-gated), and the Profiles page's Reset Profile | `Sl:ResetEverything` → `db:ResetProfile()` | **Until schema v3 this addon had no profile**, so the reset emptied `db.global` wholesale and merged the declared defaults back, and `minimap = { hide = false }` was one of them: a hidden button came back, at the default angle. | None needed since schema v3: the reset is a profile reset, and the `minimap` table is in `db.global`, which no profile event reaches. Until then the table was held and restored around the wipe. |
-| The library's row walk (**Defaults** and `/bl resetall` until BankLedger-A-02; `O.RestoreDefaults` if ever called) | `applyDefault` over every schema row | The Minimap button row **is** a schema row — the Master controls composer emits it — and the walk rewrites every row carrying a `default`. This reaches the row even where the profile reasoning does hold, which is why the amended rule names it. | `NS.Schema.RESET_EXEMPT`, honored in `S:ApplyDefault`, the one seam the Slash and Options descriptors' `applyDefault` write through, so any library walk inherits the veto. |
-
-The veto is **bracket-scoped**: it fires only while a bulk bracket is open, which a sweep opens and a
-single-row reset does not. So a targeted `/bl reset minimap.shown` is still the player naming that
-exact row and still works. The cases that pin all of it are in `tests/test_panel.lua` and
-`tests/test_reset_routes.lua`, beside the other destructive-reset cases, and they read the stored byte back after running the real act.
-
-`modules/Browser.lua` owned all of this until adoption (`B:SetupMinimap`, `B:SetMinimapHidden`);
-both are gone, and `tests/test_launcher.lua` fails if either comes back.
+One `LibKa0s-Launcher-1.0` object (`core/LauncherSetup.lua`, owner `NS.Launcher`) is both the minimap
+button and the broker plugin. Left-click opens the settings panel, right-click opens the options menu,
+and both work while the addon is disabled. The *Minimap button* row shows and hides the button, and no
+reset reaches that row. The same file builds the button behind the Show window key binding
+(`Bindings.xml`). The menu entries, the tooltip, the key binding and why a reset leaves the button
+alone are in **[launcher.md](launcher.md)**.
 
 ## Message bus
 
@@ -325,7 +199,7 @@ two consumers sharing a target silently clobber each other.
 at load and answers a strict copy: reading an undeclared key raises at the call site, for a publisher
 as well as a subscriber. Only `Catalog` is adopted. The receivers keep this addon's own **untracked**
 factory, `NS.NewBusTarget` in `core/BankLedger.lua`, and are torn down by the modules' own disable
-paths (`## The stand-down`); nothing calls `Bus:New`. Without the library, the **untracked-target**
+paths ([stand-down.md](stand-down.md)); nothing calls `Bus:New`. Without the library, the **untracked-target**
 stub (`options-ui-§1`), verbatim from the Bus API document's *Worked example*, stands in: its
 `Catalog` hands back the declared table itself, so the names, sends and receives are unchanged and
 only the strictness is lost, and its `New`, `NewTarget`, `StandDown` and `StandUp` answer as that
@@ -349,7 +223,7 @@ gets no close event either.
 ## Slash Commands
 
 `/bl`, aliased `/bankledger`, generated from `NS.COMMANDS` so `/bl help` and the settings landing
-page read one table. Twenty-four verbs; `settings/Slash.lua` is the LibKa0s-Slash-1.0
+page read one table. Twenty-four verbs as counted on 2026-12-30; `settings/Slash.lua` is the LibKa0s-Slash-1.0
 seam. `/bl lock` and `/bl unlock` write the *Lock frame* row through `Sl:CliLocked`, the seam the
 ledger window's lock mark and the launcher's *Locked* entry reach (`slash-commands-§8`, AF-HDR-BL). `/bl skin` is the reserved skin verb (LibKa0s v1.82.0's `O.SkinVerb`): the first-run skin
 picker on demand, refused while the addon is disabled. `/bl sim` is the simulator's one feature verb, handing its words to `NS.Sim:RunVerb`
@@ -362,78 +236,11 @@ Verb table and the host/library split in **[slash-dispatch.md](slash-dispatch.md
 
 ## The stand-down — what *disabled* means
 
-**Disabled means the addon is not running.** Not hidden, not quiet, not skipping a repaint
-(`slash-commands-§7`). A player who unticks *Enable Bank Ledger* has asked for the same outcome they
-would get by unticking the addon in Blizzard's own AddOns list, minus the `/reload`.
-
-**This addon used to ship the draw gate** (anti-pattern #85), and the correction is recent.
-`settings.enabled` was one rung of the show ladder and one rung of `Ledger:GateReason`: the windows
-went away, every one of the registrations below stayed registered, and the client went on walking
-that list and entering Lua on each bag update to run the comparison that decided to leave. An early
-return is not a stand-down — the addon did not stop watching, it stopped **reacting**, and it still
-paid the dispatch, which is precisely the cost a player switching it off is trying to stop paying.
-
-### One latch, named holds
-
-`core/LifecycleSetup.lua` builds a single `LibKa0s-Lifecycle-1.0` instance. The addon is stood down
-whenever **at least one hold** is taken and stood up only when the **last** one is released, so
-releasing one hold can never resurrect an addon another is still holding down. There is deliberately
-no `:StandUp()` member to call: the only route out is releasing the hold that put it down.
-
-| Hold | Taken from | Lifetime |
-|---|---|---|
-| `disabled` | the stored `settings.enabled` path | persisted — surviving a `/reload` is the whole point of the setting |
-| `perf` | `LibKa0s-Perf-1.0`'s suspended arm | session-only — **never taken here**: this addon holds the `performance-§12` no-combat-path exemption and runs no harness |
-
-`NS.SetDisabledHold` is the one entry point. The Master-controls checkbox's `onChange`,
-`/bl enable`, `/bl disable`, `/bl set settings.enabled`, the load-time read in `addon:OnEnable` and
-AceDB's three profile callbacks all land there, so no surface can drive the teardown by another
-route and none of them holds a state of its own.
-
-**Reset all settings re-runs the latch too, and so re-enables a disabled addon.** The global reset
-(`Sl:ResetEverything`, behind every reset control) is `db:ResetProfile()`, which restores
-`settings.enabled = true` behind the row's `onChange`. AceDB's `OnProfileReset` reaches
-`NS.OnProfileEvent`, which runs `NS.ReevaluateEnabled` like every profile event does. That releases
-the `disabled` hold only on a real edge: an enabled addon is untouched, a disabled one stands back up,
-as a freshly created profile would be (`options-ui-§12`). A profile **switch** to a profile whose
-`settings.enabled` is false stands the addon down the same way.
-
-### What stands down, and what survives
-
-`NS.StandDown` in `core/BankLedger.lua` is the **one** teardown body, reached from two arms — the
-latch's edge, and AceAddon's own `OnDisable`. Two arms onto one body is not the parallel-lifecycle
-anti-pattern; two bodies would be.
-
-| Stood down | How |
-|---|---|
-| A running simulation, **first** | `NS.Sim:Stop("standDown")` is the body's first line (Sim-1.0 host contract H6): its guarded stop step drops the simulated capture context while the seam still answers, then the session log and the simulated world are released and the ledger window swaps back to the saved dataset (`modules/Sim.lua`, BankLedger#24). A no-op when none runs |
-| Every timer | `addon:CancelAllTimers()`, plus each debouncing module's `CancelPending` — the handles are file locals AceTimer's cancel-all cannot reach, and a handle left behind is a debounce that never fires again. The retention prune is the addon object's own AceTimer, so the cancel-all takes it, and `NS.StandDown` drops `NS.State.cleanupPending` so the next `PLAYER_ENTERING_WORLD` re-arms it |
-| Every event on the addon object | `addon:UnregisterAllEvents()` — the three below plus the capture engine's whole set, which is registered there too. Not a list to keep current |
-| The four private bus targets | `UnregisterAllMessages` / `UnregisterAllEvents` on each, and the module's `_enabled` latch released with it |
-| The capture gate's cached upvalues | `Ledger:RefreshUpvalues()`, before the target that carries the refresh is dropped |
-| The capture context — the open context, its baseline snapshot, the settle window and the banking session | `Ledger:DropContext()`, before the bus targets are dropped so the session window still hears `SessionChanged(false)` and ends the session. Every other path that clears these fields (`CloseContext`, the guild-bank disarm) runs off an event the stand-down has just unregistered, so without it the stand-up would diff against a pre-disable baseline. No flush: nothing moved at the moment of disabling is captured |
-| Both windows | hidden, and held shut **at the source**: `NS.Util.VisibilityAllows` answers no while the latch is down, and every `Show` in this addon consults it. A hidden frame otherwise comes back on a combat transition or a settings change |
-
-**What survives, because it is setup and not a feature**: the chat command registration, the
-dispatcher and `NS.COMMANDS`; the settings category and the panel body, including its own two
-live-refresh bus targets; the AceDB handle, the single write seam and the profile callbacks; the
-launcher's registration. See [slash-dispatch.md](slash-dispatch.md) for what the command surface
-answers while the addon is off — **every reserved verb**, and the bare `/bl` opens the panel.
-
-**The guild-bank frame hooks are the one sanctioned gate.** `HookScript` has no un-hook, so those
-two bodies check the latch and return (`modules/Ledger.lua`). The carve-out exists because the API
-is one-way and does not generalize to anything with a real unregister.
-
-**No secure work is deferred**, and the absence is a fact about this addon rather than an omission:
-it registers no state driver, writes no secure attribute and owns no protected frame, so nothing
-here can be refused under combat lockdown. That is also why a disabled Bank Ledger keeps **no**
-event registration at all — the `PLAYER_REGEN_ENABLED` a disabled addon is permitted to keep exists
-to finish pending secure work, and there is none to finish.
-
-`tests/test_disabled.lua` is the conformance suite (`slash-commands-§7`). Every assertion in it
-reads the kit's recording registry — registrations, timers, shown frames, SavedVariables writes,
-printed lines — and none reads a handler's return value, because an early return is exactly what a
-draw gate does.
+**Disabled means the addon is not running** (`slash-commands-§7`): no event registration, no timer, no
+window and no capture. One `LibKa0s-Lifecycle-1.0` latch (`core/LifecycleSetup.lua`) takes the
+`disabled` hold, and one teardown body, `NS.StandDown` in `core/BankLedger.lua`, runs from it. The
+chat command, the settings page, the database and the launcher survive. What stands down and how, what
+survives and the one sanctioned gate are in **[stand-down.md](stand-down.md)**.
 
 ## Event Subscriptions
 
@@ -443,7 +250,7 @@ every outcome lands in one record, `NS.EventRecord`, which `/bl debug scan` prin
 engine's registrations all dispatch through `L:Dispatch`; the rest are the retention prune, the
 combat edges, the windows' geometry flush and four transient ones (the login backfill, a
 combat-deferred skin picker, a running probe, the open row menu). **None** survive while the addon is disabled (see
-*The stand-down* above). Every registration, the dispatch table, the debounce and settle contract
+[stand-down.md](stand-down.md)). Every registration, the dispatch table, the debounce and settle contract
 and the guild-bank arrangement are in **[data-flow.md → Event subscriptions](data-flow.md#event-subscriptions)**.
 
 ## Taint notes
@@ -513,13 +320,13 @@ while that element still owns it; without the library it hides unconditionally, 
 | A session column header | `modules/SessionWindow.lua` | body | beside the session window (it was `ANCHOR_BOTTOM`) |
 | Every Insights card, bar, split or back-to-back side, stacked bar and segment, Day and Hour strip column, list row and legend swatch, and the heatmap's cells, labels and legend | `modules/InsightsWidgets.lua` (`W.BesideTooltip`); the heatmap: LibKa0s-Charts-1.0, `core/ChartsSetup.lua` | body | beside the ledger window (most followed the cursor through `W.CursorTooltip`; the card used `ANCHOR_BOTTOM` and the strip column `ANCHOR_TOP`) |
 | The filter bar's Export, Clear, Reset and Save buttons | `modules/Browser.lua` (`makeBarButton`) | chrome | above the button (it was `ANCHOR_BOTTOM`) |
-| The ledger window's test-mode and simulation strips | `modules/Browser.lua` (`buildModeStrip`) | chrome | above the strip (it was `ANCHOR_BOTTOM`) |
+| The ledger window's test-mode and simulation strips | `modules/Browser_Strips.lua` (`buildModeStrip`) | chrome | above the strip (it was `ANCHOR_BOTTOM`) |
 | The session window's simulation strip | `modules/SessionWindow.lua` (`buildStrip`) | chrome | above the strip (it was `ANCHOR_BOTTOM`) |
 
 Each tooltip keeps its content. These tooltips are not placed here, and stay as they are:
 
-- **The title-bar marks** (the settings gear and the close × on all three windows, and the minimize
-  mark on the ledger and session windows). The library's
+- **The title-bar marks** (the close × on all three windows, the settings gear and the minimize
+  mark on the ledger and session windows, and the lock mark on the ledger window). The library's
   `W.HeaderButtons` and `AttachTitleTip` place them by the chrome rule. They are pinned in
   `tests/test_title_bar.lua`.
 - **The minimap button and its LDB display.** The library's Launcher draws that tooltip and places
@@ -653,9 +460,11 @@ generated directories are named once each and never enumerated per run, in the s
 (`documentation-§3`, v2.129.0): `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/test-sim/<date>/` (the test and sim mode re-looks of
 `/dev-copilot:wow-test-sim-mode-data`), `docs/settings-rework/<date>/` (the settings panel reworks of
-`/dev-copilot:wow-settings-rework`) and `docs/superpowers/`. A `docs/test-sim/` or
-`docs/settings-rework/` bundle's plan ledger moves while its run is in progress; each is frozen once
-its run completes. The kit's prose gate skips both (kit revision 73). `docs/pre-release-checklist/<date>/`
+`/dev-copilot:wow-settings-rework`), `docs/settings/<date>/` (the settings panel reviews of
+`/dev-copilot:wow-settings`), `docs/debug-coverage/<date>/` (the debug output checks of
+`/dev-copilot:wow-debug-coverage`) and `docs/superpowers/`. A `docs/test-sim/`, `docs/settings-rework/`,
+`docs/settings/` or `docs/debug-coverage/` bundle's plan ledger moves while its run is in progress; each is frozen once
+its run completes. The kit's prose gate skips the first two (kit revision 73). `docs/pre-release-checklist/<date>/`
 holds the records of `/dev-copilot:wow-release-checklist`, one bundle a day, frozen once a release tag
 carries it. This repo keeps no
 `docs/perf-analysis/`, `docs/seed-research/` or `docs/investigations/` store.
@@ -667,8 +476,8 @@ carries it. This repo keeps no
 | `ARCHITECTURE.md` | This file — the hub: at-a-glance facts, module map, schema, bus, slash, events, deviations |
 | `scope.md` | What the ledger records, and the movements it deliberately does not |
 | `module-map.md` | Every non-vendored file, its responsibility, and the TOC's load order |
-| `schema.md` | `BankLedgerDB`'s two scopes (account-wide and per profile), the entry fields, the Schema runtime and its stub, every registry, recorded-data and carve-out writer, migrations |
-| `settings-panel.md` | The three pages, the eight-tab strip (the Window tab, the Skin tab and the first-run skin picker included), the thirty-one rows, the single `Schema:Set` write seam, the bulk bracket and the reset routes |
+| `schema.md` | `BankLedgerDB`'s two scopes (account-wide and per profile), the entry fields, the Schema runtime and its stub, every registry, recorded-data and carve-out writer, the write sink and the dataset kinds, migrations |
+| `settings-panel.md` | The three pages, the eight-tab strip (the Window tab, the Skin tab and the first-run skin picker included), every schema row, the single `Schema:Set` write seam, the bulk bracket and the reset routes |
 | `data-flow.md` | Snapshot → diff → corroborate → record, and the event choreography around it |
 | `common-tasks.md` | Add a setting, a command, a store, a migration, a chart, an event |
 
@@ -704,6 +513,8 @@ carries it. This repo keeps no
 | Doc | Covers |
 |---|---|
 | `windows.md` | The two standalone windows, how they wear the skin, and the geometry-save contract |
+| `launcher.md` | The minimap button and broker plugin: its one object, clicks, options menu and tooltip, the Show window key binding, and why no reset hides or shows the button |
+| `stand-down.md` | What *disabled* means: the latch and its holds, what stands down and how, what survives, and the one sanctioned gate |
 | `insights.md` | The Insights tab: `Database:Stats` keys, section order, and the three drawing rules |
 | `skins.md` | How the addon wears the collection's skins: the `LibKa0s-Skin-1.0` seam, the surfaces and what each paints, the gate's host facts and the intentional exceptions |
 | `media.md` | Where the mono face and the shared marks come from, which surfaces draw which mark and what each falls back to, and the logo art set with its regeneration recipe |
@@ -723,7 +534,7 @@ with no re-check trigger is a permanent exemption granted by accident.
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
 | `performance-§12` | No performance harness is wired: no `core/PerfSetup.lua`, no `BankLedgerPerfDB`, no `perf` verb registration, no suspend/resume contract, no `docs/perf-analysis/`. The exemption covers the combat harness only: `tests/perf.lua` ships carrying the `performance-§13` frame-budget scenarios, which it does not suspend ([`performance.md`](./performance.md#frame-budgets-performance-13), PL-R-BankLedger, 2026-12-20). | **The no-combat-path exemption, criterion (a) plus (b).** (a) — the whole-repo sweep of `RegisterEvent` / `SetScript("OnUpdate"` / `C_Timer` is committed at [`docs/performance.md`](./performance.md) with the per-event work named for every hit: no `OnUpdate` handler anywhere, no repeating ticker (every timer is a one-shot), and every event that *can* fire in combat is a row of that page's table with its work named: the five change events (`BAG_UPDATE_DELAYED`, `PLAYERBANKSLOTS_CHANGED`, `BAG_CONTAINER_UPDATE`, `BANK_TABS_CHANGED`, `PLAYER_MONEY`) and `GUILDBANKBAGSLOTS_CHANGED` reach a single `NS.State.openContext` nil check and return, and the combat pair `PLAYER_REGEN_DISABLED` / `PLAYER_REGEN_ENABLED` also runs `NS.Util.ApplyVisibility` — bounded, allocation-free, once per combat edge. (b) — the capture protocol opens its windows on the player's combat state (`performance-§7`), and this addon's entire engine is gated on a bank frame being open, which is an out-of-combat NPC interaction; every declared bucket would read `0.000` by construction. Reasoned at length in closed issue [`LIBKA0S-17`](https://github.com/tusharsaxena/BankLedger/issues/9); ratified here. | 2026-08-05 | **The first `OnUpdate` handler, repeating ticker, or in-combat event handler doing real work re-arms the full `performance` wiring MUST.** Concretely: an event handler that stops checking `NS.State.openContext` first, or a scan moved off the bank-open gate onto a bag event. Re-checked 2026-09-23 (audit): trigger not fired. Re-checked 2026-11-22 (owner ruling F3, `Ka0sAddonsCommonTasks/docs/2026-11-22-LIBKA0S_101_CONTAINER_READER/inputs/OWNER_RULINGS_FOREVER_FOLLOWUPS.md`): not fired. The `/bl probe` writes (`modules/Probe.lua`) that `BAG_CONTAINER_UPDATE` and `BANK_TABS_CHANGED` can make in combat are an accepted **debug-only** exemption: they run only after the player's own `/bl probe start` (or its alias `/bl debug probe start`) and are capped at 200 entries (`P.CAP`). That exemption ends if the probe arms without that command, the cap is raised or removed, or an entry does more than append; see [`docs/performance.md`](./performance.md). |
-| `localization-§1` | This addon ships **English only**: the `NS.L` seam is exported and `locales/enUS.lua` ships, and every label, tooltip and message but eighty-eight is a hardcoded English literal. The eighty-eight distinct keys route through `NS.L` and resolve to their English key through its fallback, with no override in `enUS.lua`: the `skin`, `lock`, `unlock`, `profile`, `debug`, `diagnostics` and `probe` help lines in `NS.COMMANDS` (`settings/Schema.lua`), the ledger padlock's two tooltip lines `Lock the windows` and `Unlock the windows` (`modules/Browser_Chrome.lua`), the library-absent `%s is unavailable: the LibKa0s library did not load.` line (`core/DebugLogSetup.lua`, `settings/Slash.lua`), the ledger window's red `TEST MODE` title badge, and the test-mode strip's line (`TEST MODE: a sample ledger, not your bank. Combat ends it.`) and its three tooltip lines (`modules/Browser.lua`, BankLedger#23), the Show window key binding's action label `Toggle ledger window` and its Keybindings-tab tooltip `Shows or hides the ledger window.` (`core/LauncherSetup.lua`, `launcher-§6`), the simulator-absent line `The simulator needs LibKa0s-Sim-1.0.` (`core/SimSetup.lua`), the simulator's start line, its four start refusals (test mode, combat, a real bank visit, General visibility) and its three stop lines (`modules/Sim.lua`), the four scenarios' labels and their nineteen distinct step labels (`modules/SimScenario.lua`), the simulator gate's `Waiting for the ledger to settle.` (`modules/Sim.lua`), test mode's refusal while a simulation runs (`modules/LedgerTable_TestMode.lua`), the purge refusal `Stop the simulation first.` (`core/Database.lua`), the `sim` help line in `NS.COMMANDS` (`settings/Schema.lua`), the simulation step panel's twenty-five presentation strings (its step labels and tooltips and the Start and Stop tooltips, `modules/Sim.lua`), and the simulation marker's strip line `SIM: %s. Nothing here is saved. /bl sim stop ends it.` (`modules/Sim.lua`) with its three tooltip lines (`modules/Browser.lua`), the skin seam's `Reload your interface (/reload) to finish changing the skin.` (`core/SkinSetup.lua`), and the session window's preview strip line `SAMPLE: a placeholder banking session, not a real visit.` with its three tooltip lines (`modules/SessionWindow.lua`, TS-5), and the folded session window's title-bar mode word `SAMPLE` (`modules/SessionWindow.lua`, FF-3). The launcher's `leftClickLabel` (`Toggle ledger window`) routed through it from M5 (2026-09-24) until Launcher minor 4 retired the field (M6, 2026-09-25); the menu's entry labels are the library's own `lib.STRINGS`. The one entry that briefly sat there was the disabled-verb refusal, added 2026-09-16 and **removed 2026-09-17**: `slash-commands-§7` makes that line the collection's wording, `LibKa0s-Slash-1.0` builds it from `lib.DISABLED_LINE_FORMAT`, and the standard says in as many words that the `L` override does not reach it. | `localization-§3` names this one of the routing SHOULD's **two terminal compliant states** — English-only, *recorded* — so the row is not a deferral, it is the compliant end state, and an audit reads it as accepted rather than re-filing the SHOULD. Both `localization` MUSTs are met unconditionally: the seam is exported with the key-returning metatable fallback (`locales/enUS.lua`, the `NS.L` `setmetatable`) and `enUS.lua` ships carrying no dead keys. The wrapped string that briefly existed never narrowed the row, and its removal does not widen it: the row has always been about the SEAM being exported and ready, which it is. The argument was written at the head of `locales/enUS.lua` and tracked at [issue #3](https://github.com/tusharsaxena/BankLedger/issues/3), and a comment is exactly what `documentation-§3` says does not ratify a thing — which is why four consecutive audits re-filed it, most recently as `BL-04` in `docs/audits/2026-09-07/`. This row is the ratification the comment was standing in for. The simulated world's two invented names, the alt `Simbanker` and the unguilded player's `Simulated Guild`, left the seam on 2026-11-18 (AD-87-BL, LibKa0s#87): sample names are data and never localized (preview-mode's sample-character convention), so the alt is now the shared sample character and the guild `Sample Company`. | 2026-07-31 | **The first non-English locale file added to `locales/`.** That change routes the strings and retires this row. Re-checked 2026-09-23 (audit): trigger not fired. |
+| `localization-§1` | This addon ships **English only**: the `NS.L` seam is exported and `locales/enUS.lua` ships, and every label, tooltip and message but eighty-eight is a hardcoded English literal. The eighty-eight distinct keys route through `NS.L` and resolve to their English key through its fallback, with no override in `enUS.lua`: the `skin`, `lock`, `unlock`, `profile`, `debug`, `diagnostics` and `probe` help lines in `NS.COMMANDS` (`settings/Schema.lua`), the ledger padlock's two tooltip lines `Lock the windows` and `Unlock the windows` (`modules/Browser_Chrome.lua`), the library-absent `%s is unavailable: the LibKa0s library did not load.` line (`core/DebugLogSetup.lua`, `settings/Slash.lua`), the ledger window's red `TEST MODE` title badge (`modules/Browser.lua`), and the test-mode strip's line (`TEST MODE: a sample ledger, not your bank. Combat ends it.`) and its three tooltip lines (`modules/Browser_Strips.lua`, BankLedger#23), the Show window key binding's action label `Toggle ledger window` and its Keybindings-tab tooltip `Shows or hides the ledger window.` (`core/LauncherSetup.lua`, `launcher-§6`), the simulator-absent line `The simulator needs LibKa0s-Sim-1.0.` (`core/SimSetup.lua`), the simulator's start line, its four start refusals (test mode, combat, a real bank visit, General visibility) and its three stop lines (`modules/Sim.lua`), the four scenarios' labels and their nineteen distinct step labels (`modules/SimScenario.lua`), the simulator gate's `Waiting for the ledger to settle.` (`modules/Sim.lua`), test mode's refusal while a simulation runs (`modules/LedgerTable_TestMode.lua`), the purge refusal `Stop the simulation first.` (`core/Database.lua`), the `sim` help line in `NS.COMMANDS` (`settings/Schema.lua`), the simulation step panel's twenty-five presentation strings (its step labels and tooltips and the Start and Stop tooltips, `modules/Sim.lua`), and the simulation marker's strip line `SIM: %s. Nothing here is saved. /bl sim stop ends it.` (`modules/Sim.lua`) with its three tooltip lines (`modules/Browser_Strips.lua`), the skin seam's `Reload your interface (/reload) to finish changing the skin.` (`core/SkinSetup.lua`), and the session window's preview strip line `SAMPLE: a placeholder banking session, not a real visit.` with its three tooltip lines (`modules/SessionWindow.lua`, TS-5), and the folded session window's title-bar mode word `SAMPLE` (`modules/SessionWindow.lua`, FF-3). The launcher's `leftClickLabel` (`Toggle ledger window`) routed through it from M5 (2026-09-24) until Launcher minor 4 retired the field (M6, 2026-09-25); the menu's entry labels are the library's own `lib.STRINGS`. The one entry that briefly sat there was the disabled-verb refusal, added 2026-09-16 and **removed 2026-09-17**: `slash-commands-§7` makes that line the collection's wording, `LibKa0s-Slash-1.0` builds it from `lib.DISABLED_LINE_FORMAT`, and the standard says in as many words that the `L` override does not reach it. | `localization-§3` names this one of the routing SHOULD's **two terminal compliant states** — English-only, *recorded* — so the row is not a deferral, it is the compliant end state, and an audit reads it as accepted rather than re-filing the SHOULD. Both `localization` MUSTs are met unconditionally: the seam is exported with the key-returning metatable fallback (`locales/enUS.lua`, the `NS.L` `setmetatable`) and `enUS.lua` ships carrying no dead keys. The wrapped string that briefly existed never narrowed the row, and its removal does not widen it: the row has always been about the SEAM being exported and ready, which it is. The argument was written at the head of `locales/enUS.lua` and tracked at [issue #3](https://github.com/tusharsaxena/BankLedger/issues/3), and a comment is exactly what `documentation-§3` says does not ratify a thing — which is why four consecutive audits re-filed it, most recently as `BL-04` in `docs/audits/2026-09-07/`. This row is the ratification the comment was standing in for. The simulated world's two invented names, the alt `Simbanker` and the unguilded player's `Simulated Guild`, left the seam on 2026-11-18 (AD-87-BL, LibKa0s#87): sample names are data and never localized (preview-mode's sample-character convention), so the alt is now the shared sample character and the guild `Sample Company`. | 2026-07-31 | **The first non-English locale file added to `locales/`.** That change routes the strings and retires this row. Re-checked 2026-09-23 (audit): trigger not fired. |
 | `standalone-windows` | The close control on this addon's **own** windows is the host's own factory — `B:MakeCloseButton` in `modules/Browser_Chrome.lua`, 24×24 — rather than a one-line wrapper over `lib.MakeCloseButton`; since the owner's close-control ruling of 2026-10-29 it is painted through the skin's `CloseButton` exactly as the library's own control is (no opts, no host hover scripts), so every skin, Ka0s Default included, draws `close.rest` / `close.hot` on it, which `core/CoreSetup.lua` deliberately does not republish (its "`lib.MakeCloseButton` IS DELIBERATELY NOT REPUBLISHED" paragraph). | **A reasoned decline is a terminal compliant state, and this row is the fourth of the four conditions it costs.** (1) *Host windows only*: the ledger (`EnsureFrame` in `modules/Browser.lua`) and the session window (`ensureFrame` in `modules/SessionWindow.lua`) are this addon's, and those are the factory's two callers. The export modal left the factory with LibKa0s#159: it is `LibKa0s-Export-1.0`'s `ExportWindow` (`E:Handle` in `modules/Export.lua`), a window the library owns, and wears Core's own 18×18 close through the library's `W.HeaderButtons` (`tests/test_title_bar.lua` pins the width). Since AD-86-BL (2026-11-17, LibKa0s#86) they reach it through `B:HeaderMarks`, which hands it to `W.HeaderButtons` as the strip's `makeClose`. That is the route standalone-windows names for a ratified decline, so `modules/Browser_Chrome.lua` holds the factory and its only call sites; the export modal and its **copy** window (`LibKa0s-Widgets-1.0`'s `CopyWindow`) wear the library's mark, as do the debug console and its copy box. (2) *The same shared mark*: `B:MakeCloseButton` resolves the catalog's `close` through `NS.Icon("close")`, inside `B:MakeCloseButton` itself, with the documented fallback ladder beneath it, so the two implementations agree on the art and the skin's rest and hover tints, and differ only in size. (3) *Exactly one host factory*: `grep -rn 'MakeCloseButton(' --include='*.lua' | grep -v '/libs/'` returns that factory, its call sites (since AD-86-BL, `B:HeaderMarks`'s `makeClose` and its degraded rung) and no two-argument call to `lib.MakeCloseButton` anywhere — anti-pattern #65 does not apply. (4) This row. Adoption would change two visible controls a player already knows for no player benefit. Filed as `BL-28` in `docs/audits/2026-09-07/`; declined in closed issue [#5](https://github.com/tusharsaxena/BankLedger/issues/5) on 2026-08-06, unratified until now. | 2026-08-06 | **Any one of the four conditions ceasing to hold**: a second host close factory, a call to `lib.MakeCloseButton` from anywhere but a window the library owns, a private glyph replacing the catalog's `close`, or the host drawing its own control onto a library window. Re-check also if `standalone-windows` withdraws the decline. Re-checked 2026-09-23 (audit): trigger not fired. Re-checked 2026-11-17 (AD-86-BL, the `W.HeaderButtons` adoption): not fired. The strip takes the host factory as its `makeClose`, and it is still the one factory. Re-checked 2026-12-22 (IR-R-BankLedger, LibKa0s#159, the export modal moved onto the library's `ExportWindow`): not fired. The host draws nothing onto the library's modal; its `onShow` paints only the skin's title band and Shell, and the close is the library's. |
 
 No other issue owes a row: the `state:will-not-do` issues #4, #6, #7, #8, #10, #15 and #20 decline
@@ -738,8 +549,8 @@ also where a decline is recorded from the 2026-12-08 sweep on, never as an issue
 per file, with its terminal state: an open issue naming the seam a peel would follow, a ratified
 deviation row above, or a scheduled peel.
 
-Nothing is over the cap today. The largest authored file is `modules/Browser.lua`; read its
-current size with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
+Nothing is over the cap today. Read which authored files are the largest, and their current sizes,
+with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' | xargs wc -l |
 sort -n`. This page carries no line figure on purpose (the live one is the watch list in
 `docs/automated-tests/RESULTS.md`); `tests/_kit/test_layout_cap.lua` asserts membership
 in both directions -- an over-cap file missing from this census, or a row here naming a file that

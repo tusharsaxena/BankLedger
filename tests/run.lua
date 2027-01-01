@@ -22,13 +22,13 @@ local NS = {}
 -- carries both shapes, so the list the harness walks is the list that runs.
 local SUITES = {
   "test_util", "test_compat", "test_compat_client", "test_constants", "test_warband_client", "test_keyring_client", "test_testmode_client", "test_names_client", "test_wowhead_client", "test_clients_shape", "test_filters",
-  "test_ledger", "test_backfill", "test_ledger_guildbank", "test_ledger_settling", "test_bank_readiness", "test_probe", "test_database", "test_stats", "test_ledgertable",
+  "test_ledger", "test_backfill", "test_ledger_guildbank", "test_ledger_settling", "test_bank_readiness", "test_probe", "test_database", "test_stats", "test_ledgertable", "test_table_settings",
   "test_browser", "test_browser_views", "test_browser_costs", "test_autocomplete", "test_launcher", "test_launcher_skin_entry", "test_sessionwindow", "test_insights",
   "test_export", "test_debuglog", "test_schema", "test_schema_runtime", "test_slash", "test_bus",
   "test_panel", "test_panel_filters", "test_keybinds", "test_reset_routes", "test_confirm_combat", "test_harness", "test_mock", "test_mediasetup", "test_envsetup",
   "test_marks", "test_libka0s", "test_libka0s_slash", "test_vendor_sync", "test_poolsetup", "test_itemsetup",
   "test_lifecycle", "test_disabled", "test_surface_parity", "test_register", "test_docs",
-  "test_lintconfig", "test_diagnostics", "test_report_verbs", "test_profiles", "test_debug_coverage", "test_debug_library",
+  "test_lintconfig", "test_diagnostics", "test_report_verbs", "test_profiles", "test_profiles_migrations", "test_debug_coverage", "test_debug_library",
   "test_sim_seam", "test_sim_world", "test_sample_characters", "test_sim_drivers", "test_sim_session", "test_sim_scenario", "test_sim_e2e",
   "test_sim_panel", "test_sim_checkbox", "test_layers", "test_skinsetup", "test_skin_windows", "test_skin_chrome", "test_title_bar", "test_minimize", "test_grip_lock", "test_fade",
   "test_tooltip_place", "test_skin_picker", "test_skin_picker_preview", "test_skin_tools", "test_skin_outline", "test_skin_verb", "test_glyphs",
