@@ -541,8 +541,8 @@
       "recommendation": "Yes, but after 2.3.0: nothing changes in game, and touching these files now means running the green release battery again. Answer leave to keep it out of this release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2027-01-01",
       "applied": false
     }
   ],
