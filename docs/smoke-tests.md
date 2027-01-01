@@ -65,7 +65,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   checkboxes in this order: Enabled (ticked), Locked, Test mode, Sim mode, Show window; then two plain
   entries, Open settings and Open skin selector. Click Show window → the
   ledger opens exactly as `/bl toggle` opens it, and on the next right-click Show window is ticked.
-  Click Show window again → the ledger closes. The menu closes after every click. Result:
+  Click Show window again → the ledger closes. The menu closes after every click. Result: pass (the owner's word, 2027-01-01)
 - **INSTALL-6. Menu entries echo their verbs.** In the menu click Test mode → chat prints
   `test mode on` and the ledger shows the sample. Click Locked → chat prints `settings.locked = true`,
   the ledger can no longer be dragged and Master controls' *Lock frame* is ticked. Click each again →
@@ -209,7 +209,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   **Simulator** heading over *Simulation step delay (seconds)*. Neither heading reads "Interface"
   (`options-ui-§7`), and there is no Table rows heading. Rewritten 2026-10-24 (item 020); the
   companions' line added 2026-11-20 (SD-SK-BL.1). Rewritten 2026-12-31 (the settings review:
-  the heading's name, the new rows), owes a new in-game sign-off. Result:
+  the heading's name, the new rows), owes a new in-game sign-off. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-8. History tab.** History → *Keep history for*, the storage read-out ("N movements recorded
   over N days." then "Database size: ~X", with no "(estimated)"), then **Purge history…** alone.
   Hover it → *Delete every recorded movement on this account. Your settings are left alone. Asks
@@ -392,7 +392,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Window → hover **Tool window scale** → "Scales this addon's debug console, copy, export, simulator and skin
   picker windows. Separate from Master scale.", then "Default: 1." Open each: `/bl debug`, the console's
   **Copy**, Export on the ledger window, `/bl sim` and `/bl skin`. **Fail:** a performance or icon window
-  named, one of the five missing, or a Lua error. Result:
+  named, one of the five missing, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-41. Row height reaches both tables at once.** Client: both. Open the ledger window on History
   with more rows than fit and scroll down a little, open the session window (`/bl session`), and open
   General → Interface. **Row height (px)** reads 18. Drag it to 28, then to 14 → both tables redraw as
@@ -400,7 +400,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   centered in their rows. Turn the mouse wheel once → the ledger moves a few rows, with no jump.
   `/bl set settings.rowHeight 99` → the slider reads 28. Switch profile and back (Profiles) → each
   profile keeps its own height. **Fail:** rows that overlap or leave gaps, a table that changes only
-  after a reopen, a jump at the first wheel turn, or a Lua error. Result:
+  after a reopen, a jump at the first wheel turn, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-42. Date and time format.** Client: both. Open the ledger window on History, Group: Day, and
   General → Interface beside it. **Date format** reads 11-Jul-2026 and **Time format** reads 24-hour.
   Pick each of the other three dates → the Date cells and the Day headings change at once. Pick 12-hour
@@ -409,23 +409,23 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   date form (the charts are INS-27). Export the current view: the `date` and `time` columns still read
   like 11-Jul-2026 and 21:05. `/bl set settings.timeFormat 24h` → the cells change back. Switch profile and back → each
   profile keeps its own forms. **Fail:** a heading left in the old form, a cut-off time, an export that
-  changed, or a Lua error. Result:
+  changed, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-43. Capture's hover texts and the grayed quality row.** Client: both. General → Capture: hover
   every control, each bank box included → each says what it does and ends with its default ("Default:
   on.", and "Default: Poor and above." on *Minimum quality*, followed by "Needs Record items."). Untick
   *Record items* → *Minimum quality* grays at once; tick it → it comes back with the same choice. On
   WoW Forever the gold text names the guild bank alone. **Fail:** a box with no hover text, a default
-  missing or said twice, a quality row that stays live, or a Lua error. Result:
+  missing or said twice, a quality row that stays live, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-44. Interface's hover texts and the percent read-outs.** Client: both. General → Interface:
   hover every control → each ends with its default. Both opacity sliders read in percent: 8% and 16%
   while they follow Ka0s Default. Untick *Use the skin's stripe opacity*, drag the slider → whole
   percents from 0% to 30%, and the banding follows. `/bl get settings.rowStripeAlpha` still prints a
   number like 0.08. Tick the box again. **Fail:** a read-out like 0.08 on the slider, a hover text with
-  no default, a band that changed strength by itself, or a Lua error. Result:
+  no default, a band that changed strength by itself, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-45. History's hover text.** Client: both. General → History: hover *Keep history for* →
   "Account-wide: shared by every profile. Movements older than this are deleted automatically. Always
   keeps everything. Default: 90 days." **Fail:** other words, or a default that is not the one a new
-  account starts on. Result:
+  account starts on. Result: pass (the owner's word, 2027-01-01)
 
 ## PROFILE
 
@@ -1087,7 +1087,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   sits beside others: the settings category and page headers, the key-binding header and the broker
   label still read *Ka0s Bank Ledger*. **Fail:** any of these title bars reading *Ka0s Bank Ledger*,
   a title cut off or under a mark, or a Lua error. Added 2026-12-18. Rewritten 2026-12-31 (BL-63: the
-  middle dot, and the export dialog's and copy window's titles). Result:
+  middle dot, and the export dialog's and copy window's titles). Result: pass (the owner's word, 2027-01-01)
 - **LEDG-84. The search box's clear mark (PL-R-BankLedger, LibKa0s v1.137.0).** Client: both.
   `/bl show`, type part of an item name → an "x" appears at the box's right edge and the typed text
   stops short of it; the table filters a moment after the last key (one pause, not two). Hover the
@@ -1246,7 +1246,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   Shrink the window to its minimum → the *date range* and *busiest day* figures stay on one line, clear
   of their captions. Switch through a few skins → fill, edge, caption and figure follow each one.
   **Fail:** a gold figure, a figure over its caption, the two overlapping, a card of another size, or
-  a card left in the old skin. Added 2026-12-26. Result:
+  a card left in the old skin. Added 2026-12-26. Result: pass (the owner's word, 2027-01-01)
 - **INS-24. When The Bank Is Used (BL-169, LibKa0s#169).** Client: both. Open Insights with a week of
   data, or `/bl test`. When The Bank Is Used shows days down and hours across, quiet hours green, the
   busiest red, empty hours dark. Hover a cell, a day and an hour: each names itself and its count.
@@ -1259,12 +1259,12 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   has its red cells in the same evening hours. Close test mode and turn it on again a few hours later
   → the same busy hours. On History no sample row is dated later than now. **Fail:** a peak in the
   early or middle hours, a peak that moved, a row in the future, or a Lua error. Added 2026-12-30.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **INS-26. The per-day strip keeps today after the clocks go back (TS-2 of `docs/test-sim/2026-12-30/`).**
   Client: both. Where daylight saving ended in the last 90 days, on a ledger with a movement from before
   the change and one from today, open Insights on Date: All, Character: All → the Day strip's last bar is
   today's, and the day of the change has one bar. **Fail:** yesterday as the last bar, a day listed
-  twice, or a Lua error. Added 2026-12-31. Result:
+  twice, or a Lua error. Added 2026-12-31. Result: pass (the owner's word, 2027-01-01)
 - **INS-27. The charts follow Date format and Time format (SC-1 of `docs/settings/2026-12-31/`).**
   Client: both. `/bl test`, open Insights, and General → Interface beside it. On the defaults the days
   under Movements Over Time and Gold Moved Over Time read like 7/11 and the hours like 18, as before;
@@ -1275,7 +1275,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   both rows in the settings → "How dates are written in the ledger window." and "How times are written
   in the ledger window.". Export Insights → its days and hours still read like 2026-07-11 and 18:00.
   **Fail:** a chart left in the old form, an hour label cut off or over its neighbor, an export that
-  changed, or a Lua error. Added 2026-12-31. Result:
+  changed, or a Lua error. Added 2026-12-31. Result: pass (the owner's word, 2027-01-01)
 
 ## FILT
 
@@ -1331,7 +1331,7 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
 ## SESS
 
 - **SESS-1. It opens with the bank.** Open your character bank → a second window, *Bank Ledger ·
-  Current Banking Session*, empty, reading "Nothing has moved yet this session." Result:
+  Current Banking Session*, empty, reading "Nothing has moved yet this session." Result: pass (the owner's word, 2027-01-01)
 - **SESS-2. Its shape.** No tabs, filter bar, search, Clear, Export or footer. Columns: Direction,
   Store, Item, Qty, Quality, Type, Sub-type; no Date, Time or Character. Result: pass (owner-marked 2026-10-10)
 - **SESS-3. Headers do not sort.** Click a header → nothing; hover → the column's explanation. Result: pass (owner-marked 2026-10-10)
@@ -1609,18 +1609,18 @@ FOREVER-19 are the Retail regression checks for the port's two Retail changes (r
   settled; baseline re-anchored:` line with the same names. At the guild bank deposit one item, wait for
   its `[Move]` line, then close the window → one `[Store] GUILD_BANK closed` line and one `[Session]
   ended, 1 movements` line. `/bl debug off`. **Fail:** a held line with no name, a `disarmed (window
-  gone)` line beside the close, a second `ended` line, or a Lua error. Added 2026-12-31. Result:
+  gone)` line beside the close, a second `ended` line, or a Lua error. Added 2026-12-31. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-38. Settings, lists and the view are named (DC-4, DC-5, DC-6).** Client: both. With logging on,
   on the Capture tab untick Guild Bank under Banks to record and tick it again → `[Set] settings.excludedStores =
   {GUILD_BANK}` and then `(none)`. Add an item id to the Blacklist, then to the Whitelist, then remove it →
   three `[Filters]` lines naming the id: `added to blacklist`, `moved to whitelist`, `removed from
   whitelist`. Open the ledger window, pick one Store, `/bl diagnostics` → a `[Window] view:` line naming the
   tab, your character and that store, and a `saved views:` line. **Fail:** `table: 0x`, a line with sizes
-  alone, a filter missing from the view line, or a Lua error. Added 2026-12-31. Result:
+  alone, a filter missing from the view line, or a Lua error. Added 2026-12-31. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-39. The skin picker is in the log (DC-7).** Client: both. With logging on and the ledger window
   closed, `/bl skin` → `[UI] skin picker shown` above the `[Table] test mode on` line it causes; close the
   picker → `[UI] skin picker closed`. **Fail:** the test-mode line with no picker line above it, a line
-  written twice, or a Lua error. Added 2026-12-31. Result:
+  written twice, or a Lua error. Added 2026-12-31. Result: pass (the owner's word, 2027-01-01)
 
 ## SIM
 
@@ -2802,4 +2802,4 @@ sections) and SIM-1 (the step panel's title). PROFILE-14 had not been run; the o
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
