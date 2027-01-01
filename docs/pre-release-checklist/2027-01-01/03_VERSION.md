@@ -9,6 +9,10 @@
 
 ## Every commit since 2.2.0-release
 
+- c897570 Smoke tests: the open release checks passed, the owner's word 2027-01-01: none (touches only paths .pkgmeta ignores)
+- 709200c Pre-release: the owner's answers to the last list, 2027-01-01: none (touches only paths .pkgmeta ignores)
+- 3a4c5e9 Sync docs with the code 2027-01-01: nine smoke rows and the minimap menu's entries: none (touches only paths .pkgmeta ignores)
+- 1c5d1fb Record release checklist 2027-01-01: none (touches only paths .pkgmeta ignores)
 - 51d886b Record automated tests 20270101-031041 for 2.3.0: none (touches only paths .pkgmeta ignores)
 - e3a0969 Sync docs with the code 2026-12-31: drop an undated count of the settings rows: none (touches only paths .pkgmeta ignores)
 - 6fbb81a Test and sim re-look 2026-12-31, third pass: nothing to fix: none (touches only paths .pkgmeta ignores)
@@ -79,7 +83,7 @@
 
 ## Release notes
 
-Drafted by this chain's version step, which also ran the de-AI pass over them. The owner has not edited them.
+Drafted by the version step of 2027-01-01's first run, which also ran the de-AI pass over them. The owner has not edited them.
 
 - Added **Date format** and **Time format** for the ledger window, with four ways to write a date and a 12-hour clock, and **Row height (px)** for the ledger and session tables. All three are on the settings' **Interface** tab
 - Added an Insights chart, When The Bank Is Used, that shows which weekdays and hours you use the bank most

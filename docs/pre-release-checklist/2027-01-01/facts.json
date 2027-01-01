@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/BankLedger",
   "addon": "BankLedger",
-  "head": "51d886b7a4b1145225e6f46a4a3304257b845821",
+  "head": "c8975707ef7216ecc184113308645d99c4eda999",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,28 +24,42 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 67,
+  "commits_since_tag": 71,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 437,
     "since_tag": [
       {
-        "id": "PANEL-7",
-        "line": 202,
-        "state": "blank",
+        "id": "INSTALL-5",
+        "line": 64,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "PANEL-7",
+        "line": 205,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
       },
       {
         "id": "PANEL-38",
-        "line": 376,
+        "line": 378,
         "state": "cleared",
         "results": [
           {
@@ -59,7 +73,7 @@
       },
       {
         "id": "PANEL-39",
-        "line": 384,
+        "line": 386,
         "state": "cleared",
         "results": [
           {
@@ -73,91 +87,91 @@
       },
       {
         "id": "PANEL-40",
-        "line": 389,
-        "state": "blank",
+        "line": 391,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "PANEL-41",
-        "line": 394,
-        "state": "blank",
+        "line": 396,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "PANEL-42",
-        "line": 402,
-        "state": "blank",
+        "line": 404,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "PANEL-43",
-        "line": 411,
-        "state": "blank",
+        "line": 413,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "PANEL-44",
-        "line": 417,
-        "state": "blank",
+        "line": 419,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "PANEL-45",
-        "line": 423,
-        "state": "blank",
+        "line": 425,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "CAPT-22",
-        "line": 667,
+        "line": 670,
         "state": "cleared",
         "results": [
           {
@@ -171,21 +185,21 @@
       },
       {
         "id": "LEDG-83",
-        "line": 1078,
-        "state": "blank",
+        "line": 1081,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
       },
       {
         "id": "LEDG-91",
-        "line": 1158,
+        "line": 1161,
         "state": "cleared",
         "results": [
           {
@@ -199,7 +213,7 @@
       },
       {
         "id": "LEDG-92",
-        "line": 1163,
+        "line": 1166,
         "state": "cleared",
         "results": [
           {
@@ -213,21 +227,21 @@
       },
       {
         "id": "INS-23",
-        "line": 1239,
-        "state": "blank",
+        "line": 1242,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "INS-24",
-        "line": 1247,
+        "line": 1250,
         "state": "cleared",
         "results": [
           {
@@ -241,111 +255,113 @@
       },
       {
         "id": "INS-25",
-        "line": 1253,
-        "state": "blank",
+        "line": 1256,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "INS-26",
-        "line": 1260,
-        "state": "blank",
+        "line": 1263,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "INS-27",
-        "line": 1265,
-        "state": "blank",
+        "line": 1268,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
-        "id": "DIAG-37",
-        "line": 1603,
-        "state": "blank",
+        "id": "SESS-1",
+        "line": 1333,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "DIAG-37",
+        "line": 1606,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "DIAG-38",
-        "line": 1610,
-        "state": "blank",
+        "line": 1613,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       },
       {
         "id": "DIAG-39",
-        "line": 1617,
-        "state": "blank",
+        "line": 1620,
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       }
     ],
-    "blocking": [
-      "PANEL-7",
-      "PANEL-40",
-      "PANEL-41",
-      "PANEL-42",
-      "PANEL-43",
-      "PANEL-44",
-      "PANEL-45",
-      "LEDG-83",
-      "INS-23",
-      "INS-25",
-      "INS-26",
-      "INS-27",
-      "DIAG-37",
-      "DIAG-38",
-      "DIAG-39"
-    ],
+    "blocking": [],
     "older_open": [
+      "INSTALL-8",
+      "INSTALL-9",
       "SLASH-12",
       "PANEL-5",
+      "PANEL-34",
       "PANEL-35",
       "PROFILE-14",
+      "STATE-4",
       "STATE-10",
       "STATE-11",
       "STATE-12",
@@ -358,6 +374,8 @@
       "LEDG-88",
       "LEDG-89",
       "SESS-14",
+      "DIAG-14",
+      "SIM-1",
       "SKIN-9",
       "SKIN-35",
       "SKIN-40",
@@ -454,6 +472,30 @@
       }
     ],
     "commits": [
+      {
+        "sha": "c8975707ef",
+        "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "709200cfea",
+        "subject": "Pre-release: the owner's answers to the last list, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "3a4c5e9b72",
+        "subject": "Sync docs with the code 2027-01-01: nine smoke rows and the minimap menu's entries",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "1c5d1fb169",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "51d886b7a4",
         "subject": "Record automated tests 20270101-031041 for 2.3.0",

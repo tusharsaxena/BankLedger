@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "51d886b7a4b1145225e6f46a4a3304257b845821",
+  "evaluated_head": "c8975707ef7216ecc184113308645d99c4eda999",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,16 +17,16 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
-    "B7": "block",
-    "B8": "block",
+    "B7": "pass",
+    "B8": "pass",
     "B9": "pass",
     "B10": "pass",
     "B11": "n/a",
     "B12": "owed",
-    "B13": "block",
+    "B13": "pass",
     "B14": "owed",
     "B15": "pass",
     "B16": "pass",
@@ -599,22 +599,23 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
-    }
-  ],
-  "steps": [
-    {
-      "id": "version",
-      "status": "done",
-      "head": "e3a09695b3b1488684f1117b85ff5755b067a357",
-      "commits": []
     },
     {
-      "id": "tests",
-      "status": "done",
-      "head": "51d886b7a4b1145225e6f46a4a3304257b845821",
-      "commits": [
-        "51d886b7a4b1145225e6f46a4a3304257b845821"
-      ]
+      "id": "DOCS:core/LauncherSetup.lua:four-menu-entries",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Correct the code comments, and one test's title, that still say the minimap menu has four entries (words only)?",
+      "evidence": "core/LauncherSetup.lua:26",
+      "before": "core/LauncherSetup.lua:25-27 lists Enabled, Locked, Test mode and Show window as the four menu entries, and :108 and :240 list the grayed ones without Sim mode. tests/test_launcher.lua:353 and :354 say the same in the case's title and comment, though the case itself expects five. The title is repeated in the generated docs/test-cases.md:791.",
+      "after": "The comments and the title read Enabled, Locked, Test mode, Sim mode, Show window, and say five entries; the grayed list gains Sim mode. docs/test-cases.md is regenerated.",
+      "recommendation": "Yes, but after 2.3.0: nothing changes in game, and touching these files now means running the green release battery again. Answer leave to keep it out of this release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": "leave",
+      "date": "2027-01-01",
+      "applied": false
     }
-  ]
+  ],
+  "steps": []
 }
