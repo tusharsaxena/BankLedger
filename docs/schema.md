@@ -303,15 +303,15 @@ Without the library, `settings/Schema.lua` builds the same instance from a **run
 log-silent** stub (`options-ui-§1`), the shape the major's document prescribes, trimmed to what this
 addon calls: reads, writes, reactions, the repaint and the sweep veto work, so the host verbs keep
 writing. It also honors the descriptor's `writeThrough` (`S.WRITE_THROUGH`, today `settings.enabled`
-alone), so `/bl enable` and `/bl disable` keep working with the composed row absent
-(below). It writes no `[Set]` line, keeps no tally and runs no check; the
+and `settings.locked`), so `/bl enable`, `/bl disable`, `/bl lock` and `/bl unlock` keep working with
+the composed rows absent (below). It writes no `[Set]` line, keeps no tally and runs no check; the
 degraded DebugLog stub would discard the line anyway. `tests/test_surface_parity.lua` holds the stub
 to the live instance and the stub library to the major.
 
 With `libs/LibKa0s` missing, `settings/Schema.lua` builds `NS.SchemaRuntime` from its
 runtime-completing stub (the paragraph above says what it carries), and the composed
-Master controls rows do not exist, because their composer is `LibKa0s-Options-1.0`. One of them is a
-path a host verb writes: `settings.enabled`, written by `/bl enable` and `/bl disable`, and
+Master controls rows do not exist, because their composer is `LibKa0s-Options-1.0`. Two of them are
+paths a host verb writes: `settings.enabled`, written by `/bl enable` and `/bl disable`, and
 `settings.locked`, written by `/bl lock` and `/bl unlock` (AF-HDR-BL). So both are
 listed in **`S.WRITE_THROUGH`** and handed to the seam as the descriptor's `writeThrough`
 (`options-ui-§1` route (a)). A row-less listed path is stored raw (a copy), announced, and refused

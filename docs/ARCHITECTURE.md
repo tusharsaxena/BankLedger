@@ -325,8 +325,8 @@ while that element still owns it; without the library it hides unconditionally, 
 
 Each tooltip keeps its content. These tooltips are not placed here, and stay as they are:
 
-- **The title-bar marks** (the settings gear and the close × on all three windows, and the minimize
-  mark on the ledger and session windows). The library's
+- **The title-bar marks** (the close × on all three windows, the settings gear and the minimize
+  mark on the ledger and session windows, and the lock mark on the ledger window). The library's
   `W.HeaderButtons` and `AttachTitleTip` place them by the chrome rule. They are pinned in
   `tests/test_title_bar.lua`.
 - **The minimap button and its LDB display.** The library's Launcher draws that tooltip and places

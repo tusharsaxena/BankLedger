@@ -87,7 +87,7 @@ recording handler and wants no report.
 | Page | Tab strip, in order | Rows per tab |
 |---|---|---|
 | Landing page | — (exempt: the host's own `buildMain`, `options-ui-§13`) | — |
-| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Window** · **Skin** · **Keybindings** | 9 · 4 · 1 · 6 · 1 · 4 · 8 · 0 |
+| General | **Master controls** · **Capture** · **Filters** · **Interface** · **History** · **Window** · **Skin** · **Keybindings** | 9 · 4 · 1 · 9 · 1 · 4 · 8 · 0 |
 
 Inside **Filters** a **secondary** strip (`O.SubTabStrip`, `options-ui-§13`) divides **Blacklist**
 from **Whitelist**. Its selection is `ctx.activeSubTab["Filters"]` — a table keyed by the primary
