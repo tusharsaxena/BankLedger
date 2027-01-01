@@ -1,22 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/BankLedger",
   "addon": "BankLedger",
-  "head": "d1d08965a14ae2c3836ab98f067a75c5f6d46849",
+  "head": "15be97d79ecb89bea2562d593b7e7963b9b1cb56",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/BankLedger"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 76,
+  "commits_since_tag": 78,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 437,
@@ -444,10 +442,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -474,6 +472,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "154d649bde",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "6eb491602e",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "d1d08965a1",
         "subject": "Docs: last sync before 2.3.0 (pure and write-through lists, event and row counts, title-bar marks)",
@@ -1418,8 +1428,144 @@
     "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
   },
   "screenshots": {
-    "last_commit_date": "2027-01-02",
-    "visual_candidates": [],
+    "last_commit_date": "2026-12-27",
+    "visual_candidates": [
+      {
+        "sha": "154d649bde",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
+        "sha": "a11278f805",
+        "date": "2026-12-31",
+        "subject": "BL-63: write the session, export and copy window titles as name, dot, view"
+      },
+      {
+        "sha": "ecf2f187f9",
+        "date": "2026-12-31",
+        "subject": "README: Date format, Time format and Row height (px) in the History tab section"
+      },
+      {
+        "sha": "07b584ef70",
+        "date": "2026-12-31",
+        "subject": "SC-1: the Insights charts follow Date format and Time format"
+      },
+      {
+        "sha": "ddf9cef29c",
+        "date": "2026-12-31",
+        "subject": "SB-SET: Re-vendor LibKa0s v1.152.0, and take out what the save box asked for"
+      },
+      {
+        "sha": "b0339b7d17",
+        "date": "2026-12-31",
+        "subject": "README: Tool window scale and the hours and weekdays charts; 2 questions saved"
+      },
+      {
+        "sha": "7a20c6d46d",
+        "date": "2026-12-31",
+        "subject": "DC-4 + DC-5 + DC-6 + DC-7: name the stores, the lists, the view and the skin picker"
+      },
+      {
+        "sha": "c241974744",
+        "date": "2026-12-31",
+        "subject": "DC-1 + DC-2 + DC-3: name what a held bank change was about, one line per close"
+      },
+      {
+        "sha": "cc026ce026",
+        "date": "2026-12-31",
+        "subject": "SR-9: Keep history for says its default"
+      },
+      {
+        "sha": "38ecf5b9ba",
+        "date": "2026-12-31",
+        "subject": "SR-5: Interface's hover texts say their defaults, opacities read in percent"
+      },
+      {
+        "sha": "81979b5778",
+        "date": "2026-12-31",
+        "subject": "SR-1: Capture's hover texts say their defaults"
+      },
+      {
+        "sha": "1241f8ec7f",
+        "date": "2026-12-31",
+        "subject": "SC-1: Date format and Time format for the ledger window"
+      },
+      {
+        "sha": "56bc2865de",
+        "date": "2026-12-31",
+        "subject": "SC-2: Row height (px) for the ledger and session tables"
+      },
+      {
+        "sha": "6a5cf11439",
+        "date": "2026-12-31",
+        "subject": "SL-1: Interface's Windows section is Ledger and session windows"
+      },
+      {
+        "sha": "c30f30521a",
+        "date": "2026-12-31",
+        "subject": "BL-62: peel two files past their size triggers and track the other eight"
+      },
+      {
+        "sha": "9f47a0e9e5",
+        "date": "2026-12-31",
+        "subject": "SIM:2026-12-30:TS-2: the per-day strip keeps today after the clocks go back"
+      },
+      {
+        "sha": "0dd457eef9",
+        "date": "2026-12-31",
+        "subject": "DEAD:modules/Sim.lua:RepaintMarkers: remove an export nothing reads"
+      },
+      {
+        "sha": "8e12569f78",
+        "date": "2026-12-31",
+        "subject": "DEAD:modules/Browser.lua:_openTimer: remove an export nothing reads"
+      },
+      {
+        "sha": "bb16d07407",
+        "date": "2026-12-31",
+        "subject": "Re-vendor LibKa0s v1.151.1: unsaved settings text is dropped with its profile"
+      },
+      {
+        "sha": "7d61242248",
+        "date": "2026-12-30",
+        "subject": "README: correct test mode's gold rows; 2 questions saved"
+      },
+      {
+        "sha": "7b5ac7ca64",
+        "date": "2026-12-30",
+        "subject": "TS-1: the sample ledger's busy hours no longer move with the clock"
+      },
+      {
+        "sha": "c8a8a412a0",
+        "date": "2026-12-30",
+        "subject": "BL-01: keep history for 90 days by default"
+      },
+      {
+        "sha": "87f5f7f91b",
+        "date": "2026-12-29",
+        "subject": "R2-BL: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows"
+      },
+      {
+        "sha": "43de216203",
+        "date": "2026-12-28",
+        "subject": "BL-171: mark sample exports and scale the export window with both settings"
+      },
+      {
+        "sha": "3ee9fe0c10",
+        "date": "2026-12-28",
+        "subject": "BL-169: Insights shows when the bank is used"
+      },
+      {
+        "sha": "4ca7550140",
+        "date": "2026-12-28",
+        "subject": "RV-BL: re-vendor LibKa0s v1.148.0 and add Tool window scale"
+      },
+      {
+        "sha": "a1e4a17a2e",
+        "date": "2026-12-28",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)"
+      }
+    ],
     "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
   },
   "pkgmeta": {

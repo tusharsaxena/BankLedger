@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "BankLedger",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "d1d08965a14ae2c3836ab98f067a75c5f6d46849",
+  "evaluated_head": "15be97d79ecb89bea2562d593b7e7963b9b1cb56",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "pass",
     "B11": "n/a",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -635,12 +635,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "d1d08965a14ae2c3836ab98f067a75c5f6d46849",
+      "head": "154d649bded679c555c50ebf45ad9f3143e98374",
       "commits": [
-        "d1d08965a14ae2c3836ab98f067a75c5f6d46849"
+        "154d649bded679c555c50ebf45ad9f3143e98374"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "15be97d79ecb89bea2562d593b7e7963b9b1cb56",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "15be97d79ecb89bea2562d593b7e7963b9b1cb56",
+      "commits": []
     }
   ]
 }
